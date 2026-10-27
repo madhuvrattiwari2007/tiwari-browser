@@ -4,7 +4,7 @@ mkdir -p out; R=out/result.txt; : > $R
 FS="http://localhost:8080/v1/projects/tiwari-browser/databases/(default)/documents"
 ADM="Authorization: Bearer owner"
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }
-shot(){ adb exec-out screencap -p > out/$1.png; }
+shot(){ timeout 30 adb exec-out screencap -p > out/$1.png; echo "shot $1 rc=$? $(date +%T) $(timeout 10 adb shell 'grep -E "MemAvailable|MemFree" /proc/meminfo' | tr -s ' \r\n' ' ')" >> out/steps.txt; }
 dump(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1; }
 tapt(){ for i in 1 2 3 4 5; do dump; if XY=$(python3 tools/ui.py out/ui.xml "$1"); then adb shell input tap $XY; echo "tap '$1'" >> out/steps.txt; return 0; fi; sleep 2; done; echo "NOT FOUND '$1'" >> out/steps.txt; return 1; }
 seen(){ dump; grep -qi -- "$1" out/ui.xml; }
@@ -16,6 +16,7 @@ adb install -r browser/build/outputs/apk/debug/browser-debug.apk > out/install_b
 adb install -r viewer/build/outputs/apk/debug/viewer-debug.apk > out/install_viewer.txt 2>&1 && ok "viewer installed" || bad "viewer install"
 adb shell pm grant com.tiwari.browser android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb logcat -c
+(adb logcat > out/logcat_live.txt 2>&1 &)
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 45; shot 01_launch
 pidof_b=$(adb shell pidof com.tiwari.browser | tr -d '\r'); [ -n "$pidof_b" ] && ok "browser running after launch" || bad "browser not running"
 # first-run popup appears by itself, before any collection
