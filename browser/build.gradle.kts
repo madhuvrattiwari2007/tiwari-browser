@@ -15,6 +15,6 @@ android {
 }
 dependencies {
     implementation(project(":core"))
-    implementation("org.mozilla.geckoview:geckoview-arm64-v8a:158.0.20261021001945")
+    implementation("org.mozilla.geckoview:geckoview-arm64-v8a:140.0.20250707120347")
     implementation("androidx.appcompat:appcompat:1.7.0")
 }
