@@ -1,8 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Replace Oi3DjxankndwpD2LYkVsrW6xxzz2 with the owner's Firebase Auth uid after the owner account exists.
-    function isOwner() { return request.auth != null && request.auth.uid == 'Oi3DjxankndwpD2LYkVsrW6xxzz2'; }
+    // Replace qqtY6amIz4WU9zcPygOjnvQgUjq2 with the owner's Firebase Auth uid after the owner account exists.
+    function isOwner() { return request.auth != null && request.auth.uid == 'qqtY6amIz4WU9zcPygOjnvQgUjq2'; }
     function isSelf(uid) { return request.auth != null && request.auth.uid == uid; }
 
     match /users/{uid} {
