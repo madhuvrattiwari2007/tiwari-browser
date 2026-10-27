@@ -20,7 +20,7 @@ import java.net.URLEncoder
 import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
-    class Tab(val session: GeckoSession, val priv: Boolean) { var url = ""; var title = "New tab"; var canBack = false; var canFwd = false }
+    class Tab(val session: GeckoSession, val priv: Boolean) { var url = ""; var title = "New tab"; var canBack = false; var canFwd = false; var desktop = false }
     private val tabs = ArrayList<Tab>()
     private lateinit var cur: Tab
     private val session get() = cur.session
@@ -305,14 +305,25 @@ class MainActivity : AppCompatActivity() {
         val items = arrayOf(
             if (privateMode) "Back to normal tab" else "New private tab (never shared)",
             if (on) "History sharing: ON (tap to turn off)" else "History sharing: OFF (tap to learn more)",
-            "Delete my shared history")
+            "Delete my shared history",
+            if (cur.desktop) "Desktop mode: ON (tap for mobile site)" else "Desktop mode: OFF (tap for desktop site)")
         AlertDialog.Builder(this).setItems(items) { _, i ->
             when (i) {
                 0 -> if (privateMode) { val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) } else newTab(true)
                 1 -> if (on) turnOff(false) else askConsent()
                 2 -> turnOff(true)
+                3 -> toggleDesktop()
             }
         }.show()
+    }
+
+    private fun toggleDesktop() {
+        val t = cur
+        t.desktop = !t.desktop
+        t.session.settings.setUserAgentMode(if (t.desktop) GeckoSessionSettings.USER_AGENT_MODE_DESKTOP else GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
+        t.session.settings.setViewportMode(if (t.desktop) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
+        t.session.reload()
+        Toast.makeText(this, if (t.desktop) "Desktop site" else "Mobile site", Toast.LENGTH_SHORT).show()
     }
 
     private fun askConsent() {
