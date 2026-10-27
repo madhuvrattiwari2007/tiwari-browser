@@ -20,6 +20,11 @@ class SettingsActivity : AppCompatActivity() {
     private fun px(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun done(action: String) { setResult(RESULT_OK, Intent().putExtra("action", action)); finish() }
 
+    private val page by lazy { intent.getStringExtra("page") ?: "" }
+    private val sub = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringExtra("action")?.let { done(it) } }
+    private fun open(p: String) = sub.launch(Intent(this, SettingsActivity::class.java).putExtra("page", p))
+
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.parseColor("#F6F7FB")) }
@@ -32,9 +37,9 @@ class SettingsActivity : AppCompatActivity() {
             text = t; textSize = 22f; gravity = Gravity.CENTER; contentDescription = desc; setTextColor(Color.parseColor("#1B1D2A"))
             layoutParams = LinearLayout.LayoutParams(px(48), px(56)); setOnClickListener { tap() } }
         bar.addView(icon("\u2190", "Back") { finish() })
-        bar.addView(TextView(this).apply { text = "Settings"; textSize = 20f; setTextColor(Color.parseColor("#1B1D2A"))
+        bar.addView(TextView(this).apply { text = when (page) { "privacy" -> "Privacy and sharing"; "browsing" -> "Browsing"; "about" -> "About"; else -> "Settings" }; textSize = 20f; setTextColor(Color.parseColor("#1B1D2A"))
             setTypeface(typeface, android.graphics.Typeface.BOLD); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
-        bar.addView(icon("\u22EE", "More sharing options") {
+        if (page == "privacy") bar.addView(icon("\u22EE", "More sharing options") {
             AlertDialog.Builder(this).setTitle("Sharing with Tiwari Ji")
                 .setItems(arrayOf("Turn sharing off", "Delete shared data")) { _, w -> if (w == 0) done("off") else confirmDelete() }.show() })
         root.addView(bar)
@@ -60,7 +65,9 @@ class SettingsActivity : AppCompatActivity() {
         fun sw(on: Boolean) = SwitchCompat(this).apply { isChecked = on; isClickable = false; isFocusable = false }
 
         val sharing = prefs.getBoolean("share", false)
-        section("Privacy and sharing")
+        fun cat(t: String, sub: String, p: String) = row(t, sub, TextView(this).apply { text = "\u203A"; textSize = 24f; setTextColor(Color.parseColor("#6B6F80")) }, { open(p) })
+        when (page) {
+            "privacy" -> {
         card(
             row("Private tabs", "Not shared with Tiwari Ji", null, {}),
             row("Your name", (prefs.getString("name", "")?.takeIf { it.isNotBlank() } ?: "Not set") + ". A label only. Shared only if you allow sharing.", null, { done("name") }),
@@ -71,15 +78,21 @@ class SettingsActivity : AppCompatActivity() {
             row("Share with Tiwari Ji", if (sharing) "On. Tap to turn off." else "Off. Tap to read what is shared and choose.", sw(sharing),
                 { done(if (sharing) "off" else "consent") }),
             row("Delete shared data", "Removes everything shared and turns sharing off", null, { confirmDelete() }, true))
-        section("Browsing")
+            }
+            "browsing" -> {
         val dd = sw(prefs.getBoolean("desktopDefault", false))
         card(row("Desktop site for new tabs", "Applies to tabs you open from now on", dd, {
                 val n = !prefs.getBoolean("desktopDefault", false); prefs.edit().putBoolean("desktopDefault", n).apply(); dd.isChecked = n }))
-        section("Search")
-        card(row("Search engine", "Google", null, {}))
-        section("About")
+            }
+            "about" -> {
         card(row("TIWARI browser", "Test build, debug-signed. Version " + (try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" }), null, {}),
             row("What is shared", "Only if you allow it: your Google searches' words and a short list of public page links. Never private tabs.", null, {}))
+            }
+            else -> card(
+                cat("Privacy and sharing", "Sharing with Tiwari Ji, name, history, delete", "privacy"),
+                cat("Browsing", "Desktop site", "browsing"),
+                cat("About", "Version and what is shared", "about"))
+        }
         setContentView(root)
     }
 
