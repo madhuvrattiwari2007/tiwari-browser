@@ -45,6 +45,7 @@ class MainActivity : AppCompatActivity() {
             if (a == EditorInfo.IME_ACTION_GO) { load(urlBox.text.toString()); true } else false
         }
         load("https://duckduckgo.com")
+        if (!prefs.getBoolean("asked", false)) askConsent()   // first opening: ask once, before any collection
     }
 
     // uBlock Origin from Mozilla's add-on site (signed, free). Installed once, kept in the profile.
@@ -143,11 +144,12 @@ class MainActivity : AppCompatActivity() {
     private fun askConsent() {
         AlertDialog.Builder(this)
             .setTitle("Share history with Tiwari Ji?")
-            .setMessage("If you turn this on, the websites you visit in NORMAL tabs of this browser (the website name only, like example.com; not the page, search words, titles or login/account/payment pages) will be sent to a server and shown to the owner of this browser, Tiwari Ji.\n\n" +
+            .setMessage("If you tap Allow, the websites you visit in NORMAL tabs of this browser (the website name only, like example.com; not the page, search words, titles or login/account/payment pages) will be sent to a server and shown to the owner of this browser, Tiwari Ji.\n\n" +
                 "Not shared: private tabs, passwords, form data, payments, or anything from other apps.\n\n" +
-                "You can turn this off any time, and delete everything already shared from the menu.")
-            .setNegativeButton("No, keep off", null)
-            .setPositiveButton("Yes, share my history") { _, _ -> turnOn() }
+                "If you tap Don't allow, nothing is shared and the browser works the same. You can change this any time from the menu, and delete everything already shared.")
+            .setCancelable(false)
+            .setNegativeButton("Don't allow") { _, _ -> prefs.edit().putBoolean("asked", true).putBoolean("share", false).apply() }
+            .setPositiveButton("Allow") { _, _ -> prefs.edit().putBoolean("asked", true).apply(); turnOn() }
             .show()
     }
 

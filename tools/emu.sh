@@ -17,28 +17,33 @@ adb shell pm grant com.tiwari.browser android.permission.POST_NOTIFICATIONS >/de
 adb logcat -c
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 45; shot 01_launch
 pidof_b=$(adb shell pidof com.tiwari.browser | tr -d '\r'); [ -n "$pidof_b" ] && ok "browser running after launch" || bad "browser not running"
-# default OFF + consent
-tapt com.tiwari.browser:id/menu; sleep 2; shot 02_menu
-seen "history sharing: off" && ok "sharing is OFF by default" || bad "default not OFF"
-USERS0=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS0" = "null" -o "$USERS0" = "0" ] && ok "no cloud user created before opt-in" || bad "cloud user exists before opt-in"
-tapt "history sharing: off"; sleep 2; shot 03_consent
-seen "tiwari ji" && ok "consent names Tiwari Ji" || bad "consent text"
-tapt "no, keep off"; sleep 2; shot 04_after_no
-seen "duckduckgo" || true
-USERS1=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS1" = "null" -o "$USERS1" = "0" ] && ok "No, keep off: nothing created" || bad "No created data"
-# opt in
-tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: off"; sleep 2; tapt "yes, share my history"; sleep 10; shot 05_after_yes
+# first-run popup appears by itself, before any collection
+seen "share history with tiwari ji" && ok "consent popup appears automatically on first opening" || bad "no automatic popup"
+seen "Don't allow" && seen "Allow" && ok "popup has Allow and Don't allow" || bad "popup buttons"
+shot 02_first_run_popup
+USERS0=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS0" = "null" -o "$USERS0" = "0" ] && ok "nothing created while popup is open" || bad "data before choice"
+tapt "=don't allow"; sleep 3; shot 03_after_dont_allow
+seen "share history with tiwari ji" && bad "popup still shown after choice" || ok "popup closes after Don't allow"
+nav 'http://10.0.2.2:8000/page.html'
+USERS1=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS1" = "null" -o "$USERS1" = "0" ] && ok "Don't allow: browsing works, nothing created" || bad "Don't allow created data"
+adb shell am force-stop com.tiwari.browser; adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 20
+seen "share history with tiwari ji" && bad "popup nags on next start" || ok "popup not shown again after Don't allow"
+tapt com.tiwari.browser:id/menu; sleep 2; shot 04_menu
+seen "history sharing: off" && ok "sharing is OFF after Don't allow" || bad "state not OFF"
+tapt "history sharing: off"; sleep 2; shot 05_menu_consent
+seen "tiwari ji" && ok "menu consent names Tiwari Ji" || bad "menu consent text"
+tapt "=allow"; sleep 10; shot 06_after_allow
 UID_B=$(curl -s -H "$ADM" "$FS/users" | jq -r '.documents[0].name' | sed 's#.*/##')
 [ "$(curl -s -H "$ADM" "$FS/users/$UID_B" | jq -r '.fields.shareEnabled.booleanValue')" = "true" ] && ok "opt-in set shareEnabled=true" || bad "opt-in flag"
 # normal visit with sensitive-looking url
-nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'; shot 06_visit
+nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'; shot 07_visit
 nav 'http://10.0.2.2:8000/reset/abcDEF123456789xyz'
 nav 'http://10.0.2.2:8000/login/verify.html?otp=998877'
 nav 'http://10.0.2.2:8000/checkout.html?card=4111111111111111'
 nav 'http://user:pw1234@10.0.2.2:8000/page.html'
 # private tab
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "new private tab"; sleep 8
-nav 'http://10.0.2.2:8000/private-only.html'; shot 07_private
+nav 'http://10.0.2.2:8000/private-only.html'; shot 08_private
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "back to normal tab"; sleep 8
 H=$(hist); echo "$H" | jq -r '.documents[]?.fields.url.stringValue' > out/shared_urls.txt
 grep -qx "http://10.0.2.2/" out/shared_urls.txt && ok "normal visit shared as site only (http://10.0.2.2/)" || bad "normal visit not shared as site only"
@@ -53,7 +58,7 @@ tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: on"; sleep 6
 sleep 5; N1=$(hist | jq '.documents|length'); nav 'http://10.0.2.2:8000/after-off.html'; N2=$(hist | jq '.documents|length')
 [ "$N1" = "$N2" ] && ok "no history recorded while sharing OFF" || bad "recorded while OFF ($N1 -> $N2)"
 # owner sign in on the viewer (viewer shows only opted-in users, so turn on first)
-tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: off"; sleep 2; tapt "yes, share my history"; sleep 8
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: off"; sleep 2; tapt "=allow"; sleep 8
 nav 'http://10.0.2.2:8000/page.html'
 adb shell am start -n com.tiwari.viewer/.MainActivity >/dev/null; sleep 5
 dump; adb shell input tap $(python3 tools/ui.py out/ui.xml "owner email"); adb shell "input text '$OWNER_EMAIL'"
