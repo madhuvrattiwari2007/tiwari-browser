@@ -107,14 +107,30 @@ class MainActivity : AppCompatActivity() {
         }, { org.mozilla.geckoview.GeckoResult.fromValue(null) })
     }
 
-    private fun newTab(priv: Boolean, startUrl: String? = null) {
+    private fun newTab(priv: Boolean, startUrl: String? = null, existing: GeckoSession? = null): GeckoSession {
         val dd = prefs.getBoolean("desktopDefault", false)
         val sb = GeckoSessionSettings.Builder().usePrivateMode(priv)
         if (dd) sb.userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP).viewportMode(GeckoSessionSettings.VIEWPORT_MODE_DESKTOP)
-        val sess = GeckoSession(sb.build())
+        val sess = existing ?: GeckoSession(sb.build())
         val tab = Tab(sess, priv)
         tab.desktop = dd
         sess.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onExternalResponse(s: GeckoSession, response: org.mozilla.geckoview.WebResponse) {
+                // downloads: hand the link to Android's DownloadManager (public Downloads folder); no cookies are forwarded
+                runOnUiThread { try {
+                    val u = android.net.Uri.parse(response.uri)
+                    if (u.scheme == "http" || u.scheme == "https") {
+                        val name = android.webkit.URLUtil.guessFileName(response.uri, null, null)
+                        val rq = android.app.DownloadManager.Request(u).setTitle(name)
+                            .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                            .setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, name)
+                        (getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager).enqueue(rq)
+                        Toast.makeText(this@MainActivity, "Downloading " + name, Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) { Toast.makeText(this@MainActivity, "Download failed", Toast.LENGTH_SHORT).show() } }
+            }
+            override fun onCrash(s: GeckoSession) { recover(tab) }
+            override fun onKill(s: GeckoSession) { recover(tab) }
             override fun onTitleChange(s: GeckoSession, title: String?) {
                 if (!title.isNullOrBlank()) tab.title = title
                 if (title != null && title.startsWith("ADTEST")) android.util.Log.i("TIWARI", title)   // test page only
@@ -138,6 +154,11 @@ class MainActivity : AppCompatActivity() {
                 android.util.Log.w("TIWARI", "loaderror code=" + error.code + " cat=" + error.category + " priv=" + tab.priv)   // no URL logged
                 return null
             }
+            override fun onNewSession(s: GeckoSession, uri: String): org.mozilla.geckoview.GeckoResult<GeckoSession>? {
+                // links that open a new window (target=_blank) become a new tab of the same kind (private stays private)
+                val st = GeckoSessionSettings.Builder().usePrivateMode(tab.priv).build()
+                return org.mozilla.geckoview.GeckoResult.fromValue(newTab(tab.priv, null, GeckoSession(st)))
+            }
             override fun onCanGoBack(s: GeckoSession, can: Boolean) { tab.canBack = can; refreshNav() }
             override fun onCanGoForward(s: GeckoSession, can: Boolean) { tab.canFwd = can; refreshNav() }
             override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
@@ -148,10 +169,17 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        sess.open(runtime!!)
+        if (existing == null) sess.open(runtime!!)   // a session handed to Gecko for target=_blank must stay unopened
         tabs.add(tab)
         switchTo(tab)
-        sess.loadUri(startUrl ?: (if (priv) "resource://android/assets/home_private.html" else "resource://android/assets/home.html"))
+        if (existing == null) sess.loadUri(startUrl ?: (if (priv) "resource://android/assets/home_private.html" else "resource://android/assets/home.html"))
+        return sess
+    }
+
+    private fun recover(t: Tab) = runOnUiThread {
+        t.session.open(runtime!!)
+        if (t.url.isNotEmpty() && !t.priv) t.session.loadUri(t.url)
+        if (t === cur) { urlBox.hint = "Tab restarted" }
     }
 
     override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); handleIntent(i) }
