@@ -200,6 +200,18 @@ class MainActivity : AppCompatActivity() {
                 android.util.Log.w("TIWARI", "loaderror code=" + error.code + " cat=" + error.category + " priv=" + tab.priv)   // no URL logged
                 return null
             }
+            override fun onLoadRequest(s: GeckoSession, request: GeckoSession.NavigationDelegate.LoadRequest): org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.AllowOrDeny>? {
+                // tiwari:// links work only from the app's own start page (home.html); anything else is just denied
+                if (request.uri.startsWith("tiwari://")) {
+                    if (tab.url.startsWith("resource://android/assets/home")) runOnUiThread {
+                        when (request.uri) {
+                            "tiwari://private" -> newTab(true)
+                            "tiwari://history" -> if (!tab.priv) historyLauncher.launch(android.content.Intent(this@MainActivity, HistoryActivity::class.java))
+                        } }
+                    return org.mozilla.geckoview.GeckoResult.fromValue(org.mozilla.geckoview.AllowOrDeny.DENY)
+                }
+                return null
+            }
             override fun onNewSession(s: GeckoSession, uri: String): org.mozilla.geckoview.GeckoResult<GeckoSession>? {
                 // links that open a new window (target=_blank) become a new tab of the same kind (private stays private)
                 val st = GeckoSessionSettings.Builder().usePrivateMode(tab.priv).build()
