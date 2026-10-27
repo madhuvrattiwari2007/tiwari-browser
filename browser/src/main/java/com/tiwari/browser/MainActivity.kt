@@ -144,11 +144,15 @@ class MainActivity : AppCompatActivity() {
     /** Links opened from other apps (VIEW http/https) open in a new normal tab. */
     private fun handleIntent(i: android.content.Intent?) {
         val d = i?.data
-        if (i?.action == android.content.Intent.ACTION_VIEW && d != null && (d.scheme == "https" || d.scheme == "http")) newTab(false, d.toString())
+        if (i?.action == android.content.Intent.ACTION_VIEW && d != null && (d.scheme == "https" || d.scheme == "http")) {
+            if (::cur.isInitialized && !cur.priv) cur.session.loadUri(d.toString()) else newTab(false, d.toString())
+        }
     }
 
     private fun switchTo(t: Tab) {
+        if (::cur.isInitialized && cur !== t) cur.session.setActive(false)   // background tabs stop rendering to save memory/battery
         cur = t
+        t.session.setActive(true)
         privateMode = t.priv
         findViewById<GeckoView>(R.id.gecko).setSession(t.session)
         urlBox.setText(t.url)

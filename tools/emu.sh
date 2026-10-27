@@ -92,7 +92,7 @@ adb logcat -d | grep -h "TIWARI  : blocked" | sed 's/.*TIWARI  : //' | sort | un
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 3
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "delete my shared history"; sleep 8; shot 11_after_delete
 CNT=$(hist | jq '.documents|length'); [ "$CNT" = "null" -o "$CNT" = "0" ] && ok "delete removed all shared history" || bad "history remains after delete ($CNT)"
-curl -s -H "$ADM" "$FS/users" > out/users_after_delete.json; [ "$(jq '.documents|length' out/users_after_delete.json)" = "null" ] && ok "delete removed user record" || bad "user record remains"
+curl -s -H "$ADM" "$FS/users" > out/users_after_delete.json; [ "$(jq '(.documents // [])|length' out/users_after_delete.json)" = "0" ] && ok "delete removed user record" || bad "user record remains"
 adb logcat -d > out/logcat.txt 2>&1
 grep -iE "uBlock0@raymondhill|InstallPrompt" out/logcat.txt | cut -c1-220 | head -20 > out/ext_log.txt
 grep -ciE "FATAL EXCEPTION" out/logcat.txt | sed 's/^/fatal_exceptions=/' >> $R
