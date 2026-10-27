@@ -11,7 +11,7 @@ jobs:
         with: { gradle-version: '9.8.2' }
       - name: Build debug APKs
         env:
-          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_API_KEY: AIzaSyB2CsS8eabRgZgu0rk-K485Kl1ruvE5BdM
         run: gradle :browser:assembleDebug :viewer:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
