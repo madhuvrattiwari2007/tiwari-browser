@@ -21,7 +21,7 @@ import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
     class Tab(val session: GeckoSession, val priv: Boolean) { var url = ""; var title = "New tab"; var canBack = false; var canFwd = false; var desktop = false }
-    private val tabs = ArrayList<Tab>()
+    private val tabs = ArrayList<Tab>().also { openTabs = it }
     private lateinit var cur: Tab
     private val session get() = cur.session
     private lateinit var progressBar: android.widget.ProgressBar
@@ -60,9 +60,15 @@ class MainActivity : AppCompatActivity() {
     }
     private fun openSettings() = settingsLauncher.launch(android.content.Intent(this, SettingsActivity::class.java))
 
-    companion object { var runtime: GeckoRuntime? = null }
+    companion object {
+        var runtime: GeckoRuntime? = null
+        @Volatile var openTabs: List<Tab> = emptyList()
+        /** Closes every private session so their (memory-only) data is discarded. Called when the task is swiped away. */
+        fun discardPrivate() { try { openTabs.filter { it.priv }.forEach { it.session.close() } } catch (e: Exception) { } }
+    }
 
     override fun onCreate(b: Bundle?) {
+        try { startService(android.content.Intent(this, TaskWatch::class.java)) } catch (e: Exception) { }
         super.onCreate(b)
         Cloud.apiKey = BuildConfig.API_KEY
         Cloud.useEmulator(BuildConfig.EMU_HOST)
@@ -286,6 +292,11 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.widget.TextView>(R.id.reload).setTextColor(on)
         findViewById<android.widget.TextView>(R.id.menu).setTextColor(on)
         findViewById<android.widget.TextView>(R.id.tabs).setTextColor(if (dark) 0xFFFFFFFF.toInt() else 0xFF4F46E5.toInt())
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) discardPrivate()
+        super.onDestroy()
     }
 
     private fun closeTab(t: Tab) {
