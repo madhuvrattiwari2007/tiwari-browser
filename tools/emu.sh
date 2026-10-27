@@ -43,6 +43,10 @@ UID_B=$(curl -s -H "$ADM" "$FS/users" | jq -r '.documents[0].name' | sed 's#.*/#
 [ "$(curl -s -H "$ADM" "$FS/users/$UID_B" | jq -r '.fields.shareEnabled.booleanValue')" = "true" ] && ok "opt-in set shareEnabled=true" || bad "opt-in flag"
 # normal visit with sensitive-looking url
 # public pages (need internet): should be auto-shared
+# warm-up measurement: how long until the first normal-tab https page really loads (uBlock list compile?)
+T0=$(date +%s); nav 'https://www.example.org/'; W=-1
+for i in $(seq 1 24); do if adb logcat -d | grep -q "LocationChange uri=https://www.example.org"; then W=$(( $(date +%s) - T0 )); break; fi; sleep 10; done
+echo "first normal-tab https load seconds=$W (-1 = not within 240s)" > out/warmup.txt; echo "warmup $W" >> out/steps.txt
 nav 'https://en.wikipedia.org/wiki/Moon'; shot 07_visit_wikipedia; sleep 20; shot 07a_wikipedia_after20s
 nav 'https://github.com/torvalds/linux'
 # must NOT be shared: logged-out wall, sensitive paths, local/http, userinfo, tokens
