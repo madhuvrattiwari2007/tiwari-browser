@@ -96,6 +96,8 @@ class MainActivity : AppCompatActivity() {
         session.loadUri(u)
     }
 
+    @Volatile private var lastUrl: String = ""
+    private val uploads = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val sensitive = Regex("login|log-in|signin|sign-in|signup|auth|oauth|account|password|passwd|reset|verify|otp|token|secret|session|checkout|payment|billing|bank|invoice|cart|admin|private|invite|share|inbox|mail|settings|profile|download|code=|key")
     private val sharedThisRun = java.util.Collections.synchronizedSet(HashSet<String>())
 
