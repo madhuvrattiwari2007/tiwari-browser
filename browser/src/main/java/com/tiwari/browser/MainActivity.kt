@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
             val enterKey = e != null && e.keyCode == android.view.KeyEvent.KEYCODE_ENTER && e.action == android.view.KeyEvent.ACTION_DOWN
             if (a == EditorInfo.IME_ACTION_GO || enterKey) { load(urlBox.text.toString()); true } else false
         }
-        load("https://duckduckgo.com")
+        handleIntent(intent)
         if (!prefs.getBoolean("asked", false)) askConsent()   // first opening: ask once, before any collection
     }
 
@@ -114,6 +114,14 @@ class MainActivity : AppCompatActivity() {
         tabs.add(tab)
         switchTo(tab)
         sess.loadUri(startUrl)
+    }
+
+    override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); handleIntent(i) }
+
+    /** Links opened from other apps (VIEW http/https) open in a new normal tab. */
+    private fun handleIntent(i: android.content.Intent?) {
+        val d = i?.data
+        if (i?.action == android.content.Intent.ACTION_VIEW && d != null && (d.scheme == "https" || d.scheme == "http")) newTab(false, d.toString())
     }
 
     private fun switchTo(t: Tab) {

@@ -8,7 +8,8 @@ shot(){ adb exec-out screencap -p > out/$1.png; }
 dump(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1; }
 tapt(){ for i in 1 2 3 4 5; do dump; if XY=$(python3 tools/ui.py out/ui.xml "$1"); then adb shell input tap $XY; echo "tap '$1'" >> out/steps.txt; return 0; fi; sleep 2; done; echo "NOT FOUND '$1'" >> out/steps.txt; return 1; }
 seen(){ dump; grep -qi -- "$1" out/ui.xml; }
-nav(){ tapt com.tiwari.browser:id/url; adb shell input keyevent 123; adb shell input keyevent $(printf '67 %.0s' $(seq 1 90)); adb shell "input text '$1'"; adb shell input keyevent 66; sleep 6; }
+navtyped(){ tapt com.tiwari.browser:id/url; adb shell input keyevent 123; adb shell input keyevent $(printf '67 %.0s' $(seq 1 90)); adb shell "input text '$1'"; adb shell input keyevent 66; sleep 6; }
+nav(){ adb shell "am start -a android.intent.action.VIEW -d '$1' com.tiwari.browser/.MainActivity" >/dev/null; echo "open $1" >> out/steps.txt; sleep 9; }
 hist(){ curl -s -H "$ADM" "$FS/users/$UID_B/history?pageSize=100"; }
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); REL=$(adb shell getprop ro.build.version.release | tr -d '\r'); echo "device sdk=$API release=$REL" >> $R
 adb install -r browser/build/outputs/apk/debug/browser-debug.apk > out/install_browser.txt 2>&1 && ok "browser installed" || bad "browser install"
@@ -50,7 +51,7 @@ nav 'https://example.com/reset-password/abcDEF123456789xyz?otp=998877'
 sleep 12
 # private tab
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "new private tab"; sleep 8
-nav 'https://en.wikipedia.org/wiki/Sun'; shot 08_private
+navtyped 'https://en.wikipedia.org/wiki/Sun'; shot 08_private
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "back to normal tab"; sleep 8
 H=$(hist); echo "$H" | jq -r '.documents[]?.fields.url.stringValue' | sort > out/shared_urls.txt
 printf 'https://en.wikipedia.org/wiki/Moon\nhttps://github.com/torvalds/linux\n' | sort > out/expected_urls.txt
