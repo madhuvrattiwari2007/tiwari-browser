@@ -38,6 +38,20 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Browsing data cleared", Toast.LENGTH_SHORT).show() }
         }
     }
+    private var pendingFile: Pair<GeckoSession.PromptDelegate.FilePrompt, org.mozilla.geckoview.GeckoResult<GeckoSession.PromptDelegate.PromptResponse>>? = null
+    private val filePicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { res ->
+        val pf = pendingFile; pendingFile = null
+        if (pf != null) {
+            val (p, r) = pf
+            val d = res.data
+            val uris = ArrayList<android.net.Uri>()
+            if (res.resultCode == RESULT_OK && d != null) {
+                d.data?.let { uris.add(it) }
+                d.clipData?.let { c -> for (k in 0 until c.itemCount) uris.add(c.getItemAt(k).uri) }
+            }
+            r.complete(if (uris.isEmpty()) p.dismiss() else p.confirm(this, uris.toTypedArray()))
+        }
+    }
     private fun openSettings() = settingsLauncher.launch(android.content.Intent(this, SettingsActivity::class.java))
 
     companion object { var runtime: GeckoRuntime? = null }
@@ -147,6 +161,32 @@ class MainActivity : AppCompatActivity() {
                 if (tab !== cur) return
                 progressBar.progress = progress
                 progressBar.visibility = if (progress in 1..99) android.view.View.VISIBLE else android.view.View.INVISIBLE
+            }
+        }
+        sess.promptDelegate = object : GeckoSession.PromptDelegate {
+            override fun onAlertPrompt(s: GeckoSession, p: GeckoSession.PromptDelegate.AlertPrompt): org.mozilla.geckoview.GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? {
+                val r = org.mozilla.geckoview.GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
+                runOnUiThread { AlertDialog.Builder(this@MainActivity).setTitle(p.title ?: "Message from page").setMessage(p.message)
+                    .setPositiveButton("OK") { _, _ -> r.complete(p.dismiss()) }.setOnCancelListener { r.complete(p.dismiss()) }.show() }
+                return r
+            }
+            override fun onButtonPrompt(s: GeckoSession, p: GeckoSession.PromptDelegate.ButtonPrompt): org.mozilla.geckoview.GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? {
+                val r = org.mozilla.geckoview.GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
+                runOnUiThread { AlertDialog.Builder(this@MainActivity).setTitle(p.title ?: "Confirm").setMessage(p.message)
+                    .setPositiveButton("OK") { _, _ -> r.complete(p.confirm(GeckoSession.PromptDelegate.ButtonPrompt.Type.POSITIVE)) }
+                    .setNegativeButton("Cancel") { _, _ -> r.complete(p.confirm(GeckoSession.PromptDelegate.ButtonPrompt.Type.NEGATIVE)) }
+                    .setOnCancelListener { r.complete(p.dismiss()) }.show() }
+                return r
+            }
+            override fun onFilePrompt(s: GeckoSession, p: GeckoSession.PromptDelegate.FilePrompt): org.mozilla.geckoview.GeckoResult<GeckoSession.PromptDelegate.PromptResponse>? {
+                // system file picker; only the file(s) the user picks are passed to the page
+                val r = org.mozilla.geckoview.GeckoResult<GeckoSession.PromptDelegate.PromptResponse>()
+                pendingFile = Pair(p, r)
+                val i = android.content.Intent(android.content.Intent.ACTION_GET_CONTENT).addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("*/*")
+                if (p.type == GeckoSession.PromptDelegate.FilePrompt.Type.MULTIPLE) i.putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+                p.mimeTypes?.takeIf { it.isNotEmpty() && it.all { m -> m.contains("/") } }?.let { i.putExtra(android.content.Intent.EXTRA_MIME_TYPES, it) }
+                runOnUiThread { try { filePicker.launch(i) } catch (e: Exception) { pendingFile = null; r.complete(p.dismiss()) } }
+                return r
             }
         }
         sess.navigationDelegate = object : GeckoSession.NavigationDelegate {
