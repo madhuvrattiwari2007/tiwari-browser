@@ -127,6 +127,13 @@ class MainActivity : AppCompatActivity() {
         }, { org.mozilla.geckoview.GeckoResult.fromValue(null) })
     }
 
+    // Start page URL carrying the most-visited sites from local history in the fragment (normal tabs only; nothing preset, nothing from cookies)
+    private fun homeUrl(): String {
+        val sites = LocalHistory.topSites(this, 8)
+        if (sites.isEmpty()) return "resource://android/assets/home.html"
+        val a = org.json.JSONArray(); sites.forEach { a.put(org.json.JSONObject().put("h", it.first).put("u", it.second)) }
+        return "resource://android/assets/home.html#s=" + android.util.Base64.encodeToString(a.toString().toByteArray(), android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING)
+    }
     private fun newTab(priv: Boolean, startUrl: String? = null, existing: GeckoSession? = null): GeckoSession {
         val dd = prefs.getBoolean("desktopDefault", false)
         val sb = GeckoSessionSettings.Builder().usePrivateMode(priv)
@@ -232,7 +239,7 @@ class MainActivity : AppCompatActivity() {
         if (existing == null) sess.open(runtime!!)   // a session handed to Gecko for target=_blank must stay unopened
         tabs.add(tab)
         switchTo(tab)
-        if (existing == null) sess.loadUri(startUrl ?: (if (priv) "resource://android/assets/home_private.html" else "resource://android/assets/home.html"))
+        if (existing == null) sess.loadUri(startUrl ?: (if (priv) "resource://android/assets/home_private.html" else homeUrl()))
         return sess
     }
 

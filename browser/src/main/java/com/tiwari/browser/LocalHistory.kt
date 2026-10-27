@@ -38,5 +38,18 @@ object LocalHistory {
         if (last.url == url && last.title != title) { last.title = title; write(c, l) }
     }
     fun all(c: Context): List<Item> = synchronized(lock) { read(c).asReversed() }
+    /** Most-visited sites (by host) from this phone's local history, for the start page. Empty when there is none. */
+    fun topSites(c: Context, n: Int): List<Pair<String, String>> = synchronized(lock) {
+        val counts = LinkedHashMap<String, Int>()
+        val origin = HashMap<String, String>()
+        for (it in read(c)) {
+            val u = try { java.net.URI(it.url) } catch (e: Exception) { continue }
+            val h = u.host ?: continue
+            val host = h.removePrefix("www.")
+            counts[host] = (counts[host] ?: 0) + 1
+            origin.putIfAbsent(host, u.scheme + "://" + h + "/")
+        }
+        counts.entries.sortedByDescending { it.value }.take(n).map { Pair(it.key, origin[it.key]!!) }
+    }
     fun clear(c: Context) = synchronized(lock) { file(c).delete() }
 }
