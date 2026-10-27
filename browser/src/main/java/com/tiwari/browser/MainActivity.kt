@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
                     ContentBlocking.AntiTracking.SOCIAL or ContentBlocking.AntiTracking.CONTENT or ContentBlocking.AntiTracking.STP)
                 .build()
             runtime = GeckoRuntime.create(this, GeckoRuntimeSettings.Builder().contentBlocking(cb).build())
+            installUblock()
         }
         openSession(false)
         findViewById<android.widget.Button>(R.id.menu).setOnClickListener { showMenu() }
@@ -43,6 +44,28 @@ class MainActivity : AppCompatActivity() {
             if (a == EditorInfo.IME_ACTION_GO) { load(urlBox.text.toString()); true } else false
         }
         load("https://duckduckgo.com")
+    }
+
+    // uBlock Origin from Mozilla's add-on site (signed, free). Installed once, kept in the profile.
+    private fun installUblock() {
+        val wc = runtime!!.webExtensionController
+        wc.promptDelegate = object : org.mozilla.geckoview.WebExtensionController.PromptDelegate {
+            override fun onInstallPromptRequest(
+                extension: org.mozilla.geckoview.WebExtension,
+                permissions: Array<String>,
+                origins: Array<String>
+            ): org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.AllowOrDeny>? {
+                val ok = extension.metaData.baseUrl.isNotEmpty() && extension.id == "uBlock0@raymondhill.net"
+                return org.mozilla.geckoview.GeckoResult.fromValue(
+                    if (ok) org.mozilla.geckoview.AllowOrDeny.ALLOW else org.mozilla.geckoview.AllowOrDeny.DENY)
+            }
+        }
+        wc.list().then({ list ->
+            if (list == null || list.none { it.id == "uBlock0@raymondhill.net" })
+                wc.install("https://addons.mozilla.org/firefox/downloads/file/5034826/ublock_origin-1.75.0.xpi",
+                    org.mozilla.geckoview.WebExtensionController.INSTALLATION_METHOD_MANAGER)
+            else org.mozilla.geckoview.GeckoResult.fromValue(null)
+        }, { org.mozilla.geckoview.GeckoResult.fromValue(null) })
     }
 
     private fun openSession(priv: Boolean) {
