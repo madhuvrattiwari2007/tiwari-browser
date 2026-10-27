@@ -528,8 +528,6 @@ class MainActivity : AppCompatActivity() {
                 val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) }))
             else card.addView(sheetRow("\uD83D\uDD76", "New private tab", "Not shared with Tiwari Ji", { newTab(true) }))
             card.addView(sheetRow("\uD83D\uDDA5", "Desktop site", if (cur.desktop) "On for this tab" else "Off for this tab", { toggleDesktop() }, sw(cur.desktop)))
-            card.addView(sheetRow("\uD83D\uDD17", "Share with Tiwari Ji", if (on) "On - tap to turn off" else "Off - tap to review and allow",
-                { if (on) turnOff(false) else askConsent() }, sw(on)))
         }
     }
 
