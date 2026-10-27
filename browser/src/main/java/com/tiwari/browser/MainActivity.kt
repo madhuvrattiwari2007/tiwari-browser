@@ -186,6 +186,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun load(input: String) {
+        urlBox.clearFocus()
+        (getSystemService(Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(urlBox.windowToken, 0)
         val t = input.trim()
         val u = if (t.contains("://")) t
             else if (t.contains(".") && !t.contains(" ")) "https://$t"
