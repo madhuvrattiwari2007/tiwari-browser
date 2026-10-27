@@ -316,11 +316,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun askConsent() {
+        val dp = resources.displayMetrics.density
+        val summary = "If you tap Allow, the links of pages you open in normal tabs on a short list of known public sites are shown to the owner of this browser, Tiwari Ji. The sites: Wikipedia articles, docs.python.org, MDN docs, public GitHub repositories and BBC News. Nothing else is shared, and private tabs are never shared.\n\nIf you tap Don't allow, nothing is shared and the browser works exactly the same. You can change this any time from the menu."
+        val details = "Exactly what is sent: the page link (cut at ? or #), the page title and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name.\n\nA page is sent only if it is on the list above and the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages.\n\nNever shared: private tabs, any other website (including Instagram and search engines), login, account, reset and payment pages, passwords, form data, payments, or anything from other apps.\n\nFrom the menu you can turn sharing off and delete everything already shared."
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((20 * dp).toInt(), (8 * dp).toInt(), (20 * dp).toInt(), 0) }
+        val sum = android.widget.TextView(this).apply { text = summary; textSize = 15f; setTextColor(0xFF222222.toInt()) }
+        val more = android.widget.TextView(this).apply { text = "Full details"; textSize = 15f; setTextColor(0xFF4F46E5.toInt()); setPadding(0, (14 * dp).toInt(), 0, (8 * dp).toInt()) }
+        val det = android.widget.TextView(this).apply { text = details; textSize = 14f; setTextColor(0xFF444444.toInt()); visibility = android.view.View.GONE }
+        more.setOnClickListener { val show = det.visibility != android.view.View.VISIBLE; det.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE; more.text = if (show) "Hide details" else "Full details" }
+        box.addView(sum); box.addView(more); box.addView(det)
+        val sv = android.widget.ScrollView(this).apply { addView(box) }
         AlertDialog.Builder(this)
             .setTitle("Share history with Tiwari Ji?")
-            .setMessage("If you tap Allow, links to PUBLIC web pages you open in NORMAL tabs will be sent to a server and shown to the owner of this browser, Tiwari Ji. A page counts as public only if the browser can open it without any login or cookies and the site allows search engines to list it. The link is cut at ? or # (search words and codes are not sent).\n\n" +
-                "Never shared: private tabs, passwords, form data, payments, or anything from other apps. Login, account, reset and payment pages, and anything the browser cannot confirm as public (for example Instagram), are not shared. This check can be wrong for unusual sites.\n\n" +
-                "If you tap Don't allow, nothing is shared and the browser works the same. You can change this any time from the menu, and delete everything already shared.")
+            .setView(sv)
             .setCancelable(false)
             .setNegativeButton("Don't allow") { _, _ -> prefs.edit().putBoolean("asked", true).putBoolean("share", false).apply() }
             .setPositiveButton("Allow") { _, _ -> prefs.edit().putBoolean("asked", true).apply(); turnOn() }
