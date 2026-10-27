@@ -53,11 +53,12 @@ class MainActivity : AppCompatActivity() {
             override fun onInstallPromptRequest(
                 extension: org.mozilla.geckoview.WebExtension,
                 permissions: Array<String>,
-                origins: Array<String>
-            ): org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.AllowOrDeny>? {
-                val ok = extension.metaData.baseUrl.isNotEmpty() && extension.id == "uBlock0@raymondhill.net"
+                origins: Array<String>,
+                dataCollection: Array<String>
+            ): org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.WebExtension.PermissionPromptResponse>? {
+                val ok = extension.id == "uBlock0@raymondhill.net"
                 return org.mozilla.geckoview.GeckoResult.fromValue(
-                    if (ok) org.mozilla.geckoview.AllowOrDeny.ALLOW else org.mozilla.geckoview.AllowOrDeny.DENY)
+                    org.mozilla.geckoview.WebExtension.PermissionPromptResponse(ok, false, false))
             }
         }
         wc.list().then({ list ->
