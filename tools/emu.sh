@@ -25,7 +25,7 @@ adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 45; sho
 pidof_b=$(adb shell pidof com.tiwari.browser | tr -d '\r'); [ -n "$pidof_b" ] && ok "browser running after launch" || bad "browser not running"
 # first-run popup appears by itself, before any collection
 seen "share with tiwari ji" && ok "consent popup appears automatically on first opening" || bad "no automatic popup"
-seen "Decline" && seen "Allow" && ok "popup has Allow and Decline" || bad "popup buttons"
+seen "Decline" && seen "Accept" && ok "popup has Accept and Decline" || bad "popup buttons"
 shot 02_first_run_popup
 tapt "full details"; sleep 2; shot 02b_consent_details
 USERS0=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS0" = "null" -o "$USERS0" = "0" ] && ok "nothing created while popup is open" || bad "data before choice"
@@ -39,7 +39,7 @@ tapt com.tiwari.browser:id/menu; sleep 2; shot 04_menu
 seen "history sharing: off" && ok "sharing is OFF after Decline" || bad "state not OFF"
 tapt "history sharing: off"; sleep 2; shot 05_menu_consent
 seen "tiwari ji" && ok "menu consent names Tiwari Ji" || bad "menu consent text"
-tapt "=allow"; sleep 10; shot 06_after_allow
+tapt "=accept"; sleep 10; shot 06_after_allow
 UID_B=$(curl -s -H "$ADM" "$FS/users" | jq -r '.documents[0].name' | sed 's#.*/##')
 [ "$(curl -s -H "$ADM" "$FS/users/$UID_B" | jq -r '.fields.shareEnabled.booleanValue')" = "true" ] && ok "opt-in set shareEnabled=true" || bad "opt-in flag"
 # normal visit with sensitive-looking url
@@ -75,7 +75,7 @@ tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: on"; sleep 6
 sleep 5; N1=$(hist | jq '.documents|length'); nav 'http://10.0.2.2:8000/after-off.html'; N2=$(hist | jq '.documents|length')
 [ "$N1" = "$N2" ] && ok "no history recorded while sharing OFF" || bad "recorded while OFF ($N1 -> $N2)"
 # owner sign in on the viewer (viewer shows only opted-in users, so turn on first)
-tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: off"; sleep 2; tapt "=allow"; sleep 8
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: off"; sleep 2; tapt "=accept"; sleep 8
 nav 'https://en.wikipedia.org/wiki/Moon'
 adb shell am start -n com.tiwari.viewer/.MainActivity >/dev/null; sleep 5
 dump; adb shell input tap $(python3 tools/ui.py out/ui.xml "owner email"); adb shell "input text '$OWNER_EMAIL'"
