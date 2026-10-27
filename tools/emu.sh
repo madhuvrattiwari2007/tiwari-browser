@@ -38,7 +38,7 @@ UID_B=$(curl -s -H "$ADM" "$FS/users" | jq -r '.documents[0].name' | sed 's#.*/#
 [ "$(curl -s -H "$ADM" "$FS/users/$UID_B" | jq -r '.fields.shareEnabled.booleanValue')" = "true" ] && ok "opt-in set shareEnabled=true" || bad "opt-in flag"
 # normal visit with sensitive-looking url
 # public pages (need internet): should be auto-shared
-nav 'https://en.wikipedia.org/wiki/Moon'; shot 07_visit_wikipedia
+nav 'https://en.wikipedia.org/wiki/Moon'; shot 07_visit_wikipedia; sleep 20; shot 07a_wikipedia_after20s
 nav 'https://github.com/torvalds/linux'
 # must NOT be shared: logged-out wall, sensitive paths, local/http, userinfo, tokens
 nav 'https://www.instagram.com/instagram/'; shot 07b_instagram

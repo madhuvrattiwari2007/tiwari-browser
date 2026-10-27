@@ -93,6 +93,7 @@ class MainActivity : AppCompatActivity() {
             override fun onTitleChange(s: GeckoSession, title: String?) { if (!title.isNullOrBlank()) tab.title = title }
         }
         sess.progressDelegate = object : GeckoSession.ProgressDelegate {
+            override fun onPageStop(s: GeckoSession, success: Boolean) { android.util.Log.i("TIWARI", "pagestop success=" + success + " priv=" + tab.priv) }
             override fun onProgressChange(s: GeckoSession, progress: Int) {
                 if (tab !== cur) return
                 progressBar.progress = progress
@@ -100,6 +101,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
         sess.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onLoadError(s: GeckoSession, uri: String?, error: org.mozilla.geckoview.WebRequestError): org.mozilla.geckoview.GeckoResult<String>? {
+                android.util.Log.w("TIWARI", "loaderror code=" + error.code + " cat=" + error.category + " priv=" + tab.priv)   // no URL logged
+                return null
+            }
             override fun onCanGoBack(s: GeckoSession, can: Boolean) { tab.canBack = can; refreshNav() }
             override fun onCanGoForward(s: GeckoSession, can: Boolean) { tab.canFwd = can; refreshNav() }
             override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
