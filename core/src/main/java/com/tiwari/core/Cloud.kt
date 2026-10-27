@@ -62,10 +62,11 @@ object Cloud {
     private fun ts(v: Long) = JSONObject().put("integerValue", v.toString())
 
     /** users/{uid}: sharing flag + label shown to the owner. */
-    fun setSharing(s: Session, enabled: Boolean) {
+    fun setSharing(s: Session, enabled: Boolean, name: String? = null) {
         val f = JSONObject().put("shareEnabled", bool(enabled)).put("updatedAt", ts(System.currentTimeMillis()))
-        call("PATCH", "$FS/users/${s.uid}?updateMask.fieldPaths=shareEnabled&updateMask.fieldPaths=updatedAt",
-            JSONObject().put("fields", f), s.idToken)
+        var mask = "updateMask.fieldPaths=shareEnabled&updateMask.fieldPaths=updatedAt"
+        if (name != null) { f.put("name", str(name.take(30))); mask += "&updateMask.fieldPaths=name" }   // only sent after the user allowed it (consent v4)
+        call("PATCH", "$FS/users/${s.uid}?$mask", JSONObject().put("fields", f), s.idToken)
     }
 
     fun addHistory(s: Session, url: String, title: String) {
@@ -84,7 +85,7 @@ object Cloud {
         call("DELETE", "$FS/users/${s.uid}", null, s.idToken)
     }
 
-    data class Entry(val uid: String, val url: String, val title: String, val ts: Long)
+    data class Entry(val uid: String, val url: String, val title: String, val ts: Long, val name: String = "")
 
     /** Owner only: list opted-in users, then their recent history. Rules enforce owner-only access. */
     fun listAll(s: Session): List<Entry> {
@@ -95,12 +96,13 @@ object Cloud {
             val on = u.optJSONObject("fields")?.optJSONObject("shareEnabled")?.optBoolean("booleanValue") ?: false
             if (!on) continue
             val uid = u.getString("name").substringAfterLast('/')
+            val label = u.optJSONObject("fields")?.optJSONObject("name")?.optString("stringValue") ?: ""
             val h = call("GET", "$FS/users/$uid/history?pageSize=200", null, s.idToken).optJSONArray("documents") ?: continue
             for (j in 0 until h.length()) {
                 val f = h.getJSONObject(j).getJSONObject("fields")
                 out.add(Entry(uid, f.getJSONObject("url").getString("stringValue"),
                     f.optJSONObject("title")?.optString("stringValue") ?: "",
-                    f.getJSONObject("ts").getString("integerValue").toLong()))
+                    f.getJSONObject("ts").getString("integerValue").toLong(), label))
             }
         }
         return out.sortedByDescending { it.ts }

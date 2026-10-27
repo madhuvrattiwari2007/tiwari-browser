@@ -11,7 +11,11 @@
     </FrameLayout>
     <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp"
         android:progressDrawable="@drawable/progress" android:max="100" android:visibility="invisible"/>
-    <org.mozilla.geckoview.GeckoView android:id="@+id/gecko" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <org.mozilla.geckoview.GeckoView android:id="@+id/gecko" android:layout_width="match_parent" android:layout_height="match_parent"/>
+        <TextView android:id="@+id/nameTag" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end"
+            android:layout_margin="12dp" android:textSize="13sp" android:textColor="#6B6F80" android:visibility="gone"/>
+    </FrameLayout>
     <LinearLayout android:id="@+id/bottombar" android:layout_width="match_parent" android:layout_height="54dp" android:orientation="horizontal" android:background="#FFFFFF">
         <TextView android:id="@+id/back" style="@style/NavBtn" android:text="‹" android:contentDescription="Back"/>
         <TextView android:id="@+id/fwd" style="@style/NavBtn" android:text="›" android:contentDescription="Forward"/>

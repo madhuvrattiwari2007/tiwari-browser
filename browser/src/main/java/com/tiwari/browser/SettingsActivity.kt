@@ -63,6 +63,7 @@ class SettingsActivity : AppCompatActivity() {
         section("Privacy and sharing")
         card(
             row("Private tabs", "Not shared with Tiwari Ji", null, {}),
+            row("Your name", (prefs.getString("name", "")?.takeIf { it.isNotBlank() } ?: "Not set") + ". A label only. Shared only if you allow sharing.", null, { done("name") }),
             row("History on this phone", "View or clear. Separate from shared data.", null, { done("history") }),
             row("Clear browsing data", "Cookies, cache and site data on this phone. Open tabs stay.", null, {
                 AlertDialog.Builder(this).setTitle("Clear browsing data?").setMessage("You will be signed out of websites. Shared history is not touched.")

@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
             "consent" -> askConsent()
             "off" -> turnOff(false)
             "delete" -> turnOff(true)
+            "name" -> askName { }
             "history" -> historyLauncher.launch(android.content.Intent(this, HistoryActivity::class.java))
             "clear" -> { runtime?.storageController?.clearData(org.mozilla.geckoview.StorageController.ClearFlags.COOKIES or org.mozilla.geckoview.StorageController.ClearFlags.NETWORK_CACHE or org.mozilla.geckoview.StorageController.ClearFlags.IMAGE_CACHE or org.mozilla.geckoview.StorageController.ClearFlags.DOM_STORAGES)
                 Toast.makeText(this, "Browsing data cleared", Toast.LENGTH_SHORT).show() }
@@ -100,7 +101,7 @@ class MainActivity : AppCompatActivity() {
             if (a == EditorInfo.IME_ACTION_GO || enterKey) { load(urlBox.text.toString()); true } else false
         }
         handleIntent(intent)
-        if (!prefs.getBoolean("asked", false)) askConsent()   // first opening: ask once, before any collection
+        if (!prefs.getBoolean("asked", false)) { if (prefs.getString("name", null) == null) askName { askConsent() } else askConsent() }   // first opening: name once, then consent, before any collection
     }
 
     // uBlock Origin from Mozilla's add-on site (signed, free). Installed once, kept in the profile.
@@ -209,6 +210,7 @@ class MainActivity : AppCompatActivity() {
             override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
                 if (url != null) {
                     tab.url = url
+                    updateNameTag()
                     if (tab === cur) { lastUrl = url; runOnUiThread { urlBox.setText(if (url.startsWith("resource://")) "" else url) } }
                     if (!tab.priv) LocalHistory.add(applicationContext, url, "")
                     record(url, tab.priv)        // privacy is decided per tab, so a private tab can never be recorded
@@ -243,6 +245,7 @@ class MainActivity : AppCompatActivity() {
         cur = t
         t.session.setActive(true)
         privateMode = t.priv
+        updateNameTag()
         findViewById<GeckoView>(R.id.gecko).setSession(t.session)
         urlBox.setText(t.url)
         progressBar.visibility = android.view.View.INVISIBLE
@@ -539,9 +542,42 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, if (t.desktop) "Desktop site" else "Mobile site", Toast.LENGTH_SHORT).show()
     }
 
+    private fun updateNameTag() = runOnUiThread {
+        val n = prefs.getString("name", "") ?: ""
+        val tag = findViewById<android.widget.TextView>(R.id.nameTag)
+        val home = ::cur.isInitialized && !cur.priv && cur.url.startsWith("resource://android/assets/home.html")
+        tag.visibility = if (n.isNotBlank() && home) android.view.View.VISIBLE else android.view.View.GONE
+        tag.text = "~" + n
+    }
+
+    /** One-time name screen (also used to rename from Settings). The name stays on this phone until the user allows sharing (consent v4). */
+    private fun askName(next: () -> Unit) {
+        val dp = resources.displayMetrics.density
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), 0) }
+        box.addView(android.widget.TextView(this).apply { text = "What should we call you?"; textSize = 22f; setTextColor(0xFF1E1B4B.toInt()); setTypeface(typeface, android.graphics.Typeface.BOLD) })
+        box.addView(android.widget.TextView(this).apply { text = "Your name shows at the bottom right of a new tab as ~Name. It stays on this phone unless you allow sharing in the next step. It is only a label, not verified."
+            textSize = 14f; setTextColor(0xFF4B5563.toInt()); setPadding(0, (8 * dp).toInt(), 0, (12 * dp).toInt()) })
+        val et = EditText(this).apply { hint = "Your name"; setText(prefs.getString("name", "") ?: ""); filters = arrayOf(android.text.InputFilter.LengthFilter(30)); setSingleLine(true) }
+        box.addView(et)
+        val dlg = AlertDialog.Builder(this).setView(box).setCancelable(false)
+            .setNegativeButton("Skip") { _, _ -> if (prefs.getString("name", null) == null) prefs.edit().putString("name", "").apply(); updateNameTag(); next() }
+            .setPositiveButton("Continue") { _, _ ->
+                val n = et.text.toString().trim()
+                prefs.edit().putString("name", n).apply(); updateNameTag()
+                if (n.isNotBlank() && prefs.getBoolean("share", false) && prefs.getInt("consentV", 1) >= 4) thread {
+                    try { val s = loadSession(); if (s != null) Cloud.setSharing(s, true, n) } catch (e: Exception) { } }
+                next() }
+            .create()
+        dlg.setOnShowListener {
+            dlg.window?.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply { setColor(0xFFFFFFFF.toInt()); cornerRadius = 24 * dp })
+            listOf(dlg.getButton(AlertDialog.BUTTON_NEGATIVE), dlg.getButton(AlertDialog.BUTTON_POSITIVE)).forEach { b -> b.setTextColor(0xFF4F46E5.toInt()); b.isAllCaps = false }
+        }
+        dlg.show()
+    }
+
     private fun askConsent() {
         val dp = resources.displayMetrics.density
-        val details = "Exactly what is sent: for the listed sites, the page link (cut at ? or #) and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name. For Google searches, only the search words (up to 120 characters) and the time; not the results you open from Google unless they are on the list above.\n\nA listed page is sent only if the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages. Searches containing long digit runs, email addresses, long unbroken strings or words like password or OTP are not sent, but this filter is not complete.\n\nNot shared: private tabs; any other website; login, account, reset and payment pages; the contents of password, payment and other forms, with the exception of the Google search box described above; or anything from other apps.\n\nIn Settings, under Privacy and sharing, you can turn sharing off and delete everything already shared."
+        val details = "Exactly what is sent: the name you typed (up to 30 characters) and, for the listed sites, the page link (cut at ? or #) and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name. For Google searches, only the search words (up to 120 characters) and the time; not the results you open from Google unless they are on the list above.\n\nA listed page is sent only if the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages. Searches containing long digit runs, email addresses, long unbroken strings or words like password or OTP are not sent, but this filter is not complete.\n\nNot shared: private tabs; any other website; login, account, reset and payment pages; the contents of password, payment and other forms, with the exception of the Google search box described above; or anything from other apps.\n\nIn Settings, under Privacy and sharing, you can turn sharing off and delete everything already shared."
         val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((22 * dp).toInt(), (4 * dp).toInt(), (22 * dp).toInt(), 0) }
         fun tv(t: String, sz: Float, col: Int, bold: Boolean = false) = android.widget.TextView(this).apply { text = t; textSize = sz; setTextColor(col); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD) }
         fun row(n: String, head: String, body: String, accent: Int) {
@@ -556,8 +592,9 @@ class MainActivity : AppCompatActivity() {
         box.addView(tv("With your permission, the following will be shared with Tiwari Ji. You may withdraw consent at any time.", 14f, 0xFF4B5563.toInt()))
         row("1", "Website links", "Addresses of pages you open in normal tabs on a short list of public sites: Wikipedia, docs.python.org, MDN, public GitHub and BBC News.", 0xFF4F46E5.toInt())
         row("2", "Google search terms", "The terms you search for on Google in normal tabs. Please avoid entering passwords, OTPs or card numbers. Obvious secrets are filtered out, but the filter is not complete.", 0xFFF59E0B.toInt())
-        row("3", "Not shared", "Private tabs; any other website; the contents of login, password, payment and other forms (the Google search box is the one exception, covered above); other apps.", 0xFF10B981.toInt())
-        box.addView(tv("If you decline, nothing is shared and the browser works in full. You may turn sharing off, or delete what was shared, at any time from the menu.", 13f, 0xFF4B5563.toInt()).apply { setPadding(0, (6 * dp).toInt(), 0, 0) })
+        row("3", "Your name", "The name you typed on this phone is sent once so Tiwari Ji can tell phones apart. It is only a label you chose, not a verified identity.", 0xFFF59E0B.toInt())
+        row("4", "Not shared", "Private tabs; any other website; the contents of login, password, payment and other forms (the Google search box is the one exception, covered above); other apps.", 0xFF10B981.toInt())
+        box.addView(tv("If you decline, nothing is shared and the browser works in full. You may turn sharing off, or delete what was shared, at any time in Settings under Privacy and sharing.", 13f, 0xFF4B5563.toInt()).apply { setPadding(0, (6 * dp).toInt(), 0, 0) })
         val more = android.widget.TextView(this).apply { text = "Full details"; textSize = 15f; setTextColor(0xFF4F46E5.toInt()); setPadding(0, (14 * dp).toInt(), 0, (8 * dp).toInt()) }
         val det = android.widget.TextView(this).apply { text = details; textSize = 14f; setTextColor(0xFF444444.toInt()); visibility = android.view.View.GONE }
         more.setOnClickListener { val show = det.visibility != android.view.View.VISIBLE; det.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE; more.text = if (show) "Hide details" else "Full details" }
@@ -582,8 +619,8 @@ class MainActivity : AppCompatActivity() {
     private fun turnOn() = thread {
         try {
             val s = loadSession() ?: Cloud.signUpAnonymous()
-            Cloud.setSharing(s, true)
-            prefs.edit().putBoolean("share", true).putInt("consentV", 3).putString("refresh", s.refreshToken).apply()
+            Cloud.setSharing(s, true, prefs.getString("name", "")?.takeIf { it.isNotBlank() })   // name only after Allow (consent v4)
+            prefs.edit().putBoolean("share", true).putInt("consentV", 4).putString("refresh", s.refreshToken).apply()
             runOnUiThread { Toast.makeText(this, "Sharing is ON", Toast.LENGTH_SHORT).show() }
         } catch (e: Exception) {
             runOnUiThread { Toast.makeText(this, "Could not turn on: ${e.message?.take(80)}", Toast.LENGTH_LONG).show() }

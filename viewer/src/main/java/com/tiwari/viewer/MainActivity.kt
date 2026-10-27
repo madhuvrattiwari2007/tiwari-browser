@@ -49,7 +49,7 @@ class MainActivity : AppCompatActivity() {
             thread {
                 try {
                     val s = Cloud.signInEmail(email.text.toString().trim(), pass.text.toString())
-                    val rows = Cloud.listAll(s).map { "${fmt.format(Date(it.ts))}  [${it.uid.take(5)}]\n${it.url}" }
+                    val rows = Cloud.listAll(s).map { "${fmt.format(Date(it.ts))}  ${if (it.name.isBlank()) "Unnamed" else it.name} [${it.uid.take(5)}]\n${it.url}" }
                     say(null)
                     runOnUiThread {
                         list.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, rows.ifEmpty { listOf("No one has shared history yet.") })
