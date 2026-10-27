@@ -3,6 +3,7 @@ on: [workflow_dispatch, push]
 jobs:
   emu:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -52,7 +53,7 @@ jobs:
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true
-          script: bash tools/emu.sh
+          script: timeout 1200 bash tools/emu.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
