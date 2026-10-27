@@ -1,34 +1,73 @@
 #!/bin/bash
-# Runs inside the emulator. Test-only: no real accounts, no real browsing data.
-A="adb shell"
-APK=browser/build/outputs/apk/debug/browser-debug.apk
-mkdir -p out
-adb install -r $APK > out/install.txt 2>&1
+# Test-only. Runs inside the Android emulator job against a LOCAL Firebase emulator. No real accounts or data.
+mkdir -p out; R=out/result.txt; : > $R
+FS="http://localhost:8080/v1/projects/tiwari-browser/databases/(default)/documents"
+ADM="Authorization: Bearer owner"
+ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }
+shot(){ adb exec-out screencap -p > out/$1.png; }
+dump(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1; }
+tapt(){ for i in 1 2 3 4 5; do dump; if XY=$(python3 tools/ui.py out/ui.xml "$1"); then adb shell input tap $XY; echo "tap '$1'" >> out/steps.txt; return 0; fi; sleep 2; done; echo "NOT FOUND '$1'" >> out/steps.txt; return 1; }
+seen(){ dump; grep -qi -- "$1" out/ui.xml; }
+nav(){ tapt com.tiwari.browser:id/url; adb shell input keyevent 123; adb shell input keyevent $(printf '67 %.0s' $(seq 1 90)); adb shell "input text '$1'"; adb shell input keyevent 66; sleep 6; }
+hist(){ curl -s -H "$ADM" "$FS/users/$UID_B/history?pageSize=100"; }
+API=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); REL=$(adb shell getprop ro.build.version.release | tr -d '\r'); echo "device sdk=$API release=$REL" >> $R
+adb install -r browser/build/outputs/apk/debug/browser-debug.apk > out/install_browser.txt 2>&1 && ok "browser installed" || bad "browser install"
+adb install -r viewer/build/outputs/apk/debug/viewer-debug.apk > out/install_viewer.txt 2>&1 && ok "viewer installed" || bad "viewer install"
+adb shell pm grant com.tiwari.browser android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb logcat -c
-$A am start -n com.tiwari.browser/.MainActivity > out/start.txt 2>&1
-sleep 60
-adb exec-out screencap -p > out/1_launch.png
-tap() { # tap element by resource-id or text
-  $A uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1
-  python3 - "$1" <<'P' > /tmp/xy
-import sys,re
-t=sys.argv[1]
-d=open('out/ui.xml').read()
-for m in re.finditer(r'<node[^>]*>',d):
-    n=m.group(0)
-    if f'resource-id="{t}"' in n or f'text="{t}"' in n or f'text="{t}' in n:
-        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n)
-        x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); break
-P
-  read X Y < /tmp/xy && $A input tap $X $Y && echo "tapped $1 at $X $Y" >> out/steps.txt || echo "NOT FOUND $1" >> out/steps.txt
-}
-tap com.tiwari.browser:id/menu; sleep 2
-adb exec-out screencap -p > out/2_menu.png
-tap "History sharing: OFF"; sleep 2
-adb exec-out screencap -p > out/3_consent.png
-$A uiautomator dump /sdcard/c.xml >/dev/null 2>&1; adb pull /sdcard/c.xml out/consent_ui.xml >/dev/null 2>&1
-tap "No, keep off"; sleep 1
-adb exec-out screencap -p > out/4_after_no.png
+adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 45; shot 01_launch
+pidof_b=$(adb shell pidof com.tiwari.browser | tr -d '\r'); [ -n "$pidof_b" ] && ok "browser running after launch" || bad "browser not running"
+# default OFF + consent
+tapt com.tiwari.browser:id/menu; sleep 2; shot 02_menu
+seen "history sharing: off" && ok "sharing is OFF by default" || bad "default not OFF"
+USERS0=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS0" = "null" -o "$USERS0" = "0" ] && ok "no cloud user created before opt-in" || bad "cloud user exists before opt-in"
+tapt "history sharing: off"; sleep 2; shot 03_consent
+seen "tiwari ji" && ok "consent names Tiwari Ji" || bad "consent text"
+tapt "no, keep off"; sleep 2; shot 04_after_no
+seen "duckduckgo" || true
+USERS1=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS1" = "null" -o "$USERS1" = "0" ] && ok "No, keep off: nothing created" || bad "No created data"
+# opt in
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: off"; sleep 2; tapt "yes, share my history"; sleep 10; shot 05_after_yes
+UID_B=$(curl -s -H "$ADM" "$FS/users" | jq -r '.documents[0].name' | sed 's#.*/##')
+[ "$(curl -s -H "$ADM" "$FS/users/$UID_B" | jq -r '.fields.shareEnabled.booleanValue')" = "true" ] && ok "opt-in set shareEnabled=true" || bad "opt-in flag"
+# normal visit with sensitive-looking url
+nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'; shot 06_visit
+nav 'http://10.0.2.2:8000/reset/abcDEF123456789xyz'
+# private tab
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "new private tab"; sleep 8
+nav 'http://10.0.2.2:8000/private-only.html'; shot 07_private
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "back to normal tab"; sleep 8
+H=$(hist); echo "$H" | jq -r '.documents[]?.fields.url.stringValue' > out/shared_urls.txt
+grep -q "10.0.2.2/page.html" out/shared_urls.txt && ok "normal visit shared (host+path)" || bad "normal visit not shared"
+for bad_s in SECRETTOKEN123 "q=hello" frag abcDEF123456789xyz "?"; do grep -qF -- "$bad_s" out/shared_urls.txt && bad "leak of '$bad_s' in shared URLs" || ok "no '$bad_s' in shared URLs"; done
+grep -q "private-only" out/shared_urls.txt && bad "private tab URL shared" || ok "private tab not shared"
+echo "$H" | jq -e '[.documents[]?.fields|keys[]]|unique-(["title","ts","url"])|length==0' >/dev/null && ok "only url/title/ts fields" || bad "extra fields"
+# turn off
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: on"; sleep 6
+[ "$(curl -s -H "$ADM" "$FS/users/$UID_B" | jq -r '.fields.shareEnabled.booleanValue')" = "false" ] && ok "turn-off sets shareEnabled=false" || bad "turn-off flag"
+N1=$(hist | jq '.documents|length'); nav 'http://10.0.2.2:8000/after-off.html'; N2=$(hist | jq '.documents|length')
+[ "$N1" = "$N2" ] && ok "no history recorded while sharing OFF" || bad "recorded while OFF ($N1 -> $N2)"
+# owner sign in on the viewer (viewer shows only opted-in users, so turn on first)
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: off"; sleep 2; tapt "yes, share my history"; sleep 8
+nav 'http://10.0.2.2:8000/page.html'
+adb shell am start -n com.tiwari.viewer/.MainActivity >/dev/null; sleep 5
+dump; adb shell input tap $(python3 tools/ui.py out/ui.xml "owner email"); adb shell "input text '$OWNER_EMAIL'"
+adb shell input tap $(python3 tools/ui.py out/ui.xml "password"); adb shell "input text '$OWNER_PW'"; adb shell input keyevent 111
+tapt "sign in and load"; sleep 10; shot 08_viewer_owner
+seen "10.0.2.2/page.html" && ok "viewer (synthetic owner) lists shared history" || bad "viewer did not list history"
+# wrong password
+tapt "owner email" >/dev/null; adb shell am force-stop com.tiwari.viewer; adb shell am start -n com.tiwari.viewer/.MainActivity >/dev/null; sleep 4
+dump; adb shell input tap $(python3 tools/ui.py out/ui.xml "owner email"); adb shell "input text '$OWNER_EMAIL'"
+adb shell input tap $(python3 tools/ui.py out/ui.xml "password"); adb shell "input text 'wrongpass123'"; adb shell input keyevent 111
+tapt "sign in and load"; sleep 6; shot 09_viewer_wrongpw
+seen "10.0.2.2/page.html" && bad "viewer listed history with wrong password" || ok "wrong password shows no history"
+# delete
+adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 3
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "delete my shared history"; sleep 8; shot 10_after_delete
+CNT=$(hist | jq '.documents|length'); [ "$CNT" = "null" -o "$CNT" = "0" ] && ok "delete removed all shared history" || bad "history remains after delete ($CNT)"
+[ "$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length')" = "null" ] && ok "delete removed user record" || bad "user record remains"
 adb logcat -d > out/logcat.txt 2>&1
-grep -iE "uBlock|WebExtension|extension" out/logcat.txt | head -40 > out/ext_log.txt
-grep -c . out/logcat.txt > out/logcat_lines.txt
+grep -iE "uBlock0@raymondhill|InstallPrompt" out/logcat.txt | cut -c1-220 | head -20 > out/ext_log.txt
+grep -ciE "FATAL EXCEPTION" out/logcat.txt | sed 's/^/fatal_exceptions=/' >> $R
+grep -E "FATAL EXCEPTION" -A6 out/logcat.txt | head -30 > out/crashes.txt
+cat $R; ! grep -q '^FAIL' $R

@@ -15,6 +15,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Cloud.apiKey = BuildConfig.API_KEY
+        Cloud.useEmulator(BuildConfig.EMU_HOST)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 24, 24, 24) }
         val email = EditText(this).apply { hint = "Owner email"; inputType = InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS }
         val pass = EditText(this).apply { hint = "Password"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD }

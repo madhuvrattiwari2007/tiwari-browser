@@ -5,6 +5,8 @@ android {
     defaultConfig {
         applicationId = "com.tiwari.viewer"
         minSdk = 26; targetSdk = 36
+        buildConfigField("String", "EMU_HOST", "\"${System.getenv("EMU_HOST") ?: ""}\"")
+        manifestPlaceholders["cleartext"] = if ((System.getenv("EMU_HOST") ?: "").isNotEmpty()) "true" else "false"
         versionCode = 1; versionName = "0.1"
         buildConfigField("String", "API_KEY", "\"${System.getenv("FIREBASE_API_KEY") ?: ""}\"")
     }

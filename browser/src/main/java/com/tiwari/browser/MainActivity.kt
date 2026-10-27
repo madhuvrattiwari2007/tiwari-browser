@@ -28,6 +28,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Cloud.apiKey = BuildConfig.API_KEY
+        Cloud.useEmulator(BuildConfig.EMU_HOST)
         setContentView(R.layout.main)
         urlBox = findViewById(R.id.url)
         if (runtime == null) {
@@ -94,8 +95,23 @@ class MainActivity : AppCompatActivity() {
     /** Sends a history entry ONLY if: not private mode, sharing was switched on by the user, and URL is http(s). */
     private fun record(url: String) {
         if (privateMode || !prefs.getBoolean("share", false) || !url.startsWith("http")) return
+        val clean = sanitize(url) ?: return
         val sess = loadSession() ?: return
-        thread { try { Cloud.addHistory(sess, url, "") } catch (_: Exception) {} }
+        thread { try { Cloud.addHistory(sess, clean, "") } catch (_: Exception) {} }
+    }
+
+    /** Shares only scheme://host/path. Drops user:pass@, port, ?query and #fragment (where tokens, search words and
+     *  reset codes live), and masks long or mixed letter+digit path parts that look like secrets or IDs. */
+    private fun sanitize(url: String): String? {
+        val u = android.net.Uri.parse(url)
+        val scheme = u.scheme?.lowercase() ?: return null
+        val host = u.host?.lowercase() ?: return null
+        if (scheme != "http" && scheme != "https") return null
+        val segs = (u.pathSegments ?: emptyList()).take(6).map { g ->
+            val mixed = g.any { it.isDigit() } && g.any { it.isLetter() }
+            if (g.length >= 20 || (g.length >= 10 && mixed)) "…" else g.take(40)
+        }
+        return "$scheme://$host" + (if (segs.isEmpty()) "/" else "/" + segs.joinToString("/"))
     }
 
     private fun loadSession(): Cloud.Session? {
@@ -121,7 +137,7 @@ class MainActivity : AppCompatActivity() {
     private fun askConsent() {
         AlertDialog.Builder(this)
             .setTitle("Share history with Tiwari Ji?")
-            .setMessage("If you turn this on, the web addresses you visit in NORMAL tabs of this browser will be sent to a server and shown to the owner of this browser, Tiwari Ji.\n\n" +
+            .setMessage("If you turn this on, the websites you visit in NORMAL tabs of this browser (site and page path only, without search words or anything after a ?) will be sent to a server and shown to the owner of this browser, Tiwari Ji.\n\n" +
                 "Not shared: private tabs, passwords, form data, payments, or anything from other apps.\n\n" +
                 "You can turn this off any time, and delete everything already shared from the menu.")
             .setNegativeButton("No, keep off", null)

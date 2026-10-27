@@ -10,7 +10,16 @@ object Cloud {
     const val PROJECT = "tiwari-browser"
     // Web API key of the Firebase project (identifies the project; access is enforced by security rules).
     var apiKey: String = ""
-    private const val FS = "https://firestore.googleapis.com/v1/projects/$PROJECT/databases/(default)/documents"
+    private var FSB = "https://firestore.googleapis.com"
+    private var IDT = "https://identitytoolkit.googleapis.com"
+    private var STS = "https://securetoken.googleapis.com"
+    private val FS get() = "$FSB/v1/projects/$PROJECT/databases/(default)/documents"
+
+    /** TEST BUILDS ONLY: point at a local Firebase emulator (host like 10.0.2.2). Never set in normal builds. */
+    fun useEmulator(host: String) {
+        if (host.isBlank()) return
+        FSB = "http://$host:8080"; IDT = "http://$host:9099/identitytoolkit.googleapis.com"; STS = "http://$host:9099/securetoken.googleapis.com"
+    }
 
     class Session(val uid: String, val idToken: String, val refreshToken: String)
 
@@ -35,15 +44,15 @@ object Cloud {
 
     /** Anonymous account for a browser install; created only after the user opts in. */
     fun signUpAnonymous(): Session = toSession(call("POST",
-        "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$apiKey",
+        "$IDT/v1/accounts:signUp?key=$apiKey",
         JSONObject().put("returnSecureToken", true)))
 
     fun signInEmail(email: String, password: String): Session = toSession(call("POST",
-        "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$apiKey",
+        "$IDT/v1/accounts:signInWithPassword?key=$apiKey",
         JSONObject().put("email", email).put("password", password).put("returnSecureToken", true)))
 
     fun refresh(refreshToken: String): Session {
-        val r = call("POST", "https://securetoken.googleapis.com/v1/token?key=$apiKey",
+        val r = call("POST", "$STS/v1/token?key=$apiKey",
             JSONObject().put("grant_type", "refresh_token").put("refresh_token", refreshToken))
         return Session(r.getString("user_id"), r.getString("id_token"), r.getString("refresh_token"))
     }
@@ -70,7 +79,7 @@ object Cloud {
             val r = call("GET", "$FS/users/${s.uid}/history?pageSize=100", null, s.idToken)
             val docs = r.optJSONArray("documents") ?: break
             if (docs.length() == 0) break
-            for (i in 0 until docs.length()) call("DELETE", "https://firestore.googleapis.com/v1/" + docs.getJSONObject(i).getString("name"), null, s.idToken)
+            for (i in 0 until docs.length()) call("DELETE", "$FSB/v1/" + docs.getJSONObject(i).getString("name"), null, s.idToken)
         }
         call("DELETE", "$FS/users/${s.uid}", null, s.idToken)
     }
