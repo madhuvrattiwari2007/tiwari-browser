@@ -177,7 +177,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.bottombar).setBackgroundColor(if (dark) 0xFF1F1F2E.toInt() else 0xFFFFFFFF.toInt())
         urlBox.setBackgroundResource(if (dark) R.drawable.pill_private else R.drawable.pill)
         urlBox.setTextColor(if (dark) 0xFFFFFFFF.toInt() else 0xFF1B1C22.toInt())
-        urlBox.hint = if (dark) "Private tab - not saved or shared" else "Search or enter address"
+        urlBox.hint = if (dark) "Private tab - not shared" else "Search or enter address"
         refreshNav()
     }
 
@@ -279,7 +279,7 @@ class MainActivity : AppCompatActivity() {
             for (t in tabs.toList()) {
                 val isCur = t === cur
                 val titleInk = if (t.priv) 0xFFFFFFFF.toInt() else 0xFF1B1C22.toInt()
-                val host = if (t.priv) "Private tab - not saved or shared" else (android.net.Uri.parse(t.url).host ?: "Start page")
+                val host = if (t.priv) "Private tab - not shared" else (android.net.Uri.parse(t.url).host ?: "Start page")
                 val item = android.widget.LinearLayout(this).apply {
                     orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
                     setPadding(px(14), px(8), px(4), px(8)); minimumHeight = px(60)
@@ -448,7 +448,7 @@ class MainActivity : AppCompatActivity() {
             card.addView(sheetRow("\u2699", "Settings", "Privacy, sharing, browsing data", { openSettings() }))
             if (privateMode) card.addView(sheetRow("\u21A9", "Back to normal tab", "Leave private browsing", {
                 val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) }))
-            else card.addView(sheetRow("\uD83D\uDD76", "New private tab", "Never saved and never shared", { newTab(true) }))
+            else card.addView(sheetRow("\uD83D\uDD76", "New private tab", "Not shared with Tiwari Ji", { newTab(true) }))
             card.addView(sheetRow("\uD83D\uDDA5", "Desktop site", if (cur.desktop) "On for this tab" else "Off for this tab", { toggleDesktop() }, sw(cur.desktop)))
             card.addView(sheetRow("\uD83D\uDD17", "Share with Tiwari Ji", if (on) "On - tap to turn off" else "Off - tap to review and allow",
                 { if (on) turnOff(false) else askConsent() }, sw(on)))

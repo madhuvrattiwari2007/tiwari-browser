@@ -65,7 +65,7 @@ class SettingsActivity : AppCompatActivity() {
             row("Share with Tiwari Ji", if (sharing) "On. Tap to turn off." else "Off. Tap to read what is shared and choose.", sw(sharing),
                 { done(if (sharing) "off" else "consent") }),
             row("Delete shared history", "Removes what was shared and turns sharing off", null, { confirmDelete() }, true),
-            row("Private tabs", "Never saved and never shared", null, {}))
+            row("Private tabs", "Not shared with Tiwari Ji", null, {}))
         section("Browsing")
         val dd = sw(prefs.getBoolean("desktopDefault", false))
         card(
