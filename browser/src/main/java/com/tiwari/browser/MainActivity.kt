@@ -354,7 +354,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun askConsent() {
         val dp = resources.displayMetrics.density
-        val details = "Exactly what is sent: for the listed sites, the page link (cut at ? or #) and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name. For Google searches, only the search words (up to 120 characters) and the time; not the results you open from Google unless they are on the list above.\n\nA listed page is sent only if the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages. Searches containing long digit runs, email addresses, long unbroken strings or words like password or OTP are not sent, but this filter is not complete.\n\nNever shared: private tabs, any other website, login, account, reset and payment pages, passwords, form data, payments, or anything from other apps.\n\nFrom the menu you can turn sharing off and delete everything already shared."
+        val details = "Exactly what is sent: for the listed sites, the page link (cut at ? or #) and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name. For Google searches, only the search words (up to 120 characters) and the time; not the results you open from Google unless they are on the list above.\n\nA listed page is sent only if the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages. Searches containing long digit runs, email addresses, long unbroken strings or words like password or OTP are not sent, but this filter is not complete.\n\nNever shared: private tabs, any other website, login, account, reset and payment pages, what you type in password, form and payment fields, or anything from other apps. A search typed in the Google search box is the one exception: it is search words, see above.\n\nFrom the menu you can turn sharing off and delete everything already shared."
         val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((22 * dp).toInt(), (4 * dp).toInt(), (22 * dp).toInt(), 0) }
         fun tv(t: String, sz: Float, col: Int, bold: Boolean = false) = android.widget.TextView(this).apply { text = t; textSize = sz; setTextColor(col); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD) }
         fun row(n: String, head: String, body: String, accent: Int) {
@@ -366,10 +366,10 @@ class MainActivity : AppCompatActivity() {
             r.addView(col, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             box.addView(r)
         }
-        box.addView(tv("Only if you tap Allow. You can stop any time.", 14f, 0xFF4B5563.toInt()))
+        box.addView(tv("If you tap Allow, these two things are sent to Tiwari Ji. You can stop any time.", 14f, 0xFF4B5563.toInt()))
         row("1", "Links of listed public sites", "Wikipedia, docs.python.org, MDN, public GitHub, BBC News. Opened in normal tabs.", 0xFF4F46E5.toInt())
         row("2", "Your Google search words", "Please do not type passwords, OTPs or card numbers. We drop obvious secrets but cannot catch everything.", 0xFFF59E0B.toInt())
-        row("3", "Never shared", "Private tabs, any other website, passwords, forms, payments, other apps.", 0xFF10B981.toInt())
+        row("3", "Never shared", "Private tabs, what you type in password, form and payment fields, any other website, other apps.", 0xFF10B981.toInt())
         box.addView(tv("Don't allow: nothing is shared and the browser works the same. Turn sharing off or delete shared history any time from the menu.", 13f, 0xFF4B5563.toInt()).apply { setPadding(0, (6 * dp).toInt(), 0, 0) })
         val more = android.widget.TextView(this).apply { text = "Full details"; textSize = 15f; setTextColor(0xFF4F46E5.toInt()); setPadding(0, (14 * dp).toInt(), 0, (8 * dp).toInt()) }
         val det = android.widget.TextView(this).apply { text = details; textSize = 14f; setTextColor(0xFF444444.toInt()); visibility = android.view.View.GONE }
