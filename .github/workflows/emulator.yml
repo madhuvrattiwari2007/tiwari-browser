@@ -12,6 +12,7 @@ jobs:
           - { api: "34", target: google_apis }
           - { api: "36", target: google_apis }
           - { api: "37.0", target: google_apis }
+          - { api: "34", target: google_apis, ublock: "0" }
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -44,6 +45,7 @@ jobs:
         env:
           FIREBASE_API_KEY: test-key
           EMU_HOST: 10.0.2.2
+          UBLOCK: ${{ matrix.ublock || '1' }}
         run: gradle -PgeckoAbi=x86_64 :browser:assembleDebug :viewer:assembleDebug --stacktrace
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -57,7 +59,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-evidence-api${{ matrix.api }}
+          name: emulator-evidence-api${{ matrix.api }}${{ matrix.ublock == '0' && '-noublock' || '' }}
           path: |
             out/
             fb.log

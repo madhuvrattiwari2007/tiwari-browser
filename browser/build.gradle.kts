@@ -6,6 +6,7 @@ android {
     defaultConfig {
         applicationId = "com.tiwari.browser"
         minSdk = 26; targetSdk = 36
+        buildConfigField("boolean", "UBLOCK", "${(System.getenv("UBLOCK") ?: "1") != "0"}")
         buildConfigField("String", "EMU_HOST", "\"${System.getenv("EMU_HOST") ?: ""}\"")
         manifestPlaceholders["cleartext"] = if ((System.getenv("EMU_HOST") ?: "").isNotEmpty()) "true" else "false"
         versionCode = 1; versionName = "0.1"

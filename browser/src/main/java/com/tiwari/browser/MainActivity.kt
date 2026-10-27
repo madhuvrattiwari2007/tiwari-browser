@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
                     ContentBlocking.AntiTracking.SOCIAL or ContentBlocking.AntiTracking.CONTENT or ContentBlocking.AntiTracking.STP)
                 .build()
             runtime = GeckoRuntime.create(this, GeckoRuntimeSettings.Builder().contentBlocking(cb).build())
-            installUblock()
+            if (BuildConfig.UBLOCK) installUblock()
         }
         newTab(false)
         findViewById<android.view.View>(R.id.menu).setOnClickListener { showMenu() }
