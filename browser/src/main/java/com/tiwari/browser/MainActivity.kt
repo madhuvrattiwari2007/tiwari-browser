@@ -100,7 +100,15 @@ class MainActivity : AppCompatActivity() {
         val sess = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(priv).build())
         val tab = Tab(sess, priv)
         sess.contentDelegate = object : GeckoSession.ContentDelegate {
-            override fun onTitleChange(s: GeckoSession, title: String?) { if (!title.isNullOrBlank()) tab.title = title }
+            override fun onTitleChange(s: GeckoSession, title: String?) {
+                if (!title.isNullOrBlank()) tab.title = title
+                if (title != null && title.startsWith("ADTEST")) android.util.Log.i("TIWARI", title)   // test page only
+            }
+        }
+        sess.contentBlockingDelegate = object : ContentBlocking.Delegate {
+            override fun onContentBlocked(s: GeckoSession, event: ContentBlocking.BlockEvent) {
+                if (tab.url.startsWith("http://10.0.2.2")) android.util.Log.i("TIWARI", "blocked cat=" + event.antiTrackingCategory + " host=" + (android.net.Uri.parse(event.uri).host ?: "?"))
+            }
         }
         sess.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onPageStop(s: GeckoSession, success: Boolean) { android.util.Log.i("TIWARI", "pagestop success=" + success + " priv=" + tab.priv) }

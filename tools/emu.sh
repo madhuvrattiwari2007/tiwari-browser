@@ -84,6 +84,10 @@ navtyped 'http://10.0.2.2:8000/typed.html'; sleep 6; shot 09_typed_nav
 adb logcat -d | grep -q "LocationChange uri=http://10.0.2.2:8000/typed.html" && ok "typed address-bar navigation loads in normal tab" || bad "typed address-bar navigation did NOT load in normal tab"
 navtyped 'https://en.wikipedia.org/wiki/Earth'; sleep 8; shot 09b_typed_https
 adb logcat -d | grep -q "LocationChange uri=https://en.wikipedia.org/wiki/Earth" && ok "typed HTTPS address-bar navigation loads in normal tab" || bad "typed HTTPS address-bar navigation did NOT load"
+# ad/tracker blocking measurement on a local test page (10 third-party scripts: 9 ad/tracker + 1 benign)
+nav 'http://10.0.2.2:8000/ads.html'; sleep 30; shot 09c_adtest
+adb logcat -d | grep -h "TIWARI  : ADTEST" | tail -1 | tee out/adblock_result.txt
+adb logcat -d | grep -h "TIWARI  : blocked" | sed 's/.*TIWARI  : //' | sort | uniq -c > out/adblock_events.txt
 # delete
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 3
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "delete my shared history"; sleep 8; shot 11_after_delete
