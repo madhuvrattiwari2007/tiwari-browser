@@ -36,7 +36,7 @@ class SettingsActivity : AppCompatActivity() {
             setTypeface(typeface, android.graphics.Typeface.BOLD); layoutParams = LinearLayout.LayoutParams(0, -2, 1f) })
         bar.addView(icon("\u22EE", "More sharing options") {
             AlertDialog.Builder(this).setTitle("Sharing with Tiwari Ji")
-                .setItems(arrayOf("Turn sharing off", "Delete shared history")) { _, w -> if (w == 0) done("off") else confirmDelete() }.show() })
+                .setItems(arrayOf("Turn sharing off", "Delete shared data")) { _, w -> if (w == 0) done("off") else confirmDelete() }.show() })
         root.addView(bar)
         val sv = android.widget.ScrollView(this)
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(12), px(8), px(12), px(24)) }
@@ -62,18 +62,17 @@ class SettingsActivity : AppCompatActivity() {
         val sharing = prefs.getBoolean("share", false)
         section("Privacy and sharing")
         card(
-            row("Share with Tiwari Ji", if (sharing) "On. Tap to turn off." else "Off. Tap to read what is shared and choose.", sw(sharing),
-                { done(if (sharing) "off" else "consent") }),
-            row("Delete shared history", "Removes what was shared and turns sharing off", null, { confirmDelete() }, true),
-            row("Private tabs", "Not shared with Tiwari Ji", null, {}))
-        section("Browsing")
-        val dd = sw(prefs.getBoolean("desktopDefault", false))
-        card(
-            row("Desktop site for new tabs", "Applies to tabs you open from now on", dd, {
-                val n = !prefs.getBoolean("desktopDefault", false); prefs.edit().putBoolean("desktopDefault", n).apply(); dd.isChecked = n }),
+            row("Private tabs", "Not shared with Tiwari Ji", null, {}),
             row("Clear browsing data", "Cookies, cache and site data on this phone. Open tabs stay.", null, {
                 AlertDialog.Builder(this).setTitle("Clear browsing data?").setMessage("You will be signed out of websites. Shared history is not touched.")
-                    .setPositiveButton("Clear") { _, _ -> done("clear") }.setNegativeButton("Cancel", null).show() }))
+                    .setPositiveButton("Clear") { _, _ -> done("clear") }.setNegativeButton("Cancel", null).show() }),
+            row("Share with Tiwari Ji", if (sharing) "On. Tap to turn off." else "Off. Tap to read what is shared and choose.", sw(sharing),
+                { done(if (sharing) "off" else "consent") }),
+            row("Delete shared data", "Removes everything shared and turns sharing off", null, { confirmDelete() }, true))
+        section("Browsing")
+        val dd = sw(prefs.getBoolean("desktopDefault", false))
+        card(row("Desktop site for new tabs", "Applies to tabs you open from now on", dd, {
+                val n = !prefs.getBoolean("desktopDefault", false); prefs.edit().putBoolean("desktopDefault", n).apply(); dd.isChecked = n }))
         section("Search")
         card(row("Search engine", "Google", null, {}))
         section("About")
@@ -82,7 +81,7 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(root)
     }
 
-    private fun confirmDelete() = AlertDialog.Builder(this).setTitle("Delete shared history?")
+    private fun confirmDelete() = AlertDialog.Builder(this).setTitle("Delete shared data?")
         .setMessage("This removes everything shared with Tiwari Ji and turns sharing off.")
         .setPositiveButton("Delete") { _, _ -> done("delete") }.setNegativeButton("Cancel", null).show()
 }

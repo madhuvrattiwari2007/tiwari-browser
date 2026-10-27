@@ -520,11 +520,6 @@ class MainActivity : AppCompatActivity() {
             card.addView(sheetRow("\uD83D\uDDA5", "Desktop site", if (cur.desktop) "On for this tab" else "Off for this tab", { toggleDesktop() }, sw(cur.desktop)))
             card.addView(sheetRow("\uD83D\uDD17", "Share with Tiwari Ji", if (on) "On - tap to turn off" else "Off - tap to review and allow",
                 { if (on) turnOff(false) else askConsent() }, sw(on)))
-            card.addView(sheetRow("\uD83D\uDDD1", "Delete shared history", "Removes what was shared and turns sharing off", {
-                AlertDialog.Builder(this).setTitle("Delete shared history?")
-                    .setMessage("This removes everything shared with Tiwari Ji and turns sharing off.")
-                    .setPositiveButton("Delete") { _, _ -> turnOff(true) }
-                    .setNegativeButton("Cancel", null).show() }, null, true))
         }
     }
 
@@ -539,7 +534,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun askConsent() {
         val dp = resources.displayMetrics.density
-        val details = "Exactly what is sent: for the listed sites, the page link (cut at ? or #) and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name. For Google searches, only the search words (up to 120 characters) and the time; not the results you open from Google unless they are on the list above.\n\nA listed page is sent only if the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages. Searches containing long digit runs, email addresses, long unbroken strings or words like password or OTP are not sent, but this filter is not complete.\n\nNot shared: private tabs; any other website; login, account, reset and payment pages; the contents of password, payment and other forms, with the exception of the Google search box described above; or anything from other apps.\n\nFrom the menu you can turn sharing off and delete everything already shared."
+        val details = "Exactly what is sent: for the listed sites, the page link (cut at ? or #) and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name. For Google searches, only the search words (up to 120 characters) and the time; not the results you open from Google unless they are on the list above.\n\nA listed page is sent only if the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages. Searches containing long digit runs, email addresses, long unbroken strings or words like password or OTP are not sent, but this filter is not complete.\n\nNot shared: private tabs; any other website; login, account, reset and payment pages; the contents of password, payment and other forms, with the exception of the Google search box described above; or anything from other apps.\n\nIn Settings, under Privacy and sharing, you can turn sharing off and delete everything already shared."
         val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((22 * dp).toInt(), (4 * dp).toInt(), (22 * dp).toInt(), 0) }
         fun tv(t: String, sz: Float, col: Int, bold: Boolean = false) = android.widget.TextView(this).apply { text = t; textSize = sz; setTextColor(col); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD) }
         fun row(n: String, head: String, body: String, accent: Int) {
@@ -581,7 +576,7 @@ class MainActivity : AppCompatActivity() {
         try {
             val s = loadSession() ?: Cloud.signUpAnonymous()
             Cloud.setSharing(s, true)
-            prefs.edit().putBoolean("share", true).putInt("consentV", 2).putString("refresh", s.refreshToken).apply()
+            prefs.edit().putBoolean("share", true).putInt("consentV", 3).putString("refresh", s.refreshToken).apply()
             runOnUiThread { Toast.makeText(this, "Sharing is ON", Toast.LENGTH_SHORT).show() }
         } catch (e: Exception) {
             runOnUiThread { Toast.makeText(this, "Could not turn on: ${e.message?.take(80)}", Toast.LENGTH_LONG).show() }
