@@ -203,7 +203,7 @@ class MainActivity : AppCompatActivity() {
         val t = input.trim()
         val u = if (t.contains("://")) t
             else if (t.contains(".") && !t.contains(" ")) "https://$t"
-            else "https://duckduckgo.com/?q=" + URLEncoder.encode(t, "UTF-8")
+            else "https://www.google.com/search?q=" + URLEncoder.encode(t, "UTF-8")
         session.loadUri(u)
     }
 
