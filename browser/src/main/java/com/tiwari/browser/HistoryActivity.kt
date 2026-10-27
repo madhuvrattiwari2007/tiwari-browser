@@ -42,13 +42,13 @@ class HistoryActivity : AppCompatActivity() {
         col.addView(TextView(this).apply { textSize = 13f; setTextColor(Color.parseColor("#6B6F80")); setPadding(px(8), px(4), px(8), px(8))
             text = if (items.isEmpty()) "No history on this phone. Private tabs are never listed." else "Stored on this phone only. Private tabs are never listed. Last 500 pages." })
         val fmt = SimpleDateFormat("dd MMM HH:mm", Locale.getDefault())
-        items.forEach { it ->
+        items.forEach { h ->
             val r = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(16), px(10), px(16), px(10)); isClickable = true; isFocusable = true
                 background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = px(12).toFloat() }
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(6) }
-                setOnClickListener { setResult(RESULT_OK, Intent().putExtra("action", "open").putExtra("url", it.url)); finish() } }
-            r.addView(TextView(this).apply { text = if (it.title.isBlank()) it.url else it.title; textSize = 15f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextColor(Color.parseColor("#1B1D2A")) })
-            r.addView(TextView(this).apply { text = fmt.format(Date(it.ts)) + "  " + it.url; textSize = 12f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextColor(Color.parseColor("#6B6F80")) })
+                setOnClickListener { setResult(RESULT_OK, Intent().putExtra("action", "open").putExtra("url", h.url)); finish() } }
+            r.addView(TextView(this).apply { text = if (h.title.isBlank()) h.url else h.title; textSize = 15f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextColor(Color.parseColor("#1B1D2A")) })
+            r.addView(TextView(this).apply { text = fmt.format(Date(h.ts)) + "  " + h.url; textSize = 12f; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setTextColor(Color.parseColor("#6B6F80")) })
             col.addView(r)
         }
         setContentView(root)
