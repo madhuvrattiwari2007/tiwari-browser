@@ -31,7 +31,7 @@ class HistoryActivity : AppCompatActivity() {
             contentDescription = "Clear browsing history"
             setOnClickListener {
                 AlertDialog.Builder(this@HistoryActivity).setTitle("Clear browsing history?")
-                    .setMessage("This removes the history list on this phone only. Anything already shared with Tiwari Ji is not deleted by this; use Settings > Privacy and sharing > Delete shared data for that.")
+                    .setMessage("This removes the history list on this phone only. Anything already shared is not deleted by this; use Settings > Privacy and sharing > Delete shared data for that.")
                     .setPositiveButton("Clear") { _, _ -> LocalHistory.clear(this@HistoryActivity); recreate() }
                     .setNegativeButton("Cancel", null).show() } })
         root.addView(bar)

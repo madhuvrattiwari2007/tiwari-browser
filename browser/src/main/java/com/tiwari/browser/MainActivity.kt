@@ -538,7 +538,7 @@ class MainActivity : AppCompatActivity() {
             card.addView(sheetRow("\u2699", "Settings", "Privacy, sharing, browsing data", { openSettings() }))
             if (privateMode) card.addView(sheetRow("\u21A9", "Back to normal tab", "Leave private browsing", {
                 val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) }))
-            else card.addView(sheetRow("\uD83D\uDD76", "New private tab", "Not shared with Tiwari Ji", { newTab(true) }))
+            else card.addView(sheetRow("\uD83D\uDD76", "New private tab", "Not shared", { newTab(true) }))
             card.addView(sheetRow("\uD83D\uDDA5", "Desktop site", if (cur.desktop) "On for this tab" else "Off for this tab", { toggleDesktop() }, sw(cur.desktop)))
         }
     }

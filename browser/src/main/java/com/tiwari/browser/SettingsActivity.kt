@@ -69,7 +69,7 @@ class SettingsActivity : AppCompatActivity() {
         when (page) {
             "privacy" -> {
         card(
-            row("Private tabs", "Not shared with Tiwari Ji", null, {}),
+            row("Private tabs", "Not shared", null, {}),
             row("Your name", (prefs.getString("name", "")?.takeIf { it.isNotBlank() } ?: "Not set") + ". A label only. Shared only if you allow sharing.", null, { done("name") }),
             row("History on this phone", "View or clear. Separate from shared data.", null, { done("history") }),
             row("Clear browsing data", "Cookies, cache and site data on this phone. Open tabs stay.", null, {
@@ -90,7 +90,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             else -> {
                 card(
-                    cat("Privacy and sharing", if (sharing) "Sharing with Tiwari Ji: On" else "Sharing with Tiwari Ji: Off", "privacy"),
+                    cat("Privacy and sharing", if (sharing) "Sharing: On" else "Sharing: Off", "privacy"),
                     cat("Browsing", if (prefs.getBoolean("desktopDefault", false)) "Desktop site for new tabs: On" else "Desktop site for new tabs: Off", "browsing"),
                     row("Downloads", "Opens this phone's downloads list", null, {
                         try { startActivity(Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
