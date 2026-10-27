@@ -1,16 +1,15 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+plugins { id("com.android.application") }
 android {
     namespace = "com.tiwari.viewer"
-    compileSdk = 35
+    compileSdk = 37
     defaultConfig {
         applicationId = "com.tiwari.viewer"
-        minSdk = 26; targetSdk = 35
+        minSdk = 26; targetSdk = 36
         versionCode = 1; versionName = "0.1"
         buildConfigField("String", "API_KEY", "\"${System.getenv("FIREBASE_API_KEY") ?: ""}\"")
     }
     buildFeatures { buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
     implementation(project(":core"))

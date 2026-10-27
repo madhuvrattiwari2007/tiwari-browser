@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.10.2' }
+        with: { gradle-version: '9.8.2' }
       - name: Build debug APKs
         env:
           FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
