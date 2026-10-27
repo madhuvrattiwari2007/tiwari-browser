@@ -354,17 +354,30 @@ class MainActivity : AppCompatActivity() {
 
     private fun askConsent() {
         val dp = resources.displayMetrics.density
-        val summary = "If you tap Allow, two things are shown to the owner of this browser, Tiwari Ji: (1) links of pages you open in normal tabs on a short list of known public sites (Wikipedia articles, docs.python.org, MDN docs, public GitHub repositories, BBC News), and (2) the words you search on Google in normal tabs. Private tabs are never shared.\n\nSearch words can be personal. Do not type passwords, OTPs or card numbers in the search box. The app drops obvious secrets but cannot catch everything.\n\nIf you tap Don't allow, nothing is shared and the browser works exactly the same. You can change this any time from the menu."
         val details = "Exactly what is sent: for the listed sites, the page link (cut at ? or #) and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name. For Google searches, only the search words (up to 120 characters) and the time; not the results you open from Google unless they are on the list above.\n\nA listed page is sent only if the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages. Searches containing long digit runs, email addresses, long unbroken strings or words like password or OTP are not sent, but this filter is not complete.\n\nNever shared: private tabs, any other website, login, account, reset and payment pages, passwords, form data, payments, or anything from other apps.\n\nFrom the menu you can turn sharing off and delete everything already shared."
-        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((20 * dp).toInt(), (8 * dp).toInt(), (20 * dp).toInt(), 0) }
-        val sum = android.widget.TextView(this).apply { text = summary; textSize = 15f; setTextColor(0xFF222222.toInt()) }
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((22 * dp).toInt(), (4 * dp).toInt(), (22 * dp).toInt(), 0) }
+        fun tv(t: String, sz: Float, col: Int, bold: Boolean = false) = android.widget.TextView(this).apply { text = t; textSize = sz; setTextColor(col); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD) }
+        fun row(n: String, head: String, body: String, accent: Int) {
+            val r = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; setPadding(0, (10 * dp).toInt(), 0, (10 * dp).toInt()) }
+            val badge = tv(n, 15f, 0xFFFFFFFF.toInt(), true).apply { gravity = android.view.Gravity.CENTER; background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(accent) } }
+            r.addView(badge, android.widget.LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt()).apply { rightMargin = (14 * dp).toInt() })
+            val col = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+            col.addView(tv(head, 16f, 0xFF1E1B4B.toInt(), true)); col.addView(tv(body, 14f, 0xFF4B5563.toInt()))
+            r.addView(col, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            box.addView(r)
+        }
+        box.addView(tv("Only if you tap Allow. You can stop any time.", 14f, 0xFF4B5563.toInt()))
+        row("1", "Links of listed public sites", "Wikipedia, docs.python.org, MDN, public GitHub, BBC News. Opened in normal tabs.", 0xFF4F46E5.toInt())
+        row("2", "Your Google search words", "Please do not type passwords, OTPs or card numbers. We drop obvious secrets but cannot catch everything.", 0xFFF59E0B.toInt())
+        row("3", "Never shared", "Private tabs, any other website, passwords, forms, payments, other apps.", 0xFF10B981.toInt())
+        box.addView(tv("Don't allow: nothing is shared and the browser works the same. Turn sharing off or delete shared history any time from the menu.", 13f, 0xFF4B5563.toInt()).apply { setPadding(0, (6 * dp).toInt(), 0, 0) })
         val more = android.widget.TextView(this).apply { text = "Full details"; textSize = 15f; setTextColor(0xFF4F46E5.toInt()); setPadding(0, (14 * dp).toInt(), 0, (8 * dp).toInt()) }
         val det = android.widget.TextView(this).apply { text = details; textSize = 14f; setTextColor(0xFF444444.toInt()); visibility = android.view.View.GONE }
         more.setOnClickListener { val show = det.visibility != android.view.View.VISIBLE; det.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE; more.text = if (show) "Hide details" else "Full details" }
-        box.addView(sum); box.addView(more); box.addView(det)
+        box.addView(more); box.addView(det)
         val sv = android.widget.ScrollView(this).apply { addView(box) }
         val dlg = AlertDialog.Builder(this)
-            .setTitle("Share history with Tiwari Ji?")
+            .setTitle("Share with Tiwari Ji?")
             .setView(sv)
             .setCancelable(false)
             .setNegativeButton("Don't allow") { _, _ -> prefs.edit().putBoolean("asked", true).putBoolean("share", false).apply() }

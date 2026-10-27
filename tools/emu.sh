@@ -24,17 +24,17 @@ for h in 1.1.1.1 en.wikipedia.org; do echo "ping $h: $(timeout 20 adb shell "pin
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 45; shot 01_launch
 pidof_b=$(adb shell pidof com.tiwari.browser | tr -d '\r'); [ -n "$pidof_b" ] && ok "browser running after launch" || bad "browser not running"
 # first-run popup appears by itself, before any collection
-seen "share history with tiwari ji" && ok "consent popup appears automatically on first opening" || bad "no automatic popup"
+seen "share with tiwari ji" && ok "consent popup appears automatically on first opening" || bad "no automatic popup"
 seen "Don't allow" && seen "Allow" && ok "popup has Allow and Don't allow" || bad "popup buttons"
 shot 02_first_run_popup
 tapt "full details"; sleep 2; shot 02b_consent_details
 USERS0=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS0" = "null" -o "$USERS0" = "0" ] && ok "nothing created while popup is open" || bad "data before choice"
 tapt "=don't allow"; sleep 3; shot 03_after_dont_allow
-seen "share history with tiwari ji" && bad "popup still shown after choice" || ok "popup closes after Don't allow"
+seen "share with tiwari ji" && bad "popup still shown after choice" || ok "popup closes after Don't allow"
 nav 'http://10.0.2.2:8000/page.html'
 USERS1=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS1" = "null" -o "$USERS1" = "0" ] && ok "Don't allow: browsing works, nothing created" || bad "Don't allow created data"
 adb shell am force-stop com.tiwari.browser; adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 20
-seen "share history with tiwari ji" && bad "popup nags on next start" || ok "popup not shown again after Don't allow"
+seen "share with tiwari ji" && bad "popup nags on next start" || ok "popup not shown again after Don't allow"
 tapt com.tiwari.browser:id/menu; sleep 2; shot 04_menu
 seen "history sharing: off" && ok "sharing is OFF after Don't allow" || bad "state not OFF"
 tapt "history sharing: off"; sleep 2; shot 05_menu_consent
