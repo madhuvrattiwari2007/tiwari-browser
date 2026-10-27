@@ -29,6 +29,17 @@ class MainActivity : AppCompatActivity() {
     private var privateMode = false
     private val prefs by lazy { getSharedPreferences("tiwari", Context.MODE_PRIVATE) }
 
+    private val settingsLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        when (r.data?.getStringExtra("action")) {
+            "consent" -> askConsent()
+            "off" -> turnOff(false)
+            "delete" -> turnOff(true)
+            "clear" -> { runtime?.storageController?.clearData(org.mozilla.geckoview.StorageController.ClearFlags.COOKIES or org.mozilla.geckoview.StorageController.ClearFlags.NETWORK_CACHE or org.mozilla.geckoview.StorageController.ClearFlags.IMAGE_CACHE or org.mozilla.geckoview.StorageController.ClearFlags.DOM_STORAGES)
+                Toast.makeText(this, "Browsing data cleared", Toast.LENGTH_SHORT).show() }
+        }
+    }
+    private fun openSettings() = settingsLauncher.launch(android.content.Intent(this, SettingsActivity::class.java))
+
     companion object { var runtime: GeckoRuntime? = null }
 
     override fun onCreate(b: Bundle?) {
@@ -97,8 +108,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun newTab(priv: Boolean, startUrl: String? = null) {
-        val sess = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(priv).build())
+        val dd = prefs.getBoolean("desktopDefault", false)
+        val sb = GeckoSessionSettings.Builder().usePrivateMode(priv)
+        if (dd) sb.userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP).viewportMode(GeckoSessionSettings.VIEWPORT_MODE_DESKTOP)
+        val sess = GeckoSession(sb.build())
         val tab = Tab(sess, priv)
+        tab.desktop = dd
         sess.contentDelegate = object : GeckoSession.ContentDelegate {
             override fun onTitleChange(s: GeckoSession, title: String?) {
                 if (!title.isNullOrBlank()) tab.title = title
@@ -428,6 +443,9 @@ class MainActivity : AppCompatActivity() {
         val on = prefs.getBoolean("share", false)
         fun sw(checked: Boolean) = androidx.appcompat.widget.SwitchCompat(this).apply { isChecked = checked; isClickable = false; isFocusable = false; importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO }
         openSheet { card ->
+            card.addView(sheetRow("\u2795", "New tab", null, { newTab(privateMode) }))
+            card.addView(sheetRow("\u25A3", "Tabs (" + tabs.size + ")", "Switch or close tabs", { showTabs() }))
+            card.addView(sheetRow("\u2699", "Settings", "Privacy, sharing, browsing data", { openSettings() }))
             if (privateMode) card.addView(sheetRow("\u21A9", "Back to normal tab", "Leave private browsing", {
                 val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) }))
             else card.addView(sheetRow("\uD83D\uDD76", "New private tab", "Never saved and never shared", { newTab(true) }))
