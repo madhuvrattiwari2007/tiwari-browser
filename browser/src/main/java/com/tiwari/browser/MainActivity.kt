@@ -78,7 +78,7 @@ class MainActivity : AppCompatActivity() {
         session.contentDelegate = object : GeckoSession.ContentDelegate {}
         session.navigationDelegate = object : GeckoSession.NavigationDelegate {
             override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
-                if (url != null) { runOnUiThread { urlBox.setText(url) }; record(url) }
+                if (url != null) { lastUrl = url; runOnUiThread { urlBox.setText(url) }; record(url) }
             }
         }
         session.open(runtime!!)
@@ -96,7 +96,7 @@ class MainActivity : AppCompatActivity() {
     /** Sends a history entry ONLY if: not private mode, sharing was switched on by the user, and URL is http(s). */
     private fun record(url: String) {
         if (privateMode || !prefs.getBoolean("share", false) || !url.startsWith("http")) return
-        val clean = sanitize(url) ?: return
+        val clean = autoLink(url) ?: return
         uploads.execute {
             if (!prefs.getBoolean("share", false)) return@execute
             val sess = loadSession() ?: return@execute
@@ -104,21 +104,55 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val sensitive = Regex("(login|log-in|signin|sign-in|signup|sign-up|auth|oauth|sso|account|password|passwd|reset|recover|verify|otp|2fa|mfa|token|secure|bank|banking|pay|payment|checkout|billing|wallet|upi|card|invoice|session|admin|private)")
+    private val sensitive = Regex("(login|log-in|signin|sign-in|signup|sign-up|auth|oauth|sso|account|password|passwd|reset|recover|verify|otp|2fa|mfa|token|secure|bank|banking|pay|payment|checkout|billing|wallet|upi|card|invoice|session|admin|private|code|key|secret)")
 
-    /** Shares ONLY the site: https://host/ . No path, query, fragment, port, user info or title (tokens and
-     *  account details live there). Pages whose host or path look like login, account, reset, payment or
-     *  verification flows are not shared at all. This is a filter, not a guarantee; it errs on sharing less. */
-    private fun sanitize(url: String): String? {
+    /** AUTOMATIC sharing: only recognized public article pages. Today that is one verified route:
+     *  Wikipedia articles (https://<lang>.wikipedia.org/wiki/<Title>, no ?query, no #fragment, no special namespaces).
+     *  Everything else is NOT shared automatically (not even the site name). */
+    private val wiki = Regex("^/wiki/[A-Za-z0-9_%\\-.,()']{1,80}$")
+    private fun autoLink(url: String): String? {
+        val u = android.net.Uri.parse(url)
+        if (u.scheme != "https" || u.userInfo != null || u.port != -1) return null
+        val host = u.host?.lowercase() ?: return null
+        if (!Regex("^[a-z]{2,3}\\.wikipedia\\.org$").matches(host)) return null
+        val path = u.encodedPath ?: return null
+        if (!wiki.matches(path) || path.contains(":") || path.contains("%3A", true)) return null
+        return "https://$host$path"
+    }
+
+    /** MANUAL sharing preview: scheme://host[:port]/path without ?query, #fragment or user info. Refused for
+     *  login/account/reset/payment-looking pages, private tabs and non-web pages. */
+    private fun manualLink(url: String): String? {
         val u = android.net.Uri.parse(url)
         val scheme = u.scheme?.lowercase() ?: return null
         val host = u.host?.lowercase() ?: return null
         if (scheme != "http" && scheme != "https") return null
-        if (sensitive.containsMatchIn(host) || sensitive.containsMatchIn((u.path ?: "").lowercase())) return null
         if (u.userInfo != null) return null
-        return "$scheme://$host/"
+        if (sensitive.containsMatchIn(host) || sensitive.containsMatchIn((u.path ?: "").lowercase())) return null
+        val port = if (u.port != -1) ":" + u.port else ""
+        return "$scheme://$host$port" + (u.encodedPath?.take(200) ?: "/").ifEmpty { "/" }
     }
 
+    private fun shareThisPage() {
+        if (privateMode) { Toast.makeText(this, "Private tabs are never shared", Toast.LENGTH_LONG).show(); return }
+        if (!prefs.getBoolean("share", false)) { Toast.makeText(this, "Turn history sharing on first (menu)", Toast.LENGTH_LONG).show(); return }
+        val link = manualLink(lastUrl)
+        if (link == null) { Toast.makeText(this, "This page looks like a login, account or payment page, or is not a web page. Not shared.", Toast.LENGTH_LONG).show(); return }
+        AlertDialog.Builder(this)
+            .setTitle("Share this page link with Tiwari Ji?")
+            .setMessage("This exact link will be sent and shown to the owner of this browser, Tiwari Ji:\n\n$link\n\nAnything after ? or # is removed.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Share link") { _, _ -> upload(link) }
+            .show()
+    }
+
+    private fun upload(link: String) = uploads.execute {
+        if (!prefs.getBoolean("share", false)) return@execute
+        val sess = loadSession() ?: return@execute
+        try { Cloud.addHistory(sess, link, ""); runOnUiThread { Toast.makeText(this, "Link shared", Toast.LENGTH_SHORT).show() } } catch (_: Exception) {}
+    }
+
+    @Volatile private var lastUrl: String = ""
     private val uploads = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     private fun loadSession(): Cloud.Session? {
@@ -131,12 +165,14 @@ class MainActivity : AppCompatActivity() {
         val items = arrayOf(
             if (privateMode) "Back to normal tab" else "New private tab (never shared)",
             if (on) "History sharing: ON (tap to turn off)" else "History sharing: OFF (tap to learn more)",
+            "Share this page link with Tiwari Ji...",
             "Delete my shared history")
         AlertDialog.Builder(this).setItems(items) { _, i ->
             when (i) {
                 0 -> openSession(!privateMode).also { load("https://duckduckgo.com") }
                 1 -> if (on) turnOff(false) else askConsent()
-                2 -> turnOff(true)
+                2 -> shareThisPage()
+                3 -> turnOff(true)
             }
         }.show()
     }
@@ -144,8 +180,8 @@ class MainActivity : AppCompatActivity() {
     private fun askConsent() {
         AlertDialog.Builder(this)
             .setTitle("Share history with Tiwari Ji?")
-            .setMessage("If you tap Allow, the websites you visit in NORMAL tabs of this browser (the website name only, like example.com; not the page, search words, titles or login/account/payment pages) will be sent to a server and shown to the owner of this browser, Tiwari Ji.\n\n" +
-                "Not shared: private tabs, passwords, form data, payments, or anything from other apps.\n\n" +
+            .setMessage("If you tap Allow, links to public Wikipedia article pages that you open in NORMAL tabs will be sent to a server and shown to the owner of this browser, Tiwari Ji. Other pages are not sent automatically; you can choose to share one page link yourself from the menu, after seeing the exact link.\n\n" +
+                "Never shared: private tabs, passwords, form data, payments, search words, or anything from other apps. Login, account and payment pages are never shared.\n\n" +
                 "If you tap Don't allow, nothing is shared and the browser works the same. You can change this any time from the menu, and delete everything already shared.")
             .setCancelable(false)
             .setNegativeButton("Don't allow") { _, _ -> prefs.edit().putBoolean("asked", true).putBoolean("share", false).apply() }

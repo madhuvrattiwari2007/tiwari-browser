@@ -36,21 +36,33 @@ tapt "=allow"; sleep 10; shot 06_after_allow
 UID_B=$(curl -s -H "$ADM" "$FS/users" | jq -r '.documents[0].name' | sed 's#.*/##')
 [ "$(curl -s -H "$ADM" "$FS/users/$UID_B" | jq -r '.fields.shareEnabled.booleanValue')" = "true" ] && ok "opt-in set shareEnabled=true" || bad "opt-in flag"
 # normal visit with sensitive-looking url
-nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'; shot 07_visit
+nav 'https://en.wikipedia.org/wiki/Moon'; shot 07_visit_wikipedia
+nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'
 nav 'http://10.0.2.2:8000/reset/abcDEF123456789xyz'
 nav 'http://10.0.2.2:8000/login/verify.html?otp=998877'
 nav 'http://10.0.2.2:8000/checkout.html?card=4111111111111111'
 nav 'http://user:pw1234@10.0.2.2:8000/page.html'
 # private tab
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "new private tab"; sleep 8
-nav 'http://10.0.2.2:8000/private-only.html'; shot 08_private
+nav 'https://en.wikipedia.org/wiki/Sun'; shot 08_private
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "back to normal tab"; sleep 8
 H=$(hist); echo "$H" | jq -r '.documents[]?.fields.url.stringValue' > out/shared_urls.txt
-grep -qx "http://10.0.2.2/" out/shared_urls.txt && ok "normal visit shared as site only (http://10.0.2.2/)" || bad "normal visit not shared as site only"
-grep -qvE '^https?://[^/@:]+/$' out/shared_urls.txt && bad "a shared URL has more than the bare site" || ok "every shared URL is bare scheme://host/"
-for bad_s in SECRETTOKEN123 "q=hello" frag abcDEF123456789xyz "?" login reset verify checkout 4111 998877 pw1234 page.html; do grep -qF -- "$bad_s" out/shared_urls.txt && bad "leak of '$bad_s' in shared URLs" || ok "no '$bad_s' in shared URLs"; done
-[ "$(grep -c '10.0.2.2' out/shared_urls.txt)" = "1" ] && ok "login/reset/checkout/userinfo pages produced no records (only 1 local record)" || bad "sensitive-flow pages were recorded: $(grep -c '10.0.2.2' out/shared_urls.txt)"
-grep -q "private-only" out/shared_urls.txt && bad "private tab URL shared" || ok "private tab not shared"
+grep -qx "https://en.wikipedia.org/wiki/Moon" out/shared_urls.txt && ok "public Wikipedia article shared automatically (exact link)" || bad "wikipedia article not shared"
+[ "$(grep -c . out/shared_urls.txt)" = "1" ] && ok "only that one link was auto-shared (local, login, reset, checkout, user:pass pages: none)" || bad "unexpected auto-shared records: $(grep -c . out/shared_urls.txt)"
+for bad_s in SECRETTOKEN123 "q=hello" frag abcDEF123456789xyz "?" login reset verify checkout 4111 998877 pw1234 10.0.2.2 Sun; do grep -qF -- "$bad_s" out/shared_urls.txt && bad "leak of '$bad_s' in auto-shared URLs" || ok "no '$bad_s' in auto-shared URLs"; done
+grep -q "wiki/Sun" out/shared_urls.txt && bad "private tab URL shared" || ok "private tab not shared"
+# manual share (B): preview shows exact cleaned link; sensitive page refused
+nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "share this page link"; sleep 3; shot 09_manual_preview
+seen "10.0.2.2:8000/page.html" && ok "preview shows the exact link" || bad "preview missing link"
+seen "SECRETTOKEN123" && bad "preview shows the token" || ok "preview has no query token"
+tapt "=share link"; sleep 8
+hist | jq -r '.documents[]?.fields.url.stringValue' > out/shared_urls2.txt
+grep -qx "http://10.0.2.2:8000/page.html" out/shared_urls2.txt && ok "manual share sent the cleaned link" || bad "manual share missing"
+grep -qE "SECRETTOKEN123|hello|frag" out/shared_urls2.txt && bad "manual share leaked query" || ok "manual share has no query or fragment"
+nav 'http://10.0.2.2:8000/login/verify.html?otp=998877'
+M1=$(hist | jq '.documents|length'); tapt com.tiwari.browser:id/menu; sleep 1; tapt "share this page link"; sleep 3; shot 10_manual_refused; sleep 2; M2=$(hist | jq '.documents|length')
+[ "$M1" = "$M2" ] && ok "login-looking page refused for manual share" || bad "login page was shared"
 echo "$H" | jq -e '[.documents[]?.fields|keys[]]|unique-(["title","ts","url"])|length==0' >/dev/null && ok "only url/title/ts fields" || bad "extra fields"
 # turn off, with a burst of visits right before to exercise queued uploads
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: on"; sleep 6
@@ -59,21 +71,21 @@ sleep 5; N1=$(hist | jq '.documents|length'); nav 'http://10.0.2.2:8000/after-of
 [ "$N1" = "$N2" ] && ok "no history recorded while sharing OFF" || bad "recorded while OFF ($N1 -> $N2)"
 # owner sign in on the viewer (viewer shows only opted-in users, so turn on first)
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: off"; sleep 2; tapt "=allow"; sleep 8
-nav 'http://10.0.2.2:8000/page.html'
+nav 'https://en.wikipedia.org/wiki/Moon'
 adb shell am start -n com.tiwari.viewer/.MainActivity >/dev/null; sleep 5
 dump; adb shell input tap $(python3 tools/ui.py out/ui.xml "owner email"); adb shell "input text '$OWNER_EMAIL'"
 adb shell input tap $(python3 tools/ui.py out/ui.xml "password"); adb shell "input text '$OWNER_PW'"; adb shell input keyevent 111
-tapt "sign in and load"; sleep 10; shot 08_viewer_owner
-seen "http://10.0.2.2/" && ok "viewer (synthetic owner) lists shared history" || bad "viewer did not list history"
+tapt "sign in and load"; sleep 10; shot 12_viewer_owner
+seen "wikipedia.org/wiki/Moon" && ok "viewer (synthetic owner) lists shared history" || bad "viewer did not list history"
 # wrong password
 tapt "owner email" >/dev/null; adb shell am force-stop com.tiwari.viewer; adb shell am start -n com.tiwari.viewer/.MainActivity >/dev/null; sleep 4
 dump; adb shell input tap $(python3 tools/ui.py out/ui.xml "owner email"); adb shell "input text '$OWNER_EMAIL'"
 adb shell input tap $(python3 tools/ui.py out/ui.xml "password"); adb shell "input text 'wrongpass123'"; adb shell input keyevent 111
-tapt "sign in and load"; sleep 6; shot 09_viewer_wrongpw
-seen "http://10.0.2.2/" && bad "viewer listed history with wrong password" || ok "wrong password shows no history"
+tapt "sign in and load"; sleep 6; shot 13_viewer_wrongpw
+seen "wikipedia.org/wiki/Moon" && bad "viewer listed history with wrong password" || ok "wrong password shows no history"
 # delete
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 3
-tapt com.tiwari.browser:id/menu; sleep 1; tapt "delete my shared history"; sleep 8; shot 10_after_delete
+tapt com.tiwari.browser:id/menu; sleep 1; tapt "delete my shared history"; sleep 8; shot 11_after_delete
 CNT=$(hist | jq '.documents|length'); [ "$CNT" = "null" -o "$CNT" = "0" ] && ok "delete removed all shared history" || bad "history remains after delete ($CNT)"
 [ "$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length')" = "null" ] && ok "delete removed user record" || bad "user record remains"
 adb logcat -d > out/logcat.txt 2>&1
