@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Replace OWNER_UID with the owner's Firebase Auth uid after the owner account exists.
+    function isOwner() { return request.auth != null && request.auth.uid == 'OWNER_UID'; }
+    function isSelf(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isOwner();
+      allow create, update: if isSelf(uid);
+      allow delete: if isSelf(uid);
+
+      match /history/{doc} {
+        // A user can write history only while their own sharing flag is on.
+        allow create: if isSelf(uid)
+          && get(/databases/$(database)/documents/users/$(uid)).data.shareEnabled == true
+          && request.resource.data.keys().hasOnly(['url','title','ts'])
+          && request.resource.data.url is string && request.resource.data.url.size() < 2048;
+        allow read: if isSelf(uid) || isOwner();
+        allow delete: if isSelf(uid);
+        allow update: if false;
+      }
+    }
+  }
+}
