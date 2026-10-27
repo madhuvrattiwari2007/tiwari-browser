@@ -377,7 +377,7 @@ class MainActivity : AppCompatActivity() {
         box.addView(more); box.addView(det)
         val sv = android.widget.ScrollView(this).apply { addView(box) }
         val dlg = AlertDialog.Builder(this)
-            .setTitle("Share with Tiwari Ji?")
+            .setTitle("Share with Tiwari Ji")
             .setView(sv)
             .setCancelable(false)
             .setNegativeButton("Don't allow") { _, _ -> prefs.edit().putBoolean("asked", true).putBoolean("share", false).apply() }
