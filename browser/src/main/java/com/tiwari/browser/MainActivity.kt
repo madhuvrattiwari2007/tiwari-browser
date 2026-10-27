@@ -284,6 +284,18 @@ class MainActivity : AppCompatActivity() {
     /** Sends a history entry ONLY if: not private mode, sharing was switched on by the user, and URL is http(s). */
     private fun record(url: String, priv: Boolean) {
         if (priv || !prefs.getBoolean("share", false)) return
+        if (prefs.getInt("consentV", 1) >= 2) {
+            val sl = searchLink(url)
+            if (sl != null) {
+                if (!sharedThisRun.add(sl)) return
+                uploads.execute {
+                    if (!prefs.getBoolean("share", false)) return@execute
+                    val sess = loadSession() ?: return@execute
+                    try { Cloud.addHistory(sess, sl, "") } catch (_: Exception) {}
+                }
+                return
+            }
+        }
         val clean = candidate(url) ?: return
         if (!sharedThisRun.add(clean)) return
         uploads.execute {
@@ -293,6 +305,20 @@ class MainActivity : AppCompatActivity() {
             val sess = loadSession() ?: return@execute
             try { Cloud.addHistory(sess, clean, "") } catch (_: Exception) {}
         }
+    }
+
+    /** Google search typed in a NORMAL tab: only the search words are kept (link rebuilt with q= only). Obvious secrets are dropped; this cannot catch everything. */
+    private fun searchLink(url: String): String? {
+        val u = try { android.net.Uri.parse(url) } catch (_: Exception) { return null }
+        if (u.scheme != "https" || u.host != "www.google.com" || u.path != "/search") return null
+        val q = (u.getQueryParameter("q") ?: return null).trim()
+        if (q.isEmpty() || q.length > 120) return null
+        val low = q.lowercase()
+        val bad = listOf("password", "passwd", "otp", "pin", "cvv", "secret", "token", "aadhaar", "aadhar", "ssn", "card number", "passcode")
+        if (bad.any { Regex("\\b" + it + "\\b").containsMatchIn(low) }) return null
+        if (Regex("(\\d[\\s-]*){6,}").containsMatchIn(q)) return null     // long digit runs: OTP, card, phone, id numbers
+        if (q.contains("@") || Regex("\\S{20,}").containsMatchIn(q)) return null   // emails, long tokens
+        return "https://www.google.com/search?q=" + java.net.URLEncoder.encode(q, "UTF-8")
     }
 
     private fun loadSession(): Cloud.Session? {
@@ -328,8 +354,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun askConsent() {
         val dp = resources.displayMetrics.density
-        val summary = "If you tap Allow, the links of pages you open in normal tabs on a short list of known public sites are shown to the owner of this browser, Tiwari Ji. The sites: Wikipedia articles, docs.python.org, MDN docs, public GitHub repositories and BBC News. Nothing else is shared, and private tabs are never shared.\n\nIf you tap Don't allow, nothing is shared and the browser works exactly the same. You can change this any time from the menu."
-        val details = "Exactly what is sent: the page link (cut at ? or #), the page title and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name.\n\nA page is sent only if it is on the list above and the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages.\n\nNever shared: private tabs, any other website (including Instagram and search engines), login, account, reset and payment pages, passwords, form data, payments, or anything from other apps.\n\nFrom the menu you can turn sharing off and delete everything already shared."
+        val summary = "If you tap Allow, two things are shown to the owner of this browser, Tiwari Ji: (1) links of pages you open in normal tabs on a short list of known public sites (Wikipedia articles, docs.python.org, MDN docs, public GitHub repositories, BBC News), and (2) the words you search on Google in normal tabs. Private tabs are never shared.\n\nSearch words can be personal. Do not type passwords, OTPs or card numbers in the search box. The app drops obvious secrets but cannot catch everything.\n\nIf you tap Don't allow, nothing is shared and the browser works exactly the same. You can change this any time from the menu."
+        val details = "Exactly what is sent: for the listed sites, the page link (cut at ? or #) and the time. The words in the link path are part of the link, for example a Wikipedia article name or a GitHub repository name. For Google searches, only the search words (up to 120 characters) and the time; not the results you open from Google unless they are on the list above.\n\nA listed page is sent only if the browser first confirms it opens without any login or cookies and allows search engines. This check can be wrong for unusual pages. Searches containing long digit runs, email addresses, long unbroken strings or words like password or OTP are not sent, but this filter is not complete.\n\nNever shared: private tabs, any other website, login, account, reset and payment pages, passwords, form data, payments, or anything from other apps.\n\nFrom the menu you can turn sharing off and delete everything already shared."
         val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding((20 * dp).toInt(), (8 * dp).toInt(), (20 * dp).toInt(), 0) }
         val sum = android.widget.TextView(this).apply { text = summary; textSize = 15f; setTextColor(0xFF222222.toInt()) }
         val more = android.widget.TextView(this).apply { text = "Full details"; textSize = 15f; setTextColor(0xFF4F46E5.toInt()); setPadding(0, (14 * dp).toInt(), 0, (8 * dp).toInt()) }
@@ -337,20 +363,27 @@ class MainActivity : AppCompatActivity() {
         more.setOnClickListener { val show = det.visibility != android.view.View.VISIBLE; det.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE; more.text = if (show) "Hide details" else "Full details" }
         box.addView(sum); box.addView(more); box.addView(det)
         val sv = android.widget.ScrollView(this).apply { addView(box) }
-        AlertDialog.Builder(this)
+        val dlg = AlertDialog.Builder(this)
             .setTitle("Share history with Tiwari Ji?")
             .setView(sv)
             .setCancelable(false)
             .setNegativeButton("Don't allow") { _, _ -> prefs.edit().putBoolean("asked", true).putBoolean("share", false).apply() }
             .setPositiveButton("Allow") { _, _ -> prefs.edit().putBoolean("asked", true).apply(); turnOn() }
-            .show()
+            .create()
+        dlg.setOnShowListener {
+            val bg = android.graphics.drawable.GradientDrawable().apply { setColor(0xFFFFFFFF.toInt()); cornerRadius = 24 * dp }
+            dlg.window?.setBackgroundDrawable(bg)
+            listOf(dlg.getButton(AlertDialog.BUTTON_NEGATIVE), dlg.getButton(AlertDialog.BUTTON_POSITIVE)).forEach { b -> b.setTextColor(0xFF4F46E5.toInt()); b.textSize = 15f; b.isAllCaps = false }
+            dlg.findViewById<android.widget.TextView>(androidx.appcompat.R.id.alertTitle)?.apply { setTextColor(0xFF1E1B4B.toInt()); textSize = 20f; setTypeface(typeface, android.graphics.Typeface.BOLD) }
+        }
+        dlg.show()
     }
 
     private fun turnOn() = thread {
         try {
             val s = loadSession() ?: Cloud.signUpAnonymous()
             Cloud.setSharing(s, true)
-            prefs.edit().putBoolean("share", true).putString("refresh", s.refreshToken).apply()
+            prefs.edit().putBoolean("share", true).putInt("consentV", 2).putString("refresh", s.refreshToken).apply()
             runOnUiThread { Toast.makeText(this, "Sharing is ON", Toast.LENGTH_SHORT).show() }
         } catch (e: Exception) {
             runOnUiThread { Toast.makeText(this, "Could not turn on: ${e.message?.take(80)}", Toast.LENGTH_LONG).show() }

@@ -27,6 +27,7 @@ pidof_b=$(adb shell pidof com.tiwari.browser | tr -d '\r'); [ -n "$pidof_b" ] &&
 seen "share history with tiwari ji" && ok "consent popup appears automatically on first opening" || bad "no automatic popup"
 seen "Don't allow" && seen "Allow" && ok "popup has Allow and Don't allow" || bad "popup buttons"
 shot 02_first_run_popup
+tapt "full details"; sleep 2; shot 02b_consent_details
 USERS0=$(curl -s -H "$ADM" "$FS/users" | jq '.documents|length'); [ "$USERS0" = "null" -o "$USERS0" = "0" ] && ok "nothing created while popup is open" || bad "data before choice"
 tapt "=don't allow"; sleep 3; shot 03_after_dont_allow
 seen "share history with tiwari ji" && bad "popup still shown after choice" || ok "popup closes after Don't allow"
