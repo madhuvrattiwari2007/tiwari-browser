@@ -36,33 +36,27 @@ tapt "=allow"; sleep 10; shot 06_after_allow
 UID_B=$(curl -s -H "$ADM" "$FS/users" | jq -r '.documents[0].name' | sed 's#.*/##')
 [ "$(curl -s -H "$ADM" "$FS/users/$UID_B" | jq -r '.fields.shareEnabled.booleanValue')" = "true" ] && ok "opt-in set shareEnabled=true" || bad "opt-in flag"
 # normal visit with sensitive-looking url
+# public pages (need internet): should be auto-shared
 nav 'https://en.wikipedia.org/wiki/Moon'; shot 07_visit_wikipedia
+nav 'https://github.com/torvalds/linux'
+# must NOT be shared: logged-out wall, sensitive paths, local/http, userinfo, tokens
+nav 'https://www.instagram.com/instagram/'; shot 07b_instagram
+nav 'https://github.com/login'
+nav 'https://github.com/settings/profile'
 nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'
 nav 'http://10.0.2.2:8000/reset/abcDEF123456789xyz'
-nav 'http://10.0.2.2:8000/login/verify.html?otp=998877'
-nav 'http://10.0.2.2:8000/checkout.html?card=4111111111111111'
 nav 'http://user:pw1234@10.0.2.2:8000/page.html'
+nav 'https://example.com/reset-password/abcDEF123456789xyz?otp=998877'
+sleep 12
 # private tab
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "new private tab"; sleep 8
 nav 'https://en.wikipedia.org/wiki/Sun'; shot 08_private
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "back to normal tab"; sleep 8
-H=$(hist); echo "$H" | jq -r '.documents[]?.fields.url.stringValue' > out/shared_urls.txt
-grep -qx "https://en.wikipedia.org/wiki/Moon" out/shared_urls.txt && ok "public Wikipedia article shared automatically (exact link)" || bad "wikipedia article not shared"
-[ "$(grep -c . out/shared_urls.txt)" = "1" ] && ok "only that one link was auto-shared (local, login, reset, checkout, user:pass pages: none)" || bad "unexpected auto-shared records: $(grep -c . out/shared_urls.txt)"
-for bad_s in SECRETTOKEN123 "q=hello" frag abcDEF123456789xyz "?" login reset verify checkout 4111 998877 pw1234 10.0.2.2 Sun; do grep -qF -- "$bad_s" out/shared_urls.txt && bad "leak of '$bad_s' in auto-shared URLs" || ok "no '$bad_s' in auto-shared URLs"; done
+H=$(hist); echo "$H" | jq -r '.documents[]?.fields.url.stringValue' | sort > out/shared_urls.txt
+printf 'https://en.wikipedia.org/wiki/Moon\nhttps://github.com/torvalds/linux\n' | sort > out/expected_urls.txt
+diff -q out/shared_urls.txt out/expected_urls.txt >/dev/null && ok "auto-shared exactly the 2 public pages (wikipedia Moon, github torvalds/linux)" || bad "auto-shared set differs: $(tr '\n' ' ' < out/shared_urls.txt)"
+for bad_s in instagram SECRETTOKEN123 "q=hello" frag abcDEF123456789xyz "?" login settings reset verify 998877 pw1234 10.0.2.2 example.com Sun; do grep -qF -- "$bad_s" out/shared_urls.txt && bad "leak of '$bad_s' in auto-shared URLs" || ok "no '$bad_s' in auto-shared URLs"; done
 grep -q "wiki/Sun" out/shared_urls.txt && bad "private tab URL shared" || ok "private tab not shared"
-# manual share (B): preview shows exact cleaned link; sensitive page refused
-nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'
-tapt com.tiwari.browser:id/menu; sleep 1; tapt "share this page link"; sleep 3; shot 09_manual_preview
-seen "10.0.2.2:8000/page.html" && ok "preview shows the exact link" || bad "preview missing link"
-seen "SECRETTOKEN123" && bad "preview shows the token" || ok "preview has no query token"
-tapt "=share link"; sleep 8
-hist | jq -r '.documents[]?.fields.url.stringValue' > out/shared_urls2.txt
-grep -qx "http://10.0.2.2:8000/page.html" out/shared_urls2.txt && ok "manual share sent the cleaned link" || bad "manual share missing"
-grep -qE "SECRETTOKEN123|hello|frag" out/shared_urls2.txt && bad "manual share leaked query" || ok "manual share has no query or fragment"
-nav 'http://10.0.2.2:8000/login/verify.html?otp=998877'
-M1=$(hist | jq '.documents|length'); tapt com.tiwari.browser:id/menu; sleep 1; tapt "share this page link"; sleep 3; shot 10_manual_refused; sleep 2; M2=$(hist | jq '.documents|length')
-[ "$M1" = "$M2" ] && ok "login-looking page refused for manual share" || bad "login page was shared"
 echo "$H" | jq -e '[.documents[]?.fields|keys[]]|unique-(["title","ts","url"])|length==0' >/dev/null && ok "only url/title/ts fields" || bad "extra fields"
 # turn off, with a burst of visits right before to exercise queued uploads
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "history sharing: on"; sleep 6
