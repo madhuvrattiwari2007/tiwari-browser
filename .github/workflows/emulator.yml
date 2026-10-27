@@ -10,6 +10,7 @@ jobs:
         include:
           - { api: "29", target: google_apis }
           - { api: "36", target: google_apis }
+          - { api: "36", target: google_apis, ublock: "0" }
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -57,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-evidence-api${{ matrix.api }}
+          name: emulator-evidence-api${{ matrix.api }}-ub${{ matrix.ublock || '1' }}
           path: |
             out/
             fb.log

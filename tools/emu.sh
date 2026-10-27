@@ -17,6 +17,7 @@ adb install -r viewer/build/outputs/apk/debug/viewer-debug.apk > out/install_vie
 adb shell pm grant com.tiwari.browser android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 adb logcat -c
 (adb logcat > out/logcat_live.txt 2>&1 &)
+for h in 1.1.1.1 en.wikipedia.org; do echo "ping $h: $(timeout 20 adb shell "ping -c 2 -W 3 $h 2>&1 | tail -2" | tr '\r\n' ' ')" >> out/steps.txt; done
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 45; shot 01_launch
 pidof_b=$(adb shell pidof com.tiwari.browser | tr -d '\r'); [ -n "$pidof_b" ] && ok "browser running after launch" || bad "browser not running"
 # first-run popup appears by itself, before any collection
