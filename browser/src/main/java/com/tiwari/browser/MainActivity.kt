@@ -96,23 +96,29 @@ class MainActivity : AppCompatActivity() {
     private fun record(url: String) {
         if (privateMode || !prefs.getBoolean("share", false) || !url.startsWith("http")) return
         val clean = sanitize(url) ?: return
-        val sess = loadSession() ?: return
-        thread { try { Cloud.addHistory(sess, clean, "") } catch (_: Exception) {} }
+        uploads.execute {
+            if (!prefs.getBoolean("share", false)) return@execute
+            val sess = loadSession() ?: return@execute
+            if (prefs.getBoolean("share", false)) try { Cloud.addHistory(sess, clean, "") } catch (_: Exception) {}
+        }
     }
 
-    /** Shares only scheme://host/path. Drops user:pass@, port, ?query and #fragment (where tokens, search words and
-     *  reset codes live), and masks long or mixed letter+digit path parts that look like secrets or IDs. */
+    private val sensitive = Regex("(login|log-in|signin|sign-in|signup|sign-up|auth|oauth|sso|account|password|passwd|reset|recover|verify|otp|2fa|mfa|token|secure|bank|banking|pay|payment|checkout|billing|wallet|upi|card|invoice|session|admin|private)")
+
+    /** Shares ONLY the site: https://host/ . No path, query, fragment, port, user info or title (tokens and
+     *  account details live there). Pages whose host or path look like login, account, reset, payment or
+     *  verification flows are not shared at all. This is a filter, not a guarantee; it errs on sharing less. */
     private fun sanitize(url: String): String? {
         val u = android.net.Uri.parse(url)
         val scheme = u.scheme?.lowercase() ?: return null
         val host = u.host?.lowercase() ?: return null
         if (scheme != "http" && scheme != "https") return null
-        val segs = (u.pathSegments ?: emptyList()).take(6).map { g ->
-            val mixed = g.any { it.isDigit() } && g.any { it.isLetter() }
-            if (g.length >= 20 || (g.length >= 10 && mixed)) "…" else g.take(40)
-        }
-        return "$scheme://$host" + (if (segs.isEmpty()) "/" else "/" + segs.joinToString("/"))
+        if (sensitive.containsMatchIn(host) || sensitive.containsMatchIn((u.path ?: "").lowercase())) return null
+        if (u.userInfo != null) return null
+        return "$scheme://$host/"
     }
+
+    private val uploads = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     private fun loadSession(): Cloud.Session? {
         val r = prefs.getString("refresh", null) ?: return null
@@ -137,7 +143,7 @@ class MainActivity : AppCompatActivity() {
     private fun askConsent() {
         AlertDialog.Builder(this)
             .setTitle("Share history with Tiwari Ji?")
-            .setMessage("If you turn this on, the websites you visit in NORMAL tabs of this browser (site and page path only, without search words or anything after a ?) will be sent to a server and shown to the owner of this browser, Tiwari Ji.\n\n" +
+            .setMessage("If you turn this on, the websites you visit in NORMAL tabs of this browser (the website name only, like example.com; not the page, search words, titles or login/account/payment pages) will be sent to a server and shown to the owner of this browser, Tiwari Ji.\n\n" +
                 "Not shared: private tabs, passwords, form data, payments, or anything from other apps.\n\n" +
                 "You can turn this off any time, and delete everything already shared from the menu.")
             .setNegativeButton("No, keep off", null)
@@ -156,15 +162,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun turnOff(deleteToo: Boolean) = thread {
+    private fun turnOff(deleteToo: Boolean) {
+        prefs.edit().putBoolean("share", false).apply()  // stops new and queued uploads immediately
+        uploads.execute {
         try {
             val s = loadSession()
-            prefs.edit().putBoolean("share", false).apply()
             if (s != null) { if (deleteToo) Cloud.deleteAll(s) else Cloud.setSharing(s, false) }
             if (deleteToo) prefs.edit().remove("refresh").apply()
             runOnUiThread { Toast.makeText(this, if (deleteToo) "Shared history deleted, sharing OFF" else "Sharing is OFF", Toast.LENGTH_SHORT).show() }
         } catch (e: Exception) {
             runOnUiThread { Toast.makeText(this, "Failed: ${e.message?.take(80)}", Toast.LENGTH_LONG).show() }
+        }
         }
     }
 }
