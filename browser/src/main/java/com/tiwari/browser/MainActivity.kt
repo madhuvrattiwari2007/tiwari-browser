@@ -96,6 +96,78 @@ class MainActivity : AppCompatActivity() {
         session.loadUri(u)
     }
 
+    private val sensitive = Regex("login|log-in|signin|sign-in|signup|auth|oauth|account|password|passwd|reset|verify|otp|token|secret|session|checkout|payment|billing|bank|invoice|cart|admin|private|invite|share|inbox|mail|settings|profile|download|code=|key")
+    private val sharedThisRun = java.util.Collections.synchronizedSet(HashSet<String>())
+
+    /** Cleans a URL (https only, no port/userinfo, cut at ? and #) and returns it only if it is on the conservative public allowlist. */
+    private fun candidate(url: String): String? {
+        val u = android.net.Uri.parse(url)
+        if (u.scheme != "https" || u.userInfo != null || u.port != -1) return null
+        val host = u.host?.lowercase() ?: return null
+        if (!host.contains(".") || host.all { it.isDigit() || it == '.' } || host.endsWith(".local")) return null
+        if (sensitive.containsMatchIn(host)) return null
+        val segs = u.pathSegments ?: emptyList()
+        if (segs.size > 6) return null
+        for (g in segs) {
+            val mixed = g.any { it.isDigit() } && g.any { it.isLetter() }
+            if (g.length > 60 || (g.length >= 20 && !g.contains('-')) || (g.length >= 10 && mixed && !g.contains('-')) || sensitive.containsMatchIn(g.lowercase())) return null
+        }
+        if (!allowedRoute(host, segs)) return null
+        val path = u.encodedPath ?: "/"
+        return "https://$host" + path.ifEmpty { "/" }
+    }
+
+    /** Conservative allowlist of public-by-design routes. Unknown sites are never auto-shared. */
+    private fun allowedRoute(host: String, segs: List<String>): Boolean {
+        val reserved = setOf("settings","login","logout","signup","join","orgs","organizations","notifications","account","sessions","marketplace","pulls","issues","new","codespaces","sponsors","apps","enterprise","features","pricing","about","search","explore","topics","trending","collections","users","user","dashboard")
+        return when {
+            host.endsWith(".wikipedia.org") && host.removeSuffix(".wikipedia.org").matches(Regex("[a-z]{2,3}(-[a-z]+)?")) ->
+                segs.size == 2 && segs[0] == "wiki" && !segs[1].contains(":")
+            host == "docs.python.org" -> segs.isNotEmpty()
+            host == "developer.mozilla.org" -> segs.size >= 3 && segs[1] == "docs"
+            host == "github.com" -> segs.size == 2 && segs[0].lowercase() !in reserved && !segs[0].startsWith(".")
+            host == "www.bbc.com" || host == "www.bbc.co.uk" -> segs.size >= 2 && segs[0] == "news"
+            else -> false
+        }
+    }
+
+    private fun anon(url: String, max: Int = 65536): Triple<Int, Map<String, String>, String>? = try {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.instanceFollowRedirects = false; c.connectTimeout = 8000; c.readTimeout = 8000
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 16) TIWARI-publiccheck")
+        val code = c.responseCode
+        val h = c.headerFields.filterKeys { it != null }.mapKeys { it.key.lowercase() }.mapValues { it.value.joinToString(",") }
+        val body = if (code == 200) String(c.inputStream.use { it.readBytes() }.take(max).toByteArray(), Charsets.UTF_8) else ""
+        Triple(code, h, body)
+    } catch (_: Exception) { null }
+
+    private fun robotsAllows(link: String): Boolean {
+        val u = android.net.Uri.parse(link)
+        val r = anon("https://${u.host}/robots.txt", 200000) ?: return false
+        if (r.first == 404 || r.first == 410) return true
+        if (r.first != 200) return false
+        var ours = false; val dis = ArrayList<String>(); val alw = ArrayList<String>()
+        for (raw in r.third.lines()) {
+            val line = raw.substringBefore('#').trim(); val i = line.indexOf(':'); if (i < 0) continue
+            val k = line.substring(0, i).trim().lowercase(); val v = line.substring(i + 1).trim()
+            if (k == "user-agent") ours = v == "*" else if (ours && v.isNotEmpty()) { if (k == "disallow") dis.add(v) else if (k == "allow") alw.add(v) }
+        }
+        val path = u.encodedPath.orEmpty().ifEmpty { "/" }
+        fun best(l: List<String>) = l.filter { path.startsWith(it.replace("*", "").replace("$", "")) }.maxOfOrNull { it.length } ?: -1
+        return best(alw) >= best(dis)
+    }
+
+    /** Second gate on allowlisted URLs: cookieless fetch must be 200 (no redirect), HTML, no noindex, robots allows. Fail closed. */
+    private fun isPublic(link: String): Boolean {
+        val r = anon(link) ?: return false
+        if (r.first != 200) return false
+        val xr = r.second["x-robots-tag"].orEmpty().lowercase()
+        if (xr.contains("noindex") || xr.contains("none")) return false
+        if (!r.second["content-type"].orEmpty().lowercase().contains("text/html")) return false
+        if (Regex("<meta[^>]+name=[\"']robots[\"'][^>]*noindex", RegexOption.IGNORE_CASE).containsMatchIn(r.third)) return false
+        return robotsAllows(link)
+    }
+
     /** Sends a history entry ONLY if: not private mode, sharing was switched on by the user, and URL is http(s). */
     private fun record(url: String) {
         if (privateMode || !prefs.getBoolean("share", false)) return
