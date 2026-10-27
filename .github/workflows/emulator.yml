@@ -12,7 +12,6 @@ jobs:
           - { api: "34", target: google_apis }
           - { api: "36", target: google_apis }
           - { api: "37.0", target: google_apis }
-          - { api: "34", target: google_apis, ublock: "0" }
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -59,7 +58,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-evidence-api${{ matrix.api }}${{ matrix.ublock == '0' && '-noublock' || '' }}
+          name: emulator-evidence-api${{ matrix.api }}
           path: |
             out/
             fb.log

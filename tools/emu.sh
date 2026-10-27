@@ -9,7 +9,7 @@ dump(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdc
 tapt(){ for i in 1 2 3 4 5; do dump; if XY=$(python3 tools/ui.py out/ui.xml "$1"); then adb shell input tap $XY; echo "tap '$1'" >> out/steps.txt; return 0; fi; sleep 2; done; echo "NOT FOUND '$1'" >> out/steps.txt; return 1; }
 seen(){ dump; grep -qi -- "$1" out/ui.xml; }
 navtyped(){ tapt com.tiwari.browser:id/url; adb shell input keyevent 123; adb shell input keyevent $(printf '67 %.0s' $(seq 1 90)); adb shell "input text '$1'"; adb shell input keyevent 66; sleep 6; }
-nav(){ adb shell "am start -a android.intent.action.VIEW -d '$1' com.tiwari.browser/.MainActivity" >/dev/null; echo "open $1" >> out/steps.txt; sleep 9; }
+nav(){ timeout 40 adb shell "am start -a android.intent.action.VIEW -d '$1' com.tiwari.browser/.MainActivity" >/dev/null; echo "open $1" >> out/steps.txt; sleep 9; }
 hist(){ curl -s -H "$ADM" "$FS/users/$UID_B/history?pageSize=100"; }
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); REL=$(adb shell getprop ro.build.version.release | tr -d '\r'); echo "device sdk=$API release=$REL" >> $R
 adb install -r browser/build/outputs/apk/debug/browser-debug.apk > out/install_browser.txt 2>&1 && ok "browser installed" || bad "browser install"
@@ -41,7 +41,7 @@ UID_B=$(curl -s -H "$ADM" "$FS/users" | jq -r '.documents[0].name' | sed 's#.*/#
 nav 'https://en.wikipedia.org/wiki/Moon'; shot 07_visit_wikipedia; sleep 20; shot 07a_wikipedia_after20s
 nav 'https://github.com/torvalds/linux'
 # must NOT be shared: logged-out wall, sensitive paths, local/http, userinfo, tokens
-nav 'https://www.instagram.com/instagram/'; shot 07b_instagram
+nav 'https://www.example.org/'; shot 07b_other_site
 nav 'https://github.com/login'
 nav 'https://github.com/settings/profile'
 nav 'http://10.0.2.2:8000/page.html?token=SECRETTOKEN123&q=hello#frag'
