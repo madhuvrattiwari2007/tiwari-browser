@@ -188,13 +188,111 @@ class MainActivity : AppCompatActivity() {
         else if (fromSystem) moveTaskToBack(true)
     }
 
+    // ---- Bottom sheets (menu and tabs): anchored directly above the bottom toolbar ----
+    private var sheet: android.widget.PopupWindow? = null
+    private fun px(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun openSheet(build: (android.widget.LinearLayout) -> Unit) {
+        sheet?.dismiss()
+        val dark = privateMode
+        val bg = if (dark) 0xFF262638.toInt() else 0xFFFFFFFF.toInt()
+        val card = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(px(14), px(8), px(14), px(10))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(bg); val r = px(24).toFloat(); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+                setStroke(px(1), if (dark) 0xFF3A3A52.toInt() else 0xFFE5E7EB.toInt())
+            }
+        }
+        val handle = android.view.View(this).apply { background = android.graphics.drawable.GradientDrawable().apply { setColor(if (dark) 0xFF55556B.toInt() else 0xFFD1D5DB.toInt()); cornerRadius = px(2).toFloat() } }
+        card.addView(handle, android.widget.LinearLayout.LayoutParams(px(36), px(4)).apply { gravity = android.view.Gravity.CENTER_HORIZONTAL; bottomMargin = px(8) })
+        build(card)
+        val pw = android.widget.PopupWindow(card, android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true)
+        pw.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        pw.isOutsideTouchable = true
+        pw.elevation = px(16).toFloat()
+        pw.animationStyle = android.R.style.Animation_InputMethod
+        sheet = pw
+        val root = findViewById<android.view.View>(R.id.root)
+        val bar = findViewById<android.view.View>(R.id.bottombar)
+        pw.showAtLocation(root, android.view.Gravity.BOTTOM or android.view.Gravity.START, 0, bar.height + root.paddingBottom)
+    }
+
+    private fun sheetText(t: String, sz: Float, col: Int, bold: Boolean = false) = android.widget.TextView(this).apply {
+        text = t; textSize = sz; setTextColor(col); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+        if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+    }
+
+    private fun sheetRow(icon: String, label: String, sub: String?, onTap: () -> Unit, trailing: android.view.View? = null, danger: Boolean = false): android.view.View {
+        val dark = privateMode
+        val ink = if (danger) 0xFFDC2626.toInt() else if (dark) 0xFFFFFFFF.toInt() else 0xFF1B1C22.toInt()
+        val subInk = if (dark) 0xFFB4B6C4.toInt() else 0xFF6B7280.toInt()
+        val row = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+            minimumHeight = px(56); setPadding(px(8), px(6), px(8), px(6))
+            isClickable = true; isFocusable = true
+            val tv = android.util.TypedValue(); context.theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true); setBackgroundResource(tv.resourceId)
+            contentDescription = label + (if (sub != null) ", $sub" else "")
+            setOnClickListener { sheet?.dismiss(); onTap() }
+        }
+        val ic = sheetText(icon, 20f, ink).apply { gravity = android.view.Gravity.CENTER; background = android.graphics.drawable.GradientDrawable().apply { setColor(if (dark) 0xFF34344A.toInt() else 0xFFF0F1F5.toInt()); cornerRadius = px(12).toFloat() } }
+        row.addView(ic, android.widget.LinearLayout.LayoutParams(px(40), px(40)).apply { rightMargin = px(14) })
+        val col = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        col.addView(sheetText(label, 16f, ink, true))
+        if (sub != null) col.addView(sheetText(sub, 13f, subInk))
+        row.addView(col, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        if (trailing != null) row.addView(trailing)
+        return row
+    }
+
     private fun showTabs() {
-        val names = tabs.map { (if (it.priv) "[Private] " else "") + (if (it === cur) "• " else "") + it.title.take(40) }.toTypedArray()
-        AlertDialog.Builder(this).setTitle("Tabs (" + tabs.size + ")")
-            .setItems(names) { _, i -> switchTo(tabs[i]) }
-            .setPositiveButton("New tab") { _, _ -> newTab(false) }
-            .setNeutralButton("Close this tab") { _, _ -> closeTab(cur) }
-            .setNegativeButton("Cancel", null).show()
+        val dark = privateMode
+        val ink = if (dark) 0xFFFFFFFF.toInt() else 0xFF1B1C22.toInt()
+        openSheet { card ->
+            val head = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(px(6), 0, px(6), px(8)) }
+            head.addView(sheetText("Tabs (" + tabs.size + ")", 20f, ink, true), android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            fun pill(t: String, desc: String, fill: Int, txt: Int, tap: () -> Unit) = android.widget.TextView(this).apply {
+                text = t; textSize = 14f; setTextColor(txt); setTypeface(typeface, android.graphics.Typeface.BOLD); gravity = android.view.Gravity.CENTER
+                setPadding(px(14), 0, px(14), 0); minHeight = px(40); contentDescription = desc; isClickable = true; isFocusable = true
+                background = android.graphics.drawable.GradientDrawable().apply { setColor(fill); cornerRadius = px(20).toFloat() }
+                setOnClickListener { sheet?.dismiss(); tap() }
+            }
+            head.addView(pill("+ New", "New tab", 0xFF4F46E5.toInt(), 0xFFFFFFFF.toInt()) { newTab(false) })
+            head.addView(pill("Private", "New private tab, never shared", 0xFF1F1F2E.toInt(), 0xFFFFFFFF.toInt()) { newTab(true) }, android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = px(8) })
+            card.addView(head)
+            val list = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+            for (t in tabs.toList()) {
+                val isCur = t === cur
+                val titleInk = if (t.priv) 0xFFFFFFFF.toInt() else 0xFF1B1C22.toInt()
+                val host = if (t.priv) "Private tab - not saved or shared" else (android.net.Uri.parse(t.url).host ?: "Start page")
+                val item = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(px(14), px(8), px(4), px(8)); minimumHeight = px(60)
+                    isClickable = true; isFocusable = true
+                    contentDescription = (if (t.priv) "Private tab: " else "Tab: ") + t.title + (if (isCur) ", current" else "")
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (t.priv) 0xFF1F1F2E.toInt() else 0xFFF0F1F5.toInt()); cornerRadius = px(16).toFloat()
+                        if (isCur) setStroke(px(2), 0xFF4F46E5.toInt())
+                    }
+                    setOnClickListener { sheet?.dismiss(); switchTo(t) }
+                }
+                val col = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+                col.addView(sheetText(t.title.ifBlank { "New tab" }, 15f, titleInk, true))
+                col.addView(sheetText(host, 12f, if (t.priv) 0xFFB4B6C4.toInt() else 0xFF6B7280.toInt()))
+                item.addView(col, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                if (isCur) item.addView(sheetText("Current", 12f, 0xFF4F46E5.toInt(), true).apply { setPadding(px(8), 0, px(4), 0) })
+                val x = sheetText("\u2715", 18f, titleInk).apply {
+                    gravity = android.view.Gravity.CENTER; contentDescription = "Close tab"; isClickable = true; isFocusable = true
+                    setOnClickListener { sheet?.dismiss(); closeTab(t); showTabs() }
+                }
+                item.addView(x, android.widget.LinearLayout.LayoutParams(px(48), px(48)))
+                list.addView(item, android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = px(8) })
+            }
+            val sv = android.widget.ScrollView(this).apply { addView(list) }
+            val maxH = (resources.displayMetrics.heightPixels * 0.5f).toInt()
+            card.addView(sv, android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.MATCH_PARENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT))
+            sv.viewTreeObserver.addOnGlobalLayoutListener { if (sv.height > maxH) sv.layoutParams = sv.layoutParams.apply { height = maxH } }
+        }
     }
 
     private fun load(input: String) {
@@ -328,19 +426,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun showMenu() {
         val on = prefs.getBoolean("share", false)
-        val items = arrayOf(
-            if (privateMode) "Back to normal tab" else "New private tab (never shared)",
-            if (on) "History sharing: ON (tap to turn off)" else "History sharing: OFF (tap to learn more)",
-            "Delete my shared history",
-            if (cur.desktop) "Desktop mode: ON (tap for mobile site)" else "Desktop mode: OFF (tap for desktop site)")
-        AlertDialog.Builder(this).setItems(items) { _, i ->
-            when (i) {
-                0 -> if (privateMode) { val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) } else newTab(true)
-                1 -> if (on) turnOff(false) else askConsent()
-                2 -> turnOff(true)
-                3 -> toggleDesktop()
-            }
-        }.show()
+        fun sw(checked: Boolean) = androidx.appcompat.widget.SwitchCompat(this).apply { isChecked = checked; isClickable = false; isFocusable = false; importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        openSheet { card ->
+            if (privateMode) card.addView(sheetRow("\u21A9", "Back to normal tab", "Leave private browsing", {
+                val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) }))
+            else card.addView(sheetRow("\uD83D\uDD76", "New private tab", "Never saved and never shared", { newTab(true) }))
+            card.addView(sheetRow("\uD83D\uDDA5", "Desktop site", if (cur.desktop) "On for this tab" else "Off for this tab", { toggleDesktop() }, sw(cur.desktop)))
+            card.addView(sheetRow("\uD83D\uDD17", "Share with Tiwari Ji", if (on) "On - tap to turn off" else "Off - tap to review and allow",
+                { if (on) turnOff(false) else askConsent() }, sw(on)))
+            card.addView(sheetRow("\uD83D\uDDD1", "Delete shared history", "Removes what was shared and turns sharing off", {
+                AlertDialog.Builder(this).setTitle("Delete shared history?")
+                    .setMessage("This removes everything shared with Tiwari Ji and turns sharing off.")
+                    .setPositiveButton("Delete") { _, _ -> turnOff(true) }
+                    .setNegativeButton("Cancel", null).show() }, null, true))
+        }
     }
 
     private fun toggleDesktop() {
