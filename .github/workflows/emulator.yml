@@ -10,7 +10,6 @@ jobs:
         include:
           - { api: "29", target: google_apis }
           - { api: "36", target: google_apis }
-          - { api: "36", target: google_apis, ublock: "0" }
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space

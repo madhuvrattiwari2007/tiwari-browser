@@ -15,6 +15,9 @@ API=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); REL=$(adb shell getp
 adb install -r browser/build/outputs/apk/debug/browser-debug.apk > out/install_browser.txt 2>&1 && ok "browser installed" || bad "browser install"
 adb install -r viewer/build/outputs/apk/debug/viewer-debug.apk > out/install_viewer.txt 2>&1 && ok "viewer installed" || bad "viewer install"
 adb shell pm grant com.tiwari.browser android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
+adb shell pm disable-user --user 0 com.google.android.googlequicksearchbox >/dev/null 2>&1
 adb logcat -c
 (adb logcat > out/logcat_live.txt 2>&1 &)
 for h in 1.1.1.1 en.wikipedia.org; do echo "ping $h: $(timeout 20 adb shell "ping -c 2 -W 3 $h 2>&1 | tail -2" | tr '\r\n' ' ')" >> out/steps.txt; done
