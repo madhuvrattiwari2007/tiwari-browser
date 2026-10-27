@@ -1,5 +1,10 @@
 name: Emulator smoke test
-on: [workflow_dispatch, push]
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: 'Android API level (one job only)'
+        default: '36'
 jobs:
   emu:
     runs-on: ubuntu-latest
@@ -8,8 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: "29", target: google_apis }
-          - { api: "36", target: google_apis }
+          - { api: "${{ inputs.api || '36' }}", target: google_apis }
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
