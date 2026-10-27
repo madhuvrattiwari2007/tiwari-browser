@@ -82,6 +82,8 @@ seen "wikipedia.org/wiki/Moon" && bad "viewer listed history with wrong password
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 3
 navtyped 'http://10.0.2.2:8000/typed.html'; sleep 6; shot 09_typed_nav
 adb logcat -d | grep -q "LocationChange uri=http://10.0.2.2:8000/typed.html" && ok "typed address-bar navigation loads in normal tab" || bad "typed address-bar navigation did NOT load in normal tab"
+navtyped 'https://en.wikipedia.org/wiki/Earth'; sleep 8; shot 09b_typed_https
+adb logcat -d | grep -q "LocationChange uri=https://en.wikipedia.org/wiki/Earth" && ok "typed HTTPS address-bar navigation loads in normal tab" || bad "typed HTTPS address-bar navigation did NOT load"
 # delete
 adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 3
 tapt com.tiwari.browser:id/menu; sleep 1; tapt "delete my shared history"; sleep 8; shot 11_after_delete

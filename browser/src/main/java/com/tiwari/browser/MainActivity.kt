@@ -96,7 +96,7 @@ class MainActivity : AppCompatActivity() {
         }, { org.mozilla.geckoview.GeckoResult.fromValue(null) })
     }
 
-    private fun newTab(priv: Boolean, startUrl: String = "https://duckduckgo.com") {
+    private fun newTab(priv: Boolean, startUrl: String? = null) {
         val sess = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(priv).build())
         val tab = Tab(sess, priv)
         sess.contentDelegate = object : GeckoSession.ContentDelegate {
@@ -120,7 +120,7 @@ class MainActivity : AppCompatActivity() {
             override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
                 if (url != null) {
                     tab.url = url
-                    if (tab === cur) { lastUrl = url; runOnUiThread { urlBox.setText(url) } }
+                    if (tab === cur) { lastUrl = url; runOnUiThread { urlBox.setText(if (url.startsWith("resource://")) "" else url) } }
                     record(url, tab.priv)        // privacy is decided per tab, so a private tab can never be recorded
                 }
             }
@@ -128,7 +128,7 @@ class MainActivity : AppCompatActivity() {
         sess.open(runtime!!)
         tabs.add(tab)
         switchTo(tab)
-        sess.loadUri(startUrl)
+        sess.loadUri(startUrl ?: (if (priv) "resource://android/assets/home_private.html" else "resource://android/assets/home.html"))
     }
 
     override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); handleIntent(i) }
