@@ -5,6 +5,10 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "com.tiwari.browser"
+        // -PidSuffix=.diag builds a separate-ID copy that installs NEXT TO the existing app (own data, nothing transferred)
+        val idSuffix = project.findProperty("idSuffix") as String?
+        if (idSuffix != null) applicationIdSuffix = idSuffix
+        manifestPlaceholders["appLabel"] = if (idSuffix != null) "TIWARI diag" else "TIWARI"
         minSdk = 26; targetSdk = 36
         buildConfigField("boolean", "UBLOCK", "${(System.getenv("UBLOCK") ?: "1") != "0"}")
         buildConfigField("String", "EMU_HOST", "\"${System.getenv("EMU_HOST") ?: ""}\"")
