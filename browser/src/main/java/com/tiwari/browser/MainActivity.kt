@@ -20,7 +20,11 @@ import java.net.URLEncoder
 import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var session: GeckoSession
+    class Tab(val session: GeckoSession, val priv: Boolean) { var url = ""; var title = "New tab"; var canBack = false; var canFwd = false }
+    private val tabs = ArrayList<Tab>()
+    private lateinit var cur: Tab
+    private val session get() = cur.session
+    private lateinit var progressBar: android.widget.ProgressBar
     private lateinit var urlBox: EditText
     private var privateMode = false
     private val prefs by lazy { getSharedPreferences("tiwari", Context.MODE_PRIVATE) }
@@ -33,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         Cloud.useEmulator(BuildConfig.EMU_HOST)
         setContentView(R.layout.main)
         urlBox = findViewById(R.id.url)
+        progressBar = findViewById(R.id.progress)
         if (runtime == null) {
             val cb = ContentBlocking.Settings.Builder()
                 .antiTracking(ContentBlocking.AntiTracking.AD or ContentBlocking.AntiTracking.ANALYTIC or
@@ -41,8 +46,15 @@ class MainActivity : AppCompatActivity() {
             runtime = GeckoRuntime.create(this, GeckoRuntimeSettings.Builder().contentBlocking(cb).build())
             installUblock()
         }
-        openSession(false)
-        findViewById<android.widget.Button>(R.id.menu).setOnClickListener { showMenu() }
+        newTab(false)
+        findViewById<android.view.View>(R.id.menu).setOnClickListener { showMenu() }
+        findViewById<android.view.View>(R.id.back).setOnClickListener { goBackOrClose(false) }
+        findViewById<android.view.View>(R.id.fwd).setOnClickListener { if (cur.canFwd) session.goForward() }
+        findViewById<android.view.View>(R.id.reload).setOnClickListener { session.reload() }
+        findViewById<android.view.View>(R.id.tabs).setOnClickListener { showTabs() }
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { goBackOrClose(true) }
+        })
         urlBox.setOnEditorActionListener { _, a, e ->
             val enterKey = e != null && e.keyCode == android.view.KeyEvent.KEYCODE_ENTER && e.action == android.view.KeyEvent.ACTION_DOWN
             if (a == EditorInfo.IME_ACTION_GO || enterKey) { load(urlBox.text.toString()); true } else false
@@ -74,18 +86,80 @@ class MainActivity : AppCompatActivity() {
         }, { org.mozilla.geckoview.GeckoResult.fromValue(null) })
     }
 
-    private fun openSession(priv: Boolean) {
-        if (::session.isInitialized) session.close()
-        privateMode = priv
-        session = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(priv).build())
-        session.contentDelegate = object : GeckoSession.ContentDelegate {}
-        session.navigationDelegate = object : GeckoSession.NavigationDelegate {
-            override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
-                if (url != null) { lastUrl = url; runOnUiThread { urlBox.setText(url) }; record(url) }
+    private fun newTab(priv: Boolean, startUrl: String = "https://duckduckgo.com") {
+        val sess = GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(priv).build())
+        val tab = Tab(sess, priv)
+        sess.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onTitleChange(s: GeckoSession, title: String?) { if (!title.isNullOrBlank()) tab.title = title }
+        }
+        sess.progressDelegate = object : GeckoSession.ProgressDelegate {
+            override fun onProgressChange(s: GeckoSession, progress: Int) {
+                if (tab !== cur) return
+                progressBar.progress = progress
+                progressBar.visibility = if (progress in 1..99) android.view.View.VISIBLE else android.view.View.INVISIBLE
             }
         }
-        session.open(runtime!!)
-        findViewById<GeckoView>(R.id.gecko).setSession(session)
+        sess.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onCanGoBack(s: GeckoSession, can: Boolean) { tab.canBack = can; refreshNav() }
+            override fun onCanGoForward(s: GeckoSession, can: Boolean) { tab.canFwd = can; refreshNav() }
+            override fun onLocationChange(s: GeckoSession, url: String?, perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
+                if (url != null) {
+                    tab.url = url
+                    if (tab === cur) { lastUrl = url; runOnUiThread { urlBox.setText(url) } }
+                    record(url, tab.priv)        // privacy is decided per tab, so a private tab can never be recorded
+                }
+            }
+        }
+        sess.open(runtime!!)
+        tabs.add(tab)
+        switchTo(tab)
+        sess.loadUri(startUrl)
+    }
+
+    private fun switchTo(t: Tab) {
+        cur = t
+        privateMode = t.priv
+        findViewById<GeckoView>(R.id.gecko).setSession(t.session)
+        urlBox.setText(t.url)
+        progressBar.visibility = android.view.View.INVISIBLE
+        val dark = t.priv
+        findViewById<android.view.View>(R.id.topbar).setBackgroundColor(if (dark) 0xFF1F1F2E.toInt() else 0xFFFFFFFF.toInt())
+        findViewById<android.view.View>(R.id.bottombar).setBackgroundColor(if (dark) 0xFF1F1F2E.toInt() else 0xFFFFFFFF.toInt())
+        urlBox.setBackgroundResource(if (dark) R.drawable.pill_private else R.drawable.pill)
+        urlBox.setTextColor(if (dark) 0xFFFFFFFF.toInt() else 0xFF1B1C22.toInt())
+        urlBox.hint = if (dark) "Private tab - not saved or shared" else "Search or enter address"
+        refreshNav()
+    }
+
+    private fun refreshNav() = runOnUiThread {
+        findViewById<android.widget.TextView>(R.id.tabs).text = tabs.size.toString()
+        val dark = privateMode
+        val on = if (dark) 0xFFFFFFFF.toInt() else 0xFF2B2D3A.toInt(); val off = if (dark) 0x55FFFFFF else 0x442B2D3A
+        findViewById<android.widget.TextView>(R.id.back).setTextColor(if (cur.canBack || tabs.size > 1) on else off)
+        findViewById<android.widget.TextView>(R.id.fwd).setTextColor(if (cur.canFwd) on else off)
+        findViewById<android.widget.TextView>(R.id.reload).setTextColor(on)
+        findViewById<android.widget.TextView>(R.id.menu).setTextColor(on)
+        findViewById<android.widget.TextView>(R.id.tabs).setTextColor(if (dark) 0xFFFFFFFF.toInt() else 0xFF4F46E5.toInt())
+    }
+
+    private fun closeTab(t: Tab) {
+        val i = tabs.indexOf(t); tabs.remove(t); t.session.close()
+        if (tabs.isEmpty()) newTab(false) else if (t === cur) switchTo(tabs[maxOf(0, i - 1)]) else refreshNav()
+    }
+
+    private fun goBackOrClose(fromSystem: Boolean) {
+        if (cur.canBack) session.goBack()
+        else if (tabs.size > 1) closeTab(cur)
+        else if (fromSystem) moveTaskToBack(true)
+    }
+
+    private fun showTabs() {
+        val names = tabs.map { (if (it.priv) "[Private] " else "") + (if (it === cur) "• " else "") + it.title.take(40) }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("Tabs (" + tabs.size + ")")
+            .setItems(names) { _, i -> switchTo(tabs[i]) }
+            .setPositiveButton("New tab") { _, _ -> newTab(false) }
+            .setNeutralButton("Close this tab") { _, _ -> closeTab(cur) }
+            .setNegativeButton("Cancel", null).show()
     }
 
     private fun load(input: String) {
@@ -171,8 +245,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Sends a history entry ONLY if: not private mode, sharing was switched on by the user, and URL is http(s). */
-    private fun record(url: String) {
-        if (privateMode || !prefs.getBoolean("share", false)) return
+    private fun record(url: String, priv: Boolean) {
+        if (priv || !prefs.getBoolean("share", false)) return
         val clean = candidate(url) ?: return
         if (!sharedThisRun.add(clean)) return
         uploads.execute {
@@ -197,7 +271,7 @@ class MainActivity : AppCompatActivity() {
             "Delete my shared history")
         AlertDialog.Builder(this).setItems(items) { _, i ->
             when (i) {
-                0 -> openSession(!privateMode).also { load("https://duckduckgo.com") }
+                0 -> if (privateMode) { val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) } else newTab(true)
                 1 -> if (on) turnOff(false) else askConsent()
                 2 -> turnOff(true)
             }

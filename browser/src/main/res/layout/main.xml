@@ -1,10 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <EditText android:id="@+id/url" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-            android:hint="Search or enter address" android:inputType="textUri" android:imeOptions="actionGo" android:singleLine="true"/>
-        <Button android:id="@+id/menu" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⋮"/>
-    </LinearLayout>
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#FFFFFF" android:fitsSystemWindows="true">
+    <FrameLayout android:id="@+id/topbar" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:background="#FFFFFF">
+        <EditText android:id="@+id/url" android:layout_width="match_parent" android:layout_height="46dp"
+            android:background="@drawable/pill" android:paddingLeft="18dp" android:paddingRight="18dp"
+            android:hint="Search or enter address" android:textColorHint="#80838F" android:textColor="#1B1C22" android:textSize="15sp"
+            android:inputType="textUri" android:imeOptions="actionGo" android:singleLine="true" android:selectAllOnFocus="true"/>
+    </FrameLayout>
+    <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp"
+        android:progressDrawable="@drawable/progress" android:max="100" android:visibility="invisible"/>
     <org.mozilla.geckoview.GeckoView android:id="@+id/gecko" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <LinearLayout android:id="@+id/bottombar" android:layout_width="match_parent" android:layout_height="54dp" android:orientation="horizontal" android:background="#FFFFFF">
+        <TextView android:id="@+id/back" style="@style/NavBtn" android:text="‹" android:contentDescription="Back"/>
+        <TextView android:id="@+id/fwd" style="@style/NavBtn" android:text="›" android:contentDescription="Forward"/>
+        <TextView android:id="@+id/reload" style="@style/NavBtn" android:text="⟳" android:contentDescription="Reload"/>
+        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+            <TextView android:id="@+id/tabs" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center"
+                android:gravity="center" android:text="1" android:textSize="14sp" android:textStyle="bold" android:textColor="#4F46E5"
+                android:background="@drawable/tabbox" android:clickable="true" android:focusable="true" android:contentDescription="Tabs"/>
+        </FrameLayout>
+        <TextView android:id="@+id/menu" style="@style/NavBtn" android:text="⋮" android:contentDescription="Menu"/>
+    </LinearLayout>
 </LinearLayout>
