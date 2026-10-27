@@ -88,10 +88,16 @@ class SettingsActivity : AppCompatActivity() {
         card(row("TIWARI browser", "Test build, debug-signed. Version " + (try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "?" }), null, {}),
             row("What is shared", "Only if you allow it: your Google searches' words and a short list of public page links. Never private tabs.", null, {}))
             }
-            else -> card(
-                cat("Privacy and sharing", "Sharing with Tiwari Ji, name, history, delete", "privacy"),
-                cat("Browsing", "Desktop site", "browsing"),
-                cat("About", "Version and what is shared", "about"))
+            else -> {
+                card(
+                    cat("Privacy and sharing", if (sharing) "Sharing with Tiwari Ji: On" else "Sharing with Tiwari Ji: Off", "privacy"),
+                    cat("Browsing", if (prefs.getBoolean("desktopDefault", false)) "Desktop site for new tabs: On" else "Desktop site for new tabs: Off", "browsing"),
+                    row("Downloads", "Opens this phone's downloads list", null, {
+                        try { startActivity(Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        catch (e: Exception) { android.widget.Toast.makeText(this, "No downloads app found", android.widget.Toast.LENGTH_SHORT).show() } }))
+                section("Advanced")
+                card(cat("About", "Version and what is shared", "about"))
+            }
         }
         setContentView(root)
     }
