@@ -380,7 +380,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Share with Tiwari Ji")
             .setView(sv)
             .setCancelable(false)
-            .setNegativeButton("Don't allow") { _, _ -> prefs.edit().putBoolean("asked", true).putBoolean("share", false).apply() }
+            .setNegativeButton("Decline") { _, _ -> prefs.edit().putBoolean("asked", true).putBoolean("share", false).apply() }
             .setPositiveButton("Allow") { _, _ -> prefs.edit().putBoolean("asked", true).apply(); turnOn() }
             .create()
         dlg.setOnShowListener {
