@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
             "consent" -> askConsent()
             "off" -> turnOff(false)
             "delete" -> turnOff(true)
+            "history" -> historyLauncher.launch(android.content.Intent(this, HistoryActivity::class.java))
             "clear" -> { runtime?.storageController?.clearData(org.mozilla.geckoview.StorageController.ClearFlags.COOKIES or org.mozilla.geckoview.StorageController.ClearFlags.NETWORK_CACHE or org.mozilla.geckoview.StorageController.ClearFlags.IMAGE_CACHE or org.mozilla.geckoview.StorageController.ClearFlags.DOM_STORAGES)
                 Toast.makeText(this, "Browsing data cleared", Toast.LENGTH_SHORT).show() }
         }
@@ -51,6 +52,10 @@ class MainActivity : AppCompatActivity() {
             }
             r.complete(if (uris.isEmpty()) p.dismiss() else p.confirm(this, uris.toTypedArray()))
         }
+    }
+    private val historyLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val u = r.data?.getStringExtra("url")
+        if (r.data?.getStringExtra("action") == "open" && u != null) { if (!cur.priv) cur.session.loadUri(u) else newTab(false, u) }
     }
     private fun openSettings() = settingsLauncher.launch(android.content.Intent(this, SettingsActivity::class.java))
 
@@ -146,7 +151,7 @@ class MainActivity : AppCompatActivity() {
             override fun onCrash(s: GeckoSession) { recover(tab) }
             override fun onKill(s: GeckoSession) { recover(tab) }
             override fun onTitleChange(s: GeckoSession, title: String?) {
-                if (!title.isNullOrBlank()) tab.title = title
+                if (!title.isNullOrBlank()) { tab.title = title; if (!tab.priv) LocalHistory.setTitle(applicationContext, tab.url, title) }
                 if (title != null && title.startsWith("ADTEST")) android.util.Log.i("TIWARI", title)   // test page only
             }
         }
@@ -205,6 +210,7 @@ class MainActivity : AppCompatActivity() {
                 if (url != null) {
                     tab.url = url
                     if (tab === cur) { lastUrl = url; runOnUiThread { urlBox.setText(if (url.startsWith("resource://")) "" else url) } }
+                    if (!tab.priv) LocalHistory.add(applicationContext, url, "")
                     record(url, tab.priv)        // privacy is decided per tab, so a private tab can never be recorded
                 }
             }
@@ -513,6 +519,7 @@ class MainActivity : AppCompatActivity() {
         openSheet { card ->
             card.addView(sheetRow("\u2795", "New tab", null, { newTab(privateMode) }))
             card.addView(sheetRow("\u25A3", "Tabs (" + tabs.size + ")", "Switch or close tabs", { showTabs() }))
+            if (!privateMode) card.addView(sheetRow("\uD83D\uDD52", "History", "Pages opened on this phone", { historyLauncher.launch(android.content.Intent(this, HistoryActivity::class.java)) }))
             card.addView(sheetRow("\u2699", "Settings", "Privacy, sharing, browsing data", { openSettings() }))
             if (privateMode) card.addView(sheetRow("\u21A9", "Back to normal tab", "Leave private browsing", {
                 val n = tabs.firstOrNull { !it.priv }; if (n != null) switchTo(n) else newTab(false) }))
