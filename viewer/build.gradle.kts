@@ -1,7 +1,7 @@
 plugins { id("com.android.application") }
 android {
     namespace = "com.tiwari.viewer"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "com.tiwari.viewer"
         minSdk = 26; targetSdk = 36
