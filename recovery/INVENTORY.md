@@ -71,3 +71,10 @@ PipGate.kt (PlayState + gate: private/unsupported/denied/not fullscreen/not play
 
 ## v173 PiP lifecycle guards
 Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap grep), so nothing is forwarded to the engine. Guards: pipTab captured at tap; entry recheck in onPictureInPictureModeChanged (same normal tab, still fullscreen, not private, else pause + expand); switchTo during pending/active PiP to any other tab is deferred (media of the pip tab paused, app brought to front, switch runs after the window is gone); X-dismiss (window ended then onStop without onResume) pauses only that tab's media and leaves fullscreen, no tab closed/navigated; expand-back does not pause. PlayState.attach/pause (engine MediaSession.pause). PipTest now 9. 277 discover names in 4 serial batches, all green. Phone-unverified.
+
+## v174 - Save offline (reading text snapshot), group 40
+- OfflineStore.kt (private filesDir/offline, one txt per article + atomic index.json via temp+rename; caps 200 items / 400 KB each / 20 MB total, whole refusal; replace only with explicit confirm; failed write keeps old data; unreadable index blocks writes and is never overwritten; clear removes only own files).
+- Page menu "Save offline" (normal tab, Reader-offerable page): metadata+extract, then tab+URL identity recheck (MainActivity.commitOffline); private/stale/blank refused. Gated note kept. Text only.
+- OfflineActivity = tiwari://offline (Page.OFFLINE, 30th destination): list, storage counts, native read (ReaderView) with snapshot date and stale caveat, open original on tap only, delete confirm, delete all confirm. Separate from Read later; deleting read-later never touches copies.
+- 23 strings x 12 languages. OfflineTest (9), RenderOfflineEn/Ta/Ml. Test classes discovered: 280 in 4 serial batches, all BUILD SUCCESSFUL.
+- Phone-unverified: engine extraction on real pages.
