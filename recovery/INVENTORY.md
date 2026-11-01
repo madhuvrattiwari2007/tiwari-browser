@@ -154,3 +154,5 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 
 ## v189 - RenderArchiveMenuTest (visual check only, no behaviour change)
 - Draws the REAL page-menu sheet (archive row visible between Translate and Share link) and the REAL confirm dialog opened by tapping that row. Robolectric, not phone.
+
+## v190 - audit fix: OfflineActivity.onDestroy drops a running search (token bump) + test. 320 classes, 4 batches green.
