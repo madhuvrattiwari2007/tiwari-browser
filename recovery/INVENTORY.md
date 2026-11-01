@@ -173,3 +173,8 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Same-document changes (fragment/pushState) no longer drop the report: onLocationChange clears secOk/sec only when scheme/host/port changed (CertInfo.sameOrigin); onPageStart and onLoadError clear it, new network loads re-report.
 - Connection headline now scoped to "the connection for the main page" (12 languages). Connection/Permissions rows get 3 lines (Tamil no longer cut).
 - Tests: CertInfoTest (sameOrigin, mixedApplies), PageInfoCertTest (broken-connection mixed row without cert, other-origin hidden). Render b51 en+ta. 328 classes, 4 batches green. Phone-unverified: engine callback order, bfcache restore.
+
+## v194 - Mixed-content row bound to full origin; real broken-shape page-info render
+- CertInfo keeps the engine's full origin string; mixedApplies = sameOrigin(origin, shown url): scheme + host + effective port (default 443/80), fail closed for null/"null"/opaque/non-URL. Tests: scheme, port, opaque, default-port cases.
+- Page-info Connection row 5 lines (Tamil text was ellipsized at 3).
+- Render b52: real showPageInfo with the engine's broken shape (not secure, no host/cert, mixed loaded), en+ta (fixture values, real sheet). 330 classes, 4 batches green. Phone-unverified.
