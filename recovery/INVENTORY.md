@@ -104,3 +104,9 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 ## v180 - leftover UI wiring + budget reserve (no count)
 - Save budget reserves the maximum index size (600 KB) on top of stored bytes, so index growth cannot push the stored total over 20 MB. The limit is on STORED bytes (articles, leftovers, temp, index) at save time; a transient peak while a replacement is written (new file + temp index before the old file is deleted) can exceed it briefly. Not a hard disk guarantee.
 - LeftoverUi tests (en/ta/ml): tapping the red leftover line opens the recovery viewer; Delete leftover files confirm renders, Cancel deletes nothing, Delete removes exactly the leftovers and keeps listed articles. 297 names, 4 batches green.
+
+## v181 (repair, no count change)
+- Offline recovery: index.json.tmp now listed + viewable (bounded 20k chars, strict name); every .tmp file viewer shows a note "temporary file from a save that did not finish, may be incomplete" (12 languages).
+- Autofill status: AutofillProbe reads AutofillManager.hasEnabledAutofillServices OR Settings.Secure autofill_service (name only). Fixes a possible false "No service is on". Phone-unverified; cause on user's phone not confirmed.
+- Safe Browsing row unchanged ("Not available"): SettingsActivity row has no backend; no provider/key set in app.
+- 298 test names, 4 serial batches BUILD SUCCESSFUL.
