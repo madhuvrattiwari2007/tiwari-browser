@@ -253,3 +253,6 @@ NOT verified: native load and recognition on the phone (arm64 .so cannot run her
 ## v214 page-reminders
 - New: Reminders.kt (rules, storage in prefs "reminders", max 30, one per page address, inexact AlarmManager.setAndAllowWhileIdle, no exact-alarm permission), ReminderReceiver.kt (manifest receiver, exported=false; notification text = host only, VISIBILITY_PRIVATE, reminder stays in list), MainActivity: page-menu "Remind me about this page" (normal http/https tabs only; nothing saved until a time is tapped; page identity re-checked at tap), "Reminders (N)" list sheet (tap opens, cross cancels alarm+entry), rearm on app start (alarms do not survive phone restart; no boot receiver/permission added; past-due show as "Due").
 - Tests: RemindersTest (5), RenderReminders (b66 picker pixels). All 4 batches green (355 classes). Phone behaviour UNVERIFIED (Doze/OEM timing, notification permission, notification tap).
+
+## v215 reminder-copy
+- Timing copy now says plainly: not exact, phone can delay 15 minutes or more, not for time-critical use (toast + list note; list note wraps fully). setAndAllowWhileIdle kept (AlarmManager docs: inexact, batching). Renders b67 en/hi (hi falls back to English strings). All 4 batches green.
