@@ -178,3 +178,9 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - CertInfo keeps the engine's full origin string; mixedApplies = sameOrigin(origin, shown url): scheme + host + effective port (default 443/80), fail closed for null/"null"/opaque/non-URL. Tests: scheme, port, opaque, default-port cases.
 - Page-info Connection row 5 lines (Tamil text was ellipsized at 3).
 - Render b52: real showPageInfo with the engine's broken shape (not secure, no host/cert, mixed loaded), en+ta (fixture values, real sheet). 330 classes, 4 batches green. Phone-unverified.
+
+## v195 - TIWARI runner (offline game) at tiwari://dino and chrome://dino; chrome://crashes -> Tab restarts log
+- RunnerGame.kt (pure rules), RunnerActivity.kt (own screen, Jump + Pause buttons, tap anywhere, Choreographer loop stopped in onPause, step capped at 50 ms so resume never jumps ahead), RunnerView. Own drawn shapes, no sound, no network, no permissions, nothing saved (best score is per visit only). Private/normal tabs both fine.
+- Address wiring: InternalPages.Page.DINO (tiwari://dino, listed), ChromeAddresses dino -> DINO. chrome://crashes -> Page.CRASHES (Settings About page, opens the existing "Tab restarts" log dialog via dlg=restarts); no tiwari:// address, not listed, not a new destination. Crash/hang/kill chrome:// commands remain unsupported no-ops.
+- Strings s_runner_* / sf_runner_score in 12 languages (translations by me, not native-reviewed).
+- Tests: RunnerGameTest (rules, cap, bot survives 5 seeds x 60 s), RunnerScreenTest (real activity: Jump starts, Pause/Resume, loop stops on pause, addresses), RenderRunner{En,Ta} (b53; not resumed because NATIVE graphics + live Choreographer hangs the test). ChromeAddressesTest updated (dino, crashes now open). 334 classes, 4 batches green. Phone-unverified: real frame timing, feel/difficulty, touch, TalkBack.
