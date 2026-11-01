@@ -62,3 +62,6 @@ Copy button disabled (dimmed) whenever no valid password is on screen; copy neve
 
 ## v170 block images (experimental)
 Cfg.imagesOff/setImagesOff; prefPlan(imagesOff: Boolean?) adds permissions.default.image=2 only after the user chose (null = no op; off = clear our user value). Settings > Privacy toggle "Block images (experimental)" with caveats in 12 languages (2 strings). PrefPlanTest +2, RenderImgTest. Full suite green in two halves (Render* and the rest; the single full run now OOMs on this box). Phone-unverified.
+
+## v171 test runner recovery
+recovery/runbatch.sh + recovery/discover-tests.py + RECOVERY.md note. Correct v170 coverage: 269 test classes, 4 serial batches, all BUILD SUCCESSFUL. The earlier two-batch claim (Render* + file-name prefixes) missed classes with differing names and is superseded.
