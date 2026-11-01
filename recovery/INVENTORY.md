@@ -28,3 +28,5 @@ v153: Notes data-integrity: unreadable stored notes counted+preserved (notes_unr
 v154 notes-recovery: Notes "View saved original" (view/copy, no auto share/restore), truthful unreadable warning, save refused if original backup cannot be kept. Count unchanged 31/28/40.
 
 v155 share intake (32nd coded group, pending main acceptance): Android Share (text/plain) and text-selection PROCESS_TEXT into TIWARI. Lone http/https URL opens in a new normal tab; other text searches with configured engine as plain text in a new normal tab; lone other-scheme tokens refused with toast. ShareIntake.kt, ShareIntakeTest, manifest filters on MainActivity, string s_share_refused x12. Not phone-verified.
+
+v156: share intake oversize text (>300 query chars, >2048 URL chars) now refused with visible message (s_share_toolong x12), never cut or searched. Count unchanged.
