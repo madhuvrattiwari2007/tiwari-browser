@@ -145,3 +145,9 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - HTTPS-only error wording changed to "A secure connection could not be established... HTTPS-only stays on" (no claim the site has no secure version).
 - Offline search: tests for populated/no-match/short/deleted states and renders.
 - 6 + 6 new strings x 12 languages. 317 classes, 4 batches green. Phone-unverified.
+
+## v188 - test/wording follow-ups to v187 (no new feature)
+- ArchiveMenuWiringTest: REAL MainActivity.showMenu: archive row present on web pages, absent on about:blank; tap shows confirm with exact cleaned address (query/fragment absent); nothing opens before confirm or on cancel; confirm opens exactly one new tab to web.archive.org/web/<cleaned>; refused address shows the toast, no dialog. No network. (Robolectric: engine not exercised.)
+- Offline search: typed text + IME search action in the real box (OfflineSearchTest, RenderOffS*); query stays in the box. Match count text now "Matches: N" (no singular/plural issue), 12 languages.
+- FailGuard 15 s window left as is (heuristic, qualified).
+- 318 classes, 4 batches green.
