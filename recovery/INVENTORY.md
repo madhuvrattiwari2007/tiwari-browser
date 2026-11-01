@@ -23,3 +23,4 @@ v149: start page background presets (Sunset/Ocean/Forest/Graphite, new style onl
 v150: start page dark strip fix (dead selector 'body.d body.d .strip' -> 'body.d .strip', present since at least v120), bg presets render settled, Home settings render en/ta/ml; full suite green
 v151: RenderBgDialogTest (real Settings row tapped, dialog rendered en/ta/ml); no product change
 v152: bounce-tracking protection toggle (Privacy, engine-default aware), Notes (NotesActivity, tiwari://notes, menu row; 8 strings x12), tests BounceTest NotesTest; full suite green
+v153: Notes data-integrity: unreadable stored notes counted+preserved (notes_unreadable), blank save never deletes, limits refuse visibly (Full/TooLong), no silent truncation; 4 strings x12; RenderNotesTest; full suite green
