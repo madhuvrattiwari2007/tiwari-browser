@@ -274,3 +274,6 @@ restore_journal (old text of all 5 lists + restore_undo, committed before the fi
 
 ## v220 pending-journal protection
 restore/undo recover a waiting journal first or refuse leaving it untouched; ordinary edits while a journal waits set it aside as evidence (never applied over the edit) with a toast; unreadable journal set aside not deleted; 14 BackupFileTest; 4 batches green.
+
+## v221 enforced write guard
+BackupGuard.locked refuses writes at Notes.save, BookmarkStore.put/enc, CustomBangs.put, Settings blocked-site save, main-screen blocked/sessions/read-later-clear writes while a restore journal waits; modal non-cancelable dialog Try again / Keep lists as they are (explicit); listener and set-aside removed; journal-write failure cleans up; startup dialog independent of recovery try/catch; 14 BackupFileTest; 4 batches green.
