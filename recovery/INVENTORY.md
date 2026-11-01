@@ -4,4 +4,4 @@ After v129 (NOT in the 1.9.38 candidate): 24 Address-bar calculator (v130; Calc.
 Gates (Experiments, default ON): Reader view, Read aloud, Full-page screenshot, Auto refresh, Blocked sites, Video speed.
 Refinements not counted: Copy page text, Dark at night, Website appearance, Auto refresh dialog fix, icons.
 Parked: tracker statistics. Off by default: location 60 s window, camera/mic allow-once.
-URLs: 25 distinct tiwari:// destinations / 37 accepted names (v134 added 5 real Settings screens that had no address: privacy-guide, browsing, homepage, download-settings, tab-settings). Held 1.9.38 candidate has 20 / 32.
+URLs: 27 distinct tiwari:// destinations / 39 accepted names in v135 (v134 added privacy-guide, browsing, homepage, download-settings, tab-settings; v135 added app-language, about-me: existing Settings screens that had no address). Held 1.9.38 candidate has 20 / 32.
