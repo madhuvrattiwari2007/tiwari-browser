@@ -78,3 +78,9 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - OfflineActivity = tiwari://offline (Page.OFFLINE, 30th destination): list, storage counts, native read (ReaderView) with snapshot date and stale caveat, open original on tap only, delete confirm, delete all confirm. Separate from Read later; deleting read-later never touches copies.
 - 23 strings x 12 languages. OfflineTest (9), RenderOfflineEn/Ta/Ml. Test classes discovered: 280 in 4 serial batches, all BUILD SUCCESSFUL.
 - Phone-unverified: engine extraction on real pages.
+
+## v175 - Save offline hardening (no new group)
+- Corrupt/unreadable index: screen now offers "View saved files and list" (raw index text + article file names/sizes, Copy) before Reset; Reset warning says it deletes the list and every article file including recoverable ones. Recovery view deletes nothing.
+- Reading dialog: starts at title + gated note (focus scroll fixed), buttons wrap in 3 equal columns at 1.5x font (rendered en/ta).
+- Tests: OfflineTest 12 (path traversal / bad entries make index unreadable, recovery lists without deleting, oversize text file not read). 283 discovered names, 4 serial batches all BUILD SUCCESSFUL.
+- Note: core/ (Cloud.kt Firebase REST) and viewer/ are separate gradle modules from before; browser module does not depend on them.
