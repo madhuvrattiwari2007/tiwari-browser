@@ -195,3 +195,6 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - MainActivity: wired per tab with noteOk = !tab.priv (checked at availability and at tap), page-identity check as Search (bar ignored if page changed). saveSelectionNote uses Notes.put/save with the Notes screen's guards: full (500) -> toast, nothing changed; unreadable stored notes copied aside first; save blocked -> toast; success toast "Saved to Notes".
 - Strings s_sel_note, s_sel_note_saved, s_sel_note_toolong in 12 languages (mine, not native-reviewed).
 - Tests: SelNotePlanTest (pure), SelNoteWiringTest (real MainActivity tab delegate: label, saves quote+plain source, REAL private tab not offered/nothing saved, page change/password/too long save nothing, full storage, unreadable stored notes kept aside). 338 classes, 4 batches green. NOT visual: the selection bar is a system ActionMode, no pixels possible in Robolectric. Phone-unverified: bar appearance/position of the new item, real selection flow.
+
+## v198 - notes quote proof
+Test-only: largest quote plus longest source stored whole; real Notes screen render b55 with synthetic quote. No app code change. Tests: SelNote* and render green (full batches unchanged from v197, no main code touched).
