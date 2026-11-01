@@ -21,3 +21,4 @@ v147: media notification hardening: features bitmask buttons, narrow exceptions,
 v148: media title URL-like sanitizer (heuristic), RenderMediaNotificationTest (legacy RemoteViews fixture), full suite green incl render tests
 v149: start page background presets (Sunset/Ocean/Forest/Graphite, new style only, hash bg=N, Settings>Home), StartBgTest, 12-lang strings; full suite green
 v150: start page dark strip fix (dead selector 'body.d body.d .strip' -> 'body.d .strip', present since at least v120), bg presets render settled, Home settings render en/ta/ml; full suite green
+v151: RenderBgDialogTest (real Settings row tapped, dialog rendered en/ta/ml); no product change
