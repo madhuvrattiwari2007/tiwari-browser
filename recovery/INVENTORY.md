@@ -138,3 +138,10 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - ErrorPage: ERROR_HTTPS_ONLY (0xA3) gets its own wording ("no secure version", HTTPS-only stays on) instead of the generic check-connection text. HTTPS-only is not weakened. 2 strings x 12 languages.
 - Tests: OfflineSearchTest (unit + screen wiring), ErrorPageTest extended, RenderOffS{En,Ta,Ml}. 313 classes, 4 serial batches green.
 - Phone-unverified. Count is main's call (likely refinement of Offline articles, or one new group).
+
+## v187 - Wayback "Find archived copy" (page menu) + HTTPS-only wording + search state tests
+- ArchiveLink.kt: pure cleaner (scheme+host+path only; query/fragment dropped; punycode IDN; refuses credentials, ports, IPv6, IP/numeric hosts, local/internal names, non-http(s), control chars, token-like or sensitive-looking path segments, >2000 chars). Not a privacy detector.
+- MainActivity: page-menu row (normal tabs only, http(s) pages). Every tap shows a confirm with the exact cleaned address, says host/path can still hold private info and that archive.org may have no copy. Cancel is the first button. Only on confirm does a new tab open https://web.archive.org/web/<cleaned>. Refusal toast sends nothing. No automatic calls. Nothing sent in tests.
+- HTTPS-only error wording changed to "A secure connection could not be established... HTTPS-only stays on" (no claim the site has no secure version).
+- Offline search: tests for populated/no-match/short/deleted states and renders.
+- 6 + 6 new strings x 12 languages. 317 classes, 4 batches green. Phone-unverified.
