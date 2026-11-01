@@ -268,3 +268,6 @@ NOT verified: native load and recognition on the phone (arm64 .so cannot run her
 ## v218 backup-corrections
 - Restore now writes all five lists as one step (writeLists): any failure or refusal puts every list back exactly (tested via hook). What a restore added is remembered ("restore_undo", same file format) and "Undo last restore" removes exactly those items by content, keeping later additions.
 - Restore dialog lists ALL blocked hosts and every shortcut (key, name, destination template) before Add; wording "Existing entries are not overwritten or deleted" (replaces the misleading "nothing changed" line). Export warning and menu text: full addresses kept, may hold sign-in tokens/tracking codes, not encrypted. Oversize file now shows "too big" in the real read path. Earlier "no tokens" claim retracted. Hindi updated. 12 BackupFileTest, renders b70 en/hi. All 4 batches green.
+
+## v219 backup journal and last-only undo
+restore_journal (old text of all 5 lists + restore_undo, committed before the first write, checked rollback, recovered at next start); undo limited to the most recent restore; undo record written inside the same journaled step; Hindi sheet wrap fixed; 13 BackupFileTest; 4 batches green; b71 renders.
