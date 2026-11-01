@@ -5,3 +5,5 @@ Gates (Experiments, default ON): Reader view, Read aloud, Full-page screenshot, 
 Refinements not counted: Copy page text, Dark at night, Website appearance, Auto refresh dialog fix, icons.
 Parked: tracker statistics. Off by default: location 60 s window, camera/mic allow-once.
 URLs: 27 distinct tiwari:// destinations / 39 accepted names in v135 (v134 added privacy-guide, browsing, homepage, download-settings, tab-settings; v135 added app-language, about-me: existing Settings screens that had no address). Held 1.9.38 candidate has 20 / 32.
+
+v136 (coded, not phone-verified): manual on-device page translation ("Translate page" row with sub "Done by the browser engine on this phone"; normal tabs, web pages, only if engine reports support). Dialog: page language + target (9 languages: en hi bn gu kn ml mr ta te; no Odia/Punjabi/Sanskrit models), Translate, Show original. translate() always downloadModel=false. Model download only after a confirm dialog with engine-reported size and Mozilla-servers notice. No auto-translate, no saved preferences, no private tabs. Existing Google Translate row left unchanged. No Settings model-delete screen yet.
