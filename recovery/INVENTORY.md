@@ -286,3 +286,6 @@ BackupGuard.blocked(prefs) reads the stored journal at each write boundary (Note
 
 ## v224 visible refusal while a restore journal waits
 BookmarkStore.PENDING via onBlocked for all bookmark/read-later callers; Main session save reopens name dialog with typed name; blocked-site confirm, session delete, read-later clear show toast without success/dismiss; Settings blocked-site add reopens with typed host; Notes editor stays open on refused save; s_bk_pending en/hi; 14 BackupFileTest; 4 batches green.
+
+## v225 refusal flow tests
+askSaveSession extracted to an internal member (same behaviour); RefusalFlowTest en/hi with real dialogs: session name, note editor, Settings blocked-site add keep typed text after a refused save; renders b73. Full batches not re-run after the extraction (focused RefusalFlow en/hi + BackupFileTest green).
