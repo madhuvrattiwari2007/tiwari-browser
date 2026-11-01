@@ -32,3 +32,5 @@ v155 share intake (32nd coded group, pending main acceptance): Android Share (te
 v156: share intake oversize text (>300 query chars, >2048 URL chars) now refused with visible message (s_share_toolong x12), never cut or searched. Count unchanged.
 
 v157 bookmark storage integrity (not count): BookmarkStore guard on all 21 bookmarks/readlater write sites; exact copy of lossy stored text kept (pref bm_orig) before any rewrite, refused write if copy cannot be kept; startup checkpoint; Settings > Data and privacy > Bookmark originals (view/copy). Tests BookmarkStoreTest (7), RenderBmOrig en/ta/ml fixture. Count unchanged 32/28/40.
+
+v158 bookmark integrity stage 1 complete (not count): extra fields round-trip (Entry.extra), same-URL add replaces only first record keeping its extras, no 500 cut (add past 500 refused with message, edits allowed), unreadable entries block every write until explicit Repair (copy kept, view/copy dialog), shared OriginalsDialog (scrolling text, fixed stacked buttons) used by Notes and Bookmarks. Tests BookmarkStoreTest 11. Count 32/28/40.
