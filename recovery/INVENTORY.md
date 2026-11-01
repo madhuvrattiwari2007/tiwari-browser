@@ -283,3 +283,6 @@ RenderBackup now also renders b72_stuck en/hi.
 
 ## v223 guard derived from journal at every write
 BackupGuard.blocked(prefs) reads the stored journal at each write boundary (Notes.save, BookmarkStore.put/enc, CustomBangs.put and clear, Settings blocked save, Main direct blocked/sessions/read-later-clear writes); only restore code writes via BackupGuard.writing; no process flag; restore that recovers a waiting journal says so; 14 BackupFileTest; 4 batches green.
+
+## v224 visible refusal while a restore journal waits
+BookmarkStore.PENDING via onBlocked for all bookmark/read-later callers; Main session save reopens name dialog with typed name; blocked-site confirm, session delete, read-later clear show toast without success/dismiss; Settings blocked-site add reopens with typed host; Notes editor stays open on refused save; s_bk_pending en/hi; 14 BackupFileTest; 4 batches green.
