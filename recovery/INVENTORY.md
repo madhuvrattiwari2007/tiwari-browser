@@ -249,3 +249,7 @@ NOT verified: native load and recognition on the phone (arm64 .so cannot run her
 
 ## v213 license-text-fixes
 - libpng-LICENSE.txt now the v1.6.48 tag LICENSE; NOTICE relabeled (Leptonica 1.85.0 tag, libpng v1.6.48); IJG acknowledgement line added to NOTICE.md and assets/licenses/NOTICE.txt. Text only; no legal review. Clean-restore check: v212 zip + ocr-vendor + fetch layout rebuilt assembleDebug in a fresh dir, tree diff vs live empty.
+
+## v214 page-reminders
+- New: Reminders.kt (rules, storage in prefs "reminders", max 30, one per page address, inexact AlarmManager.setAndAllowWhileIdle, no exact-alarm permission), ReminderReceiver.kt (manifest receiver, exported=false; notification text = host only, VISIBILITY_PRIVATE, reminder stays in list), MainActivity: page-menu "Remind me about this page" (normal http/https tabs only; nothing saved until a time is tapped; page identity re-checked at tap), "Reminders (N)" list sheet (tap opens, cross cancels alarm+entry), rearm on app start (alarms do not survive phone restart; no boot receiver/permission added; past-due show as "Due").
+- Tests: RemindersTest (5), RenderReminders (b66 picker pixels). All 4 batches green (355 classes). Phone behaviour UNVERIFIED (Doze/OEM timing, notification permission, notification tap).
