@@ -201,3 +201,6 @@ Test-only: largest quote plus longest source stored whole; real Notes screen ren
 
 ## v199 - PDF viewer Save repair (not a count)
 PdfSave.kt: blob:/data: PDF responses from the engine viewer Save are streamed (150 MB cap, must start with %PDF, safe name, partial file removed on failure) to Downloads. Private tab: explicit confirm dialog first. http(s) path unchanged, other schemes ignored. Tests PdfSaveTest. 340 classes, 4 batches green. Phone-unverified.
+
+## v200 - PDF Save hardening (repair, not a count)
+PdfSave.run: Sink abstraction, IS_PENDING finalize, Content-Length must match when stated, discard result tracked (partial-left warning), stream closed on every branch (ignored, cancel, dismiss, closed tab, 90 s timeout). Private tab: consent dialog, real renders b56 en/ta. Strings only default/hi/ta (others removed, fall back). Tests PdfSaveTest + PdfSaveWiringTest. 345 classes.
