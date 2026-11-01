@@ -100,3 +100,7 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - HistJump: identity = SHA-256 of the FULL address (display text still cut to 300); test: two addresses equal for the first 3000 chars refuse.
 - OfflineStore: cap counts real disk bytes of all owned files (articles, leftovers, tmp, index); leftovers() listed on the screen with view/copy and a confirmed "Delete leftover files"; recovery lists .tmp files too (strict name guard); delete() returns false when the file could not be removed and UI says "Removed from the list, but its file could not be deleted"; clear() true only if nothing owned remains. 4 strings x 12. OfflineTest 16, HistJumpTest 6. 294 names, 4 batches green.
 - CJK: 400 KB byte cap refuses visibly (no truncation); cap unchanged.
+
+## v180 - leftover UI wiring + budget reserve (no count)
+- Save budget reserves the maximum index size (600 KB) on top of stored bytes, so index growth cannot push the stored total over 20 MB. The limit is on STORED bytes (articles, leftovers, temp, index) at save time; a transient peak while a replacement is written (new file + temp index before the old file is deleted) can exceed it briefly. Not a hard disk guarantee.
+- LeftoverUi tests (en/ta/ml): tapping the red leftover line opens the recovery viewer; Delete leftover files confirm renders, Cancel deletes nothing, Delete removes exactly the leftovers and keeps listed articles. 297 names, 4 batches green.
