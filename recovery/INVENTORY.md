@@ -271,3 +271,6 @@ NOT verified: native load and recognition on the phone (arm64 .so cannot run her
 
 ## v219 backup journal and last-only undo
 restore_journal (old text of all 5 lists + restore_undo, committed before the first write, checked rollback, recovered at next start); undo limited to the most recent restore; undo record written inside the same journaled step; Hindi sheet wrap fixed; 13 BackupFileTest; 4 batches green; b71 renders.
+
+## v220 pending-journal protection
+restore/undo recover a waiting journal first or refuse leaving it untouched; ordinary edits while a journal waits set it aside as evidence (never applied over the edit) with a toast; unreadable journal set aside not deleted; 14 BackupFileTest; 4 batches green.
