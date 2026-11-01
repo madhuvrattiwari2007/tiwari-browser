@@ -184,3 +184,8 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Address wiring: InternalPages.Page.DINO (tiwari://dino, listed), ChromeAddresses dino -> DINO. chrome://crashes -> Page.CRASHES (Settings About page, opens the existing "Tab restarts" log dialog via dlg=restarts); no tiwari:// address, not listed, not a new destination. Crash/hang/kill chrome:// commands remain unsupported no-ops.
 - Strings s_runner_* / sf_runner_score in 12 languages (translations by me, not native-reviewed).
 - Tests: RunnerGameTest (rules, cap, bot survives 5 seeds x 60 s), RunnerScreenTest (real activity: Jump starts, Pause/Resume, loop stops on pause, addresses), RenderRunner{En,Ta} (b53; not resumed because NATIVE graphics + live Choreographer hangs the test). ChromeAddressesTest updated (dino, crashes now open). 334 classes, 4 batches green. Phone-unverified: real frame timing, feel/difficulty, touch, TalkBack.
+
+## v196 - Runner state-specific guidance and small-screen fit
+- Hint line per state: ready (tap to start), running (tap to jump), paused (resume/jump), game over (play again). New strings s_runner_hint_run, s_runner_paused in 12 languages (mine, not native-reviewed).
+- RunnerView scale = min(width/700, ground/260) so the whole jump stays visible in landscape and short screens.
+- Renders b54: game over, paused, Tamil game over, narrow 280dp Tamil, landscape 800x360dp (real activity, driven by game state). 336 classes, 4 batches green. Phone-unverified.
