@@ -84,3 +84,6 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Reading dialog: starts at title + gated note (focus scroll fixed), buttons wrap in 3 equal columns at 1.5x font (rendered en/ta).
 - Tests: OfflineTest 12 (path traversal / bad entries make index unreadable, recovery lists without deleting, oversize text file not read). 283 discovered names, 4 serial batches all BUILD SUCCESSFUL.
 - Note: core/ (Cloud.kt Firebase REST) and viewer/ are separate gradle modules from before; browser module does not depend on them.
+
+## v176 - Save offline recovery view
+- Recovery dialog lists index.json and each article file; tap = view and Copy that file's text (OfflineStore.readRecovered: strict name pattern, inside folder, size-capped). Nothing deleted or shared automatically. Replace confirm and Malayalam 1.5x rendered. OfflineTest 13. 284 names, 4 batches green.
