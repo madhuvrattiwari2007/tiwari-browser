@@ -65,3 +65,6 @@ Cfg.imagesOff/setImagesOff; prefPlan(imagesOff: Boolean?) adds permissions.defau
 
 ## v171 test runner recovery
 recovery/runbatch.sh + recovery/discover-tests.py + RECOVERY.md note. Correct v170 coverage: 269 test classes, 4 serial batches, all BUILD SUCCESSFUL. The earlier two-batch claim (Render* + file-name prefixes) missed classes with differing names and is superseded.
+
+## v172 picture-in-picture (user-tapped)
+PipGate.kt (PlayState + gate: private/unsupported/denied/not fullscreen/not playing), MediaCtl delegate records play state, MainActivity: small "PiP" button only in page fullscreen of a normal tab when FEATURE_PICTURE_IN_PICTURE exists; enterPictureInPictureMode (16:9 params) on tap only; truthful toast refusals; onPictureInPictureModeChanged hides bar/button and restores on exit; start-page reload on config change skipped while in PiP. Manifest supportsPictureInPicture, resizeableActivity, configChanges +smallestScreenSize|screenLayout. 5 strings x 12. PipTest (6), RenderPipTest. Full suite: 276 names in 4 serial batches, all green. Phone-unverified.
