@@ -238,3 +238,11 @@ Page menu row (normal http(s) tabs only). Tap: confirm dialog (nothing uploaded,
 Provenance: AAR from jitpack sha256 bce5d641...2a (classes.jar + arm64 .so unchanged); models from tessdata_fast tag 4.1.0 eng 7d4322bd..., hin 4c73ffc5.... Bundle is NOT in the source zips (excluded in bk.sh); copy under recovery repo ocr-vendor/ and recovery/fetch-ocr.sh restores it with checksum checks. APK impact: ~7.5 MB native (arm64) + 5.2 MB models. No new permission; the AAR manifest has none; arm64 libs import no socket/getaddrinfo (test + readelf).
 Tests: OcrTextTest (rules, checksums, no-network scan), OcrWiringTest (confirm first, 4000px scaled to 3000, private/changed page, failure/empty), RenderOcr (b65 real dialogs, fixture text). Host check only: system tesseract 4.1.1 with the SAME eng/hin models read synthetic fixtures (English, Hindi, mixed, small) correctly with eng+hin; English-only or Hindi-only misread the other script. That is NOT the app's 5.5.1 build and NOT Android.
 NOT verified: native load and recognition on the phone (arm64 .so cannot run here), speed, memory on large screens, accuracy on real pages. Strings exist in English only (hi/ta fall back to English).
+
+## v212 ocr-repairs
+- OcrRun.prepare streams assets.open (real APK has eng/hin traineddata DEFLATED, so openFd would fail); SHA-256 pinned (eng 7d4322bd..., hin 4c73ffc5...), .tmp copy + verify + atomic rename, heals cut and same-size corrupt files.
+- OcrText.MAX_TEXT = Notes.MAX_CHARS (20000); Save keeps dialog open on failure; busy toast.
+- Scale step catches Throwable, recycles bmp0.
+- stillSame() page guard at result, Copy, Save.
+- NOTICE.md + assets/licenses: OCR section, Leptonica, libpng, IJG texts (not matched to exact AAR builds; no legal read).
+- All 4 test batches green. Native recognition on phone UNVERIFIED.
