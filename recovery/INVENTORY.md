@@ -220,3 +220,6 @@ Dictionary.kt, DefineText.kt, SelSearch DEFINE_ACTION, MainActivity confirmDefin
 
 ## v206 define-claims
 Confirm text now says only the chosen word is used, sent to en.wiktionary.org, site can see IP; page address and rest of page not sent. Footer adds "provided as is without warranties" and marks shortening with the ellipsis. Test poll pumps looper. Targeted DictionaryTest + RenderDefine only. Pixels b62. live=false unchanged.
+
+## v207 - "Share link to text" in the selection bar (candidate, not counted by me)
+TextLink.kt builds page address + #:~:text=<percent-encoded passage> for a one-line selection (2-300 chars) on an http(s) page; hidden for password/editable/collapsed, multi-line, other schemes. Existing #fragment kept, an old :~: directive replaced, query kept as is. Tap opens Android's share list with the link only (reuses shareLink); nothing sent until recipient picked; works in normal and private tabs, stores nothing. Page-changed check like Notes. Strings default/hi/ta. Tests: TextLinkTest, TextLinkWiringTest. 350 classes, 4 batches green. Not verified: whether the engine highlights the passage on the receiving side, and that a repeated passage may highlight a different occurrence. No pixels (system selection bar).
