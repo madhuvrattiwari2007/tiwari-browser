@@ -246,3 +246,6 @@ NOT verified: native load and recognition on the phone (arm64 .so cannot run her
 - stillSame() page guard at result, Copy, Save.
 - NOTICE.md + assets/licenses: OCR section, Leptonica, libpng, IJG texts (not matched to exact AAR builds; no legal read).
 - All 4 test batches green. Native recognition on phone UNVERIFIED.
+
+## v213 license-text-fixes
+- libpng-LICENSE.txt now the v1.6.48 tag LICENSE; NOTICE relabeled (Leptonica 1.85.0 tag, libpng v1.6.48); IJG acknowledgement line added to NOTICE.md and assets/licenses/NOTICE.txt. Text only; no legal review. Clean-restore check: v212 zip + ocr-vendor + fetch layout rebuilt assembleDebug in a fresh dir, tree diff vs live empty.
