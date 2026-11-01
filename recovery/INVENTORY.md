@@ -207,3 +207,5 @@ PdfSave.run: Sink abstraction, IS_PENDING finalize, Content-Length must match wh
 
 ## v201 - website form prompts (repair, WIP: full 4 batches NOT yet run)
 FormPrompts.kt (logic), FormPromptUi.kt (dialogs), MainActivity delegate overrides for text/choice/color/dateTime. Share prompt deliberately NOT handled (no completion proof). Tests FormPrompts* targeted green. Renders b57: single-choice radio states look wrong/ambiguous, needs check.
+
+## v202 - form prompts: checked-state test, stable render b58, header row has no radio. Still open: visible 2000 cap, min/max for time/month/week wrap, update removing/disabled checks tests, full 4 batches.
