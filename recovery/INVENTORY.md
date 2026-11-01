@@ -30,3 +30,5 @@ v154 notes-recovery: Notes "View saved original" (view/copy, no auto share/resto
 v155 share intake (32nd coded group, pending main acceptance): Android Share (text/plain) and text-selection PROCESS_TEXT into TIWARI. Lone http/https URL opens in a new normal tab; other text searches with configured engine as plain text in a new normal tab; lone other-scheme tokens refused with toast. ShareIntake.kt, ShareIntakeTest, manifest filters on MainActivity, string s_share_refused x12. Not phone-verified.
 
 v156: share intake oversize text (>300 query chars, >2048 URL chars) now refused with visible message (s_share_toolong x12), never cut or searched. Count unchanged.
+
+v157 bookmark storage integrity (not count): BookmarkStore guard on all 21 bookmarks/readlater write sites; exact copy of lossy stored text kept (pref bm_orig) before any rewrite, refused write if copy cannot be kept; startup checkpoint; Settings > Data and privacy > Bookmark originals (view/copy). Tests BookmarkStoreTest (7), RenderBmOrig en/ta/ml fixture. Count unchanged 32/28/40.
