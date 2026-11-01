@@ -50,3 +50,6 @@ v164: per-tab mute (MuteCtl.kt): tab long-press menu "Mute tab/Unmute tab", in-m
 v165: optional extra blocking lists (Settings > Privacy): cryptominers / known fingerprint scripts / email trackers. Cfg.AT_BASE=286 (unchanged start set), pref atExtra only written on user choice; apply() calls setAntiTracking(AT_BASE|extras) only if atExtra exists; off restores base. s_tab_muted reworded ("Mute applied to this tab's media"). BlockListsTest, RenderBlockListsTest (real SettingsActivity). Full suite green.
 
 v166: block-list subtitle now says the engine may download/update lists from its provider (not verified). Strings only.
+
+## v167 custom-bangs
+CustomBangs.kt (own ! shortcuts: max 30, https template with one %s, no userinfo/port/IP/localhost, built-in keys reserved, unreadable stored text blocks writes), Bangs.resolve(custom), Settings > Browsing dialog (add/edit/delete, host preview confirm, copy saved text, clear all), 22 strings x 12 languages, CustomBangsTest (9), RenderBangsTest. Phone-unverified. Full suite green.
