@@ -46,3 +46,5 @@ v162: placement identity (url+folder) for row move/remove/pin/rename/retarget/de
 v163: render fixture additions only (remove-all confirm, move-exists message).
 
 v164: per-tab mute (MuteCtl.kt): tab long-press menu "Mute tab/Unmute tab", in-memory per GeckoSession, MediaSession.muteAudio applied on onActivated; private tabs get a remember-only media delegate (no notification/history). 5 strings x12. MuteCtlTest, wiring test on real tab menu. ETP level NOT implemented (see report: engine default NONE, annotation-only prefs).
+
+v165: optional extra blocking lists (Settings > Privacy): cryptominers / known fingerprint scripts / email trackers. Cfg.AT_BASE=286 (unchanged start set), pref atExtra only written on user choice; apply() calls setAntiTracking(AT_BASE|extras) only if atExtra exists; off restores base. s_tab_muted reworded ("Mute applied to this tab's media"). BlockListsTest, RenderBlockListsTest (real SettingsActivity). Full suite green.
