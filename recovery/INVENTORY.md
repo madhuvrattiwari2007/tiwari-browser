@@ -198,3 +198,6 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 
 ## v198 - notes quote proof
 Test-only: largest quote plus longest source stored whole; real Notes screen render b55 with synthetic quote. No app code change. Tests: SelNote* and render green (full batches unchanged from v197, no main code touched).
+
+## v199 - PDF viewer Save repair (not a count)
+PdfSave.kt: blob:/data: PDF responses from the engine viewer Save are streamed (150 MB cap, must start with %PDF, safe name, partial file removed on failure) to Downloads. Private tab: explicit confirm dialog first. http(s) path unchanged, other schemes ignored. Tests PdfSaveTest. 340 classes, 4 batches green. Phone-unverified.
