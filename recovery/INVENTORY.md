@@ -132,3 +132,9 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Not established: what address the engine reports for the error page, and event order in practice. The two orders are covered by unit tests, not by the engine. A successful retry of the same address within 15 s is not recorded (accepted cost).
 - Wording: SB note no longer says nothing was loaded; it says "This page could not be opened. Use Back to leave. There is no way to continue from here." (12 languages).
 - Tests: FailGuardTest 6, LocalHistoryTest +1, ErrorPageTest updated. 309 names, 4 serial batches BUILD SUCCESSFUL.
+
+## v186 - offline full-text search + HTTPS-only error wording
+- OfflineSearch.kt + OfflineActivity: search box in Offline articles. Local only, no network. Runs on an explicit search (IME search). Every word must match title, address or saved text (any order, case-insensitive). 2..100 chars. Snippet line per hit. Stale results dropped. Delete-all hidden while searching. 4 strings x 12 languages.
+- ErrorPage: ERROR_HTTPS_ONLY (0xA3) gets its own wording ("no secure version", HTTPS-only stays on) instead of the generic check-connection text. HTTPS-only is not weakened. 2 strings x 12 languages.
+- Tests: OfflineSearchTest (unit + screen wiring), ErrorPageTest extended, RenderOffS{En,Ta,Ml}. 313 classes, 4 serial batches green.
+- Phone-unverified. Count is main's call (likely refinement of Offline articles, or one new group).
