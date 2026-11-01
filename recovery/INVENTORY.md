@@ -212,3 +212,5 @@ FormPrompts.kt (logic), FormPromptUi.kt (dialogs), MainActivity delegate overrid
 
 ## v203 - website form prompts repair (not a count)
 Text/choice/color/dateTime prompts via FormPromptUi. Visible text limit (default kept whole up to 20000, else refused with toast), >1000 choices refused with toast, update resets to engine checked state, empty optgroup is a header, out-of-range date/time/month/week reopens picker, time ranges that wrap, month/week picker max. Share held. 347 classes, 4 batches green. Renders b59.
+
+## v204 - test-only: time/datetime-local dialog renders b60
