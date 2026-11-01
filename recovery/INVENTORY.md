@@ -214,3 +214,6 @@ FormPrompts.kt (logic), FormPromptUi.kt (dialogs), MainActivity delegate overrid
 Text/choice/color/dateTime prompts via FormPromptUi. Visible text limit (default kept whole up to 20000, else refused with toast), >1000 choices refused with toast, update resets to engine checked state, empty optgroup is a header, out-of-range date/time/month/week reopens picker, time ranges that wrap, month/week picker max. Share held. 347 classes, 4 batches green. Renders b59.
 
 ## v204 - test-only: time/datetime-local dialog renders b60
+
+## v205 - Define (Wiktionary) synthetic build, DISABLED by default (Dictionary.live=false)
+Dictionary.kt, DefineText.kt, SelSearch DEFINE_ACTION, MainActivity confirmDefine/showDefinition. Confirm names exact word + en.wiktionary.org before any request; normal tabs only; plain text, definitions only (no examples), 429/503 = busy no retry, https + single host only, 512KB cap, 6s/8s timeouts. Unresolved: provider UA contact. 348 classes, 4 batches green (batch 3 re-run once after a 137 OOM kill of the test JVM). Renders b61.
