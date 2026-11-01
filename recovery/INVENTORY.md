@@ -36,3 +36,5 @@ v157 bookmark storage integrity (not count): BookmarkStore guard on all 21 bookm
 v158 bookmark integrity stage 1 complete (not count): extra fields round-trip (Entry.extra), same-URL add replaces only first record keeping its extras, no 500 cut (add past 500 refused with message, edits allowed), unreadable entries block every write until explicit Repair (copy kept, view/copy dialog), shared OriginalsDialog (scrolling text, fixed stacked buttons) used by Notes and Bookmarks. Tests BookmarkStoreTest 11. Count 32/28/40.
 
 v159 bookmark integrity: BookmarkStore.put returns write status; all 20 write sites show success only if stored (no competing toasts); refusal toast immediate. Imports (file + clipboard) no longer silently cap (parse without cut, refuse whole import if it would pass 500, message with counts, sf_bm_import_over x12). Tests BookmarkStoreTest 13. Count 32/28/40.
+
+v160: bookmark folders (additive "f" extra field, nested export/import, move/rename/remove-folder-only, bounded import MAX_RECORDS 5000 / clipboard 1M chars). Full suite green.
