@@ -26,3 +26,5 @@ v152: bounce-tracking protection toggle (Privacy, engine-default aware), Notes (
 v153: Notes data-integrity: unreadable stored notes counted+preserved (notes_unreadable), blank save never deletes, limits refuse visibly (Full/TooLong), no silent truncation; 4 strings x12; RenderNotesTest; full suite green
 
 v154 notes-recovery: Notes "View saved original" (view/copy, no auto share/restore), truthful unreadable warning, save refused if original backup cannot be kept. Count unchanged 31/28/40.
+
+v155 share intake (32nd coded group, pending main acceptance): Android Share (text/plain) and text-selection PROCESS_TEXT into TIWARI. Lone http/https URL opens in a new normal tab; other text searches with configured engine as plain text in a new normal tab; lone other-scheme tokens refused with toast. ShareIntake.kt, ShareIntakeTest, manifest filters on MainActivity, string s_share_refused x12. Not phone-verified.
