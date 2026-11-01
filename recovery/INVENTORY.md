@@ -156,3 +156,8 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Draws the REAL page-menu sheet (archive row visible between Translate and Share link) and the REAL confirm dialog opened by tapping that row. Robolectric, not phone.
 
 ## v190 - audit fix: OfflineActivity.onDestroy drops a running search (token bump) + test. 320 classes, 4 batches green.
+
+## v191 - Autoplay choice (Settings > Site settings), normal tabs only
+- Autoplay.kt + MainActivity delegate: PERMISSION_AUTOPLAY_INAUDIBLE(4)/AUDIBLE(5) replies by named constants. Choices: "As before" (reply PROMPT, unchanged, nothing written until chosen), "Allow without sound" (INAUDIBLE=ALLOW, AUDIBLE=PROMPT), "Allow with sound too" (both ALLOW). Private tabs always PROMPT. Page note: normal tabs only, reload open pages, other things can still stop playback, tell me if it misbehaves.
+- Static engine read (pin 158, researcher+me): PROMPT = answered cancel -> DENIED, so default already blocks beyond the gesture model; this is an opt-in ALLOW, not new blocking. Stored per-site rows are not read on this path: "Saved site permissions" no longer lists autoplay rows and its subtitle no longer mentions autoplay (12 languages).
+- Tests: AutoplayTest (named constants, mapping), AutoplaySettingsTest (row, dialog 3 choices, pref written only on choice), RenderAp{En,Ml}. 324 classes, 4 batches green. Phone-unverified.
