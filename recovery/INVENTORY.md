@@ -53,3 +53,6 @@ v166: block-list subtitle now says the engine may download/update lists from its
 
 ## v167 custom-bangs
 CustomBangs.kt (own ! shortcuts: max 30, https template with one %s, no userinfo/port/IP/localhost, built-in keys reserved, unreadable stored text blocks writes), Bangs.resolve(custom), Settings > Browsing dialog (add/edit/delete, host preview confirm, copy saved text, clear all), 22 strings x 12 languages, CustomBangsTest (9), RenderBangsTest. Phone-unverified. Full suite green.
+
+## v168 password-generator
+PasswordGen.kt (SecureRandom, uniform draw, whole-string redraw for required kinds, 8-64, no strength number), PasswordActivity (FLAG_SECURE, no saved state, dropped on stop, explicit Copy marked sensitive on API 33+, no auto-clear), tiwari://password-generator (Page.PASSGEN, listed), manifest entry, 13 strings x 12 languages, PasswordGenTest (6), InternalPagesTest +1, RenderPassTest (fixture placeholder text only). Phone-unverified. Full suite green.
