@@ -151,3 +151,6 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Offline search: typed text + IME search action in the real box (OfflineSearchTest, RenderOffS*); query stays in the box. Match count text now "Matches: N" (no singular/plural issue), 12 languages.
 - FailGuard 15 s window left as is (heuristic, qualified).
 - 318 classes, 4 batches green.
+
+## v189 - RenderArchiveMenuTest (visual check only, no behaviour change)
+- Draws the REAL page-menu sheet (archive row visible between Translate and Share link) and the REAL confirm dialog opened by tapping that row. Robolectric, not phone.
