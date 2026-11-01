@@ -92,3 +92,11 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - HistJump.kt (pure: bounded 100-entry window around current, label/host plain text, same-snapshot check, target index). Per-tab GeckoSession.HistoryDelegate sets only onHistoryStateChange (Tab.hist, in memory, never saved/logged/shared); onVisited/getVisited left at engine defaults.
 - Long-press Back or Forward in the menu nav row opens "Pages in this tab" (opens scrolled to the current page, current marked). Tap = GeckoSession.gotoHistoryIndex(engine index); refused with a visible message when the tab is no longer current or its list differs from what was shown. Normal and private tabs (private list only for the live private tab, in memory).
 - 3 strings x 12 languages. HistJumpTest 5, RenderJump en/ta/ml. 288 names, 4 batches green. Phone-unverified: engine history callback timing, POST pages on jump.
+
+## v178 - private-tab "Open in another app" confirm (hardening, no count)
+- openElsewhere: normal tabs unchanged (system chooser). Private tab: confirm "The app you choose will get this page's address and may keep it" (Cancel default); after confirm the same tab + same URL are rechecked, else nothing is handed off. 2 strings x 12. PrivHandoffTest 4, RenderPriv en/ta/ml. No <queries> added.
+
+## v179 - review fixes (no count)
+- HistJump: identity = SHA-256 of the FULL address (display text still cut to 300); test: two addresses equal for the first 3000 chars refuse.
+- OfflineStore: cap counts real disk bytes of all owned files (articles, leftovers, tmp, index); leftovers() listed on the screen with view/copy and a confirmed "Delete leftover files"; recovery lists .tmp files too (strict name guard); delete() returns false when the file could not be removed and UI says "Removed from the list, but its file could not be deleted"; clear() true only if nothing owned remains. 4 strings x 12. OfflineTest 16, HistJumpTest 6. 294 names, 4 batches green.
+- CJK: 400 KB byte cap refuses visibly (no truncation); cap unchanged.
