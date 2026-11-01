@@ -126,3 +126,9 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Page: plain text, no script/link/button/form, no way to continue (no bypass, no TLS weakening), host name only (escaped), light/dark CSS, 12 languages. SB wording says what the engine REPORTED, not a protection claim. Log line unchanged (code+category, no URL).
 - Not verified: that Gecko actually accepts the data: error page in this build, and that SB blocking ever fires. The page HTML was rendered in headless Chrome (not Gecko). onLocationChange for the error may report the original address, which would enter normal-tab history (not checked).
 - Tests: ErrorPageTest 5 (kinds, no script/link/button/continue, escaping and host only, data URI not http and round-trips). 308 names, 4 serial batches BUILD SUCCESSFUL.
+
+## v185 (failed-load history guard + wording, no count change)
+- FailGuard.kt (per normal tab): the engine may report a new address before or after an error. allowAdd() refuses history for an address already reported as failed within 15 s; onError() removes the entry just added for that address (LocalHistory.dropFailed: newest entry only, same address, added at/after the navigation; older visits stay). Private tabs unchanged (never in history). data: error page address was already never kept (onLocationChange skips data:).
+- Not established: what address the engine reports for the error page, and event order in practice. The two orders are covered by unit tests, not by the engine. A successful retry of the same address within 15 s is not recorded (accepted cost).
+- Wording: SB note no longer says nothing was loaded; it says "This page could not be opened. Use Back to leave. There is no way to continue from here." (12 languages).
+- Tests: FailGuardTest 6, LocalHistoryTest +1, ErrorPageTest updated. 309 names, 4 serial batches BUILD SUCCESSFUL.
