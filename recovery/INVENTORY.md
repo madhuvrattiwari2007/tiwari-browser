@@ -40,3 +40,5 @@ v159 bookmark integrity: BookmarkStore.put returns write status; all 20 write si
 v160: bookmark folders (additive "f" extra field, nested export/import, move/rename/remove-folder-only, bounded import MAX_RECORDS 5000 / clipboard 1M chars). Full suite green.
 
 v161: folder+URL placements preserved on import (BookmarkFile.fresh), linear bounded HTML scanner (no regex quadratic), byte-size refusal toast, clipboard parse capped at 501 links, MainBookmarksWiringTest drives real MainActivity.showBookmarks. Full suite green.
+
+v162: placement identity (url+folder) for row move/remove/pin/rename/retarget/delete-these/dedupe; move/rename-folder/remove-folder collisions refused (s_bm_move_exists); page-menu unsave confirms when saved in several folders (sf_bm_remove_all_q); pins follow moves. Wiring test on real sheet. Full suite green.
