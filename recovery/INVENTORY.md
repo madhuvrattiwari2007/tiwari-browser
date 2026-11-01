@@ -277,3 +277,6 @@ restore/undo recover a waiting journal first or refuse leaving it untouched; ord
 
 ## v221 enforced write guard
 BackupGuard.locked refuses writes at Notes.save, BookmarkStore.put/enc, CustomBangs.put, Settings blocked-site save, main-screen blocked/sessions/read-later-clear writes while a restore journal waits; modal non-cancelable dialog Try again / Keep lists as they are (explicit); listener and set-aside removed; journal-write failure cleans up; startup dialog independent of recovery try/catch; 14 BackupFileTest; 4 batches green.
+
+## v222 render of recovery dialog (test-only change)
+RenderBackup now also renders b72_stuck en/hi.
