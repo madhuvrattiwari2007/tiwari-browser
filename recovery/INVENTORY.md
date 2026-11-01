@@ -110,3 +110,8 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Autofill status: AutofillProbe reads AutofillManager.hasEnabledAutofillServices OR Settings.Secure autofill_service (name only). Fixes a possible false "No service is on". Phone-unverified; cause on user's phone not confirmed.
 - Safe Browsing row unchanged ("Not available"): SettingsActivity row has no backend; no provider/key set in app.
 - 298 test names, 4 serial batches BUILD SUCCESSFUL.
+
+## v182 (candidate: selection-bar Search; autofill wording)
+- SelSearch.kt: "Search with <engine>" in the page's text-selection bar (engine delegate extended, built-in copy/select-all kept). Plain search only, new tab of the SAME kind (normal->normal, private->private), no address opening, no bangs, not for password/editable/collapsed, >300 chars refused whole with a message, page-changed-since-bar-opened = nothing. Not yet counted (main decides: new input capability vs refinement of existing share/PROCESS_TEXT search).
+- Autofill row text now "No service detected. If you already chose one, your phone may not report it" (12 languages, unknown not definitive). AutofillProbe.combine tests: exceptions from either source = not reported, no crash.
+- Tests: SelSearchTest 5, SelSearchWiringTest 7, AutofillProbeTest 3. 300 names, 4 serial batches BUILD SUCCESSFUL. Phone-unverified: the real selection bar is not rendered (no pixels yet).
