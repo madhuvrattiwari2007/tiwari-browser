@@ -59,3 +59,6 @@ PasswordGen.kt (SecureRandom, uniform draw, whole-string redraw for required kin
 
 ## v169 password-generator lifecycle checks
 Copy button disabled (dimmed) whenever no valid password is on screen; copy never uses blank/stale text; tests: stop blanks + copy blocked, resume regenerates, all kinds off shows error + no copy, 64-char output wraps fully (render with placeholder text). Full suite green.
+
+## v170 block images (experimental)
+Cfg.imagesOff/setImagesOff; prefPlan(imagesOff: Boolean?) adds permissions.default.image=2 only after the user chose (null = no op; off = clear our user value). Settings > Privacy toggle "Block images (experimental)" with caveats in 12 languages (2 strings). PrefPlanTest +2, RenderImgTest. Full suite green in two halves (Render* and the rest; the single full run now OOMs on this box). Phone-unverified.
