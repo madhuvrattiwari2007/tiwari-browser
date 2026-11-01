@@ -22,3 +22,4 @@ v148: media title URL-like sanitizer (heuristic), RenderMediaNotificationTest (l
 v149: start page background presets (Sunset/Ocean/Forest/Graphite, new style only, hash bg=N, Settings>Home), StartBgTest, 12-lang strings; full suite green
 v150: start page dark strip fix (dead selector 'body.d body.d .strip' -> 'body.d .strip', present since at least v120), bg presets render settled, Home settings render en/ta/ml; full suite green
 v151: RenderBgDialogTest (real Settings row tapped, dialog rendered en/ta/ml); no product change
+v152: bounce-tracking protection toggle (Privacy, engine-default aware), Notes (NotesActivity, tiwari://notes, menu row; 8 strings x12), tests BounceTest NotesTest; full suite green
