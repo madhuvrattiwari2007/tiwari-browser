@@ -204,3 +204,6 @@ PdfSave.kt: blob:/data: PDF responses from the engine viewer Save are streamed (
 
 ## v200 - PDF Save hardening (repair, not a count)
 PdfSave.run: Sink abstraction, IS_PENDING finalize, Content-Length must match when stated, discard result tracked (partial-left warning), stream closed on every branch (ignored, cancel, dismiss, closed tab, 90 s timeout). Private tab: consent dialog, real renders b56 en/ta. Strings only default/hi/ta (others removed, fall back). Tests PdfSaveTest + PdfSaveWiringTest. 345 classes.
+
+## v201 - website form prompts (repair, WIP: full 4 batches NOT yet run)
+FormPrompts.kt (logic), FormPromptUi.kt (dialogs), MainActivity delegate overrides for text/choice/color/dateTime. Share prompt deliberately NOT handled (no completion proof). Tests FormPrompts* targeted green. Renders b57: single-choice radio states look wrong/ambiguous, needs check.
