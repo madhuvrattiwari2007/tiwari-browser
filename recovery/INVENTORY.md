@@ -280,3 +280,6 @@ BackupGuard.locked refuses writes at Notes.save, BookmarkStore.put/enc, CustomBa
 
 ## v222 render of recovery dialog (test-only change)
 RenderBackup now also renders b72_stuck en/hi.
+
+## v223 guard derived from journal at every write
+BackupGuard.blocked(prefs) reads the stored journal at each write boundary (Notes.save, BookmarkStore.put/enc, CustomBangs.put and clear, Settings blocked save, Main direct blocked/sessions/read-later-clear writes); only restore code writes via BackupGuard.writing; no process flag; restore that recovers a waiting journal says so; 14 BackupFileTest; 4 batches green.
