@@ -56,3 +56,6 @@ CustomBangs.kt (own ! shortcuts: max 30, https template with one %s, no userinfo
 
 ## v168 password-generator
 PasswordGen.kt (SecureRandom, uniform draw, whole-string redraw for required kinds, 8-64, no strength number), PasswordActivity (FLAG_SECURE, no saved state, dropped on stop, explicit Copy marked sensitive on API 33+, no auto-clear), tiwari://password-generator (Page.PASSGEN, listed), manifest entry, 13 strings x 12 languages, PasswordGenTest (6), InternalPagesTest +1, RenderPassTest (fixture placeholder text only). Phone-unverified. Full suite green.
+
+## v169 password-generator lifecycle checks
+Copy button disabled (dimmed) whenever no valid password is on screen; copy never uses blank/stale text; tests: stop blanks + copy blocked, resume regenerates, all kinds off shows error + no copy, 64-char output wraps fully (render with placeholder text). Full suite green.
