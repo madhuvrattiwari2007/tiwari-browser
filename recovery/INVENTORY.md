@@ -24,3 +24,5 @@ v150: start page dark strip fix (dead selector 'body.d body.d .strip' -> 'body.d
 v151: RenderBgDialogTest (real Settings row tapped, dialog rendered en/ta/ml); no product change
 v152: bounce-tracking protection toggle (Privacy, engine-default aware), Notes (NotesActivity, tiwari://notes, menu row; 8 strings x12), tests BounceTest NotesTest; full suite green
 v153: Notes data-integrity: unreadable stored notes counted+preserved (notes_unreadable), blank save never deletes, limits refuse visibly (Full/TooLong), no silent truncation; 4 strings x12; RenderNotesTest; full suite green
+
+v154 notes-recovery: Notes "View saved original" (view/copy, no auto share/restore), truthful unreadable warning, save refused if original backup cannot be kept. Count unchanged 31/28/40.
