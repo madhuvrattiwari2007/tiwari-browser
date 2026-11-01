@@ -87,3 +87,8 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 
 ## v176 - Save offline recovery view
 - Recovery dialog lists index.json and each article file; tap = view and Copy that file's text (OfflineStore.readRecovered: strict name pattern, inside folder, size-capped). Nothing deleted or shared automatically. Replace confirm and Malayalam 1.5x rendered. OfflineTest 13. 284 names, 4 batches green.
+
+## v177 - Session history jump list (group 41 candidate)
+- HistJump.kt (pure: bounded 100-entry window around current, label/host plain text, same-snapshot check, target index). Per-tab GeckoSession.HistoryDelegate sets only onHistoryStateChange (Tab.hist, in memory, never saved/logged/shared); onVisited/getVisited left at engine defaults.
+- Long-press Back or Forward in the menu nav row opens "Pages in this tab" (opens scrolled to the current page, current marked). Tap = GeckoSession.gotoHistoryIndex(engine index); refused with a visible message when the tab is no longer current or its list differs from what was shown. Normal and private tabs (private list only for the live private tab, in memory).
+- 3 strings x 12 languages. HistJumpTest 5, RenderJump en/ta/ml. 288 names, 4 batches green. Phone-unverified: engine history callback timing, POST pages on jump.
