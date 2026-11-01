@@ -256,3 +256,6 @@ NOT verified: native load and recognition on the phone (arm64 .so cannot run her
 
 ## v215 reminder-copy
 - Timing copy now says plainly: not exact, phone can delay 15 minutes or more, not for time-critical use (toast + list note; list note wraps fully). setAndAllowWhileIdle kept (AlarmManager docs: inexact, batching). Renders b67 en/hi (hi falls back to English strings). All 4 batches green.
+
+## v216 reminder-hindi-and-picker-warning
+- Not-exact/15-minute warning now shown IN the time picker before a time is chosen (custom title: heading, site name, warning). Hindi strings added for every reminder string (values-hi); my own wording, not native-reviewed. Renders b68 en/hi inspected. All 4 batches green.
