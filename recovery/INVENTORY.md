@@ -217,3 +217,6 @@ Text/choice/color/dateTime prompts via FormPromptUi. Visible text limit (default
 
 ## v205 - Define (Wiktionary) synthetic build, DISABLED by default (Dictionary.live=false)
 Dictionary.kt, DefineText.kt, SelSearch DEFINE_ACTION, MainActivity confirmDefine/showDefinition. Confirm names exact word + en.wiktionary.org before any request; normal tabs only; plain text, definitions only (no examples), 429/503 = busy no retry, https + single host only, 512KB cap, 6s/8s timeouts. Unresolved: provider UA contact. 348 classes, 4 batches green (batch 3 re-run once after a 137 OOM kill of the test JVM). Renders b61.
+
+## v206 define-claims
+Confirm text now says only the chosen word is used, sent to en.wiktionary.org, site can see IP; page address and rest of page not sent. Footer adds "provided as is without warranties" and marks shortening with the ellipsis. Test poll pumps looper. Targeted DictionaryTest + RenderDefine only. Pixels b62. live=false unchanged.
