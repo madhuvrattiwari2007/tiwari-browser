@@ -209,3 +209,6 @@ PdfSave.run: Sink abstraction, IS_PENDING finalize, Content-Length must match wh
 FormPrompts.kt (logic), FormPromptUi.kt (dialogs), MainActivity delegate overrides for text/choice/color/dateTime. Share prompt deliberately NOT handled (no completion proof). Tests FormPrompts* targeted green. Renders b57: single-choice radio states look wrong/ambiguous, needs check.
 
 ## v202 - form prompts: checked-state test, stable render b58, header row has no radio. Still open: visible 2000 cap, min/max for time/month/week wrap, update removing/disabled checks tests, full 4 batches.
+
+## v203 - website form prompts repair (not a count)
+Text/choice/color/dateTime prompts via FormPromptUi. Visible text limit (default kept whole up to 20000, else refused with toast), >1000 choices refused with toast, update resets to engine checked state, empty optgroup is a header, out-of-range date/time/month/week reopens picker, time ranges that wrap, month/week picker max. Share held. 347 classes, 4 batches green. Renders b59.
