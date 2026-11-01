@@ -161,3 +161,9 @@ Pinned 158 API has no PiP setter on GeckoSession/Settings/RuntimeSettings (javap
 - Autoplay.kt + MainActivity delegate: PERMISSION_AUTOPLAY_INAUDIBLE(4)/AUDIBLE(5) replies by named constants. Choices: "As before" (reply PROMPT, unchanged, nothing written until chosen), "Allow without sound" (INAUDIBLE=ALLOW, AUDIBLE=PROMPT), "Allow with sound too" (both ALLOW). Private tabs always PROMPT. Page note: normal tabs only, reload open pages, other things can still stop playback, tell me if it misbehaves.
 - Static engine read (pin 158, researcher+me): PROMPT = answered cancel -> DENIED, so default already blocks beyond the gesture model; this is an opt-in ALLOW, not new blocking. Stored per-site rows are not read on this path: "Saved site permissions" no longer lists autoplay rows and its subtitle no longer mentions autoplay (12 languages).
 - Tests: AutoplayTest (named constants, mapping), AutoplaySettingsTest (row, dialog 3 choices, pref written only on choice), RenderAp{En,Ml}. 324 classes, 4 batches green. Phone-unverified.
+
+## v192 - Page-info certificate details + mixed-content row; autoplay label wording
+- CertInfo.kt: subject/issuer/valid-until from the engine's SecurityInformation, shown only while host matches the shown URL and engine said secure. MainActivity Tab.sec set in onSecurityChange; showPageInfo adds "Certificate" row and "Some content is not secure" row (engine mixed-content flags). Wording says "as reported by the engine"; not an independent check, no protection claim.
+- SheetViews.row gets subLines (default 2); cert row 5, mixed row 4 so lines are not cut (render b50 en+ta checked).
+- Autoplay default label now plain "As before" (12 languages); note says it adds no permission for pages to play by themselves.
+- Tests: CertInfoTest, PageInfoCertTest, RenderPi{En,Ta}. 328 classes, 4 batches green. Phone-unverified: engine callback, stale same-host cert after navigation.
