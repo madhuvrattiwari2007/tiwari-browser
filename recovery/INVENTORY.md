@@ -259,3 +259,8 @@ NOT verified: native load and recognition on the phone (arm64 .so cannot run her
 
 ## v216 reminder-hindi-and-picker-warning
 - Not-exact/15-minute warning now shown IN the time picker before a time is chosen (custom title: heading, site name, warning). Hindi strings added for every reminder string (values-hi); my own wording, not native-reviewed. Renders b68 en/hi inspected. All 4 batches green.
+
+## v217 backup-and-restore-lists
+- New BackupFile.kt: one plain JSON file (app marker, version 1) with 5 lists: notes, saved-for-later pages, blocked sites, custom ! shortcuts, saved sessions. No history/tabs/passwords/settings/private data, no checksum (would not prove authenticity). Strict parse (3 MB cap, every entry validated with existing rules, any bad part refuses the whole file, newer version refused). Restore is ADD-ONLY merge (never deletes/overwrites), plan recomputed at confirm, over-limit or unreadable stored data refuses everything before any write.
+- UI: page menu "Back up or restore my lists" (normal side) -> sheet with save/restore rows. Save: warning dialog with counts, "plain readable text, not encrypted", then system file picker (CreateDocument). Restore: system file picker (OpenDocument), dialog shows exact counts to add + skipped, nothing changes until Add.
+- Hindi strings added (own wording, unreviewed). Tests: BackupFileTest (8), RenderBackup (b69 en/hi). All 4 batches green (359 classes). System file pickers and real file I/O UNVERIFIED on phone.
