@@ -44,3 +44,5 @@ v161: folder+URL placements preserved on import (BookmarkFile.fresh), linear bou
 v162: placement identity (url+folder) for row move/remove/pin/rename/retarget/delete-these/dedupe; move/rename-folder/remove-folder collisions refused (s_bm_move_exists); page-menu unsave confirms when saved in several folders (sf_bm_remove_all_q); pins follow moves. Wiring test on real sheet. Full suite green.
 
 v163: render fixture additions only (remove-all confirm, move-exists message).
+
+v164: per-tab mute (MuteCtl.kt): tab long-press menu "Mute tab/Unmute tab", in-memory per GeckoSession, MediaSession.muteAudio applied on onActivated; private tabs get a remember-only media delegate (no notification/history). 5 strings x12. MuteCtlTest, wiring test on real tab menu. ETP level NOT implemented (see report: engine default NONE, annotation-only prefs).
