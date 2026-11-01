@@ -19,3 +19,4 @@ v145: launcher long-press static shortcuts 'New tab' and 'New private tab' (res/
 v146: optional media notification (MediaFlow, MediaService foreground mediaPlayback, Settings>Browsing toggle default OFF, normal tabs only), manifest +FOREGROUND_SERVICE, +FOREGROUND_SERVICE_MEDIA_PLAYBACK; 12-lang strings; MediaFlowTest; full suite green
 v147: media notification hardening: features bitmask buttons, narrow exceptions, closed-tab guard, private tab in front ends notification, MediaNotificationTest (Robolectric), RenderMediaRowTest; full suite green
 v148: media title URL-like sanitizer (heuristic), RenderMediaNotificationTest (legacy RemoteViews fixture), full suite green incl render tests
+v149: start page background presets (Sunset/Ocean/Forest/Graphite, new style only, hash bg=N, Settings>Home), StartBgTest, 12-lang strings; full suite green
