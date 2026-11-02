@@ -317,3 +317,6 @@ Only change since v230: deterministic listFiles-null test (File subclass). Built
 
 ## v233 - unknown address message (no count change)
 - Typed or start-page-submitted tiwari:// text TIWARI does not have, and unsupported chrome:// addresses, now show a clear toast (s_addr_unknown en/hi) instead of nothing. StartPageAddressTest extended; targeted test green; FULL 4-batch suite and a release rebuild NOT yet rerun for v233 (v232 APK predates this change).
+
+## v234 WIP - StartPageCallbackTest (test status NOT yet known at backup time)
+- New test file StartPageCallbackTest.kt drives the real navigation delegate's onLoadRequest (home resource vs https origin). Written, not yet run when backed up. v233 batch 1 hit exit 137 (memory) twice on this box; batches 0,2,3 green on v233.
