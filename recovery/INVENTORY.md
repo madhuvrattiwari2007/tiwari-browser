@@ -292,3 +292,6 @@ askSaveSession extracted to an internal member (same behaviour); RefusalFlowTest
 
 ## v226 - System print (normal tabs, http(s) only)
 Menu row "Print this page" + confirm dialog naming that the page goes to Android's print screen/service (may use network, may cost). Our delegate is installed for one request only; the view's own print delegate is saved and restored on every path. Page-identity guard. No "printed" claim. PrintPageTest, b74 renders. Unverified on device.
+
+## v227 - System print: request-scoped handler ownership
+Per-request PrintReq owns the handler it installed; restore only if the tab's handler is still ours; no prev-chaining; same-tab overlap refused (s_print_busy); close-tab ends request; timeout/late callbacks guarded and toast only for the on-screen tab. Seams printRequest/printHandoff. 12 PrintPageTest tests drive the real delegate callbacks (same/cross tab, close, timeout, late, failure, private). Unverified on device.
