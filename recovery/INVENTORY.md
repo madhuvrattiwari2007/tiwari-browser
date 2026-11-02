@@ -301,3 +301,6 @@ App access: lists this app's declared permissions with Android's current setting
 
 ## v229 - app-storage wording only
 "App files" note now says only what is true by construction: everything stored in the app files folder, including anything the browser engine keeps there. No source claim about where the engine profile lives (the pinned API has no profile-dir setting and the app sets none). b76 re-rendered with fixture sizes. No full-suite rerun (strings only; StorageInfoTest and render re-run green).
+
+## v230 - review fixes: app-access rereads on resume; storage marks unlistable folders partial
+AppAccessActivity.fill() rebuilds the list on every onResume (test: state flips after pause/resume, no duplicate rows). StorageInfo.measure: a folder whose listFiles() is null sets partial (total shown as "At least ... (some folders could not be fully counted)", en/hi). Test locks a subfolder (runs the partial branch only if the sandbox honors permissions). 371 classes, 4 batches green.
