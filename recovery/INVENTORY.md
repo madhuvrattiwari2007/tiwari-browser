@@ -304,3 +304,6 @@ App access: lists this app's declared permissions with Android's current setting
 
 ## v230 - review fixes: app-access rereads on resume; storage marks unlistable folders partial
 AppAccessActivity.fill() rebuilds the list on every onResume (test: state flips after pause/resume, no duplicate rows). StorageInfo.measure: a folder whose listFiles() is null sets partial (total shown as "At least ... (some folders could not be fully counted)", en/hi). Test locks a subfolder (runs the partial branch only if the sandbox honors permissions). 371 classes, 4 batches green.
+
+## v231 - release source for the 1.9.38 TEST build (vc50, "Beta 1.9.38")
+Only change since v230: deterministic listFiles-null test (File subclass). Built with assembleDebug signed by the beta key (same pipeline as 1.9.37). APK sha256 8d33c2d1882d8d11277e95af2ee7786312ecabb99fa7b3fd6491078e4875adda. Signer cert 10fb7ada3eb7cee25e3b1e21e4245dd4a50328a218be9e266ea1b3fba293eea2, v2 scheme, arm64-v8a, package com.tiwari.browser.one, versionCode 50. Not phone-verified.
