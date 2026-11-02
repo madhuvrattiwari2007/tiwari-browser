@@ -289,3 +289,6 @@ BookmarkStore.PENDING via onBlocked for all bookmark/read-later callers; Main se
 
 ## v225 refusal flow tests
 askSaveSession extracted to an internal member (same behaviour); RefusalFlowTest en/hi with real dialogs: session name, note editor, Settings blocked-site add keep typed text after a refused save; renders b73. Full batches not re-run after the extraction (focused RefusalFlow en/hi + BackupFileTest green).
+
+## v226 - System print (normal tabs, http(s) only)
+Menu row "Print this page" + confirm dialog naming that the page goes to Android's print screen/service (may use network, may cost). Our delegate is installed for one request only; the view's own print delegate is saved and restored on every path. Page-identity guard. No "printed" claim. PrintPageTest, b74 renders. Unverified on device.
