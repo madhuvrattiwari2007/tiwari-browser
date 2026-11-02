@@ -295,3 +295,6 @@ Menu row "Print this page" + confirm dialog naming that the page goes to Android
 
 ## v227 - System print: request-scoped handler ownership
 Per-request PrintReq owns the handler it installed; restore only if the tab's handler is still ours; no prev-chaining; same-tab overlap refused (s_print_busy); close-tab ends request; timeout/late callbacks guarded and toast only for the on-screen tab. Seams printRequest/printHandoff. 12 PrintPageTest tests drive the real delegate callbacks (same/cross tab, close, timeout, late, failure, private). Unverified on device.
+
+## v228 - two new read-only destinations: tiwari://app-access, tiwari://app-storage (candidates, not counted by me)
+App access: lists this app's declared permissions with Android's current setting (runtime allowed/not allowed; install-time; system-only; unknown), phone-level only, purpose lines, button to Android app settings. Nothing requested. App storage: totals of filesDir and cacheDir (links not followed, entry cap, background thread) plus counts of notes/read later/blocked sites/reminders. Nothing cleared. Host tests + fixture renders b75/b76. Unverified on device. 371 classes, 4 batches green.
