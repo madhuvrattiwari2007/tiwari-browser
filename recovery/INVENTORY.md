@@ -314,3 +314,6 @@ Only change since v230: deterministic listFiles-null test (File subclass). Built
 - Page menu: first menu is 11 rows (new tab, tabs, private/back to normal, bookmarks, add bookmark, history, downloads, share link, find, desktop site, settings) + "More"; every other row moved behind "More" with a Menu back row, same conditions and confirms (clear history stays a danger row with its confirm). MenuStructureTest + renders b77.
 - Build: release build type, NOT debuggable, no shrinking, same beta signer. versionCode 51, "Beta 1.9.38b". 1.9.38 (vc50) was the debuggable debug build.
 - Phone-unverified. 374 test classes, 4 batches green.
+
+## v233 - unknown address message (no count change)
+- Typed or start-page-submitted tiwari:// text TIWARI does not have, and unsupported chrome:// addresses, now show a clear toast (s_addr_unknown en/hi) instead of nothing. StartPageAddressTest extended; targeted test green; FULL 4-batch suite and a release rebuild NOT yet rerun for v233 (v232 APK predates this change).
