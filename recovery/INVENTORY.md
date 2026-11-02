@@ -298,3 +298,6 @@ Per-request PrintReq owns the handler it installed; restore only if the tab's ha
 
 ## v228 - two new read-only destinations: tiwari://app-access, tiwari://app-storage (candidates, not counted by me)
 App access: lists this app's declared permissions with Android's current setting (runtime allowed/not allowed; install-time; system-only; unknown), phone-level only, purpose lines, button to Android app settings. Nothing requested. App storage: totals of filesDir and cacheDir (links not followed, entry cap, background thread) plus counts of notes/read later/blocked sites/reminders. Nothing cleared. Host tests + fixture renders b75/b76. Unverified on device. 371 classes, 4 batches green.
+
+## v229 - app-storage wording only
+"App files" note now says only what is true by construction: everything stored in the app files folder, including anything the browser engine keeps there. No source claim about where the engine profile lives (the pinned API has no profile-dir setting and the app sets none). b76 re-rendered with fixture sizes. No full-suite rerun (strings only; StorageInfoTest and render re-run green).
