@@ -307,3 +307,10 @@ AppAccessActivity.fill() rebuilds the list on every onResume (test: state flips 
 
 ## v231 - release source for the 1.9.38 TEST build (vc50, "Beta 1.9.38")
 Only change since v230: deterministic listFiles-null test (File subclass). Built with assembleDebug signed by the beta key (same pipeline as 1.9.37). APK sha256 8d33c2d1882d8d11277e95af2ee7786312ecabb99fa7b3fd6491078e4875adda. Signer cert 10fb7ada3eb7cee25e3b1e21e4245dd4a50328a218be9e266ea1b3fba293eea2, v2 scheme, arm64-v8a, package com.tiwari.browser.one, versionCode 50. Not phone-verified.
+- v231 APK sha256 8d33c2d1882d8d11277e95af2ee7786312ecabb99fa7b3fb6491078e4875adda (correct value; draft release 431159862)
+
+## v232 - reliability repair (no count change)
+- Start-page search box: tiwari:// and chrome:// addresses typed there (form -> tiwari://search?q=) now open the app screen through the same load() path as the address bar; before, they were passed to the engine and silently dropped. MainActivity.startPageRequest/startPageSearch; StartPageAddressTest (real MainActivity, form URL as the page submits it, address-bar Enter, background tab refused).
+- Page menu: first menu is 11 rows (new tab, tabs, private/back to normal, bookmarks, add bookmark, history, downloads, share link, find, desktop site, settings) + "More"; every other row moved behind "More" with a Menu back row, same conditions and confirms (clear history stays a danger row with its confirm). MenuStructureTest + renders b77.
+- Build: release build type, NOT debuggable, no shrinking, same beta signer. versionCode 51, "Beta 1.9.38b". 1.9.38 (vc50) was the debuggable debug build.
+- Phone-unverified. 374 test classes, 4 batches green.
