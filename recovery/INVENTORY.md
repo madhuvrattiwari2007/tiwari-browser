@@ -320,3 +320,4 @@ Only change since v230: deterministic listFiles-null test (File subclass). Built
 
 ## v234 WIP - StartPageCallbackTest (test status NOT yet known at backup time)
 - New test file StartPageCallbackTest.kt drives the real navigation delegate's onLoadRequest (home resource vs https origin). Written, not yet run when backed up. v233 batch 1 hit exit 137 (memory) twice on this box; batches 0,2,3 green on v233.
+- v234 result: StartPageCallbackTest 5/5 green (real onLoadRequest: home resource form opens notes + list dialog, https page origin opens nothing, unknown address toast, all return DENY). Full suite on v234 source: batches 0,2,3 green, batch 1 green when split in two (1/8 and 5/8) after exit-137 memory kills of the 1/4 batch. Release APK TIWARI-Beta-1.9.38b.apk built from this source: sha256 056cf0af50a049db4baf48e5d779752e5f8c3eb9161a81cda95d93f9113f2e67, vc51, signer 10fb7ada..., not debuggable, contains s_addr_unknown and startPageRequest. Phone-unverified.
