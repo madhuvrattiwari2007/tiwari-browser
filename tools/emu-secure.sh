@@ -151,13 +151,25 @@ dismiss_onboarding
 # run 9: after the Skip tap the app main thread skipped 121 frames and dumps timed out for 200+s. Bounded wait for load < 8 before the page checks.
 EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
-for pg in notes tabs passgen; do chk
-  navtyped "tiwari://$pg" || { bad "check 2/3/4: could not type address for $pg (address bar not found or UI unreadable: no verdict)"; continue; }
-  shot s02_$pg; seen "tiwari://$pg"; S=$?; seen "moz-extension"; M=$?
-  if [ $S -eq 2 ] || [ $M -eq 2 ]; then bad "check 2: UI could not be read for $pg (no verdict)"
-  elif [ $S -ne 0 ]; then bad "check 2: tiwari://$pg not visible in the address bar"
-  elif [ $M -eq 0 ]; then bad "check 2: extension URL visible for $pg"
-  else ok "check 2: address bar shows tiwari://$pg and no moz-extension"; fi
+# run 20: tiwari://passgen is NOT an address (the app answers with an "unknown address" toast); the real address is tiwari://password-generator and its Port page name is passgen. The old check-2 PASS for passgen only matched the typed text, so check 2 now reads the address bar element itself and logs it.
+addrtext(){ dump || return 2; python3 - "$PKG" out/ui.xml <<'PYEOF'
+import re,sys
+pkg,f=sys.argv[1],sys.argv[2]; s=open(f,encoding="utf-8",errors="replace").read()
+for m in re.finditer(r"<node [^>]*>",s):
+    n=m.group(0)
+    if 'resource-id="%s:id/url"'%pkg in n:
+        t=re.search(r'text="([^"]*)"',n); print(t.group(1) if t else ""); sys.exit(0)
+sys.exit(3)
+PYEOF
+}
+for ent in notes:notes tabs:tabs password-generator:passgen; do addr=${ent%%:*}; pg=${ent##*:}; chk
+  navtyped "tiwari://$addr" || { bad "check 2/3/4: could not type address for $addr (address bar not found or UI unreadable: no verdict)"; continue; }
+  shot s02_$pg; A shell dumpsys window windows > out/win-$pg.txt 2>&1; echo "windump($pg): secure_mentions=$(grep -ci secure out/win-$pg.txt) (informational, not a check)" >> out/steps.txt; AT=$(addrtext); AR=$?; cp out/ui.xml out/ui-$pg.xml 2>/dev/null; echo "addrbar($addr)=[$AT] rc=$AR" >> out/steps.txt
+  if [ $AR -eq 2 ]; then bad "check 2: UI could not be read for $addr (no verdict)"
+  elif [ $AR -ne 0 ]; then bad "check 2: address bar element not found for $addr (no verdict)"
+  elif echo "$AT" | grep -qi "moz-extension" || grep -qi "moz-extension" out/ui.xml; then bad "check 2: extension URL visible for $addr"
+  elif [ "$AT" != "tiwari://$addr" ]; then bad "check 2: address bar shows [$AT], expected tiwari://$addr"
+  else ok "check 2: address bar element shows tiwari://$addr and no moz-extension"; fi
   waitev "msg_ok op=ready page=$pg" 10 && ok "check 3/4: Port accepted and ready message exchanged for $pg (evidence)" || bad "check 3/4: no port/ready evidence for $pg"
 done
 N0=$(ev "msg_ok op=leave"); D0=$(ev port_disconnect_wiped)

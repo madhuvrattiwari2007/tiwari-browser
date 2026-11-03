@@ -30,7 +30,7 @@ case "$cmd" in
         [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
         a=$(get addr); { echo "<hierarchy>"
           case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || echo "<node text=\"Skip\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][100,340]\"/>";; esac
-          echo "<node text=\"\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"
+          ut=""; case "$a" in tiwari://*) ut="$a";; esac; echo "<node text=\"$ut\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"
           [ "$a" != start ] && [ -n "$a" ] && echo "<node text=\"$a\" resource-id=\"\" content-desc=\"\" bounds=\"[10,100][300,140]\"/>"
           [ "$SC" = mozvisible ] && echo "<node text=\"moz-extension://abc/page.html\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"
           case "$a" in *fullscreen.html) echo "<node text=\"FULLSCREEN-TEST\" resource-id=\"\" content-desc=\"\" bounds=\"[100,400][300,460]\"/>";; esac
@@ -39,7 +39,7 @@ case "$cmd" in
           text) echo "$2" > $S/typed;;
           keyevent) case "$2" in
               66) t=$(get typed); case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || t="blocked-by-dialog";; esac; echo "$t" > $S/addr
-                  case "$t" in tiwari://*) p=${t#tiwari://}; [ "$SC" = noport ] || { ev port_accepted; ev "msg_ok op=ready page=$p"; };; esac;;
+                  case "$t" in tiwari://*) p=${t#tiwari://}; [ "$p" = password-generator ] && p=passgen; [ "$SC" = noport ] || { ev port_accepted; ev "msg_ok op=ready page=$p"; };; esac;;
               4) if [ "$(get fs)" = 1 ]; then echo 0 > $S/fs; [ "$SC" = norestore ] || ev "fullscreen off requestedOrientation=-1"
                  else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=${a#tiwari://}"; echo start > $S/addr;; esac; fi;;
             esac;;

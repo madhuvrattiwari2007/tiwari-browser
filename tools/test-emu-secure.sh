@@ -10,7 +10,7 @@ run(){ # scenario expected_exit  must_match... ; -x pattern means must NOT match
   while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
   if [ $okk = 1 ]; then echo "ok   $sc"; else echo "FAIL $sc"; sed 's/^/    | /' $res | head -20; FAILS=$((FAILS+1)); fi; rm -rf $W
 }
-run happy 0 "^PASS: app launched" "^PASS: check 2: address bar shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
+run happy 0 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
 run noapp 1 "^FAIL: ABORT: launch failed: am start reported an error" -x "^PASS: check" -x "^PASS: app launched"
 run launchfail 1 "^FAIL: ABORT: launch failed: app process never appeared" -x "^PASS: check" -x "^PASS: build identity"
 run background 1 "^FAIL: ABORT: launch failed: app not in the foreground" -x "^PASS: check"
@@ -24,8 +24,8 @@ run install_offline 1 "^FAIL: ABORT: install failed \\(adb error\\): adb install
 run install_nosuccess 1 "^FAIL: ABORT: install failed \\(no Success in output\\)" -x "^PASS: test APK installed"
 run install_nopkg 1 "^FAIL: ABORT: install reported success but package .* not in pm list" -x "^PASS: test APK installed" -x "^PASS: app launched"
 ATO=1 ITO=2 run install_slow 1 "^FAIL: ABORT: install timed out" -x "^PASS: test APK installed"
-run onboarding 0 "^PASS: check 2: address bar shows tiwari://notes" "^PASS: app launched" -x "^FAIL"
-run onboarding_stuck 1 "^FAIL: check 2: tiwari://notes not visible" -x "^PASS: check 2"
+run onboarding 0 "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: app launched" -x "^FAIL"
+run onboarding_stuck 1 "^FAIL: check 2: address bar shows \[" -x "^PASS: check 2"
 run noevidence 1 "^FAIL: ABORT: no build-identity evidence" -x "^PASS: check" -x "^PASS: build identity"
 run uifail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" "^FAIL: fullscreen" -x "^PASS: check 2" -x "^PASS: check 3" -x "^PASS: fullscreen"
 run pullfail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" -x "^PASS: check 2" -x "^PASS: check 3"
@@ -37,6 +37,6 @@ run norestore 1 "^FAIL: fullscreen: no restore evidence" -x "^PASS: fullscreen: 
 CONTROL=1 EMU_CTRL_ITERS=5 run control 0 "^CONTROL: app-free" "^PASS: test APK installed" -x "^PASS: app launched" -x "^PASS: check" -x "^FAIL"
 TIMING=1 run timing 0 "^TIMING: no-tap" "^PASS: app launched" "^PASS: build identity" -x "^PASS: check 2" -x "^FAIL"
 SWWR=1 TIMING=1 run timing_swwr 0 "^TIMING: no-tap" "^PASS: app launched" -x "^FAIL"
-SWWR=1 run swwr_happy 0 "^PASS: check 2: address bar shows tiwari://notes" "^PASS: check 9b" -x "^FAIL"
+SWWR=1 run swwr_happy 0 "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9b" -x "^FAIL"
 BUDGET=1 EMU_FAST=0.6 run happy 1 "^FAIL: ABORT: script budget" 
 echo "scenario failures: $FAILS"; [ $FAILS = 0 ]

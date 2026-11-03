@@ -1260,7 +1260,7 @@ class MainActivity : AppCompatActivity() {
 
     /** On the start page the address box is hidden (the page has its own search); on websites it is shown so the site address stays visible. */
     /** FLAG_SECURE only while a secure-extension page is the current tab's page; cleared as soon as the tab or page changes. */
-    private fun applySecureFlag() { try { val on = ::cur.isInitialized && isSecureUrl(cur.url, secureBridge.pageUrl); if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) } catch (e: Exception) { } }
+    private fun applySecureFlag() { try { val on = ::cur.isInitialized && isSecureUrl(cur.url, secureBridge.pageUrl); if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); TestEvidence.log("secure_flag applied=" + on + " window_has=" + ((window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE) != 0)) } catch (e: Exception) { } }
     private fun updateChrome() {
         applySecureFlag()
         if (!::cur.isInitialized) return
