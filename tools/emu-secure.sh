@@ -62,6 +62,11 @@ A shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 for q in com.google.android.apps.messaging com.google.android.googlequicksearchbox com.android.vending com.google.android.apps.photos com.google.android.youtube com.google.android.apps.maps com.google.android.apps.youtube.music com.google.android.apps.docs com.google.android.gm com.google.android.apps.wellbeing; do A shell pm disable-user --user 0 $q >/dev/null 2>&1; done
 echo "quieted google background apps" >> out/steps.txt; nap 20
 A shell settings put global window_animation_scale 0; A shell settings put global transition_animation_scale 0; A shell settings put global animator_duration_scale 0
+# Run 8: guest load average was 35.7 at +92 s, uiautomator dumps timed out at 40 s each, and system_server was gone by about +400 s. Wait (bounded) for the 1-minute load to fall under 6 before driving the UI, and log it. If it never settles the checks still run and the log shows why they may fail.
+settle(){ local i l; for i in $(seq 1 ${EMU_SETTLE_TRIES:-15}); do l=$(A shell cat /proc/loadavg 2>/dev/null | cut -d' ' -f1 | tr -d '\r'); case "$l" in ""|*[!0-9.]*) echo "settle: load unreadable" >> out/steps.txt; return 0;; esac
+    awk -v l="$l" 'BEGIN{exit !(l<6)}' && { echo "settle: load $l at +$((SECONDS-START))s" >> out/steps.txt; return 0; }; nap 10; done
+  echo "settle: load still ${l} after waiting (UI may be unreliable)" >> out/steps.txt; }
+settle
 A logcat -c
 (setsid nohup adb logcat > out/logcat_secure.txt 2>&1 < /dev/null &) ; nap 1
 launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "am start: $o" >> out/steps.txt

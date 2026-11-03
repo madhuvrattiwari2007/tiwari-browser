@@ -153,3 +153,15 @@ Vault item "tiwari-beta-1.0-signing-keystore" (login, password field) holds JSON
 - vitals(): adb state, loadavg, MemAvailable, time-stamped, after launch, after onboarding and at exit.
 - cleanup() saves the last 4000 logcat lines to out/logcat_tail.txt before stopping the emulator (run 7's streamed logcat ended at 14:06:27Z while the script ran to 14:12Z).
 - Stub suite: 24 scenarios, 0 failures. These prove shell flow only. Not a fix; it adds evidence. Hypotheses from v371 stay unproven.
+
+## v373 run 8 result (41653021816, commit 779696b2b72b02f3600a4f74d0f54707a87eb12b), job 14:22:25Z-14:43:11Z (19:52-20:13 IST)
+- FAILED. Same four PASS (install rc 0 after 44 s, launch, build identity, ext_installed; test build only). FAIL: check 2/3/4 (notes, tabs, passgen: no verdict), 9a, fullscreen page, 9b (relaunch failed). NOTRUN: 5-8, 10, 3b, paging, port drop, shipped flags. Orientation NOT verified.
+- Screenshot s01_launch.png (27 KB, viewed): app foreground, "What should we call you?" dialog (Skip/Continue) over the theme card (NOT NOW/ALLOW). Time 2:30 on the emulator clock. s01b and r01 screenshots: no screenshot (screencap timed out, 70 s each).
+- New evidence (steps.txt): guest load average 35.73 / 13.72 / 5.01 at +92 s; 27.76 at +257 s; UI dumps timed out at 40-42 s each (+148 to +232 s); one Skip tap landed; at about +400 s "Can't find service: activity" (system_server gone); logcat_tail shows repeated "Couldn't report crash" app_process lines at 14:35:17-14:35:23Z. Teardown: step ran to the 16 min cap (14:27:07Z-14:43:11Z) even though stop_emu finished at +478 s, so the self-kill did NOT fix the teardown hang.
+- Diagnosis (strong evidence of overload, cause of overload unproven): the emulator is overloaded after boot and system_server dies. Hypotheses: cores 3 on a 2-core runner (docs) oversubscribes; Google apps/GMS churn after boot.
+- v373 changes: cores 2 (matches the runner), settle() waits up to 150 s for 1-min load < 6 before driving the UI and logs it. Stubs 24 scenarios, 0 failures (shell flow only). Not a fix until a run shows it.
+
+## v374 cost ledger and gate before run 9 (20:19 IST)
+- Billing read 20:18 IST (Included usage and credits): used $0.24 of $18.00, resets in 28 days, unchanged since 19:21 and 19:51. Unchanged billing is not evidence that runs cost nothing; it is not reflecting runs 6, 7 and 8 (and possibly others).
+- Ledger of runs not yet visible in billing, by job time rounded up: run 6 = 21 min, run 7 = 16 min, run 8 = 22 min, total 59 min. Estimate $0.35 at $0.006/min up to $0.47 at $0.008/min (sourced rates, v370). Run 9 worst case $0.20 (25 min x $0.008).
+- Effective used = 0.24 + 0.47 + 0.20 = $0.91. Gate: used <= $12.30 passes. Estimates are never reset by an unchanged read; each later read replaces the estimate only when it rises.
