@@ -205,3 +205,29 @@ Vault item "tiwari-beta-1.0-signing-keystore" (login, password field) holds JSON
 - forensic(): /data/anr/traces.txt now pulled even when pidof is empty (run 11 missed the fresh ANR trace because the app process was already gone); a failed dump now triggers one forensic capture immediately (tag=wedge) instead of waiting for post_onboarding.
 - Bug found and fixed while editing: a function-closing } placed after a redirection without ';' is an argument, not a reserved word; the function never closed (bash EOF error). Caught by bash -n before push. Lesson: } after a redirection needs ';' or its own line.
 - Stubs: 24 scenarios, 0 failures after the edits. Shell flow only. The one earlier flake remains unidentified, not declared fixed.
+
+## v380 run12-result (2026-11-03 16:27-16:49Z, run 41674444240, sha 6eeebd34b9cdbbca59e1148b9bfec9aac6beb9e5)
+Run 12 FAILED, 4 PASS / 6 FAIL / 3 NOTRUN, elapsed 460s script, wall 21m18s.
+https://github.com/madhuvrattiwari2007/tiwari-browser/actions/runs/41674444240
+- PASS: install 19s; app launch (resumed fg); build identity evidence; ext_installed evidence (reorder worked: all evidence captured BEFORE UI driving).
+- FAIL: checks 2/3/4 x3 (address bar unreadable), 9a, fullscreen, 9b relaunch. No screenshots at all (screencap exec-out rc=124, 0 bytes, even via device file) on Nexus 4 profile.
+- WEDGE RECURRED at +210s despite Nexus 4 profile (768x1280): graphics-load/pixel-count hypothesis NOT confirmed. Load was lower (5.68 settle +72s vs run11) but wedge persisted.
+- ANR cascade again: 16:37:00Z WindowManager ANR MainActivity input timeout on our tap at (499,754); 16:37:06Z ANR in com.tiwari.browser.one; 16:37:30/32Z system input dispatcher + system ANR; watchdog pre/timeout 16:37:59/16:38:42Z; lmkd drop 16:38:46Z; system_server dead by +403s ("Can't find service: activity").
+- FIRST BACKTRACE (bt-wedge.txt, kill -3 at 16:37:45Z, pid 2557, adb root): app AndroidUI thread blocked in libhwui DrawFrameTask::drawFrame -> pthread_cond_wait (waiting for RenderThread). RenderThread blocked in qemu_pipe_read inside eglMakeCurrent -> rcMakeCurrent_enc (guest waiting on emulator host render service reply that never comes).
+- top-wedge: 197% sys; top = android.hardware.graphics composer (pid 471) 103% kernel, allocator (453) 34%; app 27.5% (0.47 min CPU), systemui 24%. Host software-GL compositor saturates 1 of 2 vCPUs; guest RenderThread pipe read starves -> app frame never completes -> input dispatch stalls -> ANR cascade -> system death. App main thread is WAITING, not computing.
+- Onboarding: 5 Skip taps logged, "dismissed: 5" per script log, but NO screenshot evidence -> dismissal UNVERIFIED (standing rule).
+- Gecko alive (325 Gecko log lines); tab pool processes idle. App-side contributors (GeckoRuntime on UI thread, XPI install, start-page render) still not individually cleared, but the stall point is the emulator graphics pipe, not app code execution.
+- Ledger: runs 6-11 112 min + run12 22 min = 134 min unreflected = $0.80-$1.07. Billing 21:56 IST: compute $0.24/$18.00 (headline $0.31). Effective ~$1.28-$1.55 vs $12.30 limit. Reserve intact.
+- NEXT CANDIDATE (not approved): -gpu guest or swiftshader_indirect to bypass qemu-pipe host compositing entirely. Harness-only change; needs main's go under standing grant.
+
+## v381 run13-gpu-swiftshader-gfxstream (harness-only, per main 22:24)
+Run 13 change: ONE diagnosed harness change - emulator-options override `-gpu swiftshader` (was: action default `-gpu swiftshader_indirect`).
+Grounding (sources, not assertion):
+- action.yml default emulator-options pins `-gpu swiftshader_indirect`: https://github.com/ReactiveCircus/android-emulator-runner/blob/main/action.yml
+- Run 12 job log: launched with `-gpu swiftshader_indirect`, emulator 37.2.13.0 (build 16740729).
+- developer.android.com/studio/run/emulator-acceleration: swiftshader_indirect DEPRECATED since emulator 36.4.9; current software modes = auto/software/swiftshader/swangle/lavapipe. `swiftshader` = "software rendering with SwiftShader for GLES and Vulkan workloads" (current gfxstream stack; AOSP emulator internals: all non-host software backends run EGL-on-EGL via gfxstream).
+- `-gpu guest` ruled OUT by source: developer.android.com/studio/releases/emulator + blog: guest auto-switches to swiftshader_indirect on API 28+ images - on API 36 it falls back to the exact stalling path. Not a real alternative.
+- Run 12 bt-wedge: guest RenderThread stalled in legacy renderControl pipe (qemu_pipe_read in rcMakeCurrent_enc); guest composer3-service.ranchu at 103% kernel. Legacy path implicated at capture time.
+Diagnostic value: if wedge clears with the gfxstream-path renderer, the legacy ranchu/renderControl path is implicated; if it persists, host software rasterizer starvation on 2 vCPUs generally. NOT a claim qemu-pipe is bypassed entirely; real-hardware claims barred either way.
+Also: forensic() now captures gpu identity props (out/gpu-<tag>.txt) so the render path actually running is evidenced; top process names (ranchu composer vs virtio-gpu) corroborate.
+bash -n OK; stub suite 0 failures; YAML parsed OK (emulator-options/profile/cores verified post-parse).

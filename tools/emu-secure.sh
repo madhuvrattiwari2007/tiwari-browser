@@ -38,6 +38,7 @@ shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.p
 forensic(){ local tag=$1 pid; pid=$(timeout 15 adb shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
   echo "forensic $tag at +$((SECONDS-START))s pid=$pid root=$ADB_ROOT" >> out/steps.txt
   timeout 45 adb shell "top -n 2 -m 25 -d 1" > out/top-$tag.txt 2>&1
+  timeout 15 adb shell "getprop | grep -iE 'gpu|egl|gralloc|vulkan|gfxstream'" > out/gpu-$tag.txt 2>&1
   if [ "$ADB_ROOT" = 1 ]; then timeout 25 adb shell "cat /data/anr/traces.txt 2>/dev/null | tail -500" > out/anr-$tag.txt 2>&1; fi
   [ -n "$pid" ] || return 0
   timeout 15 adb shell kill -3 $pid >/dev/null 2>&1; nap 3

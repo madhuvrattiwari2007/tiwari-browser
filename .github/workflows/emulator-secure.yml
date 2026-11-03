@@ -3,7 +3,7 @@ name: Secure-route runtime validation (test build)
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
   push:
-    branches: [test-v338]   # push trigger; the token cannot dispatch. One diagnosed change per run; included allowance only. Authority for runs is held out-of-band, not in this file.
+    branches: [test-v338]   # the token cannot dispatch; this branch push is the single approved run. Do not push to this branch again.
   workflow_dispatch:
     inputs:
       api:
@@ -69,6 +69,7 @@ jobs:
           target: default   # run 9: matches the provisioned default image; GMS not needed for these checks
           cores: 2   # run 8: load avg 35 with 3 cores on a 2-core runner (docs). Hypothesis: oversubscription; unproven.
           profile: 'Nexus 4'   # run 11: 95% kernel CPU in ranchu composer/allocator on the default Nexus 6 (1440x2560). Fewer pixels, less software compositing. Hypothesis test, not exoneration.
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim   # run 12 backtrace: stall in legacy renderControl qemu-pipe (rcMakeCurrent_enc) + guest composer3-service.ranchu at 103% kernel. Action default pins DEPRECATED swiftshader_indirect (legacy ranchu path; docs list swiftshader_indirect deprecated since emulator 36.4.9, runner has 37.2.13). Current 'swiftshader' = documented software mode via the gfxstream path. Diagnostic: if wedge persists, implicates host software rasterizer starvation on 2 vCPUs generally, not the legacy pipe. Not a claim qemu-pipe is bypassed entirely.
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true

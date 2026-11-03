@@ -1,0 +1,50 @@
+adb root: 1 ()
+adb install rc=0 after 19s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.68 at +72s
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+vitals +100s state=device load=5.28 2.98 1.17 4/1816 3024 mem=MemAvailable:    1474312 kB
+shot s01_launch: exec-out failed (rc=124), retried via device file, bytes=0
+shot s01_launch: NO SCREENSHOT
+shot s01_launch: bytes=0 secs=51 at +151s
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+dump rc=2 secs=6 at +209s
+forensic wedge at +210s pid=2557 root=1
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding dialogs dismissed: 5
+vitals +234s state=device load=10.18 5.44 2.30 13/1804 3269 mem=MemAvailable:    2142756 kB
+shot s01b_after_onboarding: exec-out failed (rc=124), retried via device file, bytes=0
+shot s01b_after_onboarding: NO SCREENSHOT
+shot s01b_after_onboarding: bytes=0 secs=50 at +284s
+settle: load still 6.66 after waiting (UI may be unreliable)
+forensic post_onboarding at +345s pid= root=1
+dump rc=2 secs=0 at +347s
+dump rc=2 secs=0 at +350s
+dump rc=2 secs=0 at +352s
+dump rc=2 secs=1 at +355s
+dump rc=2 secs=0 at +357s
+dump rc=2 secs=1 at +360s
+dump rc=2 secs=1 at +363s
+dump rc=2 secs=1 at +366s
+dump rc=2 secs=0 at +368s
+dump rc=2 secs=1 at +371s
+dump rc=2 secs=0 at +373s
+dump rc=2 secs=1 at +376s
+dump rc=2 secs=0 at +378s
+dump rc=2 secs=1 at +381s
+dump rc=2 secs=0 at +383s
+dump rc=2 secs=0 at +395s
+dump rc=2 secs=1 at +398s
+dump rc=2 secs=1 at +401s
+dump rc=2 secs=0 at +403s
+dump rc=2 secs=1 at +406s
+am start: cmd: Can't find service: activity
+shot r01_restart: exec-out failed (rc=124), retried via device file, bytes=0
+shot r01_restart: NO SCREENSHOT
+shot r01_restart: bytes=0 secs=50 at +460s
+forensic exit at +461s pid= root=1
+vitals +462s state=device load=4.13 5.04 2.88 5/516 4882 mem=MemAvailable:    3308516 kB
+stop_emu done

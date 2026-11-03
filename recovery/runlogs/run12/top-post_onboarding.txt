@@ -1,0 +1,59 @@
+[s[999C[999B[6n[u[H[J[?25l[H[J[s[999C[999B[6n[uTasks: 273 total,   1 running, 272 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  1829340K used,  2184936K free,    44804K buffers
+ Swap:  3010700K total,      152K used,  3010548K free,  1340156K cached
+200%cpu   0%user   0%nice 196%sys   0%idle   0%iow   0%irq   0%sirq   4%host
+[7m  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS            [0m
+  471 system       -3   0  10G  16M  10M S 96.1   0.3   3:09.58 android.hardwar+
+  453 system       -3   0  10G  12M 7.3M S 96.1   0.3   2:06.60 android.hardwar+
+[1m 3800 root         20   0  10G 5.1M 4.2M R  3.8   0.1   0:00.01 top -n 2 -m 25 +[m
+ 3563 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u5:0-f+
+ 3550 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:16H-+
+ 3549 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:15H-+
+ 3548 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:14H-+
+ 3547 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:13H-+
+ 3546 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:10H-+
+ 3545 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:9H-k+
+ 3544 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:8H-k+
+ 3543 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:7H-k+
+ 3542 root          0 -20    0    0    0 I  0.0   0.0   0:00.08 [kworker/1:6H-k+
+ 3541 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:5H-k+
+ 3539 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:4H-k+
+ 3538 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:3H-k+
+ 3537 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:2H-k+
+ 3536 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:1H-k+
+ 3530 system       18  -2  17G 176M 114M S  0.0   4.5   0:00.35 system_server
+ 3477 root         20   0  10G 3.6M 2.7M S  0.0   0.0   0:00.00 ip6tables-resto+
+ 3476 root         20   0  10G 3.6M 2.7M S  0.0   0.0   0:00.00 iptables-restor+
+ 3473 root          0 -20    0    0    0 I  0.0   0.0   0:00.03 [kworker/1:0H-k+
+ 3472 audioserver  20   0  11G  15M  13M S  0.0   0.3   0:00.03 android.hardwar+
+ 3471 wifi         20   0  10G 7.4M 6.4M S  0.0   0.1   0:00.00 wificond
+ 3470 root         20   0  10G  12M  10M S  0.0   0.2   0:00.02 netd[H[JTasks: 273 total,   2 running, 271 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  1829340K used,  2184936K free,    44804K buffers
+ Swap:  3010700K total,      152K used,  3010548K free,  1340156K cached
+200%cpu   2%user   0%nice 193%sys   3%idle   0%iow   0%irq   0%sirq   2%host
+[7m  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS            [0m
+  453 system       -3   0  10G  12M 7.3M S 98.0   0.3   2:06.85 android.hardwar+
+  471 system       -3   0  10G  16M  10M S 95.0   0.3   3:09.83 android.hardwar+
+  462 system       20   0  10G 6.9M 5.8M S  1.0   0.1   0:00.76 android.hardwar+
+  210 system       20   0  10G 6.6M 4.9M S  1.0   0.1   0:01.82 servicemanager
+[1m 3800 root         20   0  10G 5.2M 4.2M R  0.0   0.1   0:00.02 top -n 2 -m 25 +[m
+ 3563 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/u5:0-f+
+ 3550 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:16H-+
+ 3549 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:15H-+
+ 3548 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:14H-+
+ 3547 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:13H-+
+ 3546 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:10H-+
+ 3545 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:9H-k+
+ 3544 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:8H-k+
+ 3543 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:7H-k+
+ 3542 root          0 -20    0    0    0 I  0.0   0.0   0:00.08 [kworker/1:6H-k+
+ 3541 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:5H-k+
+ 3539 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:4H-k+
+ 3538 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:3H-k+
+ 3537 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:2H-k+
+ 3536 root          0 -20    0    0    0 I  0.0   0.0   0:00.00 [kworker/1:1H-k+
+ 3530 system       18  -2  17G 176M 114M S  0.0   4.5   0:00.35 system_server
+ 3477 root         20   0  10G 3.6M 2.7M S  0.0   0.0   0:00.00 ip6tables-resto+
+ 3476 root         20   0  10G 3.6M 2.7M S  0.0   0.0   0:00.00 iptables-restor+
+ 3473 root          0 -20    0    0    0 I  0.0   0.0   0:00.03 [kworker/1:0H-k+
+ 3472 audioserver  20   0  11G  15M  13M S  0.0   0.3   0:00.03 android.hardwar+[?25h[0m[999H[K[?25h[?25h[0m[999H[K
