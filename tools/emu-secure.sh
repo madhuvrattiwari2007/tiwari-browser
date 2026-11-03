@@ -10,7 +10,7 @@ APK=${APK:-browser/build/outputs/apk/debug/browser-debug.apk}
 BG=()
 # Run 6: the emulator action then hung 8 min in its own teardown (until the 16 min step cap) after this script had ended. Stop the emulator here, bounded, so the action finds nothing to wait for. (Hypothesis, untested on a runner: run 4 teardown with no emulator returned at once.)
 stop_emu(){ [ -n "${EMU_NO_KILL:-}" ] && return; timeout 20 adb emu kill >/dev/null 2>&1; sleep ${EMU_FAST:-3}; pkill -9 -f 'qemu-system-x86_64' >/dev/null 2>&1; echo "stop_emu done" >> out/steps.txt; }
-cleanup(){ timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt 2>&1; vitals 2>/dev/null; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; stop_emu; }
+cleanup(){ forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt 2>&1; vitals 2>/dev/null; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; stop_emu; }
 trap cleanup EXIT
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
@@ -29,9 +29,18 @@ waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && 
 navtyped(){ tapt "$PKG:id/url" || return 1; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$1"; A shell input keyevent 66; nap 8; }
 # Run 7: both screenshots were 0 bytes with no explanation. shot() now logs rc, bytes and seconds, retries once through a file on the device, and keeps nothing that is empty.
 shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
-  if [ "$sz" -lt 1000 ]; then A shell screencap -p /sdcard/$1.png >/dev/null 2>&1; A pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
+  if [ "$sz" -lt 1000 ]; then timeout 20 adb shell screencap -p /sdcard/$1.png >/dev/null 2>&1; timeout 20 adb pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
   [ "$sz" -ge 1000 ] || { rm -f out/$1.png; echo "shot $1: NO SCREENSHOT" >> out/steps.txt; }
   echo "shot $1: bytes=$sz secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt; }
+# forensic(): run 7-10 pattern - heavy frames from launch, then uiautomator/screencap/adb stop answering.
+# Capture WHO is busy and WHAT the app threads do, at the wedge. Best-effort, every call bounded; reads only the test emulator.
+forensic(){ local tag=$1 pid; pid=$(timeout 15 adb shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
+  echo "forensic $tag at +$((SECONDS-START))s pid=$pid root=$ADB_ROOT" >> out/steps.txt
+  timeout 45 adb shell "top -n 2 -m 25 -d 1" > out/top-$tag.txt 2>&1
+  [ -n "$pid" ] || return 0
+  timeout 15 adb shell kill -3 $pid >/dev/null 2>&1; nap 3
+  timeout 40 adb shell debuggerd -b $pid > out/bt-$tag.txt 2>&1
+  if [ "$ADB_ROOT" = 1 ]; then timeout 20 adb shell "cat /data/anr/traces.txt 2>/dev/null | tail -400" > out/anr-$tag.txt 2>&1; fi }
 # vitals(): one line of device state with a time stamp, to see when the emulator gets slow or dies (run 6 and 7 both degraded a few minutes in).
 vitals(){ echo "vitals +$((SECONDS-START))s state=$(timeout 10 adb get-state 2>&1 | head -1) load=$(A shell cat /proc/loadavg 2>&1 | head -1 | tr -d '\r') mem=$(A shell grep -E 'MemAvailable' /proc/meminfo 2>&1 | head -1 | tr -d '\r')" >> out/steps.txt; }
 # build metadata, read from the APK itself
@@ -44,6 +53,9 @@ echo "build metadata from APK: package=$PKG activity=$ACT" >> $R
 timeout ${EMU_WAIT_BOOT:-120} adb wait-for-device || fatal "boot timeout: no device within ${EMU_WAIT_BOOT:-120} s"
 for i in $(seq 1 45); do chk; [ "$(A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && BOOTED=1 && break; nap 2; done
 [ "$BOOTED" = 1 ] || fatal "boot timeout: sys.boot_completed never 1"
+# adb root (AOSP userdebug allows it): lets forensic() read /data/anr. Best-effort.
+timeout 20 adb root > out/adb-root.txt 2>&1 && timeout 60 adb wait-for-device && ADB_ROOT=1 || ADB_ROOT=0
+echo "adb root: $ADB_ROOT ($(head -c 80 out/adb-root.txt | tr '\n' ' '))" >> out/steps.txt
 echo "device sdk=$(A shell getprop ro.build.version.sdk | tr -d '\r') release=$(A shell getprop ro.build.version.release | tr -d '\r')" >> $R
 # install gets its own limit (EMU_INSTALL_TIMEOUT, default 200 s, never more than the remaining script budget). A PASS needs adb exit 0, "Success" in its output AND the package present in pm.
 install_apk(){ local rem=$((BUDGET-(SECONDS-START))) t=${EMU_INSTALL_TIMEOUT:-200} t0=$SECONDS rc
@@ -88,6 +100,7 @@ dismiss_onboarding(){ local i XY n=0
 dismiss_onboarding
 # run 9: after the Skip tap the app main thread skipped 121 frames and dumps timed out for 200+s. Bounded wait for load < 8 before the page checks.
 EMU_SETTLE_TRIES=6 settle
+forensic post_onboarding
 waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
 ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
 waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"

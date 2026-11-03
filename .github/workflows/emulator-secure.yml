@@ -3,7 +3,7 @@ name: Secure-route runtime validation (test build)
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
   push:
-    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 10: user standing grant 18:33 IST 2026-11-03, included allowance only, $5 reserve (user 19:26). Change: AOSP default image, post-onboarding settle, host nproc log.
+    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 11: user standing grant 18:33 IST 2026-11-03, included allowance only, $5 reserve (user 19:26). Change: wedge forensics (kill -3, debuggerd, top, anr).
   workflow_dispatch:
     inputs:
       api:

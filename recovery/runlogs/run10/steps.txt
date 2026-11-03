@@ -1,0 +1,19 @@
+adb install rc=0 after 22s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.27 at +75s
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+vitals +98s state=device load=5.10 2.94 1.16 2/1836 3004 mem=MemAvailable:    2110104 kB
+shot s01_launch: exec-out failed (rc=124), retried via device file, bytes=0
+shot s01_launch: NO SCREENSHOT
+shot s01_launch: bytes=0 secs=71 at +169s
+onboarding: tapped Skip
+dump rc=2 secs=44 at +225s
+dump rc=2 secs=40 at +267s
+dump rc=2 secs=40 at +309s
+dump rc=2 secs=40 at +351s
+dump rc=2 secs=40 at +393s
+onboarding dialogs dismissed: 1
+vitals +395s state=device load= mem=
+shot s01b_after_onboarding: exec-out failed (rc=124), retried via device file, bytes=0
+shot s01b_after_onboarding: NO SCREENSHOT
+shot s01b_after_onboarding: bytes=0 secs=110 at +585s
