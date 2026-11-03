@@ -18,6 +18,14 @@ fun secureUrlFor(base: String?, pg: InternalPages.Page): String? {
     return if (base != null && base.startsWith("moz-extension://")) "$base?p=$n" else null
 }
 
+/** Display only: the tiwari:// address for a secure extension page (page.html?p=<name>), so the internal moz-extension URL is never shown in the address bar. Null for anything else. */
+fun secureAddressOf(u: String?, base: String?): String? {
+    if (!isSecureUrl(u, base)) return null
+    val n = Regex("[?&]p=([a-z_]{1,16})(?:&|#|$)").find(u!!)?.groupValues?.get(1) ?: return null
+    val pg = InternalPages.Page.values().firstOrNull { InternalDocs.nameOf(it) == n } ?: return null
+    return if (InternalDocs.secureServes(pg)) InternalDocs.addrOf(pg) else null
+}
+
 class SecureBridge(private val currentSession: () -> GeckoSession?, private val onMsg: (BridgeGate.Msg.Ok, reply: (JSONObject) -> Unit) -> Unit) {
     @Volatile var pageUrl: String? = null; private set
     private var port: WebExtension.Port? = null

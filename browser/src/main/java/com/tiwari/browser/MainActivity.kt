@@ -996,7 +996,7 @@ class MainActivity : AppCompatActivity() {
                     if (!CertInfo.sameOrigin(tab.url, url)) { tab.secOk = null; tab.sec = null }; tab.url = url   // security info belongs to one document: dropped on each address change, shown again only if the engine reports it afterwards
                     saveTabs()
                     updateNameTag()
-                    if (tab === cur) { lastUrl = url; runOnUiThread { updateChrome(); urlBox.setText(InternalDoc.addressOf(url) ?: if (url.startsWith("resource://")) "" else url) } }
+                    if (tab === cur) { lastUrl = url; runOnUiThread { updateChrome(); urlBox.setText(InternalDoc.addressOf(url) ?: secureAddressOf(url, secureBridge.pageUrl) ?: if (url.startsWith("resource://")) "" else url) } }
                     if (tab === cur && InternalDoc.isDocUrl(url)) runOnUiThread { refreshDoc(tab) }
                     if (!tab.priv && tab.fg.allowAdd(url, System.currentTimeMillis())) LocalHistory.add(applicationContext, url, "")
                 }
@@ -1194,7 +1194,7 @@ class MainActivity : AppCompatActivity() {
         if (!t.priv) lastNormalTab = t
         updateNameTag()
         findViewById<GeckoView>(R.id.gecko).setSession(t.session)
-        urlBox.setText(InternalDoc.addressOf(t.url) ?: t.url)
+        urlBox.setText(InternalDoc.addressOf(t.url) ?: secureAddressOf(t.url, secureBridge.pageUrl) ?: t.url)
         if (InternalDoc.isDocUrl(t.url)) refreshDoc(t)
         progressBar.visibility = android.view.View.INVISIBLE
         applyChromeTheme()

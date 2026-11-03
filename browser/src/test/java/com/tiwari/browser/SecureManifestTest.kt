@@ -13,3 +13,26 @@ class SecureManifestTest {
         assertTrue(m.getString("content_security_policy").startsWith("default-src 'none'"))
     }
 }
+
+class SecureAddressTest {
+    private val base = "moz-extension://abc-123/page.html"
+    @Test fun mapsOurSecurePagesToTheirTiwariAddress() {
+        assertEquals("tiwari://notes", secureAddressOf("$base?p=notes", base))
+        assertEquals("tiwari://tabs", secureAddressOf("$base?p=tabs", base))
+        assertEquals("tiwari://password-generator", secureAddressOf("$base?p=passgen", base))
+    }
+    @Test fun refusesEverythingElse() {
+        assertNull(secureAddressOf("moz-extension://other/page.html?p=notes", base))
+        assertNull(secureAddressOf("$base?p=nosuchpage", base))
+        assertNull(secureAddressOf("$base?p=dino", base))          // not a secure page
+        assertNull(secureAddressOf("https://example.com/page.html?p=notes", base))
+        assertNull(secureAddressOf("$base?p=notes", null)); assertNull(secureAddressOf(null, base))
+        assertNull(secureAddressOf("$base?x=1&p=NOTES", base))
+        assertNull(secureAddressOf("moz-extension://abc-123/page.html.evil?p=notes", base))   // lookalike path
+        assertNull(secureAddressOf("moz-extension://abc-123/page.htmlx?p=notes", base))
+        assertNull(secureAddressOf("moz-extension://abc-123/other/page.html?p=notes", base))
+        assertNull(secureAddressOf("moz-extension://abc-123.evil/page.html?p=notes", base))
+        assertNull(secureAddressOf("$base?p=notes%00", base)); assertNull(secureAddressOf("$base?p=", base)); assertNull(secureAddressOf("$base?q=p=notes", base))
+        assertNull(secureAddressOf("$base?p=notesnotesnotesnotesnotes", base))
+    }
+}
