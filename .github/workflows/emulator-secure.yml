@@ -3,7 +3,7 @@ name: Secure-route runtime validation (test build)
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
   push:
-    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 4 push, approved by the user at 18:20 IST 2026-11-03 for ONE run. Further pushes need a new approval.
+    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 5: user standing grant 18:33 IST 2026-11-03 for bounded sequential API36 retries, included allowance only. Further pushes need a diagnosed cause first.
   workflow_dispatch:
     inputs:
       api:
@@ -12,9 +12,12 @@ on:
 jobs:
   secure:
     runs-on: ubuntu-latest
-    timeout-minutes: 25   # approved cap is 30; setup ~5 min + emulator step <=16 min + upload
+    timeout-minutes: 25   # approved cap is 30; setup ~5 min + image provisioning <=3x300 s worst case + emulator step <=16 min + upload. Image retries share this job cap, so they cannot exceed it.
     steps:
       - uses: actions/checkout@v4
+      - name: Status file (always-created evidence of how far the run got)
+        run: |
+          mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true
@@ -32,8 +35,27 @@ jobs:
         env:
           TIWARI_TEST_SECURE: '1'
           EMU_HOST: 10.0.2.2
+        id: build
         run: gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace
+      - name: Provision API system image (bounded, verified retries, no cache)
+        id: image
+        run: |
+          API=${{ inputs.api || '36' }}; PKG="system-images;android-${API};google_apis;x86_64"; SDK=/usr/local/lib/android/sdk
+          DIR="$SDK/system-images/android-${API}/google_apis/x86_64"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          for n in 1 2 3; do
+            echo "image attempt $n $(date -u +%T)" >> out/status.txt
+            rm -rf "$DIR"
+            if timeout 300 sdkmanager --install "$PKG" --channel=0 > out/sdk-image-$n.log 2>&1 \
+               && [ -n "$(find "$DIR" -name system.img -size +100M 2>/dev/null | head -1)" ] && [ -s "$DIR/source.properties" ] \
+               && sdkmanager --list_installed 2>/dev/null | grep -q "$PKG"; then
+              echo "image verified on attempt $n (system.img over 100 MB, source.properties present)" >> out/status.txt; exit 0
+            fi
+            echo "image attempt $n FAILED: $(tail -c 300 out/sdk-image-$n.log | tr '\n' ' ')" >> out/status.txt; sleep 10
+          done
+          echo "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1
       - uses: reactivecircus/android-emulator-runner@v2
+        id: emu
         timeout-minutes: 16   # image download + boot + script (<=10 min) + teardown. Run 2 hung ~17 min AFTER the script ended (cause unproven), so the step itself is bounded.
         with:
           emulator-boot-timeout: 300
@@ -44,6 +66,12 @@ jobs:
           disk-size: 4096M
           disable-animations: true
           script: timeout -k 10 600 bash tools/emu-secure.sh
+      - name: Final status (always)
+        if: always()
+        run: |
+          mkdir -p out
+          echo "outcomes: build=${{ steps.build.outcome }} image=${{ steps.image.outcome }} emulator_and_script=${{ steps.emu.outcome }}" >> out/status.txt
+          [ -f out/result-secure.txt ] || echo "result-secure.txt absent: the script never ran, every check is NOTRUN" >> out/status.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
