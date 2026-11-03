@@ -8,7 +8,9 @@ mkdir -p out; R=out/result-secure.txt; : > $R
 START=$SECONDS; BUDGET=${EMU_BUDGET:-540}
 APK=${APK:-browser/build/outputs/apk/debug/browser-debug.apk}
 BG=()
-cleanup(){ for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; }
+# Run 6: the emulator action then hung 8 min in its own teardown (until the 16 min step cap) after this script had ended. Stop the emulator here, bounded, so the action finds nothing to wait for. (Hypothesis, untested on a runner: run 4 teardown with no emulator returned at once.)
+stop_emu(){ [ -n "${EMU_NO_KILL:-}" ] && return; timeout 20 adb emu kill >/dev/null 2>&1; sleep ${EMU_FAST:-3}; pkill -9 -f 'qemu-system-x86_64' >/dev/null 2>&1; echo "stop_emu done" >> out/steps.txt; }
+cleanup(){ for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; stop_emu; }
 trap cleanup EXIT
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
@@ -49,6 +51,9 @@ install_apk(){ local rem=$((BUDGET-(SECONDS-START))) t=${EMU_INSTALL_TIMEOUT:-20
 install_apk; IR=$?
 case $IR in 0) ok "test APK installed (adb exit 0, Success, package present in pm)";; 1) fatal "install timed out: $INST_MSG";; 2) fatal "install failed (adb error): $INST_MSG";; 3) fatal "install failed (no Success in output): $INST_MSG";; 4) fatal "$INST_MSG";; 5) fatal "install reported success but package $PKG is not in pm list: $INST_MSG";; esac
 A shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+# Run 6 logcat: guest CPU pressure ~80%, Messages ANR, then system_server watchdog. Quiet the Google background apps (test-only, current user) before driving the UI.
+for q in com.google.android.apps.messaging com.google.android.googlequicksearchbox com.android.vending com.google.android.apps.photos com.google.android.youtube com.google.android.apps.maps com.google.android.apps.youtube.music com.google.android.apps.docs com.google.android.gm com.google.android.apps.wellbeing; do A shell pm disable-user --user 0 $q >/dev/null 2>&1; done
+echo "quieted google background apps" >> out/steps.txt; nap 20
 A shell settings put global window_animation_scale 0; A shell settings put global transition_animation_scale 0; A shell settings put global animator_duration_scale 0
 A logcat -c
 (setsid nohup adb logcat > out/logcat_secure.txt 2>&1 < /dev/null &) ; nap 1
@@ -61,6 +66,14 @@ launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "a
 launch; L=$?
 case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
 nap 20; shot s01_launch
+# Run 6 screenshot s01_launch.png showed first-run dialogs ("What should we call you?" with Skip/Continue, and a theme card with NOT NOW/ALLOW) covering the UI, so the address bar taps could not land. Dismiss them the way a user would (Skip, Not now), bounded, and keep a screenshot as the visual proof of the state.
+dismiss_onboarding(){ local i XY n=0
+  for i in 1 2 3 4 5 6; do chk; dump || { nap 2; continue; }
+    if XY=$(python3 tools/ui.py out/ui.xml "=skip"); then A shell input tap $XY; n=$((n+1)); echo "onboarding: tapped Skip" >> out/steps.txt
+    elif XY=$(python3 tools/ui.py out/ui.xml "=not now"); then A shell input tap $XY; n=$((n+1)); echo "onboarding: tapped Not now" >> out/steps.txt
+    else break; fi; nap 2; done
+  echo "onboarding dialogs dismissed: $n" >> out/steps.txt; shot s01b_after_onboarding; }
+dismiss_onboarding
 waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
 ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
 waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"

@@ -24,6 +24,8 @@ run install_offline 1 "^FAIL: ABORT: install failed \\(adb error\\): adb install
 run install_nosuccess 1 "^FAIL: ABORT: install failed \\(no Success in output\\)" -x "^PASS: test APK installed"
 run install_nopkg 1 "^FAIL: ABORT: install reported success but package .* not in pm list" -x "^PASS: test APK installed" -x "^PASS: app launched"
 ATO=1 ITO=2 run install_slow 1 "^FAIL: ABORT: install timed out" -x "^PASS: test APK installed"
+run onboarding 0 "^PASS: check 2: address bar shows tiwari://notes" "^PASS: app launched" -x "^FAIL"
+run onboarding_stuck 1 "^FAIL: check 2: tiwari://notes not visible" -x "^PASS: check 2"
 run noevidence 1 "^FAIL: ABORT: no build-identity evidence" -x "^PASS: check" -x "^PASS: build identity"
 run uifail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" "^FAIL: fullscreen" -x "^PASS: check 2" -x "^PASS: check 3" -x "^PASS: fullscreen"
 run pullfail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" -x "^PASS: check 2" -x "^PASS: check 3"

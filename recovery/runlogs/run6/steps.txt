@@ -1,0 +1,3 @@
+adb install rc=0 after 47s (limit 200s); output: Performing Streamed Install Success 
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+am start: cmd: Can't find service: activity
