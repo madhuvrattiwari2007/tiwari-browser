@@ -28,7 +28,7 @@ tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py ou
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
 waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
 # run 18: on the start page the native address bar (urlFrame) is INVISIBLE by design (MainActivity.kt:1267), the page's own bottom search input is used. Fall back to tapping that input by screen ratio (x 32%, y 86.5%: 245,1108 of 768x1280 in run 17 screenshot). Disclosed harness fix; the web input is not in the accessibility tree.
-navtyped(){ if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*865/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*865/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$1"; A shell input keyevent 66; nap 8; echo "navtyped($1): wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\\r" | cut -c1-120) native_url_visible_after=$(dump && grep -c "$PKG:id/url" out/ui.xml)" >> out/steps.txt; }
+navtyped(){ if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$1"; A shell input keyevent 66; nap 8; echo "navtyped($1): wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\\r" | cut -c1-120) native_url_visible_after=$(dump && grep -c "$PKG:id/url" out/ui.xml)" >> out/steps.txt; }
 # Run 7: both screenshots were 0 bytes with no explanation. shot() now logs rc, bytes and seconds, retries once through a file on the device, and keeps nothing that is empty.
 shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
   if [ "$sz" -lt 1000 ]; then timeout 20 adb shell screencap -p /sdcard/$1.png >/dev/null 2>&1; timeout 20 adb pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
@@ -164,6 +164,7 @@ PYEOF
 }
 for ent in notes:notes tabs:tabs password-generator:passgen; do addr=${ent%%:*}; pg=${ent##*:}; chk
   navtyped "tiwari://$addr" || { bad "check 2/3/4: could not type address for $addr (address bar not found or UI unreadable: no verdict)"; continue; }
+  waitev "msg_ok op=ready page=$pg" 10 >/dev/null; nap 4   # run 25: the tabs page showed its placeholder "No tabs" in the dump; read the UI only after ready + a short settle
   shot s02_$pg; A shell dumpsys window windows > out/win-$pg.txt 2>&1; echo "windump($pg): secure_mentions=$(grep -ci secure out/win-$pg.txt) (informational, not a check)" >> out/steps.txt; AT=$(addrtext); AR=$?; cp out/ui.xml out/ui-$pg.xml 2>/dev/null; echo "addrbar($addr)=[$AT] rc=$AR" >> out/steps.txt
   if [ $AR -eq 2 ]; then bad "check 2: UI could not be read for $addr (no verdict)"
   elif [ $AR -ne 0 ]; then bad "check 2: address bar element not found for $addr (no verdict)"
@@ -189,8 +190,8 @@ else bad "check 3b (stale session): probe did not run (no attempt evidence)"; fi
 AC1=$(ev port_accepted); PR0=$(ev secure_private_refused)
 A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB > /dev/null 2>&1; nap 4
 shot p00_private_start; cp out/ui.xml out/ui-private-start.xml 2>/dev/null
-# run 24: typing on the private start page did not navigate (no refusal log, nothing opened). First load a web page in the private tab so the native address bar is visible AND prove navigation by reading it, then type the secure address.
-if navtyped "http://10.0.2.2:8000/fullscreen.html" && AW=$(addrtext) && echo "$AW" | grep -q "10.0.2.2"; then echo "private-web addrbar=[$AW]" >> out/steps.txt
+# run 25: the private start page (screenshot p00) has its search input at about 45% of the height, the normal one at 86%; NAVY sets the tap height. Run 24: typing on the private start page did not navigate (no refusal log, nothing opened). First load a web page in the private tab so the native address bar is visible AND prove navigation by reading it, then type the secure address.
+if NAVY=453 navtyped "http://10.0.2.2:8000/fullscreen.html" && AW=$(addrtext) && echo "$AW" | grep -q "10.0.2.2"; then echo "private-web addrbar=[$AW]" >> out/steps.txt
  if navtyped "tiwari://notes"; then
   if waitev "secure_private_refused page=notes" 8 $((PR0+1)); then
     AT=$(addrtext); echo "private-notes addrbar=[$AT]" >> out/steps.txt; shot p01_private_notes
@@ -212,7 +213,30 @@ if navtyped "tiwari://notes"; then
     else bad "port drop: probe did not run on a secure page (no attempt evidence)"; fi
   else bad "port drop: notes did not reach ready first (no verdict)"; fi
 else bad "port drop: could not open notes"; fi
-A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
+A shell input keyevent 4; nap 3
+# paging past 62,000 bytes (synthetic notes seeded by a TEST-BUILD intent on this fresh install; SAMPLE-fixture-not-real text only)
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_NOTES > /dev/null 2>&1; nap 3
+if waitev "seed_notes saved=true n=60" 8; then
+  DR0=$(ev doc_reply); RYP=$(ev "msg_ok op=ready page=notes")
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYP+1)); then
+    nap 4; shot pg1_notes; dump; cp out/ui.xml out/ui-paging-p1.xml 2>/dev/null
+    if tapt "Next page" || { for k in 1 2 3 4 5 6 7 8; do A shell input swipe 384 1000 384 300 300; nap 1; tapt "Next page" && break; false; done; }; then
+      nap 4; shot pg2_notes; dump; cp out/ui.xml out/ui-paging-p2.xml 2>/dev/null
+      MAXB=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "doc_reply bytes=[0-9]*" | sed 's/.*=//' | sort -n | tail -1); NR=$(( $(ev doc_reply) - DR0 ))
+      echo "paging: doc_reply max bytes=$MAXB replies_since_seed=$NR" >> out/steps.txt
+      if python3 - out/ui-paging-p1.xml out/ui-paging-p2.xml <<'PYEOF'
+import re,sys
+def notes(f):
+    s=open(f,encoding="utf-8",errors="replace").read(); return set(re.findall(r'SAMPLE-fixture-not-real note (\d\d)',s))
+a,b=notes(sys.argv[1]),notes(sys.argv[2]); print("page1 notes",sorted(a)[:3],len(a),"page2 notes",sorted(b)[:3],len(b))
+sys.exit(0 if a and b and not (a & b) else 1)
+PYEOF
+      then if [ -n "$MAXB" ] && [ "$MAXB" -le 62000 ]; then ok "paging: seeded 60 synthetic notes (~120,000 bytes) paged: Next page showed different notes with no overlap, largest reply $MAXB bytes <= 62,000 (UI text + log evidence)"; else bad "paging: pages differ but reply size evidence missing or over 62,000 (max=$MAXB)"; fi
+      else bad "paging: Next page did not show a different, non-overlapping set of notes (no verdict on size)"; fi
+    else shot pg1_nonext; bad "paging: no Next page control found after scrolling (seeded data may not have paged)"; fi
+  else bad "paging: could not open notes after seeding"; fi
+else bad "paging: seed intent did not log saved=true (no verdict)"; fi
+A shell input keyevent 4; nap 3
 # fullscreen: synthetic local page with an explicit fullscreen button
 if navtyped "http://10.0.2.2:8000/fullscreen.html"; then shot f01_page
   if tapt "FULLSCREEN-TEST"; then nap 4; shot f02_after_tap
@@ -235,7 +259,7 @@ else nap 20
 fi
 shot r01_restart
 nr "check 5 (session state holds no page text), 6 (FLAG_SECURE), 7 (recents/accessibility/autofill), 8 (lock prompt, clipboard), 10 (crash reports): need manual or deeper instrumentation"
-nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven: paging past 62,000 bytes (needs seeded data)"
+nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests"
 nr "shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only"
 summary
 [ "$(grep -c ^FAIL $R)" = 0 ]

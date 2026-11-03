@@ -1065,6 +1065,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(i: android.content.Intent?) {
         // Launcher long-press shortcuts: a new empty tab, normal or private. Both only open a blank tab; nothing is read or sent.
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_PROBE_RELOAD") { if (::cur.isInitialized && isSecureUrl(cur.url, secureBridge.pageUrl)) { TestEvidence.log("probe_reload_attempt"); cur.session.reload() } else TestEvidence.log("probe_reload_not_on_secure_page"); return }   // test build only: drops the extension page's Port without a Back navigation
+        if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_SEED_NOTES") { seedSyntheticNotes(); return }   // test build only: synthetic notes for the paging check
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_PROBE_STALE") { probeStaleSecure(); return }   // test build only: never in a release
         if (i?.action == "com.tiwari.browser.SHORTCUT_NEW_TAB") { newTab(false); return }
         if (i?.action == "com.tiwari.browser.SHORTCUT_PRIVATE_TAB") { newTab(true); return }
@@ -3445,6 +3446,14 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
             return
         }
         if (InternalPages.resolve(uri) != null || ChromeAddresses.resolve(uri) != null) load(uri)
+    }
+
+    /** TEST BUILD ONLY. 60 synthetic notes of ~2,000 characters each (about 120,000 bytes, more than one page of 62,000 bytes and more than 40 blocks). Replaces the notes of a fresh test install; never reachable in a release. */
+    private fun seedSyntheticNotes() {
+        if (!Cfg.TEST_BUILD) return
+        val now = System.currentTimeMillis()
+        val l = (1..60).map { n -> Notes.Note(now + n, ("SAMPLE-fixture-not-real note %02d ".format(n) + "lorem ipsum ".repeat(170)).take(2000), now + n) }
+        TestEvidence.log("seed_notes saved=" + Notes.save(this, l) + " n=" + l.size + " bytes=" + l.sumOf { it.text.toByteArray().size })
     }
 
     /** TEST BUILD ONLY. Loads our secure page in a detached session that is not the current tab, so the extension page really tries to connect from a non-current session. Expected: the gate logs port_refused and nothing is served (no msg_ok, no hello). */
