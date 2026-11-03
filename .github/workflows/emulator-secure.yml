@@ -2,6 +2,8 @@ name: Secure-route runtime validation (test build)
 # Test-only. One job, Android API from input (default 36). Synthetic data, no Firebase, no sharing flow, no real accounts.
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
+  push:
+    branches: [test-v338]   # the token cannot dispatch; this branch push is the single approved run. Do not push to this branch again.
   workflow_dispatch:
     inputs:
       api:
