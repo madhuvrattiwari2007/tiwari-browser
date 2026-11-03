@@ -86,6 +86,8 @@ dismiss_onboarding(){ local i XY n=0
     else break; fi; nap 2; done
   echo "onboarding dialogs dismissed: $n" >> out/steps.txt; vitals; shot s01b_after_onboarding; }
 dismiss_onboarding
+# run 9: after the Skip tap the app main thread skipped 121 frames and dumps timed out for 200+s. Bounded wait for load < 8 before the page checks.
+EMU_SETTLE_TRIES=6 settle
 waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
 ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
 waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"

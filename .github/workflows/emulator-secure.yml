@@ -3,7 +3,7 @@ name: Secure-route runtime validation (test build)
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
   push:
-    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 9: user standing grant 18:33 IST 2026-11-03, included allowance only, $5 reserve (user 19:26). Change: cores 2 and load settle wait.
+    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 10: user standing grant 18:33 IST 2026-11-03, included allowance only, $5 reserve (user 19:26). Change: AOSP default image, post-onboarding settle, host nproc log.
   workflow_dispatch:
     inputs:
       api:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Status file (always-created evidence of how far the run got)
         run: |
-          mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt
+          mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true
@@ -40,9 +40,9 @@ jobs:
       - name: Provision API system image (bounded, verified retries, no cache)
         id: image
         run: |
-          API=${{ inputs.api || '36' }}; PKG="system-images;android-${API};google_apis;x86_64"; SDK=/usr/local/lib/android/sdk
-          DIR="$SDK/system-images/android-${API}/google_apis/x86_64"
-          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$SDK}}; DIR="$SDK/system-images/android-${API}/google_apis/x86_64"
+          API=${{ inputs.api || '36' }}; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk
+          DIR="$SDK/system-images/android-${API}/default/x86_64"
+          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$SDK}}; DIR="$SDK/system-images/android-${API}/default/x86_64"
           # run 5 failed here: plain `sdkmanager` was not on PATH in this step ("timeout: failed to execute process"). Resolve it explicitly and fail at once with a clear message.
           SM=$(command -v sdkmanager || ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$SM" ] || SM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name sdkmanager -type f 2>/dev/null | head -1)
           if [ -z "$SM" ] || [ ! -x "$SM" ]; then echo "sdkmanager NOT FOUND (SDK=$SDK, PATH has none): emulator and script NOT run" >> out/status.txt; ls "$SDK"/cmdline-tools >> out/status.txt 2>&1; exit 1; fi
@@ -66,7 +66,7 @@ jobs:
           emulator-boot-timeout: 300
           api-level: ${{ inputs.api || '36' }}
           arch: x86_64
-          target: google_apis
+          target: default   # run 9: matches the provisioned default image; GMS not needed for these checks
           cores: 2   # run 8: load avg 35 with 3 cores on a 2-core runner (docs). Hypothesis: oversubscription; unproven.
           ram-size: 4096M
           disk-size: 4096M

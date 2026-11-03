@@ -165,3 +165,18 @@ Vault item "tiwari-beta-1.0-signing-keystore" (login, password field) holds JSON
 - Billing read 20:18 IST (Included usage and credits): used $0.24 of $18.00, resets in 28 days, unchanged since 19:21 and 19:51. Unchanged billing is not evidence that runs cost nothing; it is not reflecting runs 6, 7 and 8 (and possibly others).
 - Ledger of runs not yet visible in billing, by job time rounded up: run 6 = 21 min, run 7 = 16 min, run 8 = 22 min, total 59 min. Estimate $0.35 at $0.006/min up to $0.47 at $0.008/min (sourced rates, v370). Run 9 worst case $0.20 (25 min x $0.008).
 - Effective used = 0.24 + 0.47 + 0.20 = $0.91. Gate: used <= $12.30 passes. Estimates are never reset by an unchanged read; each later read replaces the estimate only when it rises.
+
+## v375 run 9 result and AOSP image switch (41657419481, commit ff78646849df267b765e29e4c86ad4f6d8b9a50b), job 14:49:12Z-15:08:54Z (20:19-20:39 IST)
+- FAILED. PASS: install (rc 0, 41 s), launch. NO SUMMARY line: the outer 600 s timeout killed the script right after onboarding (steps.txt stops at +570 s). Build identity, check 1 and all later checks have NO recorded verdict. ext_installed appears in logcat (15:01:51Z) but the script never wrote the PASS; not counted. This is a harness failure, kept as evidence.
+- No screenshots: screencap timed out (70 s, 0 bytes after the device-file retry).
+- Teardown: job ended 4 s after the emulator step, but steps.txt has no "stop_emu done"; cause unknown, NOT claimed fixed.
+- Evidence: settle worked (load 5.93 at +195 s); after launch load 6.80/8.40/3.94 at +219 s, MemAvailable 1.77 GB; first dump ok in 28 s and one Skip tap landed; next five dumps timed out at 40 s each. lowmemorykiller killed bluetooth/googlesdksetup/localtransport at 15:02:25Z. App main thread skipped 131 frames (15:01:47Z) and 121 frames (15:03:20Z, after the tap).
+- Tab processes investigated (main's question): fresh install, restoreTabs() found no saved URLs and created ONE tab (MainActivity.kt:1114-1117). The merged manifest (from the GeckoView AAR) declares a pool of :tab_disable_art_image_0..N child-process slots; run 9's tab_38/tab_37/tab_2 are pool slot ids, not tab counts. No tiwari process died, no crash loop. Verdict: expected GeckoView content-process pool behaviour (one real tab plus pre-spawned spares), not unintended session restoration. Startup weight on a 2-core guest is real but no app bug is evidenced and no feature intent was touched.
+- Diagnosis: overload persists at cores 2. App weight is visible in evidence but cannot be separated from a starved environment. 
+- v375 changes (one diagnosed cause: environment background load): system image google_apis -> default AOSP x86_64 (no GMS churn; results then cover AOSP Android 16, NOT Google-services devices); host nproc/mem logged in status.txt; bounded settle (tries 6) after onboarding dismissal. Stubs: 24 scenarios, 0 failures (shell flow only). Not a fix until a run shows it.
+- Orientation NOT verified. No GMS-device coverage.
+
+## v376 ledger and gate before run 10 (20:51 IST)
+- Billing read 20:50 IST (Included usage and credits): used $0.24 of $18.00, resets in 28 days, $0.31 discounts. Unchanged since 19:21; runs 6-9 still not reflected. Unchanged billing is not evidence the runs cost nothing.
+- Ledger: run 9 job 14:49:12Z-15:08:54Z = 20 min rounded up. Unreflected: 21+16+21+20 = 78 min = $0.47 at $0.006 up to $0.62 at $0.008. Run 10 worst case $0.20.
+- Effective used = 0.24 + 0.62 + 0.20 = $1.06. Gate used <= $12.30 passes. Estimates are never reset by an unchanged read.
