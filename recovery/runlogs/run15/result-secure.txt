@@ -1,0 +1,9 @@
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+TIMING: no-tap timed sampling after launch; no UI check was run
+NOTRUN: ALL app checks: timing mode, no taps (install and launch PASS only)
+SUMMARY pass=4 fail=0 notrun=1 elapsed=429s

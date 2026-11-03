@@ -36,5 +36,6 @@ run nofs 1 "^FAIL: fullscreen: no landscape request evidence" -x "^PASS: fullscr
 run norestore 1 "^FAIL: fullscreen: no restore evidence" -x "^PASS: fullscreen: leaving"
 CONTROL=1 EMU_CTRL_ITERS=5 run control 0 "^CONTROL: app-free" "^PASS: test APK installed" -x "^PASS: app launched" -x "^PASS: check" -x "^FAIL"
 TIMING=1 run timing 0 "^TIMING: no-tap" "^PASS: app launched" "^PASS: build identity" -x "^PASS: check 2" -x "^FAIL"
+SWWR=1 TIMING=1 run timing_swwr 0 "^TIMING: no-tap" "^PASS: app launched" -x "^FAIL"
 BUDGET=1 EMU_FAST=0.6 run happy 1 "^FAIL: ABORT: script budget" 
 echo "scenario failures: $FAILS"; [ $FAILS = 0 ]

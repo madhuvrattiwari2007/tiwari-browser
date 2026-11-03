@@ -105,6 +105,11 @@ if [ "${CONTROL:-}" = 1 ]; then
   nr "ALL app checks (install PASS only counts install): control mode, app never launched"
   summary; exit 0
 fi
+# SWWR=1 (run 16, TEST ISOLATION, not a shipping fix, debug test build only): write GeckoView's documented debug config file so Gecko uses its software WebRender backend. One variable. Mozilla docs: debuggable apps read /data/local/tmp/<package>-geckoview-config.yaml (prefs map).
+if [ "${SWWR:-}" = 1 ]; then
+  printf 'prefs:\n  gfx.webrender.all: true\n  gfx.webrender.software: true\n' > out/geckoview-config.yaml
+  timeout 20 adb push out/geckoview-config.yaml /data/local/tmp/$PKG-geckoview-config.yaml >/dev/null 2>&1; echo "SWWR: config pushed rc=$? to /data/local/tmp/$PKG-geckoview-config.yaml; debuggable flag: $(A shell dumpsys package $PKG 2>/dev/null | grep -m1 -oE 'DEBUGGABLE' )" >> out/steps.txt
+fi
 LT0=$SECONDS
 launch; L=$?
 case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
@@ -122,6 +127,7 @@ if [ "${TIMING:-}" = 1 ]; then
     echo "ANR count in logcat so far: $(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null)"
     timeout 25 adb shell "top -H -b -n 1 -m 14" 2>&1 | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' | head -24; } >> out/timing.txt 2>&1; }
   for t in 5 15 30 45 60 90 120 150 180 240 300; do chk; while [ $((SECONDS-LT0)) -lt $t ]; do sleep ${EMU_FAST:-1}; [ -n "${EMU_FAST:-}" ] && break; done; tsample $t; done
+  echo "gecko debug config lines: $(grep -E "GeckoDebugConfig|debug configuration" out/logcat_secure.txt | head -4 | cut -c1-200 | tr '\n' '|')" >> out/steps.txt
   shot t01_end
   nr "ALL app checks: timing mode, no taps (install and launch PASS only)"
   summary; exit 0

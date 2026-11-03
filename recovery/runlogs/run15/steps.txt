@@ -1,0 +1,12 @@
+adb root: 1 ()
+adb install rc=0 after 22s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.30 at +76s
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+TIMING MODE: app launched at LT0, no taps, no uiautomator
+shot t01_end: exec-out failed (rc=124), retried via device file, bytes=0
+shot t01_end: NO SCREENSHOT
+shot t01_end: bytes=0 secs=51 at +429s
+forensic exit at +429s pid=2602 root=1
+vitals +434s state=device load=5.19 4.25 2.31 7/1800 3327 mem=MemAvailable:    2192776 kB
+stop_emu done
