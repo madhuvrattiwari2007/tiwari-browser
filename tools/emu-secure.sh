@@ -105,11 +105,27 @@ if [ "${CONTROL:-}" = 1 ]; then
   nr "ALL app checks (install PASS only counts install): control mode, app never launched"
   summary; exit 0
 fi
+LT0=$SECONDS
 launch; L=$?
 case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
 waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
 ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
 waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"
+# TIMING MODE (run 15, TIMING=1): launch the app (same as app runs) and take NO taps, NO uiautomator, NO onboarding handling. Cheap timed samples relative to the am start time (LT0) to see WHEN the graphics/system load starts and WHO owns it.
+# Diagnostic only: not a pass/fail of any app check. Differences from run 12/13: no uiautomator dumps and no taps (they were part of the load), samples are single bounded shell calls.
+if [ "${TIMING:-}" = 1 ]; then
+  echo "TIMING MODE: app launched at LT0, no taps, no uiautomator" >> out/steps.txt; echo "TIMING: no-tap timed sampling after launch; no UI check was run" >> $R
+  tsample(){ local t=$1; { echo "== sample target +${t}s actual +$((SECONDS-LT0))s (script +$((SECONDS-START))s)"
+    echo "load: $(timeout 10 adb shell cat /proc/loadavg 2>&1 | head -1 | tr -d '\r')"
+    echo "focus: $(timeout 15 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+    echo "gfxinfo: $(timeout 20 adb shell dumpsys gfxinfo $PKG 2>/dev/null | grep -E 'Total frames rendered|Janky frames' | tr -d '\r' | tr '\n' ' ')"
+    echo "ANR count in logcat so far: $(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null)"
+    timeout 25 adb shell "top -H -b -n 1 -m 14" 2>&1 | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' | head -24; } >> out/timing.txt 2>&1; }
+  for t in 5 15 30 45 60 90 120 150 180 240 300; do chk; while [ $((SECONDS-LT0)) -lt $t ]; do sleep ${EMU_FAST:-1}; [ -n "${EMU_FAST:-}" ] && break; done; tsample $t; done
+  shot t01_end
+  nr "ALL app checks: timing mode, no taps (install and launch PASS only)"
+  summary; exit 0
+fi
 nap 20; vitals; shot s01_launch
 # Run 6 screenshot s01_launch.png showed first-run dialogs ("What should we call you?" with Skip/Continue, and a theme card with NOT NOW/ALLOW) covering the UI, so the address bar taps could not land. Dismiss them the way a user would (Skip, Not now), bounded, and keep a screenshot as the visual proof of the state.
 dismiss_onboarding(){ local i XY n=0

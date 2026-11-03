@@ -1,0 +1,63 @@
+adb root: 1 ()
+adb install rc=0 after 17s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 4.83 at +40s
+CONTROL MODE: app installed, never launched
+vitals +61s state=device load=3.46 1.62 0.61 2/1597 2495 mem=MemAvailable:    2770888 kB
+shot c01_t0: bytes=723273 secs=0 at +61s
+vitals +64s state=device load=3.18 1.59 0.60 1/1598 2519 mem=MemAvailable:    2816576 kB
+ctrl iter 1 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +74s state=device load=2.69 1.54 0.60 1/1588 2540 mem=MemAvailable:    2813740 kB
+ctrl iter 2 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +84s state=device load=2.28 1.49 0.59 1/1581 2562 mem=MemAvailable:    2761736 kB
+ctrl iter 3 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +94s state=device load=1.93 1.44 0.58 1/1579 2585 mem=MemAvailable:    2833700 kB
+shot c02_iter4: bytes=723103 secs=1 at +95s
+ctrl iter 4 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +105s state=device load=1.71 1.41 0.58 1/1579 2610 mem=MemAvailable:    2782656 kB
+ctrl iter 5 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +115s state=device load=1.45 1.36 0.57 1/1579 2631 mem=MemAvailable:    2786636 kB
+forensic ctrl6 at +115s pid= root=1
+ctrl iter 6 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +127s state=device load=1.22 1.31 0.57 1/1579 2664 mem=MemAvailable:    2826552 kB
+ctrl iter 7 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +137s state=device load=1.03 1.27 0.56 1/1579 2685 mem=MemAvailable:    2828508 kB
+shot c02_iter8: bytes=723297 secs=1 at +138s
+ctrl iter 8 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +148s state=device load=0.87 1.23 0.55 1/1579 2710 mem=MemAvailable:    2781168 kB
+ctrl iter 9 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +158s state=device load=0.74 1.19 0.55 1/1580 2732 mem=MemAvailable:    2828144 kB
+ctrl iter 10 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +168s state=device load=0.64 1.14 0.54 1/1580 2753 mem=MemAvailable:    2796656 kB
+ctrl iter 11 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +178s state=device load=0.54 1.11 0.54 1/1580 2774 mem=MemAvailable:    2837316 kB
+shot c02_iter12: bytes=723318 secs=1 at +179s
+forensic ctrl12 at +179s pid= root=1
+ctrl iter 12 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +190s state=device load=0.46 1.07 0.53 1/1580 2811 mem=MemAvailable:    2831144 kB
+ctrl iter 13 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +201s state=device load=0.39 1.03 0.52 2/1580 2832 mem=MemAvailable:    2833884 kB
+ctrl iter 14 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +211s state=device load=0.33 1.00 0.52 1/1580 2853 mem=MemAvailable:    2830684 kB
+ctrl iter 15 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +221s state=device load=0.28 0.97 0.51 1/1580 2874 mem=MemAvailable:    2841388 kB
+shot c02_iter16: bytes=723226 secs=1 at +222s
+ctrl iter 16 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +232s state=device load=0.23 0.93 0.51 1/1580 2899 mem=MemAvailable:    2835980 kB
+ctrl iter 17 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +242s state=device load=0.20 0.90 0.50 1/1580 2920 mem=MemAvailable:    2837484 kB
+forensic ctrl18 at +242s pid= root=1
+ctrl iter 18 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +254s state=device load=0.15 0.86 0.49 1/1580 2953 mem=MemAvailable:    2787244 kB
+ctrl iter 19 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +264s state=device load=0.13 0.83 0.49 1/1580 2974 mem=MemAvailable:    2792036 kB
+shot c02_iter20: bytes=723075 secs=0 at +264s
+ctrl iter 20 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +274s state=device load=0.11 0.80 0.48 1/1570 3001 mem=MemAvailable:    2786196 kB
+ctrl iter 21 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +285s state=device load=0.09 0.77 0.47 2/1570 3022 mem=MemAvailable:    2824832 kB
+ctrl iter 22 focus=  mCurrentFocus=Window{92f3888 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+ctrl anr_in_logcat=0 systemui_not_responding=0
+forensic exit at +293s pid= root=1
+vitals +294s state=device load=0.08 0.75 0.47 1/1571 3045 mem=MemAvailable:    2821576 kB
+stop_emu done

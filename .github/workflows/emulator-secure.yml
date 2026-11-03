@@ -62,7 +62,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         id: emu
         env:
-          CONTROL: '1'   # run 14: app-free baseline (app installed, never launched). See tools/emu-secure.sh.
+          TIMING: '1'   # run 15: no-tap timed sampling after launch (diagnostic). Run 14 used CONTROL=1 (app-free baseline). See tools/emu-secure.sh.
         timeout-minutes: 16   # image download + boot + script (<=10 min) + teardown. Run 2 hung ~17 min AFTER the script ended (cause unproven), so the step itself is bounded.
         with:
           emulator-boot-timeout: 300

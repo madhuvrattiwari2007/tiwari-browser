@@ -1,0 +1,6 @@
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+CONTROL: app-free baseline; app installed but never launched; no app check was run
+NOTRUN: ALL app checks (install PASS only counts install): control mode, app never launched
+SUMMARY pass=1 fail=0 notrun=1 elapsed=293s
