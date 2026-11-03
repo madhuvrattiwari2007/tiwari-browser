@@ -3284,8 +3284,8 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
         showDocPage(InternalPages.Page.DOWNLOADS, InternalDocs.addrOf(InternalPages.Page.DOWNLOADS), true)
     }
     private fun scheduleDownloadsRefresh() { urlBox.removeCallbacks(dlRefresh); urlBox.postDelayed(dlRefresh, 2000) }
-    private fun showDocPage(pg: InternalPages.Page, addr: String, replace: Boolean = false): Boolean {
-        if (!::cur.isInitialized || !InternalDocs.has(pg)) return false
+    /** The callbacks the internal-page builders use (tabs list, copy, share, downloads, permissions...). Installed for the in-tab pages AND for the secure Port route, which builds the same pages: without them a secure page such as Tabs finds no host and shows "No tabs". */
+    private fun installDocHosts() {
         InternalDocs.clearData = { fl -> runtime?.storageController?.clearData(fl); if (AccountInfo.clearsLogin(fl, org.mozilla.geckoview.StorageController.ClearFlags.COOKIES)) invalidateAccount(); Toast.makeText(this, L.t(R.string.s_browsing_data_deleted), Toast.LENGTH_SHORT).show() }
         InternalDocs.loadPerms = { val rt = runtime
             if (rt == null) { InternalDocs.permCache = null; InternalDocs.permState = null } else try {
@@ -3414,6 +3414,10 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
             val i = try { if (km?.isDeviceSecure == true) km.createConfirmDeviceCredentialIntent(L.t(R.string.s_turn_off_private_tab_lock), L.t(R.string.s_use_your_phone_screen_lock)) else null } catch (e: Exception) { null }
             if (i == null) Toast.makeText(this, L.t(R.string.s_set_a_phone_screen_lock_first), Toast.LENGTH_LONG).show() else try { offAuth.launch(i) } catch (e: Exception) { } }
         InternalDocs.requestLocation = { solarPerm.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) }
+    }
+    private fun showDocPage(pg: InternalPages.Page, addr: String, replace: Boolean = false): Boolean {
+        if (!::cur.isInitialized || !InternalDocs.has(pg)) return false
+        installDocHosts()
         InternalDocs.redraw = { runOnUiThread { if (::cur.isInitialized && InternalDoc.pageOf(cur.url) == InternalDocs.nameOf(pg)) showDocPage(pg, addr, true) } }
         val d = InternalDocs.build(this, pg, addr) ?: return false
         val u = InternalDoc.url(d); lastDocLoad = u
@@ -3470,7 +3474,7 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
     private fun openInternal(pg: InternalPages.Page, addr: String = InternalDocs.addrOf(pg)) {
         InternalDocs.clearDraft()
         if (Cfg.SECURE_PAGES && cur.priv && pg != InternalPages.Page.PASSGEN && InternalDocs.secureServes(pg)) TestEvidence.log("secure_private_refused page=" + InternalDocs.nameOf(pg))
-        if (Cfg.SECURE_PAGES && (!cur.priv || pg == InternalPages.Page.PASSGEN)) secureUrlFor(secureBridge.pageUrl, pg)?.let { cur.session.loadUri(it); return }
+        if (Cfg.SECURE_PAGES && (!cur.priv || pg == InternalPages.Page.PASSGEN)) secureUrlFor(secureBridge.pageUrl, pg)?.let { installDocHosts(); InternalDocs.redraw = { InternalDocs.pushRefresh?.invoke() }; cur.session.loadUri(it); return }
         if (showDocPage(pg, addr)) return
         fun settingsPage(p: String, dlg: String? = null) = settingsLauncher.launch(android.content.Intent(this, SettingsActivity::class.java).putExtra("page", p).putExtra("dlg", dlg))
         when (pg) {

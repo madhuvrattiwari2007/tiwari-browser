@@ -177,6 +177,8 @@ N0=$(ev "msg_ok op=leave"); D0=$(ev port_disconnect_wiped)
 A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
 if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -gt "$D0" ]; then ok "check 9a: leaving a secure page produced leave/wipe evidence"; else bad "check 9a: no new leave/wipe evidence"; fi
 (cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
+# run 26: a tap on "Next page" at the dump bounds sent no Port message (no op=act). Page bounds in the dump may be offset from where the page is drawn, so try the dump position first, then shifted by the 178 px top bar, and keep only a tap that produced a real op=act message.
+tapact(){ local label=$1 off XY x y n0; for off in 0 -178 178 -356; do dump || continue; XY=$(python3 tools/ui.py out/ui.xml "$label") || continue; x=${XY% *}; y=${XY#* }; n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) off=$off" >> out/steps.txt; nap 3; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off" >> out/steps.txt; return 0; }; done; return 1; }
 # check 3b (device boundary, TEST-BUILD probes). Each probe must show the attempt reached the gate and was rejected, with no accept and no served message.
 # (1) stale / non-current session: the app (test build only) loads OUR secure page in a detached session that is not the current tab.
 AC0=$(ev port_accepted); RF0=$(ev port_refused); MO0=$(ev "msg_ok"); PA0=$(ev probe_stale_attempt)
@@ -191,7 +193,7 @@ AC1=$(ev port_accepted); PR0=$(ev secure_private_refused)
 A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB > /dev/null 2>&1; nap 4
 shot p00_private_start; cp out/ui.xml out/ui-private-start.xml 2>/dev/null
 # run 25: the private start page (screenshot p00) has its search input at about 45% of the height, the normal one at 86%; NAVY sets the tap height. Run 24: typing on the private start page did not navigate (no refusal log, nothing opened). First load a web page in the private tab so the native address bar is visible AND prove navigation by reading it, then type the secure address.
-if NAVY=453 navtyped "http://10.0.2.2:8000/fullscreen.html" && AW=$(addrtext) && echo "$AW" | grep -q "10.0.2.2"; then echo "private-web addrbar=[$AW]" >> out/steps.txt
+if NAVY=453 navtyped "http://10.0.2.2:8000/privmark.html" && AW=$(addrtext) && echo "$AW" | grep -q "privmark.html"; then echo "private-web addrbar=[$AW]" >> out/steps.txt
  if navtyped "tiwari://notes"; then
   if waitev "secure_private_refused page=notes" 8 $((PR0+1)); then
     AT=$(addrtext); echo "private-notes addrbar=[$AT]" >> out/steps.txt; shot p01_private_notes
@@ -220,22 +222,32 @@ if waitev "seed_notes saved=true n=60" 8; then
   DR0=$(ev doc_reply); RYP=$(ev "msg_ok op=ready page=notes")
   if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYP+1)); then
     nap 4; shot pg1_notes; dump; cp out/ui.xml out/ui-paging-p1.xml 2>/dev/null
-    if tapt "Next page" || { for k in 1 2 3 4 5 6 7 8; do A shell input swipe 384 1000 384 300 300; nap 1; tapt "Next page" && break; false; done; }; then
+    if tapact "Next page"; then
       nap 4; shot pg2_notes; dump; cp out/ui.xml out/ui-paging-p2.xml 2>/dev/null
       MAXB=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "doc_reply bytes=[0-9]*" | sed 's/.*=//' | sort -n | tail -1); NR=$(( $(ev doc_reply) - DR0 ))
       echo "paging: doc_reply max bytes=$MAXB replies_since_seed=$NR" >> out/steps.txt
       if python3 - out/ui-paging-p1.xml out/ui-paging-p2.xml <<'PYEOF'
 import re,sys
-def notes(f):
-    s=open(f,encoding="utf-8",errors="replace").read(); return set(re.findall(r'SAMPLE-fixture-not-real note (\d\d)',s))
-a,b=notes(sys.argv[1]),notes(sys.argv[2]); print("page1 notes",sorted(a)[:3],len(a),"page2 notes",sorted(b)[:3],len(b))
-sys.exit(0 if a and b and not (a & b) else 1)
+def hdr(f):
+    s=open(f,encoding="utf-8",errors="replace").read(); m=re.search(r'Page (\d+) of (\d+) \(items (\d+) to (\d+) of (\d+)\)',s); return tuple(map(int,m.groups())) if m else None
+a,b=hdr(sys.argv[1]),hdr(sys.argv[2]); print("page header 1:",a,"page header 2:",b)
+ok=a and b and a[0]==1 and b[0]==2 and a[2]==1 and b[2]==a[3]+1 and b[3]==b[4]==a[4]==60
+sys.exit(0 if ok else 1)
 PYEOF
-      then if [ -n "$MAXB" ] && [ "$MAXB" -le 62000 ]; then ok "paging: seeded 60 synthetic notes (~120,000 bytes) paged: Next page showed different notes with no overlap, largest reply $MAXB bytes <= 62,000 (UI text + log evidence)"; else bad "paging: pages differ but reply size evidence missing or over 62,000 (max=$MAXB)"; fi
-      else bad "paging: Next page did not show a different, non-overlapping set of notes (no verdict on size)"; fi
-    else shot pg1_nonext; bad "paging: no Next page control found after scrolling (seeded data may not have paged)"; fi
+      then if [ -n "$MAXB" ] && [ "$MAXB" -le 62000 ]; then ok "paging: seeded 60 synthetic notes (~120,000 bytes) paged: page 1 of 2 (items 1-N) then page 2 of 2 (items N+1-60, contiguous, no overlap), largest reply $MAXB bytes <= 62,000 (UI text + log evidence)"; else bad "paging: pages differ but reply size evidence missing or over 62,000 (max=$MAXB)"; fi
+      else bad "paging: Next page did not move from page 1 of 2 to page 2 of 2 with contiguous item ranges ending at 60 (no verdict on size)"; fi
+    else shot pg1_nonext; bad "paging: tapping Next page produced no op=act Port message at any tried position (no verdict)"; fi
   else bad "paging: could not open notes after seeding"; fi
 else bad "paging: seed intent did not log saved=true (no verdict)"; fi
+A shell input keyevent 4; nap 3
+# tabs page host (run 26 defect: "No tabs") and private separation. Positive control: the list shows "Tabs N" and not the placeholder. Negative: the private tab (a unique PRIVMARK page opened earlier and still open) leaks no URL or title text into a normal tab's Tabs page.
+RT0=$(ev "msg_ok op=ready page=tabs")
+if navtyped "tiwari://tabs" && waitev "msg_ok op=ready page=tabs" 15 $((RT0+1)); then nap 4; shot t01_tabs_after_private; dump; cp out/ui.xml out/ui-tabs-after-private.xml 2>/dev/null
+  if grep -q 'text="No tabs"' out/ui-tabs-after-private.xml; then bad "tabs page: still shows the No tabs placeholder with tabs open (host missing?)"
+  elif ! grep -qE 'text="Tabs [0-9]+"' out/ui-tabs-after-private.xml; then bad "tabs page: no Tabs N control in the UI text (no verdict on the list)"
+  elif grep -qi 'PRIVMARK' out/ui-tabs-after-private.xml; then bad "tabs page: the unique private-tab marker (PRIVMARK, in its URL and title) appears in a normal tab's Tabs page"
+  else ok "tabs page: list built (Tabs N present, no No tabs placeholder) and no text of the open private tab visible (UI text, not pixels; lock-gated private segment host-tested only)"; fi
+else bad "tabs page: could not open tiwari://tabs after the private stage"; fi
 A shell input keyevent 4; nap 3
 # fullscreen: synthetic local page with an explicit fullscreen button
 if navtyped "http://10.0.2.2:8000/fullscreen.html"; then shot f01_page
