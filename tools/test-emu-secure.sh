@@ -37,5 +37,6 @@ run norestore 1 "^FAIL: fullscreen: no restore evidence" -x "^PASS: fullscreen: 
 CONTROL=1 EMU_CTRL_ITERS=5 run control 0 "^CONTROL: app-free" "^PASS: test APK installed" -x "^PASS: app launched" -x "^PASS: check" -x "^FAIL"
 TIMING=1 run timing 0 "^TIMING: no-tap" "^PASS: app launched" "^PASS: build identity" -x "^PASS: check 2" -x "^FAIL"
 SWWR=1 TIMING=1 run timing_swwr 0 "^TIMING: no-tap" "^PASS: app launched" -x "^FAIL"
+SWWR=1 run swwr_happy 0 "^PASS: check 2: address bar shows tiwari://notes" "^PASS: check 9b" -x "^FAIL"
 BUDGET=1 EMU_FAST=0.6 run happy 1 "^FAIL: ABORT: script budget" 
 echo "scenario failures: $FAILS"; [ $FAILS = 0 ]

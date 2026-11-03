@@ -1,0 +1,264 @@
+== sample target +5s actual +11s (script +113s)
+load: 5.47 3.80 1.54 16/1773 2849
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 17 Janky frames: 17 (100.00%) Janky frames (legacy): 16 (94.12%) 
+ANR count in logcat so far: 0
+Threads: 1791 total, 155 running, 1636 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3833232K used,   181044K free,   312652K buffers
+ Swap:  3010700K total,   103460K used,  2907240K free,  2154092K cached
+200%cpu  41%user  31%nice  85%sys  28%idle   0%iow   4%irq   2%sirq   9%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 2875 root         20   0  10G 6.3M 4.1M R 22.2   0.1   0:00.17 top             top
+ 2619 u0_a150      20   0  26G 389M 210M R 16.6   9.9   0:01.61 Gecko           com.tiwari.browser.one
+ 2844 u0_a150      20   0  16G 176M  85M R 12.9   4.4   0:00.11 Web Content     com.tiwari.browser.one:tab_disable_art_image_21
+ 2714 u0_a150      20   0  26G 389M 210M R 11.1   9.9   0:00.12 DOM Worker      com.tiwari.browser.one
+ 2684 u0_a150      20   0  26G 389M 210M R  5.5   9.9   0:00.16 IndexedDB IO #1 com.tiwari.browser.one
+ 1804 u0_a65       24   4  15G 105M  55M R  5.5   2.6   0:00.00 HeapTaskDaemon  com.android.externalstorage
+ 2599 u0_a150      24   4  26G 389M 210M S  3.7   9.9   0:00.03 HeapTaskDaemon  com.tiwari.browser.one
+ 1773 u0_a144      24   4  16G 103M  53M R  3.7   2.6   0:00.01 HeapTaskDaemon  com.android.photopicker
+ 1766 u0_a144      20   0  16G 103M  53M S  3.7   2.6   0:00.05 oid.photopicker com.android.photopicker
+ 2813 u0_a150      29   9  16G 176M  85M R  1.8   4.4   0:00.34 Jit thread pool com.tiwari.browser.one:tab_disable_art_image_21
+ 2676 u0_a150      20   0  26G 389M 210M S  1.8   9.9   0:00.01 TaskController  com.tiwari.browser.one
+ 2667 u0_a150      20   0  26G 389M 210M S  1.8   9.9   0:00.05 IPDL Background com.tiwari.browser.one
+ 2598 u0_a150      29   9  26G 389M 210M R  1.8   9.9   0:01.94 Jit thread pool com.tiwari.browser.one
+ 2452 u0_a94       24   4  16G 104M  54M R  1.8   2.6   0:00.00 HeapTaskDaemon  com.android.carrierdefaultapp
+== sample target +15s actual +15s (script +117s)
+load: 33.30 9.59 3.43 8/1839 3056
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1838 total,   6 running, 1832 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3791464K used,   222812K free,   311264K buffers
+ Swap:  3010700K total,    96568K used,  2914132K free,  2000000K cached
+200%cpu  43%user  82%nice  48%sys  18%idle   0%iow   2%irq   2%sirq   5%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3046 u0_a150      29   9  16G 187M  90M R 59.0   4.7   0:00.21 Jit thread pool com.tiwari.browser.one:tab_disable_art_image_37
+ 2684 u0_a150      20   0  26G 425M 214M R 27.2  10.8   0:00.56 IndexedDB IO #1 com.tiwari.browser.one
+  669 system       24   4  18G 412M 270M R 25.0  10.5   0:01.54 HeapTaskDaemon  system_server
+ 3065 root         20   0  10G 6.5M 4.2M R 22.7   0.1   0:00.12 top             top
+ 3067 u0_a150      20   0  16G 187M  90M R 13.6   4.7   0:00.05 Web Content     com.tiwari.browser.one:tab_disable_art_image_37
+ 2667 u0_a150      20   0  26G 425M 214M S 11.3  10.8   0:00.14 IPDL Background com.tiwari.browser.one
+ 2619 u0_a150      20   0  26G 425M 214M S  9.0  10.8   0:01.95 Gecko           com.tiwari.browser.one
+ 2579 logd         30  10  10G 6.7M 4.1M S  4.5   0.1   0:00.00 logd.reader.per logd
+ 2598 u0_a150      29   9  26G 425M 214M R  2.2  10.8   0:02.27 Jit thread pool com.tiwari.browser.one
+ 1546 root         20   0    0    0    0 I  2.2   0.0   0:00.65 kworker/1:3-events [kworker/1:3-events]
+  681 system       18  -2  18G 412M 270M S  2.2  10.5   0:00.48 android.ui      system_server
+  671 system       24   4  18G 412M 270M S  2.2  10.5   0:00.04 FinalizerDaemon system_server
+  670 system       24   4  18G 412M 270M S  2.2  10.5   0:00.01 ReferenceQueueD system_server
+  219 logd         30  10  10G 6.7M 4.1M S  2.2   0.1   0:00.05 logd.auditd     logd
+== sample target +30s actual +30s (script +132s)
+load: 26.58 9.27 3.42 2/1846 3133
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1844 total,   2 running, 1842 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3865676K used,   148600K free,   306488K buffers
+ Swap:  3010700K total,   102228K used,  2908472K free,  1827564K cached
+200%cpu  13%user   0%nice  16%sys 172%idle   0%iow   0%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3141 root         20   0  10G 6.3M 4.1M R 21.8   0.1   0:00.08 top             top
+ 1546 root         20   0    0    0    0 I  3.1   0.0   0:00.86 kworker/1:3-events [kworker/1:3-events]
+ 3142 root         20   0  10G  14M 6.3M S  0.0   0.3   0:00.00 shell svc 3141  adbd
+ 3131 u0_a150      20   0  35G 712M 226M S  0.0  18.1   0:00.01 IndexedDB IO #1 com.tiwari.browser.one
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3091 u0_a150      20   0  35G 712M 226M S  0.0  18.1   0:00.00 StreamTrans #51 com.tiwari.browser.one
+ 3092 u0_a150      20   0  35G 712M 226M S  0.0  18.1   0:00.00 StreamTrans #52 com.tiwari.browser.one
+ 3081 u0_a150      20   0  35G 712M 226M S  0.0  18.1   0:00.00 BackgroundThrea com.tiwari.browser.one
+ 3080 u0_a150      20   0  18G 227M 125M S  0.0   5.8   0:00.00 ProfilerChild   com.tiwari.browser.one:tab_disable_art_image_37
+ 3078 u0_a150      20   0  18G 227M 125M S  0.0   5.8   0:00.00 ImageBridgeChld com.tiwari.browser.one:tab_disable_art_image_37
+ 3079 u0_a150      20   0  18G 227M 125M S  0.0   5.8   0:00.00 ProcessHangMon  com.tiwari.browser.one:tab_disable_art_image_37
+ 3077 u0_a150      20   0  18G 227M 125M S  0.0   5.8   0:00.00 Timer           com.tiwari.browser.one:tab_disable_art_image_37
+ 3076 u0_a150      20   0  18G 227M 125M S  0.0   5.8   0:00.00 ImageIO         com.tiwari.browser.one:tab_disable_art_image_37
+== sample target +45s actual +45s (script +147s)
+load: 20.77 8.83 3.37 2/1841 3156
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1841 total,   2 running, 1839 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3637120K used,   377156K free,   277160K buffers
+ Swap:  3010700K total,   110440K used,  2900260K free,  1654700K cached
+200%cpu  43%user   0%nice  46%sys  49%idle  35%iow   3%irq   3%sirq  22%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3145 u0_a150      20   0  34G 657M 228M S 32.4  16.7   0:01.55 IndexedDB IO #1 com.tiwari.browser.one
+ 3164 root         20   0  10G 6.6M 4.3M R 24.3   0.1   0:00.10 top             top
+ 2619 u0_a150      20   0  34G 657M 228M S 10.8  16.7   0:11.54 Gecko           com.tiwari.browser.one
+  260 root         20   0    0    0    0 R  8.1   0.0   0:02.48 jbd2/dm-53-8    [jbd2/dm-53-8]
+ 2849 u0_a150      20   0  34G 657M 228M S  5.4  16.7   0:00.22 RemoteLzyStream com.tiwari.browser.one
+ 3152 u0_a150      20   0  34G 657M 228M S  2.7  16.7   0:00.37 BackgroundThrea com.tiwari.browser.one
+ 2667 u0_a150      20   0  34G 657M 228M S  2.7  16.7   0:00.93 IPDL Background com.tiwari.browser.one
+   42 root          0 -20    0    0    0 I  2.7   0.0   0:01.95 kworker/1:1H-kblockd [kworker/1:1H-kblockd]
+   27 root         20   0    0    0    0 I  2.7   0.0   0:00.52 kworker/1:0-kdmflush/254:53 [kworker/1:0-kdmflush/254:53]
+ 3165 root         20   0  10G  13M 6.3M S  0.0   0.3   0:00.00 shell svc 3164  adbd
+ 3153 u0_a150      20   0  34G 657M 228M S  0.0  16.7   0:00.29 IndexedDB IO #2 com.tiwari.browser.one
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3092 u0_a150      20   0  34G 657M 228M S  0.0  16.7   0:00.00 StreamTrans #52 com.tiwari.browser.one
+== sample target +60s actual +60s (script +162s)
+load: 16.23 8.41 3.32 1/1841 3176
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1841 total,   1 running, 1840 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3580612K used,   433664K free,   277744K buffers
+ Swap:  3010700K total,   110184K used,  2900516K free,  1644296K cached
+200%cpu  13%user   0%nice   9%sys 175%idle   0%iow   3%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3184 root         20   0  10G 6.4M 4.2M R 15.6   0.1   0:00.08 top             top
+   15 root         20   0    0    0    0 S  3.1   0.0   0:00.14 ksoftirqd/0     [ksoftirqd/0]
+ 3185 root         20   0  10G  13M 6.3M S  0.0   0.3   0:00.00 shell svc 3184  adbd
+ 3174 wifi         20   0  10G 6.8M 5.9M S  0.0   0.1   0:00.00 binder:468_3    android.hardware.wifi-service
+ 3168 u0_a150      20   0  34G 599M 224M S  0.0  15.2   0:00.00 StreamTrans #58 com.tiwari.browser.one
+ 3166 u0_a150      20   0  34G 599M 224M S  0.0  15.2   0:00.00 StreamTrans #56 com.tiwari.browser.one
+ 3152 u0_a150      20   0  34G 599M 224M S  0.0  15.2   0:00.50 BackgroundThrea com.tiwari.browser.one
+ 3145 u0_a150      20   0  34G 599M 224M S  0.0  15.2   0:02.19 IndexedDB IO #1 com.tiwari.browser.one
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3091 u0_a150      20   0  34G 599M 224M S  0.0  15.2   0:00.01 StreamTrans #51 com.tiwari.browser.one
+ 3079 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProcessHangMon  com.tiwari.browser.one:tab_disable_art_image_37
+ 3080 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProfilerChild   com.tiwari.browser.one:tab_disable_art_image_37
+ 3078 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ImageBridgeChld com.tiwari.browser.one:tab_disable_art_image_37
+== sample target +90s actual +90s (script +192s)
+load: 9.90 7.62 3.22 1/1825 3190
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1825 total,   1 running, 1824 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3558712K used,   455564K free,   277808K buffers
+ Swap:  3010700K total,   108128K used,  2902572K free,  1645000K cached
+200%cpu  13%user   0%nice  13%sys 174%idle   0%iow   0%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3198 root         20   0  10G 6.4M 4.2M R 22.5   0.1   0:00.07 top             top
+  656 system       18  -2  18G 404M 266M S  3.2  10.2   0:04.02 system_server   system_server
+  585 system       20   0  10G  33M  21M S  3.2   0.8   0:00.37 binder:507_5    surfaceflinger
+  473 system       20   0  10G 6.9M 5.9M S  3.2   0.1   0:00.54 android.hardwar android.hardware.sensors-service.multihal
+ 3199 root         20   0  10G  14M 6.3M S  0.0   0.3   0:00.00 shell svc 3198  adbd
+ 3187 u0_a150      20   0  34G 572M 224M S  0.0  14.5   0:00.00 IndexedDB IO #2 com.tiwari.browser.one
+ 3174 wifi         20   0  10G 6.8M 5.9M S  0.0   0.1   0:00.00 binder:468_3    android.hardware.wifi-service
+ 3152 u0_a150      20   0  34G 572M 224M S  0.0  14.5   0:00.50 BackgroundThrea com.tiwari.browser.one
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3078 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ImageBridgeChld com.tiwari.browser.one:tab_disable_art_image_37
+ 3080 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProfilerChild   com.tiwari.browser.one:tab_disable_art_image_37
+ 3079 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProcessHangMon  com.tiwari.browser.one:tab_disable_art_image_37
+ 3077 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 Timer           com.tiwari.browser.one:tab_disable_art_image_37
+== sample target +120s actual +120s (script +222s)
+load: 6.11 6.93 3.13 1/1824 3206
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1824 total,   1 running, 1823 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3680452K used,   333824K free,   277848K buffers
+ Swap:  3010700K total,   108128K used,  2902572K free,  1680228K cached
+200%cpu  13%user   0%nice  13%sys 171%idle   0%iow   0%irq   3%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3214 root         20   0  10G 6.4M 4.2M R 22.5   0.1   0:00.07 top             top
+  979 system       20   0  10G 5.4M 4.6M S  3.2   0.1   0:00.05 binder:967_3    android.hardware.biometrics.fingerprint-service.ranchu
+  681 system       18  -2  18G 389M 266M S  3.2   9.9   0:00.76 android.ui      system_server
+  473 system       20   0  10G 6.9M 5.9M S  3.2   0.1   0:00.62 android.hardwar android.hardware.sensors-service.multihal
+ 3215 root         20   0  10G  13M 6.3M S  0.0   0.3   0:00.00 shell svc 3214  adbd
+ 3204 u0_a150      20   0  35G 744M 224M S  0.0  18.9   0:00.00 IndexedDB IO #2 com.tiwari.browser.one
+ 3174 wifi         20   0  10G 6.8M 5.9M S  0.0   0.1   0:00.00 binder:468_3    android.hardware.wifi-service
+ 3152 u0_a150      20   0  35G 744M 224M S  0.0  18.9   0:00.50 BackgroundThrea com.tiwari.browser.one
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3079 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProcessHangMon  com.tiwari.browser.one:tab_disable_art_image_37
+ 3078 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ImageBridgeChld com.tiwari.browser.one:tab_disable_art_image_37
+ 3080 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProfilerChild   com.tiwari.browser.one:tab_disable_art_image_37
+ 3077 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 Timer           com.tiwari.browser.one:tab_disable_art_image_37
+== sample target +150s actual +150s (script +252s)
+load: 3.70 6.26 3.03 1/1820 3217
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1820 total,   1 running, 1819 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3682260K used,   332016K free,   277876K buffers
+ Swap:  3010700K total,   108128K used,  2902572K free,  1680228K cached
+200%cpu  13%user   0%nice  10%sys 177%idle   0%iow   0%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3225 root         20   0  10G 6.4M 4.2M R 22.5   0.1   0:00.07 top             top
+ 3226 root         20   0  10G  13M 6.3M S  0.0   0.3   0:00.00 shell svc 3225  adbd
+ 3174 wifi         20   0  10G 6.8M 5.9M S  0.0   0.1   0:00.00 binder:468_3    android.hardware.wifi-service
+ 3152 u0_a150      20   0  35G 743M 224M S  0.0  18.9   0:00.50 BackgroundThrea com.tiwari.browser.one
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3079 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProcessHangMon  com.tiwari.browser.one:tab_disable_art_image_37
+ 3078 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ImageBridgeChld com.tiwari.browser.one:tab_disable_art_image_37
+ 3080 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProfilerChild   com.tiwari.browser.one:tab_disable_art_image_37
+ 3077 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 Timer           com.tiwari.browser.one:tab_disable_art_image_37
+ 3076 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ImageIO         com.tiwari.browser.one:tab_disable_art_image_37
+ 3075 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 RemVidChild     com.tiwari.browser.one:tab_disable_art_image_37
+ 3074 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 BackgroundThrea com.tiwari.browser.one:tab_disable_art_image_37
+ 3073 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 JS Watchdog     com.tiwari.browser.one:tab_disable_art_image_37
+== sample target +180s actual +180s (script +282s)
+load: 2.24 5.66 2.93 1/1817 3229
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1817 total,   2 running, 1815 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3559984K used,   454292K free,   277884K buffers
+ Swap:  3010700K total,   107872K used,  2902828K free,  1680256K cached
+200%cpu  10%user   0%nice  16%sys 171%idle   0%iow   3%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3237 root         20   0  10G 6.5M 4.2M R 22.5   0.1   0:00.07 top             top
+  745 system       RT  -8  18G 400M 266M S  3.2  10.1   0:00.64 SensorService   system_server
+   27 root         20   0    0    0    0 I  3.2   0.0   0:01.43 kworker/1:0-virtio_vsock [kworker/1:0-virtio_vsock]
+ 3238 root         20   0  10G  13M 6.3M S  0.0   0.3   0:00.00 shell svc 3237  adbd
+ 3227 system       20   0  18G 400M 266M S  0.0  10.1   0:00.00 pool-286-thread system_server
+ 3174 wifi         20   0  10G 6.8M 5.9M S  0.0   0.1   0:00.00 binder:468_3    android.hardware.wifi-service
+ 3152 u0_a150      20   0  34G 572M 224M S  0.0  14.5   0:00.50 BackgroundThrea com.tiwari.browser.one
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3079 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProcessHangMon  com.tiwari.browser.one:tab_disable_art_image_37
+ 3080 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProfilerChild   com.tiwari.browser.one:tab_disable_art_image_37
+ 3078 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ImageBridgeChld com.tiwari.browser.one:tab_disable_art_image_37
+ 3077 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 Timer           com.tiwari.browser.one:tab_disable_art_image_37
+ 3076 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ImageIO         com.tiwari.browser.one:tab_disable_art_image_37
+== sample target +240s actual +240s (script +342s)
+load: 0.87 4.64 2.75 1/1817 3243
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1816 total,   2 running, 1814 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3546180K used,   468096K free,   278108K buffers
+ Swap:  3010700K total,   106848K used,  2903852K free,  1680520K cached
+200%cpu   9%user   0%nice  13%sys 178%idle   0%iow   0%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3251 root         20   0  10G 6.3M 4.1M R 21.8   0.1   0:00.08 top             top
+  681 system       18  -2  18G 384M 264M S  3.1   9.8   0:01.07 android.ui      system_server
+  656 system       18  -2  18G 384M 264M S  3.1   9.8   0:04.40 system_server   system_server
+ 3252 root         20   0  10G  13M 6.3M S  0.0   0.3   0:00.00 shell svc 3251  adbd
+ 3241 root         20   0    0    0    0 I  0.0   0.0   0:00.00 kworker/u4:2    [kworker/u4:2]
+ 3239 u0_a150      20   0  34G 572M 224M S  0.0  14.5   0:00.00 sqldb:formhisto com.tiwari.browser.one
+ 3227 system       20   0  18G 384M 264M S  0.0   9.8   0:00.00 pool-286-thread system_server
+ 3174 wifi         20   0  10G 6.8M 5.9M S  0.0   0.1   0:00.00 binder:468_3    android.hardware.wifi-service
+ 3152 u0_a150      20   0  34G 572M 224M S  0.0  14.5   0:00.50 BackgroundThrea com.tiwari.browser.one
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3078 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ImageBridgeChld com.tiwari.browser.one:tab_disable_art_image_37
+ 3080 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProfilerChild   com.tiwari.browser.one:tab_disable_art_image_37
+ 3079 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProcessHangMon  com.tiwari.browser.one:tab_disable_art_image_37
+== sample target +300s actual +300s (script +402s)
+load: 0.39 3.82 2.58 1/1814 3255
+focus:   mCurrentFocus=Window{ca1893e u0 Application Not Responding: com.android.systemui}
+gfxinfo: Total frames rendered: 20 Janky frames: 20 (100.00%) Janky frames (legacy): 18 (90.00%) 
+ANR count in logcat so far: 0
+Threads: 1807 total,   1 running, 1806 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3546944K used,   467332K free,   278120K buffers
+ Swap:  3010700K total,   110676K used,  2900024K free,  1680520K cached
+200%cpu  13%user   0%nice  13%sys 171%idle   0%iow   0%irq   3%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 3263 root         20   0  10G 6.3M 4.1M R 25.8   0.1   0:00.07 top             top
+   27 root         20   0    0    0    0 I  3.2   0.0   0:02.08 kworker/1:0-virtio_vsock [kworker/1:0-virtio_vsock]
+   15 root         20   0    0    0    0 S  3.2   0.0   0:00.15 ksoftirqd/0     [ksoftirqd/0]
+ 3264 root         20   0  10G  14M 6.3M S  0.0   0.3   0:00.00 shell svc 3263  adbd
+ 3253 root         20   0    0    0    0 I  0.0   0.0   0:00.00 kworker/1:1-virtio_vsock [kworker/1:1-virtio_vsock]
+ 3241 root         20   0    0    0    0 I  0.0   0.0   0:00.00 kworker/u4:2    [kworker/u4:2]
+ 3239 u0_a150      20   0  34G 571M 224M S  0.0  14.5   0:00.00 sqldb:formhisto com.tiwari.browser.one
+ 3227 system       20   0  18G 391M 266M S  0.0   9.9   0:00.00 pool-286-thread system_server
+ 3174 wifi         20   0  10G 6.8M 5.9M S  0.0   0.1   0:00.00 binder:468_3    android.hardware.wifi-service
+ 3152 u0_a150      20   0  34G 571M 224M S  0.0  14.5   0:00.50 BackgroundThrea com.tiwari.browser.one
+ 3103 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3104 u0_a150      20   0  18G 237M 132M S  0.0   6.0   0:00.00 TaskController  com.tiwari.browser.one:tab_disable_art_image_20
+ 3079 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProcessHangMon  com.tiwari.browser.one:tab_disable_art_image_37
+ 3080 u0_a150      20   0  18G 229M 126M S  0.0   5.8   0:00.00 ProfilerChild   com.tiwari.browser.one:tab_disable_art_image_37

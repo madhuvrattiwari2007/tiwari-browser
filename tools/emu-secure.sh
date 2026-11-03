@@ -36,6 +36,7 @@ shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.p
 # forensic(): run 7-10 pattern - heavy frames from launch, then uiautomator/screencap/adb stop answering.
 # Capture WHO is busy and WHAT the app threads do, at the wedge. Best-effort, every call bounded; reads only the test emulator.
 forensic(){ local tag=$1 pid; pid=$(timeout 15 adb shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
+  echo "backend-log-lines($tag): $(grep -ciE "webrender|swgl" out/logcat_secure.txt 2>/dev/null) ; $(grep -iE "webrender|swgl|compositor" out/logcat_secure.txt 2>/dev/null | grep -v GeckoDebugConfig | head -2 | cut -c1-160 | tr '\n' '|')" >> out/steps.txt
   echo "forensic $tag at +$((SECONDS-START))s pid=$pid root=$ADB_ROOT" >> out/steps.txt
   timeout 45 adb shell "top -n 2 -m 25 -d 1" > out/top-$tag.txt 2>&1
   timeout 15 adb shell "getprop | grep -iE 'gpu|egl|gralloc|vulkan|gfxstream'" > out/gpu-$tag.txt 2>&1
@@ -132,10 +133,15 @@ if [ "${TIMING:-}" = 1 ]; then
   nr "ALL app checks: timing mode, no taps (install and launch PASS only)"
   summary; exit 0
 fi
+# run 17: explicit SystemUI/app ANR dialog handling (recorded, never counted as onboarding dismissal or as a healthy boot). Taps "Wait" (not "Close app").
+ANRN=0
+handle_anr(){ local XY; dump || return 0; if grep -qi "isn't responding" out/ui.xml; then ANRN=$((ANRN+1)); echo "ANR DIALOG #$ANRN seen at +$((SECONDS-START))s: $(grep -oiE "text=\"[^\"]*isn't responding\"" out/ui.xml | head -1)" >> out/steps.txt
+    if XY=$(python3 tools/ui.py out/ui.xml "=wait"); then A shell input tap $XY; echo "ANR DIALOG: tapped Wait" >> out/steps.txt; nap 3; fi; fi; }
+EMU_SETTLE_TRIES=12 settle; handle_anr
 nap 20; vitals; shot s01_launch
 # Run 6 screenshot s01_launch.png showed first-run dialogs ("What should we call you?" with Skip/Continue, and a theme card with NOT NOW/ALLOW) covering the UI, so the address bar taps could not land. Dismiss them the way a user would (Skip, Not now), bounded, and keep a screenshot as the visual proof of the state.
 dismiss_onboarding(){ local i XY n=0
-  for i in 1 2 3 4 5 6; do chk; dump || { nap 2; continue; }
+  for i in 1 2 3 4 5 6; do chk; handle_anr; dump || { nap 2; continue; }
     if XY=$(python3 tools/ui.py out/ui.xml "=skip"); then A shell input tap $XY; n=$((n+1)); echo "onboarding: tapped Skip" >> out/steps.txt
     elif XY=$(python3 tools/ui.py out/ui.xml "=not now"); then A shell input tap $XY; n=$((n+1)); echo "onboarding: tapped Not now" >> out/steps.txt
     else break; fi; nap 2; done

@@ -1,0 +1,12 @@
+adb root: 1 ()
+adb install rc=0 after 37s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.28 at +101s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+TIMING MODE: app launched at LT0, no taps, no uiautomator
+gecko debug config lines: 11-03 18:20:20.850  2593  2593 I GeckoRuntime: Adding debug configuration from: /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml|11-03 18:20:20.851  2593  2593 D GeckoDebugConfig: Adding prefs from debug config: {gfx.webrender.all=true, gfx.webrender.software=true}|
+shot t01_end: bytes=76251 secs=1 at +403s
+forensic exit at +403s pid=2593 root=1
+vitals +407s state=device load=0.44 3.78 2.58 1/1807 3294 mem=MemAvailable:    2216652 kB
+stop_emu done
