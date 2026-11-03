@@ -11,6 +11,10 @@ run(){ # scenario expected_exit  must_match... ; -x pattern means must NOT match
   if [ $okk = 1 ]; then echo "ok   $sc"; else echo "FAIL $sc"; sed 's/^/    | /' $res | head -20; FAILS=$((FAILS+1)); fi; rm -rf $W
 }
 run happy 0 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
+run happy_3b 0 "^PASS: check 3b \\(stale/non-current session\\)" "^PASS: check 3b \\(private tab\\)" "^NOTRUN: check 3b: hostile"
+run noprobe 1 "^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
+run badaccept 1 "^FAIL: check 3b \\(stale session\\): port_refused seen|^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
+run noprivlog 1 "^FAIL: check 3b \\(private tab\\): no secure_private_refused" -x "^PASS: check 3b \\(private"
 run noapp 1 "^FAIL: ABORT: launch failed: am start reported an error" -x "^PASS: check" -x "^PASS: app launched"
 run launchfail 1 "^FAIL: ABORT: launch failed: app process never appeared" -x "^PASS: check" -x "^PASS: build identity"
 run background 1 "^FAIL: ABORT: launch failed: app not in the foreground" -x "^PASS: check"
@@ -27,8 +31,8 @@ ATO=1 ITO=2 run install_slow 1 "^FAIL: ABORT: install timed out" -x "^PASS: test
 run onboarding 0 "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: app launched" -x "^FAIL"
 run onboarding_stuck 1 "^FAIL: check 2: address bar shows \[" -x "^PASS: check 2"
 run noevidence 1 "^FAIL: ABORT: no build-identity evidence" -x "^PASS: check" -x "^PASS: build identity"
-run uifail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" "^FAIL: fullscreen" -x "^PASS: check 2" -x "^PASS: check 3" -x "^PASS: fullscreen"
-run pullfail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" -x "^PASS: check 2" -x "^PASS: check 3"
+run uifail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" "^FAIL: fullscreen" -x "^PASS: check 2" -x "^PASS: check 3/4" -x "^PASS: fullscreen"
+run pullfail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" -x "^PASS: check 2" -x "^PASS: check 3/4"
 run mozvisible 1 "^FAIL: check 2: extension URL visible" -x "^PASS: check 2"
 run noport 1 "^FAIL: check 3/4: no port/ready evidence" -x "^PASS: check 3/4"
 run noleave 1 "^FAIL: check 9a: no new leave/wipe evidence" -x "^PASS: check 9a"

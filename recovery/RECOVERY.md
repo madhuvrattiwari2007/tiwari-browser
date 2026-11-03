@@ -316,3 +316,12 @@ Run 21 (harness+test logging only): check 2 reads the url element text (log addr
 
 ## v398 run21 result + run22 prep (02:35 IST)
 Run 21 (41714315234, 82f870a7): pass11 fail3 notrun3. notes/tabs/passgen port_accepted+ready+leave/wipe PASS. addrbar showed moz-extension://.../page.html?p=<name> (real defect). secure_flag applied=true on secure pages (readback only). Fix: secureAddressOf(u, base) display-only, exact installed base origin+page.html, allowed names only; used only for urlBox text. SecureAddressTest 2 (many spoof cases) pass. Avatar activation stays OFF. Billing 02:32 IST: gross $2.17, included $0.31, Copilot $0, additional $0.
+
+## run22 result (02:54 IST)
+Run 41718112631 (35fccda3): infra abort, "adb device offline" after 1s at install, 0 checks run, no evidence about the app. Retried with empty commit (same source) as run 23.
+
+## v399 run23 result (03:18 IST)
+Run 41721490482 (150206f0, source = 35fccda3/v398): pass14 fail0 notrun3, 265s. addrbar(notes|tabs|password-generator)=[tiwari://...] no moz-extension. Port accepted+ready+leave/wipe for all 3. Fullscreen on 6 / off -1 (log). SWWR test config only. NOTRUN unchanged: checks 5-8,10, 3b refusal, paging>62000, port-drop, shipped default flags. Screens s02_* still black (FLAG_SECURE readback applied=true; no render claim).
+
+## v400 run24 prep: gate 3b device probes (03:23 IST)
+TEST_BUILD-only: intent com.tiwari.browser.TEST_PROBE_STALE -> probeStaleSecure() loads our secure page in a detached non-current session (logs probe_stale_attempt; expected port_refused, no accept, no msg_ok). secure_private_refused log in openInternal when a private tab asks for notes/tabs (app-level refusal, not Port). Harness: stale probe + private tab checks, honest NOTRUN for hostile-sender cases (host-tested only), port-drop and paging still NOTRUN. Stub suite 0 failures, compile OK. Not device-verified.

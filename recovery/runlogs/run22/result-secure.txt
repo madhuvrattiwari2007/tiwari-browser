@@ -1,0 +1,4 @@
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+device sdk= release=
+FAIL: ABORT: install failed (adb error): adb install rc=1 after 0s (limit 200s); output: adb: device offline  (later checks not run, none of them is a PASS)
+SUMMARY pass=0 fail=1 notrun=0 elapsed=1s

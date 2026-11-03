@@ -1064,6 +1064,7 @@ class MainActivity : AppCompatActivity() {
     /** Links opened from other apps (VIEW http/https) open in a new normal tab. */
     private fun handleIntent(i: android.content.Intent?) {
         // Launcher long-press shortcuts: a new empty tab, normal or private. Both only open a blank tab; nothing is read or sent.
+        if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_PROBE_STALE") { probeStaleSecure(); return }   // test build only: never in a release
         if (i?.action == "com.tiwari.browser.SHORTCUT_NEW_TAB") { newTab(false); return }
         if (i?.action == "com.tiwari.browser.SHORTCUT_PRIVATE_TAB") { newTab(true); return }
         if (i?.action == SearchWidget.ACTION) {   // home-screen search bar: an empty search, never the text of a page that was open
@@ -3445,8 +3446,20 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
         if (InternalPages.resolve(uri) != null || ChromeAddresses.resolve(uri) != null) load(uri)
     }
 
+    /** TEST BUILD ONLY. Loads our secure page in a detached session that is not the current tab, so the extension page really tries to connect from a non-current session. Expected: the gate logs port_refused and nothing is served (no msg_ok, no hello). */
+    private fun probeStaleSecure() {
+        if (!Cfg.TEST_BUILD) return
+        val u = secureUrlFor(secureBridge.pageUrl, InternalPages.Page.NOTES) ?: run { TestEvidence.log("probe_stale_no_url"); return }
+        try {
+            val sess = GeckoSession(GeckoSessionSettings.Builder().build()); secureBridge.attach(sess); sess.open(runtime!!)
+            TestEvidence.log("probe_stale_attempt"); sess.loadUri(u)
+            urlBox.postDelayed({ try { sess.close() } catch (e: Exception) { }; TestEvidence.log("probe_stale_closed") }, 8000)
+        } catch (e: Exception) { TestEvidence.log("probe_stale_failed") }
+    }
+
     private fun openInternal(pg: InternalPages.Page, addr: String = InternalDocs.addrOf(pg)) {
         InternalDocs.clearDraft()
+        if (Cfg.SECURE_PAGES && cur.priv && pg != InternalPages.Page.PASSGEN && InternalDocs.secureServes(pg)) TestEvidence.log("secure_private_refused page=" + InternalDocs.nameOf(pg))
         if (Cfg.SECURE_PAGES && (!cur.priv || pg == InternalPages.Page.PASSGEN)) secureUrlFor(secureBridge.pageUrl, pg)?.let { cur.session.loadUri(it); return }
         if (showDocPage(pg, addr)) return
         fun settingsPage(p: String, dlg: String? = null) = settingsLauncher.launch(android.content.Intent(this, SettingsActivity::class.java).putExtra("page", p).putExtra("dlg", dlg))

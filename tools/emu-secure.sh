@@ -175,6 +175,25 @@ done
 N0=$(ev "msg_ok op=leave"); D0=$(ev port_disconnect_wiped)
 A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
 if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -gt "$D0" ]; then ok "check 9a: leaving a secure page produced leave/wipe evidence"; else bad "check 9a: no new leave/wipe evidence"; fi
+# check 3b (device boundary, TEST-BUILD probes). Each probe must show the attempt reached the gate and was rejected, with no accept and no served message.
+# (1) stale / non-current session: the app (test build only) loads OUR secure page in a detached session that is not the current tab.
+AC0=$(ev port_accepted); RF0=$(ev port_refused); MO0=$(ev "msg_ok"); PA0=$(ev probe_stale_attempt)
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_PROBE_STALE > /dev/null 2>&1; nap 3
+if waitev "probe_stale_attempt" 8 $((PA0+1)); then
+  if waitev "port_refused" 15 $((RF0+1)); then
+    if [ "$(ev port_accepted)" = "$AC0" ] && [ "$(ev msg_ok)" = "$MO0" ]; then ok "check 3b (stale/non-current session): probe attempted, gate logged port_refused, no port_accepted and no msg_ok (evidence)"; else bad "check 3b (stale session): port_refused seen but an accept or msg_ok also appeared"; fi
+  else bad "check 3b (stale session): attempt made but NO port_refused evidence (no verdict: the page may never have connected)"; fi
+else bad "check 3b (stale session): probe did not run (no attempt evidence)"; fi
+# (2) private tab: typing a normal-only secure address in a private tab must not load the secure page.
+AC1=$(ev port_accepted); PR0=$(ev secure_private_refused)
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB > /dev/null 2>&1; nap 4
+if navtyped "tiwari://notes"; then
+  if waitev "secure_private_refused page=notes" 8 $((PR0+1)); then
+    AT=$(addrtext); echo "private-notes addrbar=[$AT]" >> out/steps.txt; shot p01_private_notes
+    if [ "$(ev port_accepted)" = "$AC1" ] && ! grep -qi "moz-extension" out/ui.xml; then ok "check 3b (private tab): normal-only secure page refused in app (secure_private_refused), no port_accepted, no extension URL shown (evidence; app-level refusal, not a Port refusal)"; else bad "check 3b (private tab): refusal logged but a port was accepted or extension URL visible"; fi
+  else bad "check 3b (private tab): no secure_private_refused evidence"; fi
+else bad "check 3b (private tab): could not type address"; fi
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_NEW_TAB > /dev/null 2>&1; nap 4
 # fullscreen: synthetic local page with an explicit fullscreen button
 (cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
 if navtyped "http://10.0.2.2:8000/fullscreen.html"; then shot f01_page
@@ -198,7 +217,7 @@ else nap 20
 fi
 shot r01_restart
 nr "check 5 (session state holds no page text), 6 (FLAG_SECURE), 7 (recents/accessibility/autofill), 8 (lock prompt, clipboard), 10 (crash reports): need manual or deeper instrumentation"
-nr "second tab / web page / stale tab refusal (check 3b), paging past 62,000 bytes (needs seeded data), Port drop mid-session: not driven here (host-tested only)"
+nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven: paging past 62,000 bytes (needs seeded data), Port drop mid-session"
 nr "shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only"
 summary
 [ "$(grep -c ^FAIL $R)" = 0 ]
