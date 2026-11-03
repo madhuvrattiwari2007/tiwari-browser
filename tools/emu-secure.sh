@@ -90,6 +90,21 @@ launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "a
   [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || return 2
   for i in $(seq 1 30); do chk; A shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | grep -q "$PKG" && return 0; nap 2; done
   return 3; }
+# CONTROL MODE (run 14, CONTROL=1): app-free baseline. Same emulator, image, profile, gpu, cores, install, quieting, settle and logcat as the app runs; the app is installed but NEVER launched.
+# Then the same UI-tool load as the app runs (uiautomator dump, screencap, vitals, top) for about the same window (~460 s). Differences from app runs: no app process, no GeckoView, no first-run dialogs, no taps, no TIWARI_EVIDENCE.
+# Result is NOT a pass/fail of the app: it only shows whether the environment alone stays responsive. Nothing here is a PASS for any app check.
+if [ "${CONTROL:-}" = 1 ]; then
+  echo "CONTROL MODE: app installed, never launched" >> out/steps.txt; echo "CONTROL: app-free baseline; app installed but never launched; no app check was run" >> $R
+  nap 20; vitals; shot c01_t0
+  for i in $(seq 1 ${EMU_CTRL_ITERS:-22}); do chk; dump; vitals
+    [ $((i % 4)) -eq 0 ] && shot c02_iter$i
+    [ $((i % 6)) -eq 0 ] && forensic ctrl$i
+    echo "ctrl iter $i focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >> out/steps.txt
+    nap 8; done
+  echo "ctrl anr_in_logcat=$(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null) systemui_not_responding=$(grep -c "isn't responding" out/ui.xml 2>/dev/null)" >> out/steps.txt
+  nr "ALL app checks (install PASS only counts install): control mode, app never launched"
+  summary; exit 0
+fi
 launch; L=$?
 case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
 waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"

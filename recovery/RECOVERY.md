@@ -231,3 +231,21 @@ Grounding (sources, not assertion):
 Diagnostic value: if wedge clears with the gfxstream-path renderer, the legacy ranchu/renderControl path is implicated; if it persists, host software rasterizer starvation on 2 vCPUs generally. NOT a claim qemu-pipe is bypassed entirely; real-hardware claims barred either way.
 Also: forensic() now captures gpu identity props (out/gpu-<tag>.txt) so the render path actually running is evidenced; top process names (ranchu composer vs virtio-gpu) corroborate.
 bash -n OK; stub suite 0 failures; YAML parsed OK (emulator-options/profile/cores verified post-parse).
+
+## v382 run13-result (2026-11-03 17:00-17:17Z, run 41679882303, sha 829bdf501dc73ebbfcf32ae5d243daa3ed48382e)
+Run 13 FAILED (emulator step 16-min cap killed the script mid-run; wall 16m52s). NO SUMMARY line.
+https://github.com/madhuvrattiwari2007/tiwari-browser/actions/runs/41679882303
+- Backend identity EVIDENCED from emulator's own job log: launched `-gpu swiftshader`, "Graphics backend: gfxstream", "Initializing gfxstream backend" - the gfxstream path genuinely ran (not a fallback). Guest gralloc mapper still named ranchu (servicemanager lines) - that name persists across backends, not a discriminator.
+- Reconciled checks: 4 PASS (install 33s, launch resumed-fg, build identity, ext_installed). 3 FAIL lines = ONE distinct check (2/3/4 address-bar typing across notes/tabs/passgen). Everything else NOTRUN (script killed at step cap after dump rc=0 at +456s; no SUMMARY).
+- WEDGE RECURRED on gfxstream: top-post_onboarding: 190% sys, android.hardware composer (pid 483) 96.7% kernel, allocator 29%; ui.xml captured "System UI isn't responding / Close app / Wait" dialog at +456s. Screenshots still 0 bytes (screencap rc=124). onboarding dismissed: 0 taps processed this time.
+- CONCLUSION (grounded in two controlled runs): renderer backend is NOT the differentiator. Legacy renderControl (run 12) and gfxstream (run 13) both wedge with the same signature: composer service saturating ~1 vCPU in kernel on the 2-vCPU host, UI freeze, adb UI tools hang. Supports the pre-declared fallback hypothesis: host software-rendering/composition CPU starvation once our app + SystemUI draw together. A specific emulator graphics pipe bug is now LESS supported.
+- Still OPEN (not cleared): whether our app's launch/draw load is the trigger vs ambient system load (no app-free control run yet); onboarding dismissal UNVERIFIED (0 taps processed; no screenshots); real-hardware behavior unknown in both directions; device claims barred.
+- gpu-post_onboarding.txt 0 bytes: getprop grep captured nothing before the wedge forensic window closed - noted, forensic timing to widen if another run happens.
+- Ledger: runs 6-13 unreflected = 134 + 17 = 151 min = $0.91-$1.21. Last billing read 22:29 IST: compute $0.24/$18.00, storage $0.07. Effective ~$1.15-$1.65 vs $12.30 limit; $5 reserve intact.
+- NEXT CANDIDATES for main's call: (a) app-free control run: boot, no app launch, same screencap/uiautomator load for ~8 min - isolates whether our app triggers the wedge (cleanest remaining CI experiment); (b) accept CI evidence limits: 4 stable PASS + host suite, report gate status honestly.
+
+## v383 run14-app-free-control (harness-only, per main 22:56)
+Run 14 = app-free baseline (CONTROL=1). Same workflow (Nexus 4, cores 2, -gpu swiftshader, api36 default image, 4096M RAM), same install, quieting, settle, logcat. App installed but NEVER launched. Then ~22 iterations of uiautomator dump + vitals, screencap every 4th, top forensic every 6th, mCurrentFocus logged.
+Differences disclosed: no app process/GeckoView/dialogs/taps/evidence lines; launcher/SystemUI only; dump cadence differs (dump+8s nap loop vs app-run's sparse taps).
+Interpretation rules (main): healthy control implicates app-associated workload but does not alone prove an app defect; wedged control shows the environment can fail without the app, NOT that app contribution is cleared. No app check runs; nothing is a PASS beyond install.
+bash -n OK; stub suite incl. new 'control' scenario: 0 failures; YAML parsed, env CONTROL=1 verified.
