@@ -3,6 +3,6 @@
   "name": "TIWARI secure pages",
   "version": "1.0",
   "browser_specific_settings": { "gecko": { "id": "secure@tiwari.local" } },
-  "permissions": ["nativeMessaging"],
+  "permissions": ["nativeMessaging", "geckoViewAddons"],
   "content_security_policy": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
 }

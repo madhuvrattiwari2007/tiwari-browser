@@ -29,7 +29,7 @@ class SecureBridge(private val currentSession: () -> GeckoSession?, private val 
     fun attach(session: GeckoSession) {
         val d = delegate; val e = extRef
         if (d == null || e == null) { synchronized(pending) { pending.add(session) }; return }
-        try { session.webExtensionController.setMessageDelegate(e, d, BridgeGate.PORT); TestEvidence.log("secure_session_delegate") } catch (x: Exception) { }
+        try { session.webExtensionController.setMessageDelegate(e, d, BridgeGate.PORT); TestEvidence.log("secure_session_delegate") } catch (x: Exception) { TestEvidence.log("secure_session_delegate_failed") }
     }
     fun install(rt: GeckoRuntime) {
         try {
@@ -60,7 +60,7 @@ class SecureBridge(private val currentSession: () -> GeckoSession?, private val 
                     }
                     delegate = dlg; extRef = ext
                     ext.setMessageDelegate(dlg, BridgeGate.PORT)
-                    synchronized(pending) { pending.forEach { se -> try { se.webExtensionController.setMessageDelegate(ext, dlg, BridgeGate.PORT) } catch (e: Exception) { } }; pending.clear() }
+                    synchronized(pending) { pending.forEach { se -> try { se.webExtensionController.setMessageDelegate(ext, dlg, BridgeGate.PORT); TestEvidence.log("secure_session_delegate_late") } catch (e: Exception) { TestEvidence.log("secure_session_delegate_failed") } }; pending.clear() }
                 }
                 GeckoResult.fromValue(null)
             }, { GeckoResult.fromValue(null) })
