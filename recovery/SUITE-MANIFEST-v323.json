@@ -1,0 +1,1876 @@
+{
+ "classes": 310,
+ "errors": 0,
+ "failures": 0,
+ "fixturedump_separate": "4 tests pass",
+ "helper_exclusions": [
+  "FakeHist",
+  "RefusalFlow"
+ ],
+ "per_class": {
+  "AccentTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "AccountInfoTest": [
+   10,
+   0,
+   0,
+   0
+  ],
+  "AppAccessTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "ArchiveLinkTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "ArchiveMenuWiringTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "AutoRefreshTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "AutofillProbeTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "AutoplaySettingsTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "AutoplayTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "BackupFileTest": [
+   14,
+   0,
+   0,
+   0
+  ],
+  "BackupFlowTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "BangsTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "BlockCounterTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "BlockListsTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "BlockSitesTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "BookmarkFileTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "BookmarkFolderTest": [
+   16,
+   0,
+   0,
+   0
+  ],
+  "BookmarkHostRemoveTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "BookmarkPinTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "BookmarkRemoveUrlsTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "BookmarkRepeatTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "BookmarkRetargetTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "BookmarkSiteSortTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "BookmarkStoreTest": [
+   12,
+   0,
+   0,
+   0
+  ],
+  "BookmarkTabsTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "BookmarksTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "BounceTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "BridgeGateTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "CalcEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "CalcMl": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "CalcTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "CalcTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "CertInfoTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "CfgPrivacyTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "ChromeAddressesTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "CleanTextTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "CloseTabPickTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "ClosedTabsTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "ConvertTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "CustomBangsTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "DayBoundsTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "DayStatsTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "DialogBgDarkTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "DictionaryTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "DownloadKindTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "DownloadLogTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "DownloadSortTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "EnginesTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "ErrorPageTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "ExternalLinksTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "FailGuardTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "FindBarBehaviourTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "FlagsPrefsTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "FlagsTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "FormPromptsLogicTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "FormPromptsWiringTest": [
+   12,
+   0,
+   0,
+   0
+  ],
+  "GridCloseTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "GridColumnsTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "HdrEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "HdrEnNarrowBig": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "HdrHiNarrowBig": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "HdrMlNarrowBig": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "HdrTaNarrowBig": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "HistJumpTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "HistoryExportTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "ImportLinksTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "InstallApiTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "InstallLogicTest": [
+   12,
+   0,
+   0,
+   0
+  ],
+  "InternalDocControlsTest": [
+   28,
+   0,
+   0,
+   0
+  ],
+  "InternalDocDumpTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "InternalDocFlowTest": [
+   11,
+   0,
+   0,
+   0
+  ],
+  "InternalPagesSettingsScreensTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "InternalPagesTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "InvertSelectionTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "LensUploadPageTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "LinkCleanKeepTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "LinkCleanTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "LinksOnlyTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "ListToolsTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "LocGateTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "LocWindowTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "LocalHistoryTest": [
+   17,
+   0,
+   0,
+   0
+  ],
+  "LocaleRuntimeTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "LocaleSwitchTest": [
+   11,
+   0,
+   0,
+   0
+  ],
+  "LookDark": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "LookEn": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "LookHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "LookSheetsDark": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "LookSheetsHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "LookSheetsLight": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "MainBookmarksWiringTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "MediaFlowTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "MediaGrantsTest": [
+   9,
+   0,
+   0,
+   0
+  ],
+  "MediaNotificationTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "MenuStructureTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "MoreRowSweepTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "MotionTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "MuteCtlTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "NightCssTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "NightMessageTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "NotesTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "OcrTextTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "OcrWiringTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "OfflineSearchTest": [
+   11,
+   0,
+   0,
+   0
+  ],
+  "OfflineTest": [
+   17,
+   0,
+   0,
+   0
+  ],
+  "OpenAllTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "PageInfoCertTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "PasswordGenTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "PdfSaveTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "PdfSaveWiringTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "PipTest": [
+   9,
+   0,
+   0,
+   0
+  ],
+  "PrefPlanTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "PrintPageTest": [
+   12,
+   0,
+   0,
+   0
+  ],
+  "PrivHandoffTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "PwnedCheckTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "QrDarkHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "QrLight": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "QrTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "QuantityConvertTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "ReadAloudTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "ReadLaterMoveTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "ReaderToolTest": [
+   10,
+   0,
+   0,
+   0
+  ],
+  "RefreshGestureTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "RefusalFlowEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RefusalFlowHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "ReminderFlowTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "RemindersTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "RenderAccentDialogDark": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderAccentDialogLight": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderAccentSettingsDark": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderAccentSettingsLight": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderAccentTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderAccentUiDark": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderAccentUiLight": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderAppAccessEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderAppAccessHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderBackupEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderBackupHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderBatch19En": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderBatch19Hi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderBlockedEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderBlockedTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderCloseAllEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderCloseAllHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderConvertEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderConvertHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDefineEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDefineHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDialogsEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDialogsMl": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDialogsShort": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDialogsTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDnsDialogEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDownloadsEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderDownloadsHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderFindBarEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderFindBarMl": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderFindBarTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderFlagsEn": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderFlagsHiDark": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderFlagsTa": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderFormDlgEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderFormDlgTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgBn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgGu": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgKn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgMl": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgMr": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgOr": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgPa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgSa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupDlgTe": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderGroupOverlayTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderHistEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderHistMl": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderHistTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderHistoryEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderHistoryHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblBn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblGu": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblKn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblMl": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblMr": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblOr": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblPa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblSa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewLblTe": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewRowsEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewRowsHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewRowsTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewUiEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderNewUiHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderOcrEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderPdfDlgEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderPdfDlgTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderPipEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderPrintEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderPrintHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderPwEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderPwHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderRemindersEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderRemindersHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderRunnerEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderRunnerLand": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderRunnerNarrow": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderRunnerTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSavedQuoteEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsAccessEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsAccessHi": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsBn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsBrowsingEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsBrowsingHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsGu": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsHomePage": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsKn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsMain": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsMl": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsMr": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsOr": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsPa": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsPrivacyEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsSa": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsSaPicker": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSettingsTe": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSheetsEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderSheetsHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderShortcutIconsTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderStorageEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderStorageHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuBn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuGu": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuKn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuMl": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuMr": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuOr": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuPa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuSa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTabMenuTe": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTextLinkEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderTextLinkHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RenderUrlScreensEn": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "RestartDeferTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "RunnerGameTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "RunnerScreenTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "SbStatusTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "SearchWidgetNarrowHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "SearchWidgetNarrowMl": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "SearchWidgetNarrowTa": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "SearchWidgetTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "SecureNotesTest": [
+   13,
+   0,
+   0,
+   0
+  ],
+  "SelNotePlanTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "SelNoteWiringTest": [
+   6,
+   0,
+   0,
+   0
+  ],
+  "SelSearchTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "SelSearchWiringTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "SelectSameSiteTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "ShareFlowTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "ShareIntakeTest": [
+   10,
+   0,
+   0,
+   0
+  ],
+  "ShortcutsTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "ShotToolTest": [
+   15,
+   0,
+   0,
+   0
+  ],
+  "SolarThemeTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "SpeedToolTest": [
+   10,
+   0,
+   0,
+   0
+  ],
+  "StaleTabsTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "StartBgTest": [
+   3,
+   0,
+   0,
+   0
+  ],
+  "StartPageAddressTest": [
+   17,
+   0,
+   0,
+   0
+  ],
+  "StartPageBarsTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "StartPageCallbackTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "StartPageStyleTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "StorageInfoTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "SuggestDark": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "SuggestLight": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "SuggestTabsTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "SuggestTest": [
+   11,
+   0,
+   0,
+   0
+  ],
+  "SwipeDismissTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "SwipeSwitchTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "TabCardWiringTest": [
+   7,
+   0,
+   0,
+   0
+  ],
+  "TabExtrasTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "TabGridDark": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "TabGridHi": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "TabGridLight": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "TabGridTransitionTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "TabHeaderWiringTest": [
+   5,
+   0,
+   0,
+   0
+  ],
+  "TabMoveCloseTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "TabSearchTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "TabSessionsTest": [
+   2,
+   0,
+   0,
+   0
+  ],
+  "TabSortTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "TabToolsGroupTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "TabToolsTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "TextLinkTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "TextLinkWiringTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "ThemeAutoTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "ThemeScheduleTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "TitleLinkTest": [
+   4,
+   0,
+   0,
+   0
+  ],
+  "ToolPagesTest": [
+   16,
+   0,
+   0,
+   0
+  ],
+  "TopHostsTest": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "TranslateToolTest": [
+   8,
+   0,
+   0,
+   0
+  ],
+  "WebSchemeTest": [
+   3,
+   0,
+   0,
+   0
+  ]
+ },
+ "scope": "host JVM unit tests, Robolectric sdk 34, several Gradle invocations (batches), not one JVM, not device/Gecko",
+ "skipped": 0,
+ "source_head_tested": "v323 884d5c44a963da86f88431ed03098dec2976e33c",
+ "tests": 1044
+}

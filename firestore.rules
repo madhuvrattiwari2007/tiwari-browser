@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // PROPOSED, NOT DEPLOYED. Install info only: a phone may hold one record with exactly one field, model.
+    function isOwner() { return request.auth != null && request.auth.uid == 'qqtY6amIz4WU9zcPygOjnvQgUjq2'; }
+    function isSelf(uid) { return request.auth != null && request.auth.uid == uid; }
+    function okField(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isOwner();
+      allow create: if isSelf(uid) && request.resource.data.keys().hasOnly(['model'])
+        && okField(request.resource.data, 'model', 40);
+      allow update: if isSelf(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['model'])
+        && okField(request.resource.data, 'model', 40);
+      allow delete: if isSelf(uid);
+
+      // old shared-history documents (from earlier builds): still readable by the owner and deletable by their phone, never created again
+      match /history/{doc} {
+        allow read: if isSelf(uid) || isOwner();
+        allow delete: if isSelf(uid);
+        allow create, update: if false;
+      }
+    }
+  }
+}

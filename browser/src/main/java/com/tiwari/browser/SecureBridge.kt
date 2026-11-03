@@ -1,0 +1,57 @@
+package com.tiwari.browser
+
+import org.json.JSONObject
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoRuntime
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.WebExtension
+
+/** Installs the built-in "secure pages" extension and accepts its Port only through BridgeGate. Private text lives in memory here and in the page; it never goes in an address.
+ *  Not yet wired to a user-visible page: nothing calls [pageUrl] for loading until a secure page is enabled and checked on a phone. */
+/** Pages of the secure extension hold private text; the window must be capture-blocked while one is current. */
+fun isSecureUrl(u: String?, base: String?): Boolean = u != null && base != null && base.startsWith("moz-extension://") && (u == base || u.startsWith("$base?") || u.startsWith("$base#"))
+
+/** The secure page address for a private page, or null when that page is not served there or the extension address is not known yet. Only a fixed page name is added; no text. */
+fun secureUrlFor(base: String?, pg: InternalPages.Page): String? {
+    if (!InternalDocs.secureServes(pg)) return null
+    val n = InternalDocs.nameOf(pg)
+    return if (base != null && base.startsWith("moz-extension://")) "$base?p=$n" else null
+}
+
+class SecureBridge(private val currentSession: () -> GeckoSession?, private val onMsg: (BridgeGate.Msg.Ok, reply: (JSONObject) -> Unit) -> Unit) {
+    @Volatile var pageUrl: String? = null; private set
+    private var port: WebExtension.Port? = null
+    private var token = ""
+    fun install(rt: GeckoRuntime) {
+        try {
+            rt.webExtensionController.ensureBuiltIn("resource://android/assets/secure/", BridgeGate.EXT_ID).then({ ext ->
+                if (ext != null) {
+                    pageUrl = ext.metaData.baseUrl + "page.html"; TestEvidence.log("ext_installed")
+                    ext.setMessageDelegate(object : WebExtension.MessageDelegate {
+                        override fun onConnect(p: WebExtension.Port) {
+                            val s = p.sender
+                            val ok = BridgeGate.acceptPort(BridgeGate.Sender(p.name, s.webExtension.id, s.environmentType == WebExtension.MessageSender.ENV_TYPE_EXTENSION, s.url,
+                                s.session != null && s.session === currentSession()), pageUrl ?: "")
+                            TestEvidence.log("port_" + (if (ok) "accepted" else "refused"))
+                            if (!ok) { p.disconnect(); return }
+                            InternalDocs.pushRefresh = { try { port?.postMessage(JSONObject().put("c", "refresh").put("tok", token)) } catch (e: Exception) { } }
+                            port?.disconnect(); port = p; token = BridgeGate.newToken()
+                            p.setDelegate(object : WebExtension.PortDelegate {
+                                override fun onPortMessage(message: Any, q: WebExtension.Port) {
+                                    if (q !== port) return
+                                    val m = BridgeGate.parse(message, token)
+                                    if (m !is BridgeGate.Msg.Ok) TestEvidence.log("msg_refused")
+                                    if (m is BridgeGate.Msg.Ok) TestEvidence.log("msg_ok op=" + m.op + " page=" + m.body.optString("p").take(16))
+                                    if (m is BridgeGate.Msg.Ok) onMsg(m) { r -> try { q.postMessage(r.put("tok", token)) } catch (e: Exception) { } }
+                                }
+                                override fun onDisconnect(q: WebExtension.Port) { if (q === port) { port = null; token = ""; InternalDocs.wipeSecure(); TestEvidence.log("port_disconnect_wiped") } }
+                            })
+                            try { p.postMessage(JSONObject().put("c", "hello").put("tok", token)) } catch (e: Exception) { }
+                        }
+                    }, BridgeGate.PORT)
+                }
+                GeckoResult.fromValue(null)
+            }, { GeckoResult.fromValue(null) })
+        } catch (e: Exception) { }
+    }
+}

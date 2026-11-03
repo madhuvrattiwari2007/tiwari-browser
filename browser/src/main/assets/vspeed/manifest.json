@@ -1,0 +1,10 @@
+{
+  "manifest_version": 2,
+  "name": "TIWARI video speed",
+  "version": "1.2",
+  "browser_specific_settings": { "gecko": { "id": "vspeed@tiwari.local" } },
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["cs.js"], "run_at": "document_idle", "all_frames": true }
+  ]
+}

@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ADTEST running</title></head><body>ad test page
+<script>
+var urls=["https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js","https://static.doubleclick.net/instream/ad_status.js","https://www.googletagmanager.com/gtag/js?id=G-TEST","https://www.google-analytics.com/analytics.js","https://connect.facebook.net/en_US/fbevents.js","https://ads.pubmatic.com/AdServer/js/showad.js","https://securepubads.g.doubleclick.net/tag/js/gpt.js","https://cdn.taboola.com/libtrc/loader.js","https://www.youtube.com/iframe_api","https://www.wikipedia.org/portal/wikipedia.org/assets/js/index.js"];
+var loaded=0,failed=0,done=0,n=urls.length;
+urls.forEach(function(u){var s=document.createElement("script");s.src=u;
+ s.onload=function(){loaded++;fin(u,"loaded")};s.onerror=function(){failed++;fin(u,"failed")};document.body.appendChild(s)});
+function fin(u,r){done++;if(done==n)document.title="ADTEST total="+n+" loaded="+loaded+" blocked_or_failed="+failed}
+setTimeout(function(){if(done<n)document.title="ADTEST total="+n+" loaded="+loaded+" blocked_or_failed="+failed+" pending="+(n-done)},25000);
+</script></body></html>

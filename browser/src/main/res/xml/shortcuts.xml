@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="new_tab" android:enabled="true" android:icon="@drawable/sc_new_tab" android:shortcutShortLabel="@string/s_new_tab" android:shortcutLongLabel="@string/s_new_tab">
+        <intent android:action="com.tiwari.browser.SHORTCUT_NEW_TAB" android:targetPackage="@string/shortcut_pkg" android:targetClass="com.tiwari.browser.MainActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="new_private_tab" android:enabled="true" android:icon="@drawable/sc_private_tab" android:shortcutShortLabel="@string/s_new_private_tab" android:shortcutLongLabel="@string/s_new_private_tab">
+        <intent android:action="com.tiwari.browser.SHORTCUT_PRIVATE_TAB" android:targetPackage="@string/shortcut_pkg" android:targetClass="com.tiwari.browser.MainActivity"/>
+    </shortcut>
+</shortcuts>

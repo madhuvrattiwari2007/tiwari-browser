@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:minHeight="48dp"
+    android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp"
+    android:background="@drawable/widget_pill">
+    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_search" android:tint="#3B3F55" android:importantForAccessibility="no"/>
+    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="12dp"
+        android:text="@string/s_search_or_enter_address" android:textColor="#3B3F55" android:textSize="15sp" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>

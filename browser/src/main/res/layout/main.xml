@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#FFFFFF">
+    <LinearLayout android:id="@+id/topbar" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingLeft="4dp" android:paddingRight="2dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:background="#FFFFFF">
+        <ImageView android:id="@+id/homeBtn" android:layout_width="40dp" android:layout_height="46dp" android:clickable="true" android:focusable="true" android:contentDescription="@string/s_home" android:src="@drawable/ic_home" android:padding="9dp" android:scaleType="fitCenter"/>
+        <FrameLayout android:id="@+id/urlFrame" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:layout_marginLeft="4dp" android:layout_marginRight="2dp">
+            <EditText android:id="@+id/url" android:layout_width="match_parent" android:layout_height="46dp"
+                android:background="@drawable/pill" android:paddingLeft="44dp" android:paddingRight="14dp"
+                android:hint="@string/s_search_or_enter_address" android:textColorHint="#80838F" android:textColor="#1B1C22" android:textSize="15sp"
+                android:inputType="textUri" android:imeOptions="actionGo" android:singleLine="true" android:selectAllOnFocus="true"/>
+            <ImageView android:id="@+id/siteBtn" android:layout_width="40dp" android:layout_height="46dp" android:layout_gravity="start|center_vertical" android:layout_marginLeft="4dp" android:clickable="true" android:focusable="true" android:contentDescription="@string/s_page_info" android:src="@drawable/ic_info" android:padding="10dp" android:scaleType="fitCenter"/>
+            <ImageView android:id="@+id/micBtn" android:layout_width="40dp" android:layout_height="46dp" android:layout_gravity="end|center_vertical" android:layout_marginRight="40dp" android:padding="11dp" android:src="@drawable/ic_mic" android:visibility="gone" android:clickable="true" android:focusable="true" android:contentDescription="@string/s_voice_search"/>
+            <ImageView android:id="@+id/camBtn" android:layout_width="40dp" android:layout_height="46dp" android:layout_gravity="end|center_vertical" android:layout_marginRight="2dp" android:padding="11dp" android:src="@drawable/ic_camera" android:visibility="gone" android:clickable="true" android:focusable="true" android:contentDescription="@string/s_search_with_photo"/>
+        </FrameLayout>
+        <ImageView android:id="@+id/plusBtn" android:layout_width="40dp" android:layout_height="46dp" android:clickable="true" android:focusable="true" android:contentDescription="@string/s_new_tab" android:src="@drawable/ic_plus" android:padding="9dp" android:scaleType="fitCenter"/>
+        <TextView android:id="@+id/tabs" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginLeft="4dp" android:layout_marginRight="4dp"
+            android:gravity="center" android:text="1" android:textSize="14sp" android:textStyle="bold" android:textColor="#4F46E5"
+            android:background="@drawable/tabbox" android:clickable="true" android:focusable="true" android:contentDescription="@string/s_tabs"/>
+        <ImageView android:id="@+id/menu" android:layout_width="40dp" android:layout_height="46dp" android:clickable="true" android:focusable="true" android:contentDescription="@string/s_menu" android:src="@drawable/ic_more" android:padding="9dp" android:scaleType="fitCenter"/>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp"
+        android:progressDrawable="@drawable/progress" android:max="100" android:visibility="invisible"/>
+    <com.tiwari.browser.GestureRefreshLayout android:id="@+id/srl" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <com.tiwari.browser.TGeckoView android:id="@+id/gecko" android:layout_width="match_parent" android:layout_height="match_parent"/>
+        <TextView android:id="@+id/nameTag" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|end"
+            android:layout_margin="12dp" android:textSize="13sp" android:textColor="#44485A" android:visibility="gone"/>
+    </FrameLayout>
+    </com.tiwari.browser.GestureRefreshLayout>
+</LinearLayout>

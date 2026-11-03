@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiwari Browser</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(130% 60% at 50% -8%,#E2E6FF 0%,#F5F6FB 55%) no-repeat,#F5F6FB;color:#1B1D2A;display:flex;flex-direction:column;align-items:center;padding:20vh 20px 72px}
+h1{margin:0;font-size:34px;letter-spacing:.5px;font-weight:800;background:linear-gradient(120deg,#2B2D42 20%,#4F46E5 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h1 small{display:block;font-size:13px;letter-spacing:6px;font-weight:700;margin-top:3px;text-align:center;opacity:.55;-webkit-text-fill-color:#2B2D42}
+p{margin:14px 0 30px;color:#6B6F80;font-size:12px;letter-spacing:3px}
+form{width:100%;max-width:520px}
+input{width:100%;height:58px;border:1.5px solid rgba(60,64,110,.10);border-radius:29px;padding:0 28px;font-size:17px;outline:none;background:#fff;color:#1B1D2A;box-shadow:0 10px 30px rgba(60,64,140,.12);transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:#4F46E5;box-shadow:0 10px 30px rgba(79,70,229,.20)}
+input::placeholder{color:#7A7E92}
+.pills{display:flex;gap:12px;width:100%;max-width:520px;margin-top:16px}.pills a{flex:1;height:54px;border-radius:18px;background:rgba(255,255,255,.75);border:1px solid rgba(60,64,110,.10);color:#1B1D2A;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:550}
+.pills b{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:11px;background:rgba(79,70,229,.10);color:#4F46E5;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:24px;width:100%;max-width:520px;background:rgba(255,255,255,.65);border:1px solid rgba(60,64,110,.07);border-radius:24px;padding:20px 10px 14px;box-shadow:0 4px 20px rgba(60,64,110,.05)}
+.grid a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#3A3D4F;font-size:11.5px;padding:6px 0}
+.grid a{position:relative}.grid .x{display:none;position:absolute;top:-6px;right:8px;width:22px;height:22px;border-radius:50%;background:#E53935;color:#fff;font-style:normal;font-size:15px;line-height:21px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2}.grid.ed .x{display:block}
+.grid b{width:54px;height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin-bottom:7px}
+body.d{background:radial-gradient(130% 60% at 50% -8%,#232544 0%,#101014 55%) no-repeat,#101014;color:#EDEEF3}
+body.d h1{background:linear-gradient(120deg,#EDEEF3 20%,#9C95FF 80%);-webkit-background-clip:text;background-clip:text}body.d h1 small{-webkit-text-fill-color:#EDEEF3}
+body.d p{color:#8E92A3}body.d input{background:#1B1B22;border-color:rgba(255,255,255,.10);box-shadow:0 10px 30px rgba(0,0,0,.35);color:#EDEEF3}
+body.d input:focus{border-color:#9C95FF;box-shadow:0 10px 30px rgba(124,107,255,.18)}
+body.d input::placeholder{color:#7E8296}
+body.d .pills a{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08);color:#EDEEF3}
+body.d .pills b{background:rgba(156,149,255,.14);color:#9C95FF}
+body.d .grid{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.07);box-shadow:none}body.d .grid a{color:#C9CCDA}
+.sb{position:relative;width:100%}.sb input{padding-left:24px;padding-right:96px;font-size:16px}@media(max-width:340px){.sb input{font-size:14px;padding-right:92px}}.ic{position:absolute;right:8px;top:0;bottom:0;display:flex;align-items:center;gap:2px}.ic a{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:21px;text-decoration:none;color:inherit}
+.av{width:44px;height:44px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:600;text-decoration:none}.av img{width:100%;height:100%;object-fit:cover}.top{position:absolute;top:12px;right:14px;display:flex;gap:8px;align-items:center}.ap{width:44px;height:44px;border-radius:22px;border:1px solid rgba(60,64,110,.12);background:rgba(255,255,255,.8);color:#1B1D2A;display:flex;align-items:center;justify-content:center;padding:0}body.d .ap{background:#1B1B22;border-color:rgba(255,255,255,.1);color:#EDEEF3}.pnl{display:none;position:absolute;top:64px;right:14px;width:min(300px,calc(100vw - 28px));background:#fff;border:1px solid rgba(60,64,110,.12);border-radius:24px;padding:16px 8px 10px;box-shadow:0 12px 40px rgba(40,44,100,.2);grid-template-columns:repeat(3,1fr);gap:4px;z-index:5}.pnl.o{display:grid}.pnl a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#1B1D2A;font-size:12px;padding:8px 2px}.pnl img{width:40px;height:40px;margin-bottom:6px;display:block}.pnl b{width:44px;height:44px;border-radius:14px;color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:6px}body.d .pnl{background:#1B1B22;border-color:rgba(255,255,255,.1)}body.d .pnl a{color:#EDEEF3}.si{height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.8);border:1px solid rgba(60,64,110,.12);color:#1B1D2A;text-decoration:none;display:flex;align-items:center;gap:8px;font-size:14px}body.d .si{background:#1B1B22;border-color:rgba(255,255,255,.1);color:#EDEEF3}
+@media (prefers-reduced-motion: no-preference){
+.pills a,.grid a,.pnl a,.si,.av,.ap,.ic a{transition:transform .12s ease}
+.pills a:active,.grid a:active,.pnl a:active,.si:active,.av:active,.ap:active,.ic a:active{transform:scale(.95)}
+.pnl{display:grid;opacity:0;pointer-events:none;transform:translateY(-6px);transition:opacity .15s ease,transform .15s ease}
+.pnl.o{opacity:1;pointer-events:auto;transform:none}
+}
+</style></head><body>
+<div class="top"><button class="ap" id="ap" aria-label="Google products" data-t="gp" data-ta="aria-label" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/></svg></button><a class="av" id="av" href="tiwari://account" aria-label="Google account" data-t="ga" data-ta="aria-label" style="display:none"></a><a class="si" href="tiwari://signin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg> <span data-t="si">Sign in</span></a></div><div class="pnl" id="pnl"><a href="https://mail.google.com/"><img src="logos/gmail.svg" width="40" height="40" alt="">Gmail</a><a href="https://drive.google.com/"><img src="logos/drive.svg" width="40" height="40" alt="">Drive</a><a href="https://maps.google.com/"><img src="logos/maps.svg" width="40" height="40" alt="">Maps</a><a href="https://www.youtube.com/"><img src="logos/youtube.svg" width="40" height="40" alt="">YouTube</a><a href="https://photos.google.com/"><img src="logos/photos.svg" width="40" height="40" alt="">Photos</a><a href="https://docs.google.com/"><img src="logos/docs.svg" width="40" height="40" alt="">Docs</a><a href="https://calendar.google.com/"><img src="logos/calendar.svg" width="40" height="40" alt="">Calendar</a><a href="https://translate.google.com/"><img src="logos/translate.svg" width="40" height="40" alt="">Translate</a><a href="https://news.google.com/"><img src="logos/news.svg" width="40" height="40" alt="">News</a></div><h1>Tiwari<small>Browser</small></h1><p>FAST &middot; CLEAN &middot; YOURS</p>
+<form action="tiwari://search" method="get"><div class="sb"><input name="q" type="search" placeholder="Search or type address" data-t="ph" data-ta="placeholder" autocomplete="off"><span class="ic"><a href="tiwari://voice" aria-label="Voice search" data-t="vs" data-ta="aria-label"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11H5c0,3.41 2.72,6.23 6,6.72V21h2v-3.28c3.28,-0.48 6,-3.3 6,-6.72h-1.7z"/></svg></a><a href="tiwari://camera" aria-label="Search with a photo" data-t="sp" data-ta="aria-label"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9,2L7.17,4H4c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V6c0,-1.1 -0.9,-2 -2,-2h-3.17L15,2H9zM12,17c-2.76,0 -5,-2.24 -5,-5s2.24,-5 5,-5 5,2.24 5,5 -2.24,5 -5,5z"/></svg></a></span></div></form>
+
+<div class="pills"><a href="tiwari://private"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5h18M6 11.5l1.6-6h8.8l1.6 6"/><circle cx="8" cy="16" r="2.6"/><circle cx="16" cy="16" r="2.6"/><path d="M10.6 15.4c.9-.5 2-.5 2.8 0"/></svg></b><span data-t="pt">Private tab</span></a><a href="tiwari://history"><b><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6M12 8v4.4l3 1.8"/></svg></b><span data-t="hi">History</span></a></div>
+<div class="grid" id="sites" style="display:none"></div>
+<script>try{var tm=location.hash.match(/[#&]t=([A-Za-z0-9_-]+)/);if(tm){var tt=JSON.parse(decodeURIComponent(escape(atob(tm[1].replace(/-/g,'+').replace(/_/g,'/')))));document.querySelectorAll('[data-t]').forEach(function(e){var v=tt[e.getAttribute('data-t')];if(!v)return;var a=e.getAttribute('data-ta');if(a)e.setAttribute(a,v);else e.textContent=v})}}catch(e){}</script>
+<script>document.getElementById("ap").onclick=function(e){e.stopPropagation();document.getElementById("pnl").classList.toggle("o")};document.addEventListener("click",function(){document.getElementById("pnl").classList.remove("o")});
+try{var am=location.hash.match(/[#&]a=([A-Za-z0-9_-]+)/);if(am){var ao=JSON.parse(atob(am[1].replace(/-/g,'+').replace(/_/g,'/')));
+var av=document.getElementById('av'),ini=String(ao.i||'').slice(0,2);if(ini){var hue=(ini.toUpperCase().charCodeAt(0)*47)%360;
+function letter(){av.textContent='';av.style.background='hsl('+hue+',55%,42%)';av.textContent=ini}
+av.style.display='flex';letter();document.querySelector('.si').style.display='none';
+if(typeof ao.p==='string'&&/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|ggpht\.com)\//.test(ao.p)){var im=new Image();im.onload=function(){av.textContent='';av.style.background='none';av.appendChild(im)};im.onerror=letter;im.referrerPolicy='no-referrer';im.src=ao.p}}}}catch(e){}
+try{if(/[#&]u=1/.test(location.hash)){var si=document.querySelector('.si');if(si){var rf=document.createElement('a');rf.href='tiwari://acctcheck';rf.textContent='\u21bb';rf.setAttribute('aria-label','Check sign-in again');rf.title='Check sign-in again';rf.style.cssText='margin-left:8px;font-size:22px;text-decoration:none;color:inherit';si.parentNode.insertBefore(rf,si.nextSibling)}}}catch(e){}
+try{if(/[#&]d=1/.test(location.hash))document.body.className="d"}catch(e){}
+try{var m=location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);if(m){
+var l=JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')));var g=document.getElementById('sites');
+var rm=(typeof tt==='object'&&tt&&tt.rm)||'Remove shortcut';
+l.forEach(function(x){if(!/^https?:\/\//.test(x.u))return;var a=document.createElement('a');a.href=x.u;a.setAttribute('data-h',x.h);
+var b=document.createElement('b');var hue=((x.h[0]||'?').toUpperCase().charCodeAt(0)*47)%360;var dk=document.body.className==='d';b.style.background='hsl('+hue+',62%,'+(dk?'26%':'91%')+')';b.style.color='hsl('+hue+',58%,'+(dk?'78%':'36%')+')';b.textContent=(x.h[0]||'?').toUpperCase();var sp=document.createElement('span');sp.textContent=x.h.length>12?x.h.slice(0,11)+'\u2026':x.h;
+var xb=document.createElement('i');xb.className='x';xb.textContent='\u00d7';xb.setAttribute('role','button');xb.setAttribute('aria-label',rm);
+a.appendChild(xb);a.appendChild(b);a.appendChild(sp);g.appendChild(a)});if(g.children.length)g.style.display='grid';
+var lp=0;
+function lpStart(e){if(g.classList.contains('ed'))return;var t=e.target.closest?e.target.closest('a'):null;if(!t||!g.contains(t))return;clearTimeout(lp);lp=setTimeout(function(){g.classList.add('ed')},500)}
+function lpStop(){clearTimeout(lp)}
+g.addEventListener('touchstart',lpStart,{passive:true});g.addEventListener('touchend',lpStop);g.addEventListener('touchmove',lpStop);g.addEventListener('touchcancel',lpStop);
+g.addEventListener('mousedown',lpStart);g.addEventListener('mouseup',lpStop);g.addEventListener('mouseleave',lpStop);
+g.addEventListener('contextmenu',function(e){e.preventDefault()});
+var dg=null;
+g.addEventListener('touchstart',function(e){if(!g.classList.contains('ed'))return;var t=e.target.closest?e.target.closest('a'):null;if(!t||!g.contains(t))return;var hs=[];for(var i=0;i<g.children.length;i++)hs.push(g.children[i].getAttribute('data-h')||'');dg={a:t,x:e.touches[0].clientX,m:false,hs:hs.join(',')}},{passive:true});
+g.addEventListener('touchmove',function(e){if(!dg){if(!g.classList.contains('ed'))return;var t0=e.target.closest?e.target.closest('a'):null;if(!t0||!g.contains(t0))return;var h0=[];for(var i0=0;i0<g.children.length;i0++)h0.push(g.children[i0].getAttribute('data-h')||'');dg={a:t0,x:e.touches[0].clientX,m:false,hs:h0.join(',')}}var dx=e.touches[0].clientX-dg.x;if(!dg.m&&Math.abs(dx)<10)return;dg.m=true;e.preventDefault();dg.a.style.zIndex='2';dg.a.style.transition='none';dg.a.style.transform='translateX('+dx+'px)'},{passive:false});
+g.addEventListener('touchend',function(){if(!dg)return;var d=dg;dg=null;var a=d.a;var r=a.getBoundingClientRect();a.style.transform='';a.style.zIndex='';a.style.transition='';if(!d.m)return;var cx=r.left+r.width/2,ref=null,after=false;
+for(var i=0;i<g.children.length;i++){var c=g.children[i];if(c===a)continue;var cr=c.getBoundingClientRect();if(cx>cr.left+cr.width/2){ref=c;after=true}else if(ref===null)ref=c}
+if(after&&ref)g.insertBefore(a,ref.nextSibling);else if(ref)g.insertBefore(a,ref);
+var hs=[];for(var i=0;i<g.children.length;i++)hs.push(g.children[i].getAttribute('data-h')||'');
+if(hs.join(',')!==d.hs)location.href='tiwari://order?h='+encodeURIComponent(hs.join(','));});
+g.addEventListener('touchcancel',function(){if(dg){dg.a.style.transform='';dg.a.style.zIndex='';dg.a.style.transition='';dg=null}});
+g.addEventListener('click',function(e){
+var xb=e.target.closest?e.target.closest('.x'):null;
+if(xb){e.preventDefault();e.stopPropagation();var a=xb.parentNode;var hh=a.getAttribute('data-h')||'';if(a.parentNode)a.parentNode.removeChild(a);var rs=document.getElementById('recsec');if(rs&&!g.children.length){rs.style.display='none';g.classList.remove('ed')}location.href='tiwari://hidesite?h='+encodeURIComponent(hh);return}
+if(g.classList.contains('ed')){e.preventDefault();g.classList.remove('ed')}
+},true);
+document.addEventListener('click',function(e){if(!g.classList.contains('ed'))return;var t=e.target;if(t.closest&&t.closest('#sites'))return;g.classList.remove('ed')},true)}}catch(e){}
+</script>
+</body></html>

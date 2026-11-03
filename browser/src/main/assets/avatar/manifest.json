@@ -1,0 +1,11 @@
+{
+  "manifest_version": 2,
+  "name": "TIWARI account check",
+  "version": "1.1",
+  "browser_specific_settings": { "gecko": { "id": "avatar@tiwari.local" } },
+  "permissions": ["https://accounts.google.com/*", "nativeMessaging"],
+  "background": { "scripts": ["bg.js"] },
+  "content_scripts": [
+    { "matches": ["https://accounts.google.com/*"], "js": ["cs.js"], "run_at": "document_idle" }
+  ]
+}

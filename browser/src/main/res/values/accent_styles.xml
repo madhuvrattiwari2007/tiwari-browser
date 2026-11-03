@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accent overlays, applied on top of the activity theme by Look.applyAccentTheme: dialog buttons, switches, checkboxes and radio buttons follow the chosen accent. Indigo (default) has none. -->
+    <style name="AccentTeal">
+        <item name="colorAccent">#00796B</item>
+        <item name="android:colorAccent">#00796B</item>
+        <item name="colorControlActivated">#00796B</item>
+    </style>
+    <style name="AccentTealDark">
+        <item name="colorAccent">#4DD0C4</item>
+        <item name="android:colorAccent">#4DD0C4</item>
+        <item name="colorControlActivated">#4DD0C4</item>
+    </style>
+    <style name="AccentRose">
+        <item name="colorAccent">#C2185B</item>
+        <item name="android:colorAccent">#C2185B</item>
+        <item name="colorControlActivated">#C2185B</item>
+    </style>
+    <style name="AccentRoseDark">
+        <item name="colorAccent">#FF80AB</item>
+        <item name="android:colorAccent">#FF80AB</item>
+        <item name="colorControlActivated">#FF80AB</item>
+    </style>
+    <style name="AccentOrange">
+        <item name="colorAccent">#D84315</item>
+        <item name="android:colorAccent">#D84315</item>
+        <item name="colorControlActivated">#D84315</item>
+    </style>
+    <style name="AccentOrangeDark">
+        <item name="colorAccent">#FFAB91</item>
+        <item name="android:colorAccent">#FFAB91</item>
+        <item name="colorControlActivated">#FFAB91</item>
+    </style>
+    <style name="AccentGreen">
+        <item name="colorAccent">#2E7D32</item>
+        <item name="android:colorAccent">#2E7D32</item>
+        <item name="colorControlActivated">#2E7D32</item>
+    </style>
+    <style name="AccentGreenDark">
+        <item name="colorAccent">#81C784</item>
+        <item name="android:colorAccent">#81C784</item>
+        <item name="colorControlActivated">#81C784</item>
+    </style>
+</resources>
