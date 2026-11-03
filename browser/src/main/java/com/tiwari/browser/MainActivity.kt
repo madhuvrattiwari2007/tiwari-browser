@@ -1064,6 +1064,7 @@ class MainActivity : AppCompatActivity() {
     /** Links opened from other apps (VIEW http/https) open in a new normal tab. */
     private fun handleIntent(i: android.content.Intent?) {
         // Launcher long-press shortcuts: a new empty tab, normal or private. Both only open a blank tab; nothing is read or sent.
+        if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_PROBE_RELOAD") { if (::cur.isInitialized && isSecureUrl(cur.url, secureBridge.pageUrl)) { TestEvidence.log("probe_reload_attempt"); cur.session.reload() } else TestEvidence.log("probe_reload_not_on_secure_page"); return }   // test build only: drops the extension page's Port without a Back navigation
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_PROBE_STALE") { probeStaleSecure(); return }   // test build only: never in a release
         if (i?.action == "com.tiwari.browser.SHORTCUT_NEW_TAB") { newTab(false); return }
         if (i?.action == "com.tiwari.browser.SHORTCUT_PRIVATE_TAB") { newTab(true); return }

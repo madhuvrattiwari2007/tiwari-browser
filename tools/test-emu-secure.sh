@@ -15,6 +15,8 @@ run happy_3b 0 "^PASS: check 3b \\(stale/non-current session\\)" "^PASS: check 3
 run noprobe 1 "^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
 run badaccept 1 "^FAIL: check 3b \\(stale session\\): port_refused seen|^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
 run noprivlog 1 "^FAIL: check 3b \\(private tab\\): no secure_private_refused" -x "^PASS: check 3b \\(private"
+run happy_drop 0 "^PASS: port drop"
+run nodrop 1 "^FAIL: port drop: reload attempted but no port_disconnect_wiped" -x "^PASS: port drop"
 run noapp 1 "^FAIL: ABORT: launch failed: am start reported an error" -x "^PASS: check" -x "^PASS: app launched"
 run launchfail 1 "^FAIL: ABORT: launch failed: app process never appeared" -x "^PASS: check" -x "^PASS: build identity"
 run background 1 "^FAIL: ABORT: launch failed: app not in the foreground" -x "^PASS: check"

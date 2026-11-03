@@ -175,6 +175,7 @@ done
 N0=$(ev "msg_ok op=leave"); D0=$(ev port_disconnect_wiped)
 A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
 if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -gt "$D0" ]; then ok "check 9a: leaving a secure page produced leave/wipe evidence"; else bad "check 9a: no new leave/wipe evidence"; fi
+(cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
 # check 3b (device boundary, TEST-BUILD probes). Each probe must show the attempt reached the gate and was rejected, with no accept and no served message.
 # (1) stale / non-current session: the app (test build only) loads OUR secure page in a detached session that is not the current tab.
 AC0=$(ev port_accepted); RF0=$(ev port_refused); MO0=$(ev "msg_ok"); PA0=$(ev probe_stale_attempt)
@@ -187,15 +188,32 @@ else bad "check 3b (stale session): probe did not run (no attempt evidence)"; fi
 # (2) private tab: typing a normal-only secure address in a private tab must not load the secure page.
 AC1=$(ev port_accepted); PR0=$(ev secure_private_refused)
 A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB > /dev/null 2>&1; nap 4
-if navtyped "tiwari://notes"; then
+shot p00_private_start; cp out/ui.xml out/ui-private-start.xml 2>/dev/null
+# run 24: typing on the private start page did not navigate (no refusal log, nothing opened). First load a web page in the private tab so the native address bar is visible AND prove navigation by reading it, then type the secure address.
+if navtyped "http://10.0.2.2:8000/fullscreen.html" && AW=$(addrtext) && echo "$AW" | grep -q "10.0.2.2"; then echo "private-web addrbar=[$AW]" >> out/steps.txt
+ if navtyped "tiwari://notes"; then
   if waitev "secure_private_refused page=notes" 8 $((PR0+1)); then
     AT=$(addrtext); echo "private-notes addrbar=[$AT]" >> out/steps.txt; shot p01_private_notes
     if [ "$(ev port_accepted)" = "$AC1" ] && ! grep -qi "moz-extension" out/ui.xml; then ok "check 3b (private tab): normal-only secure page refused in app (secure_private_refused), no port_accepted, no extension URL shown (evidence; app-level refusal, not a Port refusal)"; else bad "check 3b (private tab): refusal logged but a port was accepted or extension URL visible"; fi
-  else bad "check 3b (private tab): no secure_private_refused evidence"; fi
-else bad "check 3b (private tab): could not type address"; fi
+  else shot p01_private_notes_fail; bad "check 3b (private tab): no secure_private_refused evidence"; fi
+ else bad "check 3b (private tab): could not type address"; fi
+else shot p01_private_web_fail; bad "check 3b (private tab): could not prove navigation to a web page in the private tab (no verdict)"; fi
 A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_NEW_TAB > /dev/null 2>&1; nap 4
+# port drop mid-session (TEST-BUILD reload of the secure tab: the extension page is torn down without Back). Invariant: the Port loss is seen and the secure data is wiped, and the page can connect again.
+RY00=$(ev "msg_ok op=ready page=notes")
+if navtyped "tiwari://notes"; then
+  if waitev "msg_ok op=ready page=notes" 15 $((RY00+1)); then
+    W0=$(ev port_disconnect_wiped); RY0=$(ev "msg_ok op=ready page=notes")
+    A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_PROBE_RELOAD > /dev/null 2>&1; nap 3
+    if waitev "probe_reload_attempt" 6; then
+      if waitev "port_disconnect_wiped" 15 $((W0+1)); then
+        if ! A logcat -d -s TIWARI_EVIDENCE:I | grep -q "port_drop_state port_null=true token_empty=true secure_state_empty=true auth_gen_bumped=true"; then bad "port drop: wipe logged but state readback (port null, token empty, secure state empty, auth generation bumped) not all true"; elif waitev "msg_ok op=ready page=notes" 20 $((RY0+1)); then ok "port drop: reload tore down the page, wipe + state readback (port null, token empty, secure state empty, auth gen bumped) logged, page reconnected with a fresh ready (evidence; no secret was held, pending-request and late-message handling stay host-tested)"; else bad "port drop: wipe logged but the page did not reconnect (no ready after reload)"; fi; if false; then echo; fi # tore down the page, port_disconnect_wiped logged, and the page reconnected with a fresh ready (evidence; wipe verified by log only)"; else bad "port drop: wipe logged but the page did not reconnect (no ready after reload)"; fi
+      else bad "port drop: reload attempted but no port_disconnect_wiped evidence"; fi
+    else bad "port drop: probe did not run on a secure page (no attempt evidence)"; fi
+  else bad "port drop: notes did not reach ready first (no verdict)"; fi
+else bad "port drop: could not open notes"; fi
+A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
 # fullscreen: synthetic local page with an explicit fullscreen button
-(cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
 if navtyped "http://10.0.2.2:8000/fullscreen.html"; then shot f01_page
   if tapt "FULLSCREEN-TEST"; then nap 4; shot f02_after_tap
     if waitev "fullscreen on requestedOrientation=6" 5; then ok "fullscreen: entering page fullscreen requested SENSOR_LANDSCAPE (6) (evidence)"; else bad "fullscreen: no landscape request evidence: $(A logcat -d -s TIWARI_EVIDENCE:I | grep fullscreen | tr '\n' ' ')"; fi
@@ -217,7 +235,7 @@ else nap 20
 fi
 shot r01_restart
 nr "check 5 (session state holds no page text), 6 (FLAG_SECURE), 7 (recents/accessibility/autofill), 8 (lock prompt, clipboard), 10 (crash reports): need manual or deeper instrumentation"
-nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven: paging past 62,000 bytes (needs seeded data), Port drop mid-session"
+nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven: paging past 62,000 bytes (needs seeded data)"
 nr "shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only"
 summary
 [ "$(grep -c ^FAIL $R)" = 0 ]

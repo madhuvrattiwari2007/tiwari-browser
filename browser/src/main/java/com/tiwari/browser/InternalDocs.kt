@@ -62,6 +62,9 @@ object InternalDocs {
     @Volatile var copySecret: ((String) -> Unit)? = null
     /** The generated password lives only here, in memory. Called when the secure page is left or its Port closes. */
     fun wipeSecure() { pgCur = null; tbAuthGen++; tbPriv = false; lcIn = ""; qrIn = ""; calcIn = "" }
+    /** Test evidence only: true when no secure page state is held in memory. */
+    fun secureStateEmpty(): Boolean = pgCur == null && !tbPriv && lcIn.isEmpty() && qrIn.isEmpty() && calcIn.isEmpty()
+    fun authGen(): Int = tbAuthGen
     @Volatile private var lcIn = ""; @Volatile private var qrIn = ""; @Volatile private var calcIn = ""
     @Volatile private var offQ = ""; @Volatile private var offRead: String? = null; @Volatile private var offRecover = false
     @Volatile private var pendingBang: CustomBangs.Entry? = null

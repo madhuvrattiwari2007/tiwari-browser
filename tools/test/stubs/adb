@@ -20,6 +20,7 @@ case "$cmd" in
       am) if [ "$1" = force-stop ]; then echo 0 > $S/running; exit 0; fi
           case "$*" in
             *TEST_PROBE_STALE*) ev probe_stale_attempt; case "$SC" in noprobe) ;; badaccept) ev port_accepted; ev "msg_ok op=ready page=notes";; *) ev port_refused;; esac; exit 0;;
+            *TEST_PROBE_RELOAD*) ev probe_reload_attempt; [ "$SC" = nodrop ] || { ev port_disconnect_wiped; ev "port_drop_state port_null=true token_empty=true secure_state_empty=true auth_gen_bumped=true"; ev port_accepted; ev "msg_ok op=ready page=notes"; }; exit 0;;
             *SHORTCUT_PRIVATE_TAB*) echo 1 > $S/priv; exit 0;;
             *SHORTCUT_NEW_TAB*) echo 0 > $S/priv; exit 0;;
           esac
@@ -35,7 +36,7 @@ case "$cmd" in
         [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
         a=$(get addr); { echo "<hierarchy>"
           case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || echo "<node text=\"Skip\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][100,340]\"/>";; esac
-          ut=""; case "$a" in tiwari://*) ut="$a";; esac; echo "<node text=\"$ut\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"
+          ut=""; case "$a" in tiwari://*|http://10.0.2.2*) ut="$a";; esac; echo "<node text=\"$ut\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"
           [ "$a" != start ] && [ -n "$a" ] && echo "<node text=\"$a\" resource-id=\"\" content-desc=\"\" bounds=\"[10,100][300,140]\"/>"
           [ "$SC" = mozvisible ] && echo "<node text=\"moz-extension://abc/page.html\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"
           case "$a" in *fullscreen.html) echo "<node text=\"FULLSCREEN-TEST\" resource-id=\"\" content-desc=\"\" bounds=\"[100,400][300,460]\"/>";; esac

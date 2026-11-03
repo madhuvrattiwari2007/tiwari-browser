@@ -325,3 +325,7 @@ Run 41721490482 (150206f0, source = 35fccda3/v398): pass14 fail0 notrun3, 265s. 
 
 ## v400 run24 prep: gate 3b device probes (03:23 IST)
 TEST_BUILD-only: intent com.tiwari.browser.TEST_PROBE_STALE -> probeStaleSecure() loads our secure page in a detached non-current session (logs probe_stale_attempt; expected port_refused, no accept, no msg_ok). secure_private_refused log in openInternal when a private tab asks for notes/tabs (app-level refusal, not Port). Harness: stale probe + private tab checks, honest NOTRUN for hostile-sender cases (host-tested only), port-drop and paging still NOTRUN. Stub suite 0 failures, compile OK. Not device-verified.
+
+## v401 run24 result + run25 prep (03:55 IST)
+Run 24 (41726002359, aa29842a): pass15 fail1. 3b stale PASS: probe_stale_attempt -> port_refused, no accept/msg_ok (genuine). 3b private FAIL no verdict: typing on private start page did not navigate (no screenshot, typed != navigation). Billing/Budgets 03:25: Actions budget $0.00 / $0.00 "100% Usage blocked" (also Codespaces, Packages, Git LFS, AI credits); gross 2.21 headline/2.34 repo.
+Prep: private harness loads a web page in the private tab first and proves navigation via addrbar; screenshots on all branches. Port-drop probe (TEST_PROBE_RELOAD) + port_drop_state readback (port null, token empty, secure state empty, auth gen bumped). No secret held, pending-request/late-message handling remain host-tested.

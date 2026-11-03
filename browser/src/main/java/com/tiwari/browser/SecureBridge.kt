@@ -61,7 +61,7 @@ class SecureBridge(private val currentSession: () -> GeckoSession?, private val 
                                     if (m is BridgeGate.Msg.Ok) TestEvidence.log("msg_ok op=" + m.op + " page=" + m.body.optString("p").take(16))
                                     if (m is BridgeGate.Msg.Ok) onMsg(m) { r -> try { q.postMessage(r.put("tok", token)) } catch (e: Exception) { } }
                                 }
-                                override fun onDisconnect(q: WebExtension.Port) { if (q === port) { port = null; token = ""; InternalDocs.wipeSecure(); TestEvidence.log("port_disconnect_wiped") } }
+                                override fun onDisconnect(q: WebExtension.Port) { if (q === port) { val g0 = InternalDocs.authGen(); port = null; token = ""; InternalDocs.wipeSecure(); TestEvidence.log("port_disconnect_wiped"); TestEvidence.log("port_drop_state port_null=" + (port == null) + " token_empty=" + token.isEmpty() + " secure_state_empty=" + InternalDocs.secureStateEmpty() + " auth_gen_bumped=" + (InternalDocs.authGen() != g0)) } }
                             })
                             try { p.postMessage(JSONObject().put("c", "hello").put("tok", token)) } catch (e: Exception) { }
                         }

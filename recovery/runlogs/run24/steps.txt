@@ -1,0 +1,44 @@
+adb root: 1 (restarting adbd as root )
+adb install rc=0 after 20s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.20 at +76s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+settle: load 5.26 at +107s
+vitals +129s state=device load=4.13 2.91 1.20 2/1805 3070 mem=MemAvailable:    2169332 kB
+shot s01_launch: bytes=96763 secs=0 at +129s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +146s state=device load=3.21 2.76 1.18 1/1797 3183 mem=MemAvailable:    2220276 kB
+shot s01b_after_onboarding: bytes=98288 secs=1 at +147s
+settle: load 3.21 at +147s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +147s pid=2549 root=1
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(tiwari://notes): wm=768x1280 focus=  mCurrentFocus=Window{698b927 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1
+shot s02_notes: bytes=8377 secs=0 at +185s
+windump(notes): secure_mentions=2 (informational, not a check)
+addrbar(notes)=[tiwari://notes] rc=0
+navtyped(tiwari://tabs): wm=768x1280 focus=  mCurrentFocus=Window{698b927 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1
+shot s02_tabs: bytes=8377 secs=0 at +201s
+windump(tabs): secure_mentions=2 (informational, not a check)
+addrbar(tabs)=[tiwari://tabs] rc=0
+navtyped(tiwari://password-generator): wm=768x1280 focus=  mCurrentFocus=Window{698b927 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1
+shot s02_passgen: bytes=8377 secs=0 at +217s
+windump(passgen): secure_mentions=2 (informational, not a check)
+addrbar(password-generator)=[tiwari://password-generator] rc=0
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(tiwari://notes): wm=768x1280 focus=  mCurrentFocus=Window{698b927 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=0
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/fullscreen.html): wm=768x1280 focus=  mCurrentFocus=Window{698b927 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1
+shot f01_page: bytes=71527 secs=0 at +323s
+shot f02_after_tap: bytes=72900 secs=0 at +330s
+fullscreen: tapped system Got it confirmation
+shot f03_after_gotit: bytes=96481 secs=1 at +335s
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+shot r01_restart: bytes=71315 secs=0 at +365s
+backend-log-lines(exit): 2 ; 
+forensic exit at +365s pid=4179 root=1
+vitals +370s state=device load=2.69 2.28 1.29 1/1835 4545 mem=MemAvailable:    2215344 kB
+stop_emu done
