@@ -1,0 +1,10 @@
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+FAIL: check 2/3/4: could not type address for notes (address bar not found or UI unreadable: no verdict)
+FAIL: check 2/3/4: could not type address for tabs (address bar not found or UI unreadable: no verdict)
+FAIL: ABORT: script budget 540s exceeded (later checks not run, none of them is a PASS)
+SUMMARY pass=4 fail=3 notrun=0 elapsed=557s

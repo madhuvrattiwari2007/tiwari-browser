@@ -1,0 +1,5 @@
+run_started 2026-11-03T13:57:19Z sha=e3b9f35723fcf81eb6d1b60bccf2b7795a370051
+sdkmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+image attempt 1 14:00:14
+image verified on attempt 1 (system.img over 100 MB, source.properties present)
+outcomes: build=success image=success emulator_and_script=failure

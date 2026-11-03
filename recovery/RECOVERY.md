@@ -129,3 +129,27 @@ Vault item "tiwari-beta-1.0-signing-keystore" (login, password field) holds JSON
 - Script: bounded dismiss_onboarding (taps "Skip" / "Not now" up to 6 rounds, logs to steps.txt, screenshot s01b_after_onboarding.png). Stub scenarios onboarding (passes after dismissal) and onboarding_stuck (dialog never clears: check 2 FAILs, no PASS). 24 scenarios, 0 failures. Stub only.
 - USER COST LIMIT (original evidence, WhatsApp 2026-11-03 19:26 IST, wamid.HBgMOTE5NjQ5MzQ1NTMwFQIAEhggQUM2QjIxNkVFRjQ5NkVEN0VCQjlCQkZBMUIwQjE0QzQA, replying to main's 19:25 message): "Karta reh jab tak 5 doller na bachhe test kr apna hi h 5 dollar ko aaram se 30th nov tk use krenge". Meaning kept: keep testing until about $5 of the included compute remains; keep the $5 for use until Nov 30. NOT authorization for any paid usage or budget change.
 - Gate before each push: read Billing > Overview > "Included usage and credits" (included compute shows "$18.00 off per month" and the dollars used). Reading 19:21 IST: used $0.24, so $17.76 left. Worst-case cost per run: job cap 25 min x $0.008/min (conservative upper figure, not a confirmed GitHub rate) = $0.20. Billing lags and prior runs may be unposted, so add a $0.50 buffer. Push only if (18.00 - used) - 0.20 - 0.50 >= 5.00, i.e. used <= $12.30. If the page cannot be read or looks inconsistent, pause. No minute conversion is claimed.
+
+## v370 cost gate, source-backed (19:29 IST)
+- Runner: runs-on ubuntu-latest, private repo (API: private=true), job labels [ubuntu-latest]. Docs say private-repo ubuntu-latest = Linux 2-core, 8 GB (docs.github.com/en/actions/reference/runners/github-hosted-runners). The emulator's 2 cores in the log are the AVD, not the runner. cores:3 does not set the SKU.
+- Rate: docs.github.com/en/billing/reference/actions-runner-pricing: Linux 2-core x64 (actions_linux) $0.006/min, each job rounded up to a whole minute.
+- Separate: roadmap issue github/roadmap/1196 says from 2026-01-01 a $0.002/min Actions cloud platform charge was added. Whether and how it applies to included usage is NOT confirmed. Gate uses $0.008/min as 0.006 + 0.002, labelled as an upper estimate with that source.
+- Per-run worst case: 25 x 0.008 = $0.20 (0.15 at the documented SKU rate alone). Run 6 ran about 21 min, so about $0.17 by the same estimate.
+- Buffer $0.50 for billing lag is a judgement, not a GitHub figure. Gate unchanged: push only if used <= $12.30 as read in Included usage and credits. Actual used is re-read after each run; the estimate never replaces the read.
+
+## v371 run 7 result (41648969953, commit e3b9f35723fcf81eb6d1b60bccf2b7795a370051), job 13:57:11Z-14:12:14Z (19:27-19:42 IST)
+- Run FAILED: emulator+script step 14:01:38Z-14:12:08Z. No teardown hang this time (job ended 4 s after the script; stop_emu done). 
+- PASS (test build only): install rc 0 after 24 s; app launched and resumed; build identity (secure_pages=true, in_tab_input=false, session_permissions=false); check 1 ext_installed.
+- FAIL: check 2/3/4 notes and tabs (address bar not found or UI unreadable); then ABORT script budget 540s exceeded (elapsed 557s). Later checks NOT RUN (no PASS).
+- Onboarding: steps.txt shows "tapped Skip" 6 times in a row (the loop limit). Whether the dialogs were dismissed is UNKNOWN.
+- s01_launch.png and s01b_after_onboarding.png are both 0 bytes: screencap produced nothing (run 6's worked). So NO visual evidence for this run. Cause unproven.
+- Logcat in the artifact covers only 14:03:34-14:06:27 (ring buffer), no ANR/FATAL/crash lines for the app; app emitted TIWARI_EVIDENCE lines at 14:03:37 and 14:03:46. Orientation not verified.
+- Open hypotheses (not confirmed): screencap/uiautomator dump are very slow on this emulator under CPU load, so rounds burn the 540 s budget; Skip tap repeated because the same screen persisted or taps did not land.
+- No further push until the cause is diagnosed with evidence.
+
+## v372 diagnostic changes to tools/emu-secure.sh (after run 7), 19:50 IST
+- shot(): logs rc, bytes, seconds; retries through a device file; deletes empty files and writes "NO SCREENSHOT".
+- dump(): logs rc and seconds when it fails or takes 10 s or more.
+- vitals(): adb state, loadavg, MemAvailable, time-stamped, after launch, after onboarding and at exit.
+- cleanup() saves the last 4000 logcat lines to out/logcat_tail.txt before stopping the emulator (run 7's streamed logcat ended at 14:06:27Z while the script ran to 14:12Z).
+- Stub suite: 24 scenarios, 0 failures. These prove shell flow only. Not a fix; it adds evidence. Hypotheses from v371 stay unproven.

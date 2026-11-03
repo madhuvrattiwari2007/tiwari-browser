@@ -1,0 +1,11 @@
+adb install rc=0 after 24s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding dialogs dismissed: 6
+stop_emu done

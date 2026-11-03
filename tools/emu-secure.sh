@@ -10,7 +10,7 @@ APK=${APK:-browser/build/outputs/apk/debug/browser-debug.apk}
 BG=()
 # Run 6: the emulator action then hung 8 min in its own teardown (until the 16 min step cap) after this script had ended. Stop the emulator here, bounded, so the action finds nothing to wait for. (Hypothesis, untested on a runner: run 4 teardown with no emulator returned at once.)
 stop_emu(){ [ -n "${EMU_NO_KILL:-}" ] && return; timeout 20 adb emu kill >/dev/null 2>&1; sleep ${EMU_FAST:-3}; pkill -9 -f 'qemu-system-x86_64' >/dev/null 2>&1; echo "stop_emu done" >> out/steps.txt; }
-cleanup(){ for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; stop_emu; }
+cleanup(){ timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt 2>&1; vitals 2>/dev/null; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; stop_emu; }
 trap cleanup EXIT
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
@@ -20,13 +20,20 @@ chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exc
 # A(): short adb calls only (shell, pull, logcat, dumpsys). NEVER use it for install: a 120 MB install exceeds 40 s (run 3 failure).
 A(){ timeout ${EMU_A_TIMEOUT:-40} adb "$@"; }
 # UI: 0 found, 1 not found, 2 UI could not be read (never treated as "not found")
-dump(){ rm -f out/ui.xml; A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 2; A pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || return 2; [ -s out/ui.xml ] || return 2; return 0; }
+dump(){ local t0=$SECONDS rc=0; rm -f out/ui.xml; A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || rc=2; [ $rc -eq 0 ] && { A pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || rc=2; }; [ $rc -eq 0 ] && { [ -s out/ui.xml ] || rc=2; }
+  [ $((SECONDS-t0)) -ge 10 ] || [ $rc -ne 0 ] && echo "dump rc=$rc secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt; return $rc; }
 seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
 tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py out/ui.xml "$1"); then A shell input tap $XY; return 0; fi; fi; nap 2; done; return 1; }
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
 waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
 navtyped(){ tapt "$PKG:id/url" || return 1; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$1"; A shell input keyevent 66; nap 8; }
-shot(){ timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; }
+# Run 7: both screenshots were 0 bytes with no explanation. shot() now logs rc, bytes and seconds, retries once through a file on the device, and keeps nothing that is empty.
+shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
+  if [ "$sz" -lt 1000 ]; then A shell screencap -p /sdcard/$1.png >/dev/null 2>&1; A pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
+  [ "$sz" -ge 1000 ] || { rm -f out/$1.png; echo "shot $1: NO SCREENSHOT" >> out/steps.txt; }
+  echo "shot $1: bytes=$sz secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt; }
+# vitals(): one line of device state with a time stamp, to see when the emulator gets slow or dies (run 6 and 7 both degraded a few minutes in).
+vitals(){ echo "vitals +$((SECONDS-START))s state=$(timeout 10 adb get-state 2>&1 | head -1) load=$(A shell cat /proc/loadavg 2>&1 | head -1 | tr -d '\r') mem=$(A shell grep -E 'MemAvailable' /proc/meminfo 2>&1 | head -1 | tr -d '\r')" >> out/steps.txt; }
 # build metadata, read from the APK itself
 AAPT=${AAPT:-$(ls ${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/*/aapt 2>/dev/null | tail -1)}
 [ -n "$AAPT" ] && [ -f "$APK" ] || fatal "APK or aapt missing (APK=$APK AAPT=$AAPT)"
@@ -65,14 +72,14 @@ launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "a
   return 3; }
 launch; L=$?
 case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
-nap 20; shot s01_launch
+nap 20; vitals; shot s01_launch
 # Run 6 screenshot s01_launch.png showed first-run dialogs ("What should we call you?" with Skip/Continue, and a theme card with NOT NOW/ALLOW) covering the UI, so the address bar taps could not land. Dismiss them the way a user would (Skip, Not now), bounded, and keep a screenshot as the visual proof of the state.
 dismiss_onboarding(){ local i XY n=0
   for i in 1 2 3 4 5 6; do chk; dump || { nap 2; continue; }
     if XY=$(python3 tools/ui.py out/ui.xml "=skip"); then A shell input tap $XY; n=$((n+1)); echo "onboarding: tapped Skip" >> out/steps.txt
     elif XY=$(python3 tools/ui.py out/ui.xml "=not now"); then A shell input tap $XY; n=$((n+1)); echo "onboarding: tapped Not now" >> out/steps.txt
     else break; fi; nap 2; done
-  echo "onboarding dialogs dismissed: $n" >> out/steps.txt; shot s01b_after_onboarding; }
+  echo "onboarding dialogs dismissed: $n" >> out/steps.txt; vitals; shot s01b_after_onboarding; }
 dismiss_onboarding
 waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
 ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"

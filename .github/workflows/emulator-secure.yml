@@ -3,7 +3,7 @@ name: Secure-route runtime validation (test build)
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
   push:
-    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 7: user standing grant 18:33 IST 2026-11-03 for bounded sequential API36 retries, included allowance only, keep a $5 reserve (user 19:26). Further pushes need a diagnosed cause and a billing read first.
+    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 8: user standing grant 18:33 IST 2026-11-03 for bounded sequential API36 retries, included allowance only, keep a $5 reserve (user 19:26). Diagnostics only: screenshots/dump/vitals logging.
   workflow_dispatch:
     inputs:
       api:
