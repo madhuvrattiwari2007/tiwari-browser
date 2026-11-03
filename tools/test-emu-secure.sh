@@ -1,0 +1,30 @@
+#!/bin/bash
+# Local regression scenarios for tools/emu-secure.sh using a STUB adb. These test the script's shell control flow only
+# (no vacuous PASS, aborts, timeouts, exit codes). They prove NOTHING about the app, the secure route or a real emulator.
+cd "$(dirname "$0")/.."; ROOT=$PWD; FAILS=0
+run(){ # scenario expected_exit  must_match... ; -x pattern means must NOT match
+  local sc=$1 want=$2; shift 2; local W=$(mktemp -d); mkdir -p $W/stub $W/apk; ln -s $ROOT/tools $W/tools; touch $W/apk/a.apk
+  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EMU_WAIT_BOOT=2 timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
+  local rc=$(cat $W/rc) res=$W/out/result-secure.txt; local okk=1
+  [ "$rc" = "$want" ] || { echo "  exit $rc, wanted $want"; okk=0; }
+  while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
+  if [ $okk = 1 ]; then echo "ok   $sc"; else echo "FAIL $sc"; sed 's/^/    | /' $res | head -20; FAILS=$((FAILS+1)); fi; rm -rf $W
+}
+run happy 0 "^PASS: app launched" "^PASS: check 2: address bar shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
+run noapp 1 "^FAIL: ABORT: launch failed: am start reported an error" -x "^PASS: check" -x "^PASS: app launched"
+run launchfail 1 "^FAIL: ABORT: launch failed: app process never appeared" -x "^PASS: check" -x "^PASS: build identity"
+run background 1 "^FAIL: ABORT: launch failed: app not in the foreground" -x "^PASS: check"
+run boot_hang 1 "^FAIL: ABORT: boot timeout: no device" -x "^PASS"
+run bootnever 1 "^FAIL: ABORT: boot timeout: sys.boot_completed never 1" -x "^PASS"
+run nometa 1 "^FAIL: ABORT: APK or aapt missing|could not read package" -x "^PASS"
+run installfail 1 "^FAIL: ABORT: install failed" -x "^PASS: check"
+run noevidence 1 "^FAIL: ABORT: no build-identity evidence" -x "^PASS: check" -x "^PASS: build identity"
+run uifail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" "^FAIL: fullscreen" -x "^PASS: check 2" -x "^PASS: check 3" -x "^PASS: fullscreen"
+run pullfail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" -x "^PASS: check 2" -x "^PASS: check 3"
+run mozvisible 1 "^FAIL: check 2: extension URL visible" -x "^PASS: check 2"
+run noport 1 "^FAIL: check 3/4: no port/ready evidence" -x "^PASS: check 3/4"
+run noleave 1 "^FAIL: check 9a: no new leave/wipe evidence" -x "^PASS: check 9a"
+run nofs 1 "^FAIL: fullscreen: no landscape request evidence" -x "^PASS: fullscreen: entering"
+run norestore 1 "^FAIL: fullscreen: no restore evidence" -x "^PASS: fullscreen: leaving"
+BUDGET=1 EMU_FAST=0.6 run happy 1 "^FAIL: ABORT: script budget" 
+echo "scenario failures: $FAILS"; [ $FAILS = 0 ]

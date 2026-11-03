@@ -12,6 +12,9 @@ object InternalDoc {
     const val BASE = "resource://android/assets/internal.html"
     const val LICENSE_BASE = "resource://android/assets/licenses/"
     sealed class B {
+        /** Paging markers: everything between Gs and Ge is one logical item. Never rendered, never sent. */
+        object Gs : B()
+        object Ge : B()
         data class H(val x: String) : B()
         data class T(val x: String, val warn: Boolean = false) : B()
         data class Li(val label: String, val addr: String) : B()
@@ -40,7 +43,9 @@ object InternalDoc {
     fun json(d: Doc): JSONObject {
         val a = JSONArray()
         d.blocks.forEach { b ->
+            if (b === B.Gs || b === B.Ge) return@forEach
             a.put(when (b) {
+                B.Gs, B.Ge -> JSONObject()
                 is B.H -> JSONObject().put("k", "h").put("x", b.x)
                 is B.T -> JSONObject().put("k", "t").put("x", b.x).put("w", b.warn)
                 is B.Li -> JSONObject().put("k", "l").put("x", b.label).put("a", b.addr)

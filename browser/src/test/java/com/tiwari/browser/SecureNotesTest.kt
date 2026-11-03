@@ -53,7 +53,7 @@ class SecureNotesTest {
         assertFalse(InternalDocs.has(InternalPages.Page.OFFLINE))
     }
     @Test fun securePassgenGeneratesInMemoryHonoursOptionsCopiesSensitiveAndWipesOnLeave() {
-        InternalDocs.sensitiveInTab = false
+        InternalDocs.sensitiveInTab = false; InternalDocs.userInputInTab = false
         var copied: String? = null; InternalDocs.copySecret = { copied = it }
         fun m(op: String, q: String? = null, v: String = "") = BridgeGate.Msg.Ok("doc", op, JSONObject().put("p", "passgen").apply { if (q != null) put("q", q).put("v", v) })
         fun pw(r: JSONObject): String { val b = r.getJSONObject("doc").getJSONArray("b"); return (0 until b.length()).map { b.getJSONObject(it) }.first { it.getString("k") == "p" }.getString("y") }

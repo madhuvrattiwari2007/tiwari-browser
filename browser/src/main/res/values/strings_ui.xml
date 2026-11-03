@@ -1100,6 +1100,7 @@
     <string name="s_gate_note">Not available in a tab for now. This page handles text you type or private data, and a tab keeps its page text in memory (back list) until you close the tab, so it is switched off until the safer page route is checked on a phone. Nothing was removed and nothing is sent anywhere.</string>
     <string name="s_pp_prev">Previous page</string>
     <string name="s_pp_next">Next page</string>
+    <string name="sf_pp_page">Page %1$d of %2$d</string>
     <string name="sf_pp_count">Page %1$d of %2$d (items %3$d to %4$d of %5$d)</string>
     <string name="s_pp_toolarge">This item is too large to show here, so it is not shown.</string>
 </resources>

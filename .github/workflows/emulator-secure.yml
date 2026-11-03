@@ -3,7 +3,7 @@ name: Secure-route runtime validation (test build)
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
   push:
-    branches: [test-v338]   # the token cannot dispatch; this branch push is the single approved run. Do not push to this branch again.
+    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 3 push, approved by the user at 12:11 IST 2026-11-03 for ONE run. Further pushes need a new approval.
   workflow_dispatch:
     inputs:
       api:
@@ -12,7 +12,7 @@ on:
 jobs:
   secure:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25   # approved cap is 30; setup ~5 min + emulator step <=16 min + upload
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -34,14 +34,16 @@ jobs:
           EMU_HOST: 10.0.2.2
         run: gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 16   # image download + boot + script (<=10 min) + teardown. Run 2 hung ~17 min AFTER the script ended (cause unproven), so the step itself is bounded.
         with:
+          emulator-boot-timeout: 300
           api-level: ${{ inputs.api || '36' }}
           arch: x86_64
           target: google_apis
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true
-          script: timeout 900 bash tools/emu-secure.sh
+          script: timeout -k 10 600 bash tools/emu-secure.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

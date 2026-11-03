@@ -1,48 +1,91 @@
 #!/bin/bash
 # Test-only runtime validation (Android 16, API 36 first). Synthetic data only: no Firebase, no sharing, no real accounts.
-# Build identity: DEBUG APK built with TIWARI_TEST_SECURE=1 (secure pages ON). This is NOT the shipped release build; production flags stay false.
-# Each check prints PASS, FAIL or NOTRUN. NOTRUN lists what this script cannot prove.
+# Build identity: DEBUG APK built with TIWARI_TEST_SECURE=1 (secure pages ON). NOT the shipped release build; production flags stay false.
+# Rules: a PASS needs positive evidence (an app-side TIWARI_EVIDENCE line and/or the address on screen). Missing evidence, a failed
+# launch, a failed UI dump or a timeout is a FAIL or an abort, never a PASS. Exit code 1 if any FAIL, 0 otherwise (NOTRUN is listed, not hidden).
+# Env (tests only): EMU_FAST=<seconds> replaces every wait, EMU_BUDGET=<seconds> overall limit, AAPT=<path>, APK=<path>.
 mkdir -p out; R=out/result-secure.txt; : > $R
+START=$SECONDS; BUDGET=${EMU_BUDGET:-540}
+APK=${APK:-browser/build/outputs/apk/debug/browser-debug.apk}
+BG=()
+cleanup(){ for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; }
+trap cleanup EXIT
+summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
-dump(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1; }
-tapt(){ for i in 1 2 3 4 5; do dump; if XY=$(python3 tools/ui.py out/ui.xml "$1"); then adb shell input tap $XY; return 0; fi; sleep 2; done; return 1; }
-seen(){ dump; grep -qi -- "$1" out/ui.xml; }
-ev(){ adb logcat -d -s TIWARI_EVIDENCE:I | grep -c -- "$1"; }
-navtyped(){ tapt com.tiwari.browser:id/url; adb shell input keyevent 123; adb shell input keyevent $(printf '67 %.0s' $(seq 1 90)); adb shell "input text '$1'"; adb shell input keyevent 66; sleep 8; }
-shot(){ timeout 30 adb exec-out screencap -p > out/$1.png; }
-API=$(adb shell getprop ro.build.version.sdk | tr -d '\r'); echo "device sdk=$API release=$(adb shell getprop ro.build.version.release | tr -d '\r')" >> $R
-adb install -r browser/build/outputs/apk/debug/browser-debug.apk > out/install.txt 2>&1 && ok "test APK installed" || bad "install"
-adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
-adb shell pm grant com.tiwari.browser android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
-adb logcat -c; (adb logcat > out/logcat_secure.txt 2>&1 &)
-adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 40; shot s01_launch
-adb logcat -d -s TIWARI_EVIDENCE:I > out/evidence_launch.txt
-grep -q "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" out/evidence_launch.txt && ok "build identity: debug test build, secure_pages=true, in_tab_input=false, session_permissions=false" || bad "build identity line missing/different: $(head -2 out/evidence_launch.txt | tr '\n' ' ')"
-[ "$(ev ext_installed)" -ge 1 ] && ok "check 1: built-in extension installed (ext_installed)" || bad "check 1: extension not installed"
-# check 2/3/4: open secure pages from the address bar; Port must connect and answer
-for pg in notes tabs passgen; do
-  navtyped "tiwari://$pg"; shot s02_$pg
-  seen "moz-extension" && bad "check 2: extension URL visible for $pg" || ok "check 2: address bar does not show moz-extension for $pg"
+fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; summary; exit 1; }
+nap(){ sleep "${EMU_FAST:-$1}"; }
+chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exceeded"; }
+A(){ timeout 40 adb "$@"; }
+# UI: 0 found, 1 not found, 2 UI could not be read (never treated as "not found")
+dump(){ rm -f out/ui.xml; A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 2; A pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || return 2; [ -s out/ui.xml ] || return 2; return 0; }
+seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
+tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py out/ui.xml "$1"); then A shell input tap $XY; return 0; fi; fi; nap 2; done; return 1; }
+ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
+waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
+navtyped(){ tapt "$PKG:id/url" || return 1; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$1"; A shell input keyevent 66; nap 8; }
+shot(){ timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; }
+# build metadata, read from the APK itself
+AAPT=${AAPT:-$(ls ${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/*/aapt 2>/dev/null | tail -1)}
+[ -n "$AAPT" ] && [ -f "$APK" ] || fatal "APK or aapt missing (APK=$APK AAPT=$AAPT)"
+META=$("$AAPT" dump badging "$APK" 2>/dev/null); PKG=$(echo "$META" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1); ACT=$(echo "$META" | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -1)
+[ -n "$PKG" ] && [ -n "$ACT" ] || fatal "could not read package/activity from the APK"
+echo "build metadata from APK: package=$PKG activity=$ACT" >> $R
+# device up
+timeout ${EMU_WAIT_BOOT:-120} adb wait-for-device || fatal "boot timeout: no device within ${EMU_WAIT_BOOT:-120} s"
+for i in $(seq 1 45); do chk; [ "$(A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && BOOTED=1 && break; nap 2; done
+[ "$BOOTED" = 1 ] || fatal "boot timeout: sys.boot_completed never 1"
+echo "device sdk=$(A shell getprop ro.build.version.sdk | tr -d '\r') release=$(A shell getprop ro.build.version.release | tr -d '\r')" >> $R
+A install -r "$APK" > out/install.txt 2>&1 && grep -q Success out/install.txt && ok "test APK installed" || fatal "install failed: $(head -c 200 out/install.txt)"
+A shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+A shell settings put global window_animation_scale 0; A shell settings put global transition_animation_scale 0; A shell settings put global animator_duration_scale 0
+A logcat -c
+(setsid nohup adb logcat > out/logcat_secure.txt 2>&1 < /dev/null &) ; nap 1
+launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "am start: $o" >> out/steps.txt
+  if [ $rc -ne 0 ] || echo "$o" | grep -qi "error\|exception\|does not exist"; then return 1; fi
+  for i in $(seq 1 30); do chk; [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] && break; nap 2; done
+  [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || return 2
+  for i in $(seq 1 30); do chk; A shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | grep -q "$PKG" && return 0; nap 2; done
+  return 3; }
+launch; L=$?
+case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
+nap 20; shot s01_launch
+waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
+ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
+waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"
+for pg in notes tabs passgen; do chk
+  navtyped "tiwari://$pg" || { bad "check 2/3/4: could not type address for $pg (address bar not found or UI unreadable: no verdict)"; continue; }
+  shot s02_$pg; seen "tiwari://$pg"; S=$?; seen "moz-extension"; M=$?
+  if [ $S -eq 2 ] || [ $M -eq 2 ]; then bad "check 2: UI could not be read for $pg (no verdict)"
+  elif [ $S -ne 0 ]; then bad "check 2: tiwari://$pg not visible in the address bar"
+  elif [ $M -eq 0 ]; then bad "check 2: extension URL visible for $pg"
+  else ok "check 2: address bar shows tiwari://$pg and no moz-extension"; fi
+  waitev "msg_ok op=ready page=$pg" 10 && ok "check 3/4: Port accepted and ready message exchanged for $pg (evidence)" || bad "check 3/4: no port/ready evidence for $pg"
 done
-[ "$(ev port_accepted)" -ge 1 ] && ok "check 3: Port accepted for the extension page in the current tab" || bad "check 3: no port_accepted"
-[ "$(ev 'msg_ok op=ready')" -ge 1 ] && ok "check 4: page and app exchange messages (ready)" || bad "check 4: no ready message"
-# leave wipes: go to the start page
-adb shell input keyevent 4; sleep 3; adb shell input keyevent 4; sleep 3
-[ "$(ev 'msg_ok op=leave')" -ge 1 -o "$(ev port_disconnect_wiped)" -ge 1 ] && ok "check 9a: leaving a secure page wipes (leave or disconnect-wiped seen)" || bad "check 9a: no leave/wipe seen"
+N0=$(ev "msg_ok op=leave"); D0=$(ev port_disconnect_wiped)
+A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
+if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -gt "$D0" ]; then ok "check 9a: leaving a secure page produced leave/wipe evidence"; else bad "check 9a: no new leave/wipe evidence"; fi
 # fullscreen: synthetic local page with an explicit fullscreen button
-(cd tools/site && python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 &); sleep 2
-navtyped "http://10.0.2.2:8000/fullscreen.html"; shot f01_page
-tapt "FULLSCREEN-TEST"; sleep 4; shot f02_after_tap
-adb logcat -d -s TIWARI_EVIDENCE:I | grep fullscreen > out/evidence_fullscreen.txt
-grep -q "fullscreen on requestedOrientation=6" out/evidence_fullscreen.txt && ok "fullscreen: entering page fullscreen requested SENSOR_LANDSCAPE (6)" || bad "fullscreen: no landscape request: $(tr '\n' ' ' < out/evidence_fullscreen.txt)"
-adb shell dumpsys window displays 2>/dev/null | grep -i "mCurrentRotation\|mLastOrientation" | head -3 >> out/evidence_fullscreen.txt
-adb shell input keyevent 4; sleep 3
-grep -q "fullscreen off requestedOrientation=-1" out/evidence_fullscreen.txt || adb logcat -d -s TIWARI_EVIDENCE:I | grep fullscreen > out/evidence_fullscreen.txt
-grep -q "fullscreen off requestedOrientation=-1" out/evidence_fullscreen.txt && ok "fullscreen: leaving restores previous orientation (-1 unspecified)" || bad "fullscreen: exit not restored"
-# reconnect / process death
-adb shell am force-stop com.tiwari.browser; adb shell am start -n com.tiwari.browser/.MainActivity >/dev/null; sleep 30; shot r01_restart
-seen "tiwari://notes" && bad "check 9b: secure page address restored after process death" || ok "check 9b: after restart no secure page is shown"
+(cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
+if navtyped "http://10.0.2.2:8000/fullscreen.html"; then shot f01_page
+  if tapt "FULLSCREEN-TEST"; then nap 4; shot f02_after_tap
+    if waitev "fullscreen on requestedOrientation=6" 5; then ok "fullscreen: entering page fullscreen requested SENSOR_LANDSCAPE (6) (evidence)"; else bad "fullscreen: no landscape request evidence: $(A logcat -d -s TIWARI_EVIDENCE:I | grep fullscreen | tr '\n' ' ')"; fi
+    A shell input keyevent 4; nap 3
+    if waitev "fullscreen off requestedOrientation=-1" 5; then ok "fullscreen: leaving restored the previous orientation (-1 = unspecified, the normal initial state only) (evidence)"; else bad "fullscreen: no restore evidence"; fi
+  else bad "fullscreen: FULLSCREEN-TEST button not found in the UI (no verdict)"; fi
+else bad "fullscreen: could not open the synthetic page"; fi
+# restart: process comes back, no secure page restored
+I0=$(ev "build debug=")
+A shell am force-stop $PKG; nap 2
+launch; L=$?
+if [ $L -ne 0 ]; then bad "check 9b: relaunch failed (code $L), no verdict"
+else nap 20
+  if waitev "build debug=" 15 $((I0+1)); then seen "tiwari://notes"; S=$?
+    if [ $S -eq 2 ]; then bad "check 9b: UI could not be read after restart (no verdict)"; elif [ $S -eq 0 ]; then bad "check 9b: secure page address restored after process death"; else ok "check 9b: app restarted (new identity evidence), no secure page shown"; fi
+  else bad "check 9b: no new identity evidence after restart"; fi
+fi
+shot r01_restart
 nr "check 5 (session state holds no page text), 6 (FLAG_SECURE), 7 (recents/accessibility/autofill), 8 (lock prompt, clipboard), 10 (crash reports): need manual or deeper instrumentation"
-nr "second tab / web page / stale tab refusal (check 3b), paging past 62,000 bytes (needs seeded data), Port drop mid-session: not driven here (paging and refusal are host-tested only)"
-nr "fresh install default flags of the SHIPPED release build: this script tests a TEST build; shipped defaults are asserted by host tests only"
-echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R)" >> $R
+nr "second tab / web page / stale tab refusal (check 3b), paging past 62,000 bytes (needs seeded data), Port drop mid-session: not driven here (host-tested only)"
+nr "shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only"
+summary
+[ "$(grep -c ^FAIL $R)" = 0 ]

@@ -18,3 +18,76 @@ Vault item "tiwari-beta-1.0-signing-keystore" (login, password field) holds JSON
 - 2026-11-03 run 41551871714 (workflow "Secure-route runtime validation (test build)", private branch test-v338, tree commit c3ebcea9 + trigger commit 056c06f0, push-triggered because the vault token cannot dispatch): FAILED at the Gradle build step after about 1m44s (job 00:18:15Z to 00:19:55Z). Cause: browser/ocr/tesseract4android-classes.jar missing (OCR vendor files are not in zips or the tree; recovery/fetch-ocr.sh restores them). Emulator never started; nothing was validated. Fix prepared in source (fetch-ocr step), NOT pushed. A second run needs a new user yes.
 - User approval for the one run: WhatsApp message "Ha kr le" at 5:47 AM IST, wamid.HBgMOTE5NjQ5MzQ1NTMwFQIAEhggQUM0NzREMzNDNEJENTNGRTYxNDJENUQ3NkQ3QkM3MjEA, replying to the proposal (new private branch + one API 36 run, 30 min cap, about $0.18 included compute, no paid overage).
 - Cleanup: the push trigger on test-v338 means any push to that branch starts a run. Do not push to it. Non-triggering cleanup options: delete the branch (deletes do not start runs; ask first), or leave it untouched.
+- Run 2: 41553001035 (branch test-v338, commit d2f81d3a, approval wamid.HBgMOTE5NjQ5MzQ1NTMwFQIAEhggQUNDOTdGQjZFQUJENEFFOUNDNzhFQ0E5ODIwODg5NjIA "Chala le" 5:54 AM IST). OCR step + build passed (build 00:28:36-00:31:52Z). Emulator step (API 36, Android 16) started 00:31:52Z, was CANCELLED at the 30-minute job cap 00:57:46Z; artifact secure-evidence-api36 still uploaded (result-secure.txt: pass=5 fail=7 notrun=3). The result is INVALID: my script used package com.tiwari.browser but the app id is com.tiwari.browser.one (activity class stays com.tiwari.browser.MainActivity), so `am start` returned -92 and the app never launched; the 3 PASS checks 2/9b were vacuous. No TIWARI_EVIDENCE lines exist. Script fixed (package ids, launch guard, positive address check) but NOT run. A third run needs new user approval.
+
+## Run 2 reconciliation and script hardening (v341)
+- Run 2 (41553001035) timeline UTC: step start 00:31:53, boot done 00:35:11, script 00:35:12-00:40:17 (about 5 min, 900 s timeout not the limiter), then step hung with no output until job cancel 00:57:46. Hang was after the script. Cause unproven (hypothesis: background children holding step pipes).
+- tools/emu-secure.sh rewritten: package/activity read from APK via aapt; aborts on boot timeout, launch failure, absent evidence, budget; UI unreadable gives FAIL; PASS needs evidence; exit 1 on any FAIL; setsid/nohup + EXIT trap.
+- tools/test-emu-secure.sh with stub adb/aapt: 17 scenarios, all behave as expected. These prove shell control flow only, not runtime.
+- Workflow: job timeout 25 min, emulator step 16 min, boot timeout 300 s, script under timeout -k 10 600, upload if always(). Not pushed. Not proven on a runner.
+
+## v343 visual/fixture notes
+- Notes page (InternalDocs.kt ~line 689-690): for each note the builder adds a B.Row (title + preview + date, non-interactive) AND a button note.edit.<id> titled with the same title that opens the editor. So one note shows as two blocks by design. It is not a duplicate note. It is redundant UI text that could be tightened (design decision, not changed).
+- FixtureDumpTest.dumpPaged{English,Hindi}: real PortPaging output for a 900-row synthetic doc (pages 1 and 2, light and dark), saved as recovery/fx/p_P_paged*. Rendered in Chrome-headless at 320 px: page 2 dark Hindi shows "Page 2 / 2 (items 557 to 900, total 900)", Previous button and rows, no horizontal overflow. Chrome-headless only, not Gecko and not the phone.
+
+## v344 (app source changed: PortPaging item bound, notes single block)
+- PortPaging.MAX_BLOCKS = 40: a page holds at most 40 blocks (byte cap 62,000 still applies). 900-row doc now 23 pages with Previous/Next and counts at the top and bottom.
+- Notes page: the non-interactive Row plus same-title button is now ONE button row (title, preview+date as sub). The info text already says to tap a note to edit. Keys and delete flow unchanged.
+- Tests: SecurePagingStateTest.theRealNotesBuilderPages... (120 notes through the real builder and SecureDocs: every note once, Next near top, no Row blocks). SecureNotesTest passgen test now resets userInputInTab (order dependence found when run in the same JVM as FixtureDumpTest).
+- Host suite after change: 314 classes, 1069 tests, 0 failures/errors/skipped (16 batches). Host only.
+- Render: Chrome-headless 320 px dark Hindi notes, one row, no overflow. Not Gecko, not device.
+
+## v345 item grouping in PortPaging
+- Pages hold whole logical items. Consecutive control blocks (Bt/Tg/Ch/Ta/Fm/In) whose keys share a numeric id segment (rl.open.3, rl.tab.3, note.edit.<id>, note.save.<id>) form one item and are kept on one page when they fit. A group over MAX_BLOCKS (40 blocks) or over the byte budget is split block by block and each piece counts as an item. Other blocks are single items.
+- MAX_BLOCKS counts BLOCKS per page, not items. Counts shown ("items a to b of N") now count logical items. Heuristic limit: items whose keys carry no shared number (e.g. hex ids) are single-block, and a Row followed by actions without numeric keys is not grouped. Not every builder was individually checked.
+- Tests: PortPagingTest (100 x 5-control items, oversized group), SecurePagingStateTest (expanded note at a page boundary). Host suite: 314 classes, 1072 tests, 0 failures/errors/skipped. Host only.
+
+## v346 split-group counts and real-builder paging test
+- PortPaging: pieces of an oversized group keep the SAME item number in counts (continuations, not new items). Test: 120 controls in one group = total 1 item, 3+ pages.
+- RealBuilderPagingTest: real bookmarks (150), read_later (90) and reminders (30, the cap) builders through SecureDocs; per namespace and numeric index, all controls sit on one page. Host only.
+- Host suite: 315 classes, 1073 tests, 0 failures/errors/skipped.
+- OPEN correctness gaps (not settled): grouping is still a key-numeric heuristic, not the builder model. Rows carry no key. Numeric indices can collide across sections of one page (bookmark folders vs bookmarks, bm.fr.i vs bm.rm.i), which can only merge groups. Tabs use handles and gids not audited. Not tested through real builders: history, downloads, tabs, sessions, closed. No visual of a paged real-builder page. A model-level item marker is the proper fix and is not done.
+
+## v350 explicit item markers (replaces the numeric-key heuristic)
+- InternalDoc.B.Gs / B.Ge: builders wrap one logical item (label + its controls) with an `item { }` helper in InternalDocs.kt. Markers carry no content and InternalDoc.json skips them. Wrapped: sessions, read-later, downloads, bookmark folders, bookmarks, notes, reminders, history entries (the day header and day controls stay outside the entry item). Single-block pages and items are unmarked and count as one item each.
+- PortPaging uses only the markers. Unmarked blocks are single items, even if their keys share a number (test). No key guessing. A marked group over 40 blocks or the byte budget is split block by block; the pieces keep one item number in the counts.
+- Not marked / not covered: tabs (cards are one B.Tc block; an oversized one becomes a "too large" notice - open gap), closed tabs (single block per item), offline list, perms, blocked, other lists (single block per item). Marker placement is by source, brace-matched by script; tests below check the effect.
+- RealBuilderPagingTest through SecureDocs (host, synthetic): bookmarks 150, read_later 90, reminders 30, history 120 all page and keep each item's controls together; sessions (40 requested) fit on ONE page, so a cross-page sessions split is not exercised. Downloads need DownloadManager states and are not tested through the real builder.
+- Host suite: 315 classes, 1074 tests, 0 failures/errors/skipped. Host only. No paged real-builder visual yet.
+
+## v351 real-builder paged visual
+- FixtureDumpTest.dumpRealPaged{English,Hindi}: real bookmarks builder (150 synthetic entries) through SecureDocs, pages 1 and 2 (fixtures recovery/fx/p_R_realpaged*). Chrome-headless at 320 px dark EN: "Page 1 of 8 (items 1 to 24 of 158)", "Next page" at the top, then the page's toolbar controls (share, copy, import, export, open all, search, sort), then the bookmark rows. No horizontal overflow. Chrome-headless only, not Gecko/phone.
+- Display issue found: "158 items" counts the 8 toolbar controls (each an unmarked single-block item) with the 150 bookmarks, and every page repeats nothing but page 1 shows the toolbar. So "items 1 to 24" is 8 controls + 16 bookmarks. Counts are exact for the blocks as grouped but not "bookmarks". Not fixed.
+
+## v352 entry-only counts, controls-only pages, oversized tab cards
+- PortPaging counts only builder-marked entries when a doc has markers (bookmarks 150 = "of 150", toolbar controls not counted). A page with no entries shows "Page p of N" (new string sf_pp_page, en and hi) with no invented range. Docs with no markers still count every block. Later pages report contiguous entry ranges (tested: ranges chain 1..150, each entry once). Light Hindi page 2 render (Chrome-headless 320 px): "पेज 2 / 8 (आइटम 17 से 36, कुल 150)".
+- B.Tc (tab cards) over the byte budget is split into several card blocks; a card whose thumbnail alone exceeds the budget loses only the thumbnail (title, host, key stay). Before: the whole tab list became a "too large" notice. Test: 80 cards + one 90 KB-thumb card, 81 cards once each, every reply <= 62,000 bytes. Host only; the real tabs builder was not driven with many tabs.
+- Host suite: 315 classes, 1077 tests, 0 failures/errors/skipped.
+
+## v353 real tabs paging and giant card text
+- RealTabsPagingTest: the REAL tabs builder (TabsHost fake, 400 synthetic tabs, half with 3 KB thumbnails) through SecureDocs. Multiple pages, every card once (400), every reply under the 62,000-byte cap, no "too large" notice. Host only.
+- PortPaging B.Tc fit order for a card over the budget: drop the thumbnail; then shorten title/host/group name to a length with an ellipsis (card and key stay); if still too big (giant key) an explicit warn notice replaces that card, never silent. Test: giant title/host/group name card kept, giant-key card gives one notice.
+- Host suite: 316 classes, 1079 tests, 0 failures/errors/skipped. Not tested: real downloads builder, sessions across pages, offline list, any device or Gecko behavior.
+- v354: RealBuilderPagingTest.aTapOnAnEntryOnPageTwo...: opens a bookmark entry's menu on page 2 (stays on page 2, its controls are there); a stale key bm.rm.9999 is refused or leaves a valid doc. Host only.
+
+## v356 correction: the earlier "sessions" paging coverage was invalid
+- RealBuilderPagingTest at v350 to v355 seeded 40 sessions named "SAMPLE-fixture-not-real session N". TabSessions.add trims the name to 30 chars and replaces same-name sessions, so all 40 collapsed to ONE session. Together with the 20-session cap (TabSessions.MAX_SESSIONS) the old test exercised one session on one page, not 40 distinct sessions. That "sessions covered" line in the v346/v350/v354 notes and in GATES-LEDGER was wrong.
+- Now: 20 distinct sessions (names under 30 chars, asserted) through the real builder: 1 page at the cap (measured). With the delete confirm expanded for the first and the last session, the confirm control stays on the same page as its session (host test). Sessions cannot reach a second page with collapsed items at the cap; crossing the bound only happens with an expanded confirm, and that case is tested. Host only.
+
+## v357 downloads paging test, full suite
+- RealBuilderPagingTest.downloadsAtTheLogCap...: 200 synthetic download-log entries through the real downloads builder via SecureDocs (no DownloadManager states: dlStates null, so each entry is a Row plus dl.rm only). 11 pages, each entry's remove control once, controls of one entry on one page. NOT covered: entries with DownloadManager states (open/share/retry/copy/delete controls).
+- Full host suite at v356 plus this test: 316 classes, 1081 tests (v356 run), 0 failures/errors/skipped. Host only.
+
+## v358 downloads with DownloadManager states; full recount
+- RealBuilderPagingTest.downloadsWithManagerStates...: 120 entries with fake states (successful/failed/running, source link on half) via InternalDocs.dlStates through SecureDocs: 16 pages, open and retry controls present, each entry's remove control once, each entry's controls on one page. The fake states are not real DownloadManager results.
+- Full host suite at this head: 316 classes, 1083 tests, 0 failures/errors/skipped, 16 batches. Host only.
+
+## v359 offline/closed item markers + offline test
+- Offline list and closed-tabs entries are now wrapped as marked items, so counts cover entries only.
+- New host test offlineListCountsOnlySavedPagesAndShowsEachOnce: 120 saved pages, header "Page 1 of 4 (items 1 to 37 of 120)".
+- Closed tabs are marked but have NO real-builder test yet.
+- Full host suite: 316 classes, 1084 tests, 0 failures/errors/skipped. Host only; nothing device-verified (orientation still NOT device-verified).
+
+## v360 closed-tabs real-builder test
+- New test closedTabsCountEntriesOnlyAndShowEachOnce: 15 pushed, ClosedTabs.MAX 10 kept, each entry appears once through SecureDocs. Single page, so no paging header (first block is "Reopen all (10)"); the header assertion is vacuous there, the each-once check is the real one.
+- RealBuilderPagingTest 7/7 pass. Main source unchanged since the 316/1084 full run (suite now 1085 by count, not re-run in full). Host only.

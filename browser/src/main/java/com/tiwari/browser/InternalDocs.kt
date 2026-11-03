@@ -113,6 +113,8 @@ object InternalDocs {
     class Made(val doc: InternalDoc.Doc, val acts: Map<String, (String) -> Unit>)
     fun build(c: Context, p: Page, addr: String): InternalDoc.Doc? = make(c, p, addr)?.doc
     /** Same page, but for the secure bridge (private pages allowed there only). */
+    /** Marks the blocks added inside as ONE logical item (a label with its controls) so paging never splits it. The markers carry no content and are never sent to the page. */
+    private inline fun MutableList<B>.item(block: () -> Unit) { add(B.Gs); block(); add(B.Ge) }
     fun buildSecure(c: Context, p: Page, addr: String): InternalDoc.Doc? = make(c, p, addr, true)?.doc
     fun actSecure(c: Context, p: Page, key: String, value: String): Boolean = p in SECURE_OK && act(c, p, key, value, true)
     /** Status and controls for the sunrise-to-sunset theme, shown only while it is the chosen theme. */
@@ -314,7 +316,7 @@ object InternalDocs {
                     if (hits != null) add(B.T(if (hits.isEmpty()) L.t(R.string.s_off_search_none) else L.f(R.string.sf_off_search_n, hits.size)))
                     if (hits == null && l.items.isEmpty()) add(B.T(L.t(R.string.s_off_none)))
                     val shown = hits?.map { it.item to it.snippet } ?: l.items.map { it to "" }
-                    shown.forEach { (it0, sn) -> add(bt("off.read." + it0.id, it0.title.ifBlank { host(it0.url) }, host(it0.url) + "  \u2022  " + df.format(java.util.Date(it0.savedAt)) + "  \u2022  " + fb(it0.bytes.toLong()) + (if (sn.isNotBlank()) "\n" + sn else "")) { offRead = it0.id }) }
+                    shown.forEach { (it0, sn) -> item { add(bt("off.read." + it0.id, it0.title.ifBlank { host(it0.url) }, host(it0.url) + "  \u2022  " + df.format(java.util.Date(it0.savedAt)) + "  \u2022  " + fb(it0.bytes.toLong()) + (if (sn.isNotBlank()) "\n" + sn else "")) { offRead = it0.id }) }}
                     if (hits == null && l.items.isNotEmpty()) {
                         add(bt("off.all.ask", L.t(R.string.s_off_delete_all), null, true) { pending = "off.all" })
                         if (pending == "off.all") add(bt("off.all.ok", L.f(R.string.sf_off_delete_all_q, l.items.size), L.t(R.string.s_delete), true) { pending = null; st.clear() })
@@ -437,7 +439,7 @@ object InternalDocs {
                         add(bt("closed.all", L.f(R.string.sf_reopen_all, l.size), null) { closedReopenAll?.invoke() })
                         add(bt("closed.clear.ask", L.t(R.string.s_clear_closed_list), null, true) { pending = "closed.clear" })
                         if (pending == "closed.clear") add(bt("closed.clear.ok", L.t(R.string.s_clear_closed_list) + " (" + l.size + ")", null, true) { pending = null; ClosedTabs.clear() })
-                        l.forEachIndexed { i, e -> add(bt("closed.$i", e.title.ifBlank { e.url }, e.url) { closedReopen?.invoke(i, e.url) }) }
+                        l.forEachIndexed { i, e -> item { add(bt("closed.$i", e.title.ifBlank { e.url }, e.url) { closedReopen?.invoke(i, e.url) }) }}
                     }
                 }
             })
@@ -446,7 +448,7 @@ object InternalDocs {
                 when {
                     curPrivate() -> add(B.T(L.t(R.string.s_not_saved_to_history)))
                     l.isEmpty() -> add(B.T(L.t(R.string.s_nothing_to_clear)))
-                    else -> l.forEachIndexed { i, se ->
+                    else -> l.forEachIndexed { i, se -> item {
                         val n = se.urls.take(20).size
                         add(bt("sess.open.$i.ask", se.name, L.f(R.string.sf_session_pages, se.urls.size)) { pending = "sess.open.$i" })
                         if (pending == "sess.open.$i") add(bt("sess.open.$i.ok", L.f(R.string.sf_open_all_q, n), L.t(R.string.s_open)) { pending = null; sessionOpen?.invoke(se.urls.take(20)) })
@@ -454,7 +456,7 @@ object InternalDocs {
                         if (pending == "sess.del.$i") add(bt("sess.del.$i.ok", L.t(R.string.s_delete) + " " + se.name + "?", null, true) { pending = null
                             if (BackupGuard.blocked(pr)) android.widget.Toast.makeText(c, L.t(R.string.s_bk_pending), android.widget.Toast.LENGTH_LONG).show()
                             else pr.edit().putString("sessions", TabSessions.encode(TabSessions.remove(TabSessions.decode(pr.getString("sessions", null)), se.name))).apply() })
-                    }
+                    }}
                 }
             })}
             Page.HISTORY -> doc(L.t(R.string.s_history), buildList {
@@ -493,7 +495,7 @@ object InternalDocs {
                                     add(bt("hist.day.$dk0.ask", L.t(R.string.s_delete_this_day), null, true) { pending = "hist.day.$dk0" })
                                     if (pending == "hist.day.$dk0") add(bt("hist.day.$dk0.ok", L.f(R.string.sf_delete_day_q, inDay.size, nm), L.t(R.string.s_delete_this_day), true) { pending = null; LocalHistory.removeBetween(c, from, to) })
                                 }
-                                add(bt("hist.open.$i", it.title.ifBlank { it.url }, it.url) { openUrl?.invoke(it.url) })
+                                item { add(bt("hist.open.$i", it.title.ifBlank { it.url }, it.url) { openUrl?.invoke(it.url) })
                                 add(bt("hist.more.$i", "\u22EF", null) { histMore = if (histMore == it.url + "|" + it.ts) null else it.url + "|" + it.ts })
                                 if (histMore == it.url + "|" + it.ts) {
                                     val host = LocalHistory.hostOf(it.url)
@@ -509,7 +511,7 @@ object InternalDocs {
                                     if (host != null) { add(bt("hist.host.$i.ask", L.f(R.string.sf_delete_site_history, host), null, true) { pending = "hist.host.$i" })
                                         if (pending == "hist.host.$i") add(bt("hist.host.$i.ok", L.f(R.string.sf_delete_site_history_q, LocalHistory.countHost(c, host), host), L.t(R.string.s_delete), true) { pending = null; histMore = null; LocalHistory.removeHost(c, host) }) }
                                 }
-                            }
+                            }}
                         }
                     }
                 }
@@ -524,14 +526,14 @@ object InternalDocs {
                     val urls = TabTools.openAllUrls(raw.map { it.url }, 10)
                     if (urls.size > 1) { add(bt("rl.all.ask", L.t(R.string.s_open_all_bookmarks), null) { pending = "rl.all" })
                         if (pending == "rl.all") add(bt("rl.all.ok", L.f(R.string.sf_open_all_rl_q, urls.size), L.t(R.string.s_open)) { pending = null; sessionOpen?.invoke(urls) }) }
-                    Bookmarks.sorted(raw, mode).forEachIndexed { i, e ->
+                    Bookmarks.sorted(raw, mode).forEachIndexed { i, e -> item {
                         add(bt("rl.open.$i", e.title.ifBlank { e.url }, e.url) { openUrl?.invoke(e.url) })
                         add(bt("rl.tab.$i", L.t(R.string.s_open_in_new_tab), null) { sessionOpen?.invoke(listOf(e.url)) })
                         add(bt("rl.copy.$i", L.t(R.string.s_copy_link), null) { copyLink?.invoke(e.url) })
                         add(bt("rl.move.$i", L.t(R.string.s_move_to_bookmarks), null) { val (b, l) = TabTools.readLaterToBookmarks(Bookmarks.decode(pr.getString("bookmarks", null)), Bookmarks.decode(pr.getString("readlater", null)), e.url)
                             if (BookmarkStore.put(pr, "bookmarks", b) && BookmarkStore.put(pr, "readlater", l)) android.widget.Toast.makeText(c, L.t(R.string.s_bookmark_saved), android.widget.Toast.LENGTH_SHORT).show() })
                         add(bt("rl.rm.$i", L.t(R.string.s_delete), null, true) { BookmarkStore.put(pr, "readlater", Bookmarks.remove(Bookmarks.decode(pr.getString("readlater", null)), e.url)) })
-                    }
+                    }}
                 }
             }) }
             Page.DOWNLOADS -> { val pr = prefs(c); doc(L.t(R.string.s_downloads), buildList {
@@ -555,7 +557,7 @@ object InternalDocs {
                 if (states.isEmpty()) add(B.T(L.t(if (dlQ.isNotBlank()) R.string.s_no_matches else R.string.s_no_downloads_yet)))
                 else {
                     add(B.T(L.f(R.string.sf_downloads_summary, states.size, size(states.filter { it.status == android.app.DownloadManager.STATUS_SUCCESSFUL }.sumOf { maxOf(0L, it.done) }))))
-                    for (d in states) { val id = d.e.id
+                    for (d in states) { item { val id = d.e.id
                         val st = when (d.status) {
                             android.app.DownloadManager.STATUS_SUCCESSFUL -> L.f(R.string.sf_complete, size(d.done))
                             android.app.DownloadManager.STATUS_FAILED -> L.t(R.string.s_failed)
@@ -572,7 +574,7 @@ object InternalDocs {
                         if (d.status != -1) { add(bt("dl.del.$id.ask", L.t(R.string.s_delete_file), null, true) { pending = "dl.del.$id" })
                             if (pending == "dl.del.$id") add(bt("dl.del.$id.ok", L.f(R.string.sf_delete_file_q, d.e.name), L.t(R.string.s_delete), true) { pending = null
                                 android.widget.Toast.makeText(c, L.t(if (dlAction?.invoke("delete", id) == true) R.string.s_file_deleted else R.string.s_could_not_delete_file), android.widget.Toast.LENGTH_SHORT).show() }) }
-                    }
+                    }}
                 }
             }) }
             Page.STORAGE -> { val pr = prefs(c); doc(L.t(R.string.s_st_title), buildList {
@@ -620,7 +622,7 @@ object InternalDocs {
                     val shown = Bookmarks.pinnedFirst(Bookmarks.sorted(Bookmarks.filter(scope, bmQ), mode), pins)
                     val kids = if (searching) emptyList() else Bookmarks.childFolders(all, folder)
                     if (!searching && folder != null) add(bt("bm.up", "\u2039 " + L.t(R.string.s_bm_all), folder) { bmFolder = folder.substringBeforeLast(" / ", "").ifEmpty { null } })
-                    kids.forEachIndexed { i, (path, n) ->
+                    kids.forEachIndexed { i, (path, n) -> item {
                         add(bt("bm.fo.$i", "\uD83D\uDCC1 " + path.substringAfterLast(" / "), L.f(R.string.sf_bm_n, n)) { bmFolder = path; bmMore = null })
                         add(bt("bm.fr.$i", L.t(R.string.s_bm_rename_folder) + " - " + path.substringAfterLast(" / "), null) { bmForm = "frename|$path" })
                         if (bmForm == "frename|$path") add(fm("bm.fr.$i.go", L.t(R.string.s_bm_rename_folder), listOf(Triple(L.t(R.string.s_bm_folder_hint), "", path)), L.t(R.string.s_save)) { v -> bmForm = null
@@ -632,13 +634,13 @@ object InternalDocs {
                             val rf = Bookmarks.removeFolderOnly(cur(), path)
                             if (rf == null) android.widget.Toast.makeText(c, L.t(R.string.s_bm_move_exists), android.widget.Toast.LENGTH_LONG).show()
                             else if (put(rf) && bmFolder != null && (bmFolder == path || bmFolder!!.startsWith("$path / "))) bmFolder = null })
-                    }
+                    }}
                     if (shown.isEmpty() && (searching || kids.isEmpty())) add(B.T(L.t(R.string.s_no_matches)))
                     if (searching && shown.isNotEmpty()) { val urls = TabTools.openAllUrls(shown.map { it.url }, Int.MAX_VALUE)
                         add(bt("bm.copyfound", L.t(R.string.s_copy_these_links), L.f(R.string.sf_pages_found, shown.size)) { copyLinks?.invoke(urls) })
                         add(bt("bm.delfound.ask", L.t(R.string.s_delete_these), null, true) { pending = "bm.delfound" })
                         if (pending == "bm.delfound") add(bt("bm.delfound.ok", L.f(R.string.sf_delete_these_q, shown.size), L.t(R.string.s_delete), true) { pending = null; put(Bookmarks.removePlacements(cur(), shown.map { Bookmarks.key(it.url, it.folder) }.toSet())) }) }
-                    shown.forEachIndexed { i, e ->
+                    shown.forEachIndexed { i, e -> item {
                         val key = e.url + "|" + e.folder; val pinned = Bookmarks.pinKey(e) in pins; val host = TabTools.hostOf(e.url)
                         add(bt("bm.open.$i", (if (pinned) "\u2605 " else "") + e.title.ifBlank { e.url }, e.url) { openUrl?.invoke(e.url) })
                         add(bt("bm.more.$i", "\u22EF", null) { bmMore = if (bmMore == key) null else key; bmForm = null })
@@ -670,7 +672,7 @@ object InternalDocs {
                                 if (pending == "bm.hdel.$i") add(bt("bm.hdel.$i.ok", L.f(R.string.sf_delete_site_bookmarks, host, Bookmarks.countHost(cur(), host)), L.t(R.string.s_delete), true) { pending = null; bmMore = null; put(Bookmarks.removeHost(cur(), host)) }) }
                             add(bt("bm.rm.$i", L.t(R.string.s_remove_bookmark), null, true) { bmMore = null; put(Bookmarks.removeAt(cur(), e.url, e.folder)) })
                         }
-                    }
+                    }}
                 }
             }) }
             Page.NOTES -> doc(L.t(R.string.s_notes), buildList {
@@ -685,9 +687,8 @@ object InternalDocs {
                 add(ta("note.new", L.t(R.string.s_note_add), "", L.t(R.string.s_save)) { v -> val r = Notes.put(Notes.load(c).notes, null, v, System.currentTimeMillis())
                     if (r is Notes.Put.Ok && Notes.save(c, r.notes)) {} else refuse("note.new", v, r as? Notes.Put) })
                 val fmt = java.text.SimpleDateFormat("dd MMM HH:mm", java.util.Locale.getDefault())
-                items.forEach { n ->
-                    add(B.Row(n.title(), (n.preview().takeIf { it.isNotEmpty() }?.let { it + "\n" } ?: "") + fmt.format(java.util.Date(n.ts)), null))
-                    add(bt("note.edit.${n.id}", n.title(), null) { noteEdit = if (noteEdit == n.id) null else n.id })
+                items.forEach { n -> item {
+                    add(bt("note.edit.${n.id}", n.title(), (n.preview().takeIf { it.isNotEmpty() }?.let { it + "\n" } ?: "") + fmt.format(java.util.Date(n.ts))) { noteEdit = if (noteEdit == n.id) null else n.id })
                     if (noteEdit == n.id) {
                         add(ta("note.save.${n.id}", L.t(R.string.s_notes), n.text, L.t(R.string.s_save)) { v -> val r = Notes.put(Notes.load(c).notes, n.id, v, System.currentTimeMillis())
                             if (r is Notes.Put.Ok && Notes.save(c, r.notes)) noteEdit = null else refuse("note.save.${n.id}", v, r as? Notes.Put) })
@@ -696,7 +697,7 @@ object InternalDocs {
                         if (pending == "note.del.${n.id}") add(bt("note.del.${n.id}.ok", L.t(R.string.s_note_delete_q), L.t(R.string.s_delete), true) { pending = null
                             if (Notes.save(c, Notes.remove(Notes.load(c).notes, n.id))) noteEdit = null else android.widget.Toast.makeText(c, L.t(if (Notes.restorePending(c)) R.string.s_bk_pending else R.string.s_notes_save_blocked), android.widget.Toast.LENGTH_LONG).show() })
                     }
-                }
+                }}
             })
             Page.GUIDE -> {
                 val ck = Cfg.cookieChosen(c)
@@ -744,12 +745,12 @@ object InternalDocs {
                 doc(L.f(R.string.sf_reminders_n, l.size), buildList {
                     add(B.T(L.t(R.string.s_remind_note)))
                     if (l.isEmpty()) add(B.T(L.t(R.string.s_rem_empty)))
-                    l.forEach { e ->
+                    l.forEach { e -> item {
                         add(bt("rem.open.${e.id}", e.title.ifBlank { e.url }, L.f(if (e.due <= now) R.string.sf_remind_due else R.string.sf_remind_at, tf.format(java.util.Date(e.due))) + "\n" + e.url) { openUrl?.invoke(e.url) })
                         add(bt("rem.s1.${e.id}", L.t(R.string.s_rem_snooze_1h), null) { snooze(e, System.currentTimeMillis() + 3_600_000L) })
                         add(bt("rem.s2.${e.id}", L.t(R.string.s_rem_snooze_tomorrow), null) { snooze(e, Reminders.choices(System.currentTimeMillis())[2].due) })
                         add(bt("rem.del.${e.id}", L.t(R.string.s_delete), null, true) { Reminders.disarm(c, e.id); Reminders.save(c, Reminders.remove(Reminders.load(c), e.id)) })
-                    }
+                    }}
                     if (l.size > 1) { add(bt("rem.all.ask", L.t(R.string.s_rem_delete_all), null, true) { pending = "rem.all" })
                         if (pending == "rem.all") add(bt("rem.all.ok", L.f(R.string.sf_rem_delete_all_q, l.size), L.t(R.string.s_delete), true) { pending = null; Reminders.load(c).forEach { Reminders.disarm(c, it.id) }; Reminders.save(c, emptyList()) }) }
                 }) }

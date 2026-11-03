@@ -77,4 +77,18 @@ class FixtureDumpTest {
     @Test @org.robolectric.annotation.Config(sdk = [34], qualifiers = "hi") fun dumpAllEnabledHindi() = allPages("hi")
     @Test fun dumpEnglish() = run("en")
     @Test @org.robolectric.annotation.Config(sdk = [34], qualifiers = "hi") fun dumpHindi() = run("hi")
+    private fun paged(tag: String) { L.ctx = c
+        val rows = (1..900).map { InternalDoc.B.Row("SAMPLE-fixture-not-real " + L.t(R.string.s_notes) + " $it", "https://sample.example/path/$it", null) }
+        val d = InternalDoc.Doc("history", "tiwari://history", "SAMPLE-fixture-not-real", false, rows)
+        for (pg in listOf(0, 1)) { val r = PortPaging.apply(d, pg); val j = InternalDoc.json(r.doc); out("paged${pg}_$tag", j); out("paged${pg}_dark_$tag", dark(j)) } }
+    @Test fun dumpPagedEnglish() = paged("en")
+    @Test @org.robolectric.annotation.Config(sdk = [34], qualifiers = "hi") fun dumpPagedHindi() = paged("hi")
+    private fun realPaged(tag: String) { L.ctx = c; InternalDocs.sensitiveInTab = false
+        val pr = c.getSharedPreferences("tiwari", Context.MODE_PRIVATE)
+        BookmarkStore.put(pr, "bookmarks", (1..150).map { Bookmarks.Entry("SAMPLE-fixture-not-real bookmark $it", "https://sample.example/path/$it") })
+        SecureDocs.handle(c, BridgeGate.Msg.Ok("doc", "leave", JSONObject().put("p", "bookmarks")))
+        var r = SecureDocs.handle(c, BridgeGate.Msg.Ok("doc", "ready", JSONObject().put("p", "bookmarks"))); out("realpaged0_$tag", r.getJSONObject("doc")); out("realpaged0_dark_$tag", dark(r.getJSONObject("doc")))
+        r = SecureDocs.handle(c, BridgeGate.Msg.Ok("doc", "act", JSONObject().put("p", "bookmarks").put("q", PortPaging.NEXT).put("v", ""))); out("realpaged1_$tag", r.getJSONObject("doc")); out("realpaged1_dark_$tag", dark(r.getJSONObject("doc"))) }
+    @Test fun dumpRealPagedEnglish() = realPaged("en")
+    @Test @org.robolectric.annotation.Config(sdk = [34], qualifiers = "hi") fun dumpRealPagedHindi() = realPaged("hi")
 }
