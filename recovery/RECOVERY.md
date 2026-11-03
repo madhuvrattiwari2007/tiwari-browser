@@ -281,3 +281,14 @@ Ledger: 176+15 = 191 min = $1.15-$1.53.
 ## v389 run17-swwr-functional (TEST ISOLATION; not shipped-default proof)
 Run 17 = original functional script on SWWR config (debug config file prefs gfx.webrender.all/software = true; config read != effective backend). Additions: settle (<=12 tries) before first UI drive; explicit handle_anr(): detects "isn't responding" dialogs, logs "ANR DIALOG #n", taps Wait (never Close app), counted separately - never counted as onboarding dismissal or healthy boot; backend log-line grep (count + first lines) in forensic steps. TIMING/CONTROL off. Any PASS here is on the software-WebRender test config only. Onboarding dismissal still needs a screenshot after the taps.
 bash -n OK; stub suite 0 failures incl. swwr_happy.
+
+## v390 run17-result (2026-11-03 18:29-18:50Z, run 41694313166, sha 8827bce15863b36a8ce55df79caf9cc62a81a7d1) SWWR TEST CONFIG, not shipped default
+Failure (script 262s, no wedge): lines 5 PASS / 5 FAIL / 3 NOTRUN lines. Distinct: PASS install, launch, build identity, ext_installed, 9b (restart, no secure page shown, new identity evidence). FAIL: 2/3/4 address typing (3 lines = 1 check), 9a, fullscreen.
+HEALTH: no ANR dialog (no "ANR DIALOG" lines), load 3.98-4.68 then 1.45, screenshots all worked (95-99 KB). Effective backend still not evidenced (backend-log-lines 1-2, empty content).
+ONBOARDING: s01_launch viewed = "What should we call you?" + theme card present; steps "tapped Skip", "tapped Not now" (2); s01b_after_onboarding viewed = Tiwari start page, dialogs GONE. FIRST screenshot-verified onboarding dismissal (on SWWR test config).
+ROOT CAUSE of the FAILs (ui.xml viewed): on the start page the native address bar (urlFrame/url) is INVISIBLE by design (MainActivity.kt:1267 INVISIBLE when home); the search input is the page's own web input, not in the a11y tree. Harness assumed id/url. = HARNESS defect, not an app defect. 9a/fullscreen fail downstream.
+v390 harness fix: navtyped falls back to tapping the start-page search input at 32%/86.5% of screen when native url is absent; logged in steps.
+Ledger: 191+21 = 212 min = $1.27-$1.70.
+
+## v391 run18 (same SWWR test config + navtyped fix with verification)
+navtyped: when native url absent, ratio tap derived from actual `wm size` (32%/86.5%), then logs wm size, mCurrentFocus and native_url_visible_after (the address bar becomes visible only if navigation happened); PASS for check 2 still requires the address on screen (seen tiwari://page) + Port evidence, so a tap is never assumed to be a navigation. Ledger 212 min = $1.27-$1.70 (+0.20 this run). Billing read 00:27 IST $0.24/$18.00.

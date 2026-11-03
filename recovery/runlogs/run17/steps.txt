@@ -1,0 +1,23 @@
+adb root: 1 (restarting adbd as root )
+adb install rc=0 after 23s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.11 at +87s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+settle: load 5.07 at +98s
+vitals +120s state=device load=3.98 3.16 1.32 1/1821 3061 mem=MemAvailable:    1634172 kB
+shot s01_launch: bytes=96957 secs=1 at +121s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +139s state=device load=4.68 3.37 1.43 1/1817 3199 mem=MemAvailable:    1871864 kB
+shot s01b_after_onboarding: bytes=99059 secs=0 at +139s
+settle: load 4.68 at +139s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +139s pid=2583 root=1
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+shot r01_restart: bytes=98560 secs=0 at +262s
+backend-log-lines(exit): 2 ; 
+forensic exit at +262s pid=3580 root=1
+vitals +267s state=device load=1.45 2.46 1.33 1/1803 3911 mem=MemAvailable:    2210032 kB
+stop_emu done
