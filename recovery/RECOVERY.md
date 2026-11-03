@@ -91,3 +91,15 @@ Vault item "tiwari-beta-1.0-signing-keystore" (login, password field) holds JSON
 ## v360 closed-tabs real-builder test
 - New test closedTabsCountEntriesOnlyAndShowEachOnce: 15 pushed, ClosedTabs.MAX 10 kept, each entry appears once through SecureDocs. Single page, so no paging header (first block is "Reopen all (10)"); the header assertion is vacuous there, the each-once check is the real one.
 - RealBuilderPagingTest 7/7 pass. Main source unchanged since the 316/1084 full run (suite now 1085 by count, not re-run in full). Host only.
+
+## v362 run 3 result and install-timeout fix (source only, NOT pushed)
+- Run 41591581502 on commit b131a314a10e119cec7793a5c0b2171010ca7237: build OK, emulator API 36 booted, script read package/activity from the APK, then FAIL: ABORT install failed (install.txt empty). Cause: helper A() wraps adb in `timeout 40`, which killed the 120 MB `adb install`. Script bug, not an app result. All 10 secure checks, orientation etc: NOTRUN.
+- Fix in tools/emu-secure.sh: install uses `timeout 200 adb install`. Stub suite 17 scenarios pass. Needs a new user-approved run to try.
+
+## v363 install stage hardened (source only, NOT pushed)
+- Timing evidence for the run 3 cause (inference, no exit code was logged): run 3 script started 06:48:30.71 and ended 06:49:11.34 (40.6 s, summary elapsed=41s) = the blanket `timeout 40` in A(). Run 2 (old script, no cap on install) reached its first `am start` 41.7 s after script start (00:35:12.9 to 00:35:54.6), so install plus setup took about 40 s on the runner, right at the 40 s cap.
+- emu-secure.sh: install now has its own limit (EMU_INSTALL_TIMEOUT, default 200 s, capped by remaining budget). PASS needs adb exit 0 AND "Success" AND package in `pm list packages`. rc, elapsed and output head are logged to out/steps.txt and the FAIL line. A() timeout is EMU_A_TIMEOUT (default 40) and is for short calls only.
+- Stub scenarios added (22 total, 0 failures): install_slow (A limit 1 s, install 3 s, passes), install_slow with a 2 s install limit (timed out), install_timeout (rc=124), install_offline, install_nosuccess (exit 0, no Success), install_nopkg (Success but not in pm). Stubs prove shell flow only, not that the real install succeeds in 200 s.
+- Durations: script budget 540 s < `timeout -k 10 600` < emulator step 16 min < job 25 min. Worst-case pre-install steps: boot wait 120+90 s. Install up to 200 s, launch up to 120 s, evidence waits after. The budget check aborts honestly if exceeded.
+- Correction (per main): the 40 s timing is a HYPOTHESIS supported by timestamps, not a confirmed cause; no exit code 124 was logged. Treat the fix as untested on a real runner.
+- Clean-tree check of the v363 zip: fetch-ocr OK, debug build (TIWARI_TEST_SECURE=1, EMU_HOST=10.0.2.2, x86_64) BUILD SUCCESSFUL, 22 stub scenarios 0 failures. Not installed or run.

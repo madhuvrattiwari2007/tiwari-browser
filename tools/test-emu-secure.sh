@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.."; ROOT=$PWD; FAILS=0
 run(){ # scenario expected_exit  must_match... ; -x pattern means must NOT match
   local sc=$1 want=$2; shift 2; local W=$(mktemp -d); mkdir -p $W/stub $W/apk; ln -s $ROOT/tools $W/tools; touch $W/apk/a.apk
-  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EMU_WAIT_BOOT=2 timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
+  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EMU_WAIT_BOOT=2 EMU_A_TIMEOUT=${ATO:-40} EMU_INSTALL_TIMEOUT=${ITO:-200} timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
   local rc=$(cat $W/rc) res=$W/out/result-secure.txt; local okk=1
   [ "$rc" = "$want" ] || { echo "  exit $rc, wanted $want"; okk=0; }
   while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
@@ -18,6 +18,12 @@ run boot_hang 1 "^FAIL: ABORT: boot timeout: no device" -x "^PASS"
 run bootnever 1 "^FAIL: ABORT: boot timeout: sys.boot_completed never 1" -x "^PASS"
 run nometa 1 "^FAIL: ABORT: APK or aapt missing|could not read package" -x "^PASS"
 run installfail 1 "^FAIL: ABORT: install failed" -x "^PASS: check"
+ATO=1 ITO=15 run install_slow 0 "^PASS: test APK installed" "^PASS: app launched" -x "^FAIL"
+ITO=2 run install_timeout 1 "^FAIL: ABORT: install timed out: adb install rc=124" -x "^PASS: test APK installed" -x "^PASS: check"
+run install_offline 1 "^FAIL: ABORT: install failed \\(adb error\\): adb install rc=1 .*device offline" -x "^PASS: test APK installed"
+run install_nosuccess 1 "^FAIL: ABORT: install failed \\(no Success in output\\)" -x "^PASS: test APK installed"
+run install_nopkg 1 "^FAIL: ABORT: install reported success but package .* not in pm list" -x "^PASS: test APK installed" -x "^PASS: app launched"
+ATO=1 ITO=2 run install_slow 1 "^FAIL: ABORT: install timed out" -x "^PASS: test APK installed"
 run noevidence 1 "^FAIL: ABORT: no build-identity evidence" -x "^PASS: check" -x "^PASS: build identity"
 run uifail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" "^FAIL: fullscreen" -x "^PASS: check 2" -x "^PASS: check 3" -x "^PASS: fullscreen"
 run pullfail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" -x "^PASS: check 2" -x "^PASS: check 3"

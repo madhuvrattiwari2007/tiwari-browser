@@ -15,7 +15,8 @@ ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOT
 fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; summary; exit 1; }
 nap(){ sleep "${EMU_FAST:-$1}"; }
 chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exceeded"; }
-A(){ timeout 40 adb "$@"; }
+# A(): short adb calls only (shell, pull, logcat, dumpsys). NEVER use it for install: a 120 MB install exceeds 40 s (run 3 failure).
+A(){ timeout ${EMU_A_TIMEOUT:-40} adb "$@"; }
 # UI: 0 found, 1 not found, 2 UI could not be read (never treated as "not found")
 dump(){ rm -f out/ui.xml; A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 2; A pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || return 2; [ -s out/ui.xml ] || return 2; return 0; }
 seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
@@ -35,7 +36,18 @@ timeout ${EMU_WAIT_BOOT:-120} adb wait-for-device || fatal "boot timeout: no dev
 for i in $(seq 1 45); do chk; [ "$(A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && BOOTED=1 && break; nap 2; done
 [ "$BOOTED" = 1 ] || fatal "boot timeout: sys.boot_completed never 1"
 echo "device sdk=$(A shell getprop ro.build.version.sdk | tr -d '\r') release=$(A shell getprop ro.build.version.release | tr -d '\r')" >> $R
-A install -r "$APK" > out/install.txt 2>&1 && grep -q Success out/install.txt && ok "test APK installed" || fatal "install failed: $(head -c 200 out/install.txt)"
+# install gets its own limit (EMU_INSTALL_TIMEOUT, default 200 s, never more than the remaining script budget). A PASS needs adb exit 0, "Success" in its output AND the package present in pm.
+install_apk(){ local rem=$((BUDGET-(SECONDS-START))) t=${EMU_INSTALL_TIMEOUT:-200} t0=$SECONDS rc
+  [ "$rem" -lt "$t" ] && t=$rem; [ "$t" -ge 1 ] || { INST_MSG="no budget left for install"; return 4; }
+  timeout -k 5 "$t" adb install -r "$APK" > out/install.txt 2>&1; rc=$?
+  INST_MSG="adb install rc=$rc after $((SECONDS-t0))s (limit ${t}s); output: $(head -c 200 out/install.txt | tr '\n' ' ')"; echo "$INST_MSG" >> out/steps.txt
+  if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then return 1; fi
+  [ $rc -eq 0 ] || return 2
+  grep -q Success out/install.txt || return 3
+  A shell pm list packages 2>/dev/null | tr -d '\r' | grep -qx "package:$PKG" || return 5
+  return 0; }
+install_apk; IR=$?
+case $IR in 0) ok "test APK installed (adb exit 0, Success, package present in pm)";; 1) fatal "install timed out: $INST_MSG";; 2) fatal "install failed (adb error): $INST_MSG";; 3) fatal "install failed (no Success in output): $INST_MSG";; 4) fatal "$INST_MSG";; 5) fatal "install reported success but package $PKG is not in pm list: $INST_MSG";; esac
 A shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 A shell settings put global window_animation_scale 0; A shell settings put global transition_animation_scale 0; A shell settings put global animator_duration_scale 0
 A logcat -c
