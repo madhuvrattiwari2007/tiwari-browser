@@ -825,6 +825,7 @@ class MainActivity : AppCompatActivity() {
         val tab = Tab(sess, priv)
         tab.desktop = dd
         if (!priv) speedExt?.let { attachSpeed(sess, it) }
+        if (Cfg.SECURE_PAGES) secureBridge.attach(sess)
         sess.historyDelegate = object : GeckoSession.HistoryDelegate {      // only the back/forward list is used; visited-link answers stay as the engine default
             override fun onHistoryStateChange(s: GeckoSession, list: GeckoSession.HistoryDelegate.HistoryList) {
                 tab.hist = try { HistJump.snap(list.map { it.uri ?: "" }, list.map { it.title ?: "" }, list.currentIndex) } catch (e: Exception) { null }

@@ -168,6 +168,8 @@ if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -g
 if navtyped "http://10.0.2.2:8000/fullscreen.html"; then shot f01_page
   if tapt "FULLSCREEN-TEST"; then nap 4; shot f02_after_tap
     if waitev "fullscreen on requestedOrientation=6" 5; then ok "fullscreen: entering page fullscreen requested SENSOR_LANDSCAPE (6) (evidence)"; else bad "fullscreen: no landscape request evidence: $(A logcat -d -s TIWARI_EVIDENCE:I | grep fullscreen | tr '\n' ' ')"; fi
+    # run 18 f02: Android shows a system "Viewing full screen / Got it" confirmation; the first Back would only dismiss it. Dismiss it explicitly (logged), then Back.
+    if tapt "Got it"; then echo "fullscreen: tapped system Got it confirmation" >> out/steps.txt; nap 2; shot f03_after_gotit; else echo "fullscreen: no Got it confirmation found" >> out/steps.txt; fi
     A shell input keyevent 4; nap 3
     if waitev "fullscreen off requestedOrientation=-1" 5; then ok "fullscreen: leaving restored the previous orientation (-1 = unspecified, the normal initial state only) (evidence)"; else bad "fullscreen: no restore evidence"; fi
   else bad "fullscreen: FULLSCREEN-TEST button not found in the UI (no verdict)"; fi

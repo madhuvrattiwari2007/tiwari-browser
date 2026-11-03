@@ -292,3 +292,8 @@ Ledger: 191+21 = 212 min = $1.27-$1.70.
 
 ## v391 run18 (same SWWR test config + navtyped fix with verification)
 navtyped: when native url absent, ratio tap derived from actual `wm size` (32%/86.5%), then logs wm size, mCurrentFocus and native_url_visible_after (the address bar becomes visible only if navigation happened); PASS for check 2 still requires the address on screen (seen tiwari://page) + Port evidence, so a tap is never assumed to be a navigation. Ledger 212 min = $1.27-$1.70 (+0.20 this run). Billing read 00:27 IST $0.24/$18.00.
+
+## v392 run18 result + v393 run19 prep
+Run 18 (41699117837, 8f27d6e6): healthy, 352s. PASS 7 / FAIL 7 lines / NOTRUN 3. navtyped worked (every typed address navigated). passgen address PASS; notes/tabs seen-read FAIL though logcat shows moz-extension page.html?p=notes/tabs loaded. ZERO port_accepted/refused/msg_ok in logcat: SecureBridge registered only the extension-wide delegate. Run 18 screenshots s02_* all black (cause unproven, not claimed FLAG_SECURE). f02 landscape 1280x768 seen; system "Viewing full screen / Got it" overlay blocked first Back (harness defect).
+Run 19 changes (independent): app SecureBridge.attach(session) registers same delegate (acceptPort unchanged) on every tab session when Cfg.SECURE_PAGES; harness taps "Got it" (logged, f03) before Back. compileDebugKotlin OK, stub suite 0 failures; unit tests for BridgeGate/InternalDocs untouched (subset gradle run died from daemon memory, not rerun).
+Billing read 01:01 IST: included usage $0.31 (compute $0.24, storage $0.07), unchanged = unreflected. Ledger runs 6-18 ~233 min ~ $1.4-1.9 + run19 worst $0.20 << $12.30.

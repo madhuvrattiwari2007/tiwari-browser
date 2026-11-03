@@ -22,12 +22,21 @@ class SecureBridge(private val currentSession: () -> GeckoSession?, private val 
     @Volatile var pageUrl: String? = null; private set
     private var port: WebExtension.Port? = null
     private var token = ""
+    @Volatile private var delegate: WebExtension.MessageDelegate? = null
+    @Volatile private var extRef: WebExtension? = null
+    private val pending = mutableListOf<GeckoSession>()
+    /** An extension PAGE in a tab connects through that tab's session, not the extension-wide delegate: register the same delegate (same checks) on every tab session. */
+    fun attach(session: GeckoSession) {
+        val d = delegate; val e = extRef
+        if (d == null || e == null) { synchronized(pending) { pending.add(session) }; return }
+        try { session.webExtensionController.setMessageDelegate(e, d, BridgeGate.PORT); TestEvidence.log("secure_session_delegate") } catch (x: Exception) { }
+    }
     fun install(rt: GeckoRuntime) {
         try {
             rt.webExtensionController.ensureBuiltIn("resource://android/assets/secure/", BridgeGate.EXT_ID).then({ ext ->
                 if (ext != null) {
                     pageUrl = ext.metaData.baseUrl + "page.html"; TestEvidence.log("ext_installed")
-                    ext.setMessageDelegate(object : WebExtension.MessageDelegate {
+                    val dlg = object : WebExtension.MessageDelegate {
                         override fun onConnect(p: WebExtension.Port) {
                             val s = p.sender
                             val ok = BridgeGate.acceptPort(BridgeGate.Sender(p.name, s.webExtension.id, s.environmentType == WebExtension.MessageSender.ENV_TYPE_EXTENSION, s.url,
@@ -48,7 +57,10 @@ class SecureBridge(private val currentSession: () -> GeckoSession?, private val 
                             })
                             try { p.postMessage(JSONObject().put("c", "hello").put("tok", token)) } catch (e: Exception) { }
                         }
-                    }, BridgeGate.PORT)
+                    }
+                    delegate = dlg; extRef = ext
+                    ext.setMessageDelegate(dlg, BridgeGate.PORT)
+                    synchronized(pending) { pending.forEach { se -> try { se.webExtensionController.setMessageDelegate(ext, dlg, BridgeGate.PORT) } catch (e: Exception) { } }; pending.clear() }
                 }
                 GeckoResult.fromValue(null)
             }, { GeckoResult.fromValue(null) })
