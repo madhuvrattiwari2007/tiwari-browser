@@ -1,0 +1,10 @@
+run_started 2026-11-03T13:08:46Z sha=58314391237efb55a65caa204ee7934d8011eaac
+image attempt 1 13:12:38
+image attempt 1 FAILED: timeout: failed to execute process: No such file or directory (os error 2) 
+image attempt 2 13:12:48
+image attempt 2 FAILED: timeout: failed to execute process: No such file or directory (os error 2) 
+image attempt 3 13:12:58
+image attempt 3 FAILED: timeout: failed to execute process: No such file or directory (os error 2) 
+image provisioning FAILED after 3 attempts: emulator and script NOT run
+outcomes: build=success image=failure emulator_and_script=skipped
+result-secure.txt absent: the script never ran, every check is NOTRUN
