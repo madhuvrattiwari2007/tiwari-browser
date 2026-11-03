@@ -3,7 +3,7 @@ name: Secure-route runtime validation (test build)
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
   push:
-    branches: [test-v338]   # push trigger. The token cannot dispatch. Run 11: user standing grant 18:33 IST 2026-11-03, included allowance only, $5 reserve (user 19:26). Change: wedge forensics (kill -3, debuggerd, top, anr).
+    branches: [test-v338]   # push trigger; the token cannot dispatch. One diagnosed change per run; included allowance only. Authority for runs is held out-of-band, not in this file.
   workflow_dispatch:
     inputs:
       api:
@@ -68,6 +68,7 @@ jobs:
           arch: x86_64
           target: default   # run 9: matches the provisioned default image; GMS not needed for these checks
           cores: 2   # run 8: load avg 35 with 3 cores on a 2-core runner (docs). Hypothesis: oversubscription; unproven.
+          profile: 'Nexus 4'   # run 11: 95% kernel CPU in ranchu composer/allocator on the default Nexus 6 (1440x2560). Fewer pixels, less software compositing. Hypothesis test, not exoneration.
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true

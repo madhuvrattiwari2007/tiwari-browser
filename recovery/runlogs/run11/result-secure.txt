@@ -1,0 +1,6 @@
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+FAIL: ABORT: script budget 540s exceeded (later checks not run, none of them is a PASS)
+SUMMARY pass=2 fail=1 notrun=0 elapsed=570s

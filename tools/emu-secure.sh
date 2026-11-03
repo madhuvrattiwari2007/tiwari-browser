@@ -21,7 +21,8 @@ chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exc
 A(){ timeout ${EMU_A_TIMEOUT:-40} adb "$@"; }
 # UI: 0 found, 1 not found, 2 UI could not be read (never treated as "not found")
 dump(){ local t0=$SECONDS rc=0; rm -f out/ui.xml; A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || rc=2; [ $rc -eq 0 ] && { A pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || rc=2; }; [ $rc -eq 0 ] && { [ -s out/ui.xml ] || rc=2; }
-  [ $((SECONDS-t0)) -ge 10 ] || [ $rc -ne 0 ] && echo "dump rc=$rc secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt; return $rc; }
+  [ $((SECONDS-t0)) -ge 10 ] || [ $rc -ne 0 ] && echo "dump rc=$rc secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt
+  if [ $rc -ne 0 ] && [ -z "$FORENSIC_DONE" ]; then FORENSIC_DONE=1; forensic wedge; fi; return $rc; }
 seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
 tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py out/ui.xml "$1"); then A shell input tap $XY; return 0; fi; fi; nap 2; done; return 1; }
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
@@ -37,10 +38,11 @@ shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.p
 forensic(){ local tag=$1 pid; pid=$(timeout 15 adb shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
   echo "forensic $tag at +$((SECONDS-START))s pid=$pid root=$ADB_ROOT" >> out/steps.txt
   timeout 45 adb shell "top -n 2 -m 25 -d 1" > out/top-$tag.txt 2>&1
+  if [ "$ADB_ROOT" = 1 ]; then timeout 25 adb shell "cat /data/anr/traces.txt 2>/dev/null | tail -500" > out/anr-$tag.txt 2>&1; fi
   [ -n "$pid" ] || return 0
   timeout 15 adb shell kill -3 $pid >/dev/null 2>&1; nap 3
   timeout 40 adb shell debuggerd -b $pid > out/bt-$tag.txt 2>&1
-  if [ "$ADB_ROOT" = 1 ]; then timeout 20 adb shell "cat /data/anr/traces.txt 2>/dev/null | tail -400" > out/anr-$tag.txt 2>&1; fi }
+}
 # vitals(): one line of device state with a time stamp, to see when the emulator gets slow or dies (run 6 and 7 both degraded a few minutes in).
 vitals(){ echo "vitals +$((SECONDS-START))s state=$(timeout 10 adb get-state 2>&1 | head -1) load=$(A shell cat /proc/loadavg 2>&1 | head -1 | tr -d '\r') mem=$(A shell grep -E 'MemAvailable' /proc/meminfo 2>&1 | head -1 | tr -d '\r')" >> out/steps.txt; }
 # build metadata, read from the APK itself
@@ -89,6 +91,9 @@ launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "a
   return 3; }
 launch; L=$?
 case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
+waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
+ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
+waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"
 nap 20; vitals; shot s01_launch
 # Run 6 screenshot s01_launch.png showed first-run dialogs ("What should we call you?" with Skip/Continue, and a theme card with NOT NOW/ALLOW) covering the UI, so the address bar taps could not land. Dismiss them the way a user would (Skip, Not now), bounded, and keep a screenshot as the visual proof of the state.
 dismiss_onboarding(){ local i XY n=0
@@ -101,9 +106,6 @@ dismiss_onboarding
 # run 9: after the Skip tap the app main thread skipped 121 frames and dumps timed out for 200+s. Bounded wait for load < 8 before the page checks.
 EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
-waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
-ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
-waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"
 for pg in notes tabs passgen; do chk
   navtyped "tiwari://$pg" || { bad "check 2/3/4: could not type address for $pg (address bar not found or UI unreadable: no verdict)"; continue; }
   shot s02_$pg; seen "tiwari://$pg"; S=$?; seen "moz-extension"; M=$?
