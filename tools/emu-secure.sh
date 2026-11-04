@@ -5,12 +5,12 @@
 # launch, a failed UI dump or a timeout is a FAIL or an abort, never a PASS. Exit code 1 if any FAIL, 0 otherwise (NOTRUN is listed, not hidden).
 # Env (tests only): EMU_FAST=<seconds> replaces every wait, EMU_BUDGET=<seconds> overall limit, AAPT=<path>, APK=<path>.
 mkdir -p out; R=out/result-secure.txt; : > $R
-START=$SECONDS; BUDGET=${EMU_BUDGET:-540}
+START=$SECONDS; BUDGET=${EMU_BUDGET:-570}
 APK=${APK:-browser/build/outputs/apk/debug/browser-debug.apk}
 BG=()
 # Run 6: the emulator action then hung 8 min in its own teardown (until the 16 min step cap) after this script had ended. Stop the emulator here, bounded, so the action finds nothing to wait for. (Hypothesis, untested on a runner: run 4 teardown with no emulator returned at once.)
 stop_emu(){ [ -n "${EMU_NO_KILL:-}" ] && return; timeout 20 adb emu kill >/dev/null 2>&1; sleep ${EMU_FAST:-3}; pkill -9 -f 'qemu-system-x86_64' >/dev/null 2>&1; echo "stop_emu done" >> out/steps.txt; }
-cleanup(){ forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt 2>&1; vitals 2>/dev/null; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; stop_emu; }
+cleanup(){ forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt 2>&1; vitals 2>/dev/null; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; pkill -9 -f "http.server 8000" >/dev/null 2>&1; pkill -f "adb logcat" >/dev/null 2>&1; stop_emu; timeout 10 adb kill-server >/dev/null 2>&1; }
 trap cleanup EXIT
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
@@ -178,7 +178,7 @@ A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
 if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -gt "$D0" ]; then ok "check 9a: leaving a secure page produced leave/wipe evidence"; else bad "check 9a: no new leave/wipe evidence"; fi
 (cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
 # run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
-tapact(){ local label=$1 off XY x y n0 w; for off in 0 -178; do dump || continue; XY=$(python3 tools/ui.py out/ui.xml "$label") || continue; x=${XY% *}; y=${XY#* }; n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) off=$off at $(date +%s)" >> out/steps.txt; for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; return 0; }; done; echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; done; return 1; }
+tapact(){ local label=$1 off XY x y n0 w; for off in 0 -178; do dump || continue; XY=$(python3 tools/ui.py out/ui.xml "$label") || continue; x=${XY% *}; y=${XY#* }; echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$(grep -o 'class=\"android.webkit.WebView\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1) urlbar=$(grep -o 'text=\"tiwari://[^\"]*\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt; n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) = dump centre $x,$y + off $off at $(date +%s)" >> out/steps.txt; for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; return 0; }; done; echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; done; return 1; }
 # check 3b (device boundary, TEST-BUILD probes). Each probe must show the attempt reached the gate and was rejected, with no accept and no served message.
 # (1) stale / non-current session: the app (test build only) loads OUR secure page in a detached session that is not the current tab.
 AC0=$(ev port_accepted); RF0=$(ev port_refused); MO0=$(ev "msg_ok"); PA0=$(ev probe_stale_attempt)
@@ -222,7 +222,7 @@ if waitev "seed_notes saved=true n=60" 8; then
   DR0=$(ev doc_reply); RYP=$(ev "msg_ok op=ready page=notes")
   if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYP+1)); then
     nap 4; shot pg1_notes; dump; cp out/ui.xml out/ui-paging-p1.xml 2>/dev/null
-    A shell input swipe 384 1000 384 500 400; nap 2; dump; cp out/ui.xml out/ui-paging-p1-scrolled.xml 2>/dev/null; A shell input swipe 384 500 384 1000 400; nap 2   # run 27: page-1 rows were not in the first dump; read a scrolled one too (record content of page 1)
+    
     if tapact "Next page"; then
       nap 4; shot pg2_notes; dump; cp out/ui.xml out/ui-paging-p2.xml 2>/dev/null
       MAXB=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "doc_reply bytes=[0-9]*" | sed 's/.*=//' | sort -n | tail -1); NR=$(( $(ev doc_reply) - DR0 ))
@@ -245,14 +245,14 @@ A shell input keyevent 4; nap 3
 A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_BIG_NOTES > /dev/null 2>&1; nap 3
 if waitev "seed_big saved=true n=3" 8; then
   RYB=$(ev "msg_ok op=ready page=notes"); DRB=$(ev doc_reply)
-  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYB+1)); then nap 5; shot cap1_notes; dump; cp out/ui.xml out/ui-cap-list.xml 2>/dev/null
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYB+1)); then nap 5; shot cap1_notes; dump; cp out/ui.xml out/ui-cap-list.xml 2>/dev/null; A shell input swipe 384 1000 384 450 500; nap 3   # the first note row is only a sliver at the bottom: scroll it into view; tapact then uses a fresh dump
     if tapact "big note"; then nap 4; shot cap2_open; dump; cp out/ui.xml out/ui-cap-open.xml 2>/dev/null
       MAXC=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "doc_reply bytes=[0-9]*" | sed 's/.*=//' | tail -n +$((DRB+1)) | sort -n | tail -1); echo "bytecap: max doc_reply since big seed=$MAXC" >> out/steps.txt
       if [ -n "$MAXC" ] && [ "$MAXC" -ge 20000 ] && [ "$MAXC" -le 62000 ]; then ok "byte cap: opened a 20,000-character synthetic note; largest reply $MAXC bytes (>= 20,000 so the note text travelled, <= 62,000 cap) (log evidence; whether text was clipped or split is not separately shown)"; else bad "byte cap: largest reply $MAXC bytes is outside 20,000..62,000 (no pass)"; fi
     else bad "byte cap: tapping the big note produced no op=act (no verdict)"; fi
   else bad "byte cap: could not open notes after big seed"; fi
 else bad "byte cap: big-note seed did not log saved=true (no verdict)"; fi
-A shell input keyevent 4; nap 3
+A shell am start -n $PKG/$ACT > /dev/null 2>&1; nap 3   # bring the app back to the foreground (Back presses had left it)
 # tabs page host (run 26 defect: "No tabs") and private separation. Positive control: the list shows "Tabs N" and not the placeholder. Negative: the private tab (a unique PRIVMARK page opened earlier and still open) leaks no URL or title text into a normal tab's Tabs page.
 RT0=$(ev "msg_ok op=ready page=tabs")
 if navtyped "tiwari://tabs" && waitev "msg_ok op=ready page=tabs" 15 $((RT0+1)); then nap 4; shot t01_tabs_after_private; dump; cp out/ui.xml out/ui-tabs-after-private.xml 2>/dev/null

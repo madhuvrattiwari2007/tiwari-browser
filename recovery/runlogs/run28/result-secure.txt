@@ -1,0 +1,21 @@
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+PASS: check 2: address bar element shows tiwari://notes and no moz-extension
+PASS: check 3/4: Port accepted and ready message exchanged for notes (evidence)
+PASS: check 2: address bar element shows tiwari://tabs and no moz-extension
+PASS: check 3/4: Port accepted and ready message exchanged for tabs (evidence)
+PASS: check 2: address bar element shows tiwari://password-generator and no moz-extension
+PASS: check 3/4: Port accepted and ready message exchanged for passgen (evidence)
+PASS: check 9a: leaving a secure page produced leave/wipe evidence
+PASS: check 3b (stale/non-current session): probe attempted, gate logged port_refused, no port_accepted and no msg_ok (evidence)
+PASS: check 3b (private tab): normal-only secure page refused in app (secure_private_refused), no port_accepted, no extension URL shown (evidence; app-level refusal, not a Port refusal)
+PASS: port drop: reload tore down the page, wipe + state readback (port null, token empty, secure state empty, auth gen bumped) logged, page reconnected with a fresh ready (evidence; no secret was held, pending-request and late-message handling stay host-tested)
+PASS: paging: seeded 60 synthetic notes (~120,000 bytes) paged: page 1 of 2 (items 1-N) then page 2 of 2 (items N+1-60, contiguous, no overlap), largest reply 5768 bytes <= 62,000 (UI text + log evidence)
+FAIL: byte cap: tapping the big note produced no op=act (no verdict)
+FAIL: tabs page: could not open tiwari://tabs after the private stage
+FAIL: ABORT: script budget 540s exceeded (later checks not run, none of them is a PASS)
+SUMMARY pass=15 fail=3 notrun=0 elapsed=542s
