@@ -1065,6 +1065,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(i: android.content.Intent?) {
         // Launcher long-press shortcuts: a new empty tab, normal or private. Both only open a blank tab; nothing is read or sent.
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_PROBE_RELOAD") { if (::cur.isInitialized && isSecureUrl(cur.url, secureBridge.pageUrl)) { TestEvidence.log("probe_reload_attempt"); cur.session.reload() } else TestEvidence.log("probe_reload_not_on_secure_page"); return }   // test build only: drops the extension page's Port without a Back navigation
+        if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_SEED_BIG_NOTES") { seedBigNotes(); return }   // test build only: three maximum-size synthetic notes for the byte-cap check
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_SEED_NOTES") { seedSyntheticNotes(); return }   // test build only: synthetic notes for the paging check
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_PROBE_STALE") { probeStaleSecure(); return }   // test build only: never in a release
         if (i?.action == "com.tiwari.browser.SHORTCUT_NEW_TAB") { newTab(false); return }
@@ -3450,6 +3451,14 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
             return
         }
         if (InternalPages.resolve(uri) != null || ChromeAddresses.resolve(uri) != null) load(uri)
+    }
+
+    /** TEST BUILD ONLY. Three synthetic notes of the maximum 20,000 characters, to make an opened note's document large. Never reachable in a release. */
+    private fun seedBigNotes() {
+        if (!Cfg.TEST_BUILD) return
+        val now = System.currentTimeMillis()
+        val l = (1..3).map { n -> Notes.Note(now + n, ("SAMPLE-fixture-not-real big note %d ".format(n) + "lorem ipsum ".repeat(1700)).take(Notes.MAX_CHARS), now + n) }
+        TestEvidence.log("seed_big saved=" + Notes.save(this, l) + " n=" + l.size + " bytes=" + l.sumOf { it.text.toByteArray().size })
     }
 
     /** TEST BUILD ONLY. 60 synthetic notes of ~2,000 characters each (about 120,000 bytes, more than one page of 62,000 bytes and more than 40 blocks). Replaces the notes of a fresh test install; never reachable in a release. */

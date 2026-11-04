@@ -24,6 +24,8 @@ run bigreply 1 "^FAIL: paging: pages differ but reply size evidence missing or o
 run happy_tabs 0 "^PASS: tabs page: list built"
 run notabs 1 "^FAIL: tabs page: still shows the No tabs" -x "^PASS: tabs page"
 run tabsleak 1 "^FAIL: tabs page: the unique private-tab marker" -x "^PASS: tabs page"
+run happy_cap 0 "^PASS: byte cap"
+run capover 1 "^FAIL: byte cap: largest reply 70000" -x "^PASS: byte cap"
 run noapp 1 "^FAIL: ABORT: launch failed: am start reported an error" -x "^PASS: check" -x "^PASS: app launched"
 run launchfail 1 "^FAIL: ABORT: launch failed: app process never appeared" -x "^PASS: check" -x "^PASS: build identity"
 run background 1 "^FAIL: ABORT: launch failed: app not in the foreground" -x "^PASS: check"
