@@ -179,6 +179,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(b: Bundle?) {
         TestEvidence.identity()
+        if (Cfg.DIAG_FLAG_OFF) { check(Cfg.TEST_BUILD && BuildConfig.DEBUG); showDiagBanner() }   // diagnostic flag-off build only: fail closed outside a debug test build, and say so on screen
         Translate.engineSupported { ok -> translateOk = ok }
         Theme.apply(this); Look.applyAccentTheme(this)
         InstallInfo.resume(this)
@@ -1264,7 +1265,16 @@ class MainActivity : AppCompatActivity() {
 
     /** On the start page the address box is hidden (the page has its own search); on websites it is shown so the site address stays visible. */
     /** FLAG_SECURE only while a secure-extension page is the current tab's page; cleared as soon as the tab or page changes. */
-    private fun applySecureFlag() { try { val on = ::cur.isInitialized && isSecureUrl(cur.url, secureBridge.pageUrl); if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); TestEvidence.log("secure_flag applied=" + on + " window_has=" + ((window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE) != 0)) } catch (e: Exception) { } }
+    /** DIAGNOSTIC flag-off build only (Cfg.DIAG_FLAG_OFF): an unmistakable red banner so nobody takes a screenshot of this build for the production screen. */
+    private fun showDiagBanner() {
+        if (!Cfg.DIAG_FLAG_OFF) return
+        window.decorView.post {
+            val t = android.widget.TextView(this); t.text = "DIAGNOSTIC TEST BUILD - FLAG_SECURE OFF - SYNTHETIC DATA ONLY"; t.setTextColor(0xFFFFFFFF.toInt()); t.setBackgroundColor(0xFFCC0000.toInt()); t.textSize = 11f; t.gravity = android.view.Gravity.CENTER
+            (window.decorView as android.view.ViewGroup).addView(t, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM))
+            TestEvidence.log("diag_banner shown")
+        }
+    }
+    private fun applySecureFlag() { try { val on = ::cur.isInitialized && isSecureUrl(cur.url, secureBridge.pageUrl) && !Cfg.DIAG_FLAG_OFF; if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); TestEvidence.log("secure_flag applied=" + on + " window_has=" + ((window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE) != 0)) } catch (e: Exception) { } }
     private fun updateChrome() {
         applySecureFlag()
         if (!::cur.isInitialized) return

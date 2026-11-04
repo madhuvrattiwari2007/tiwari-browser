@@ -15,6 +15,8 @@ android {
         buildConfigField("String", "API_KEY", "\"${System.getenv("FIREBASE_API_KEY") ?: ""}\"")
         // Runtime-validation test builds only: TIWARI_TEST_SECURE=1 turns the secure pages on in a DEBUG build. Release builds ignore it (see Cfg).
         buildConfigField("boolean", "TEST_SECURE", "${System.getenv("TIWARI_TEST_SECURE") == "1"}")
+        // DIAGNOSTIC pixel test only: TIWARI_TEST_FLAGOFF=1 (with TIWARI_TEST_SECURE=1, DEBUG build) leaves FLAG_SECURE off on secure pages so a synthetic screenshot can be inspected. Refused for any release task below.
+        buildConfigField("boolean", "TEST_FLAGOFF", "${System.getenv("TIWARI_TEST_FLAGOFF") == "1"}")
         buildConfigField("boolean", "UBLOCK", "${(System.getenv("UBLOCK") ?: "1") != "0"}")
         manifestPlaceholders["cleartext"] = if ((System.getenv("EMU_HOST") ?: "").isNotEmpty()) "true" else "false"
         versionCode = 52; versionName = "Beta 1.9.39"
@@ -52,3 +54,8 @@ dependencies {
 }
 
 tasks.withType<Test> { maxHeapSize = "512m" }
+
+// Fail closed: a release build can never be made while the diagnostic flag-off switch is set in the environment.
+if (System.getenv("TIWARI_TEST_FLAGOFF") == "1" && gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) || it.contains("bundle", ignoreCase = true) }) {
+    throw GradleException("TIWARI_TEST_FLAGOFF=1 is set: the diagnostic flag-off switch must never be present for a release build")
+}
