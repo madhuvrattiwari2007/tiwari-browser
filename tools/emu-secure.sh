@@ -152,6 +152,8 @@ dismiss_onboarding
 EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
 
+# run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
+tapact(){ local label=$1 off v XY x y n0 w; for off in 0 txt -178; do v=$off; dump || continue; XY=$(python3 tools/ui.py out/ui.xml "$label") || continue; x=${XY% *}; y=${XY#* }; if [ "$off" = txt ]; then TXY=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); [ -n "$TXY" ] || continue; x=${TXY% *}; y=${TXY#* }; off=0; fi; echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$(grep -o 'class=\"android.webkit.WebView\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1) urlbar=$(grep -o 'text=\"tiwari://[^\"]*\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt; n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt; for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done; echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; done; return 1; }
 # PIXEL=1 (DIAGNOSTIC synthetic render test, TEST BUILD ONLY, fresh emulator, SAMPLE-fixture-not-real notes only). Phase A runs the flag-off diagnostic build (red banner, FLAG_SECURE off) to capture screenshots; phase B uninstalls it and runs the normal privacy-on test build as the control (screenshot must be blank). Nothing here is a privacy claim: a flag-off run proves nothing about FLAG_SECURE. The pictures are inspected by the owner agent afterwards; the script only records capture facts.
 if [ "${PIXEL:-}" = 1 ]; then
   [ -n "${APK_ON:-}" ] && [ -f "$APK_ON" ] || fatal "PIXEL: APK_ON (privacy-on control APK) missing"
@@ -168,14 +170,20 @@ if [ "${PIXEL:-}" = 1 ]; then
   fi
   # phase B: privacy-on control (normal TEST build), fresh install
   A shell am force-stop $PKG; timeout 90 adb uninstall $PKG > out/uninstall.txt 2>&1; echo "uninstall: $(head -c 80 out/uninstall.txt | tr '\n' ' ')" >> out/steps.txt
-  DB=$(ev "diag_flag_off=false"); APK=$APK_ON; install_apk; IR=$?; [ $IR -eq 0 ] || fatal "pixel B: control APK install failed ($INST_MSG)"
-  launch || fatal "pixel B: control launch failed"; dismiss_onboarding; EMU_SETTLE_TRIES=6 settle
+  DB=$(ev "diag_flag_off=false"); BN0=$(ev "diag_banner shown"); BN0=$(ev "diag_banner shown"); APK=$APK_ON; install_apk; IR=$?; [ $IR -eq 0 ] || fatal "pixel B: control APK install failed ($INST_MSG)"
+  launch; LR=$?; echo "pixel B: launch() rc=$LR (resumed-activity check can fail on a fresh install; the process must exist)" >> out/steps.txt; [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || fatal "pixel B: control app process not running"; dismiss_onboarding; EMU_SETTLE_TRIES=6 settle
   if [ "$(ev "diag_flag_off=false")" -gt "$DB" ]; then ok "pixel B: control build identifies itself as the normal privacy-on test build (diag_flag_off=false)"; else fatal "pixel B: control did not log diag_flag_off=false"; fi
   if px_stage on; then
     SZ=$(stat -c %s out/px_on_notes.png 2>/dev/null || echo 0); echo "pixel B: control screenshot bytes=$SZ (flag-off screenshot bytes=$(stat -c %s out/px_off_notes.png 2>/dev/null || echo 0))" >> out/steps.txt
-    if A logcat -d -s TIWARI_EVIDENCE:I | grep 'secure_flag' | tail -1 | grep -q 'applied=true'; then ok "pixel B: control secure_flag applied=true in the app log (privacy-on restored); screenshot px_on_notes captured, owner inspects it for blank/black"; else bad "pixel B: control secure_flag applied=true NOT seen"; fi
+    FG=$(A shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -1 | tr -d '\r'); echo "pixel B: foreground window: $FG" >> out/steps.txt
+    CTRL_OK=1
+    echo "$FG" | grep -q "$PKG/" || { CTRL_OK=0; bad "pixel B: control app window not in focus ($FG): blank pixels are not interpretable"; }
+    grep -q 'text="tiwari://notes"' out/px_on_ui.xml || { CTRL_OK=0; bad "pixel B: control UI does not show tiwari://notes: blank pixels are not interpretable"; }
+    A logcat -d -s TIWARI_EVIDENCE:I | grep 'secure_flag' | tail -1 | grep -q 'applied=true window_has=true' || { CTRL_OK=0; bad "pixel B: control secure_flag applied=true window_has=true NOT seen"; }
+    [ "$(ev "diag_banner shown")" -le "$BN0" ] || { CTRL_OK=0; bad "pixel B: a diagnostic banner was logged after the control install"; }
+    [ $CTRL_OK -eq 1 ] && ok "pixel B: control = normal privacy-on test build in the foreground on tiwari://notes (ready exchanged, address shown, secure_flag applied=true window_has=true, no diagnostic banner); screenshot px_on_notes captured, owner inspects it for blank/black"
   fi
-  summary; exit 0
+  summary; grep -q '^FAIL' $R && exit 1; exit 0
 fi
 # run 20: tiwari://passgen is NOT an address (the app answers with an "unknown address" toast); the real address is tiwari://password-generator and its Port page name is passgen. The old check-2 PASS for passgen only matched the typed text, so check 2 now reads the address bar element itself and logs it.
 addrtext(){ dump || return 2; python3 - "$PKG" out/ui.xml <<'PYEOF'
@@ -203,8 +211,6 @@ N0=$(ev "msg_ok op=leave"); D0=$(ev port_disconnect_wiped)
 A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
 if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -gt "$D0" ]; then ok "check 9a: leaving a secure page produced leave/wipe evidence"; else bad "check 9a: no new leave/wipe evidence"; fi
 (cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
-# run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
-tapact(){ local label=$1 off v XY x y n0 w; for off in 0 txt -178; do v=$off; dump || continue; XY=$(python3 tools/ui.py out/ui.xml "$label") || continue; x=${XY% *}; y=${XY#* }; if [ "$off" = txt ]; then TXY=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); [ -n "$TXY" ] || continue; x=${TXY% *}; y=${TXY#* }; off=0; fi; echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$(grep -o 'class=\"android.webkit.WebView\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1) urlbar=$(grep -o 'text=\"tiwari://[^\"]*\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt; n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt; for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done; echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; done; return 1; }
 # check 3b (device boundary, TEST-BUILD probes). Each probe must show the attempt reached the gate and was rejected, with no accept and no served message.
 # (1) stale / non-current session: the app (test build only) loads OUR secure page in a detached session that is not the current tab.
 AC0=$(ev port_accepted); RF0=$(ev port_refused); MO0=$(ev "msg_ok"); PA0=$(ev probe_stale_attempt)
