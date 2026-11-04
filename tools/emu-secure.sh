@@ -171,7 +171,9 @@ if [ "${PIXEL:-}" = 1 ]; then
   # phase B: privacy-on control (normal TEST build), fresh install
   A shell am force-stop $PKG; timeout 90 adb uninstall $PKG > out/uninstall.txt 2>&1; echo "uninstall: $(head -c 80 out/uninstall.txt | tr '\n' ' ')" >> out/steps.txt
   DB=$(ev "diag_flag_off=false"); BN0=$(ev "diag_banner shown"); BN0=$(ev "diag_banner shown"); APK=$APK_ON; install_apk; IR=$?; [ $IR -eq 0 ] || fatal "pixel B: control APK install failed ($INST_MSG)"
-  launch; LR=$?; echo "pixel B: launch() rc=$LR (resumed-activity check can fail on a fresh install; the process must exist)" >> out/steps.txt; [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || fatal "pixel B: control app process not running"; dismiss_onboarding; EMU_SETTLE_TRIES=6 settle
+  launch; LR=$?; echo "pixel B: launch() rc=$LR (resumed-activity check can fail on a fresh install; the process must exist)" >> out/steps.txt; [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || fatal "pixel B: control app process not running"; # run 31: the first-run dialog on the fresh control install appeared after the single early dismissal (0 dismissed) and then blocked navigation. Wait (bounded, ~90 s) until the dialog was dismissed AND the app address element is present.
+  for k in $(seq 1 15); do chk; dump && { if grep -qi 'What should we call you' out/ui.xml || grep -q 'text="Skip"' out/ui.xml; then dismiss_onboarding; elif grep -q "id/url" out/ui.xml; then break; fi; }; nap 6; done
+  EMU_SETTLE_TRIES=6 settle
   if [ "$(ev "diag_flag_off=false")" -gt "$DB" ]; then ok "pixel B: control build identifies itself as the normal privacy-on test build (diag_flag_off=false)"; else fatal "pixel B: control did not log diag_flag_off=false"; fi
   if px_stage on; then
     SZ=$(stat -c %s out/px_on_notes.png 2>/dev/null || echo 0); echo "pixel B: control screenshot bytes=$SZ (flag-off screenshot bytes=$(stat -c %s out/px_off_notes.png 2>/dev/null || echo 0))" >> out/steps.txt
