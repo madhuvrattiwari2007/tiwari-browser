@@ -87,7 +87,7 @@ object LocalHistory {
             val f = file(c); if (!f.exists()) return out
             val a = JSONArray(f.readText())
             for (i in 0 until a.length()) { val o = a.getJSONObject(i); out.add(Item(o.getString("u"), o.optString("t"), o.getLong("ts"))) }
-        } catch (e: Exception) { }
+        } catch (e: Exception) { TestEvidence.log("hist_read_err " + e.javaClass.simpleName) }   // run-48 diagnosis: a swallowed device-side read failure is silent without this (TEST_BUILD only; class name only)
         return out
     }
     private fun write(c: Context, l: List<Item>) {

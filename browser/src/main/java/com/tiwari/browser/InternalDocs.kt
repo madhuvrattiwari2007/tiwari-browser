@@ -463,9 +463,11 @@ object InternalDocs {
                 }
             })}
             Page.HISTORY -> doc(L.t(R.string.s_history), buildList {
+                TestEvidence.log("hist_build curPriv=" + (if (curPrivate()) "1" else "0"))   // run-48 diagnosis: which branch the served page took (TEST_BUILD only; TestEvidence.log no-ops on release)
                 if (curPrivate()) add(B.T(L.t(R.string.s_no_history_on_this_phone_private)))
                 else {
                     val all = LocalHistory.all(c); val hit = LocalHistory.filter(all, histQ)
+                    TestEvidence.log("hist_build entries=" + all.size + " hits=" + hit.size)   // counts only, never content
                     val zone = java.time.ZoneId.systemDefault(); val now = System.currentTimeMillis(); val H = 3600_000L; val D = 86_400_000L
                     add(inp("hist.q", L.t(R.string.s_search_history), L.t(R.string.s_search_history), histQ, L.t(R.string.s_search_history)) { histQ = it.trim(); histMore = null })
                     add(bt("hist.export", L.t(R.string.s_history_export), L.t(R.string.s_history_export_desc)) { exportCsv?.invoke() })

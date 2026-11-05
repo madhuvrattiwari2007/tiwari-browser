@@ -680,9 +680,9 @@ if stage_on F; then
   # fread emits the file plus a sentinel: __FREAD_OK__ (read worked), __FREAD_ABSENT__ (file legitimately absent =
   # empty store), or NEITHER (the read itself FAILED - corroboration is unknown, never an empty-store proof).
   frun(){ A shell "run-as $PKG sh -c '$1'" 2>/dev/null; }
-  fread(){ frun "if [ -f \"$1\" ]; then cat \"$1\"; echo __FREAD_OK__; else echo __FREAD_ABSENT__; fi"; }
+  fread(){ frun "if [ -f \"$1\" ]; then cat \"$1\"; echo; echo __FREAD_OK__; else echo __FREAD_ABSENT__; fi"; }   # run 48: payload has no trailing newline; without the echo separator the sentinel lands ON the payload line and fclean deletes the payload (store_control=0 mislabel while the store HAD the entry)
   freadstate(){ grep -q __FREAD_OK__ "$1" && echo ok || { grep -q __FREAD_ABSENT__ "$1" && echo absent || echo FAILED; }; }
-  fclean(){ sed '/__FREAD_OK__/d; /__FREAD_ABSENT__/d' "$1"; }
+  fclean(){ sed 's/__FREAD_OK__//g; s/__FREAD_ABSENT__//g' "$1"; }   # run 48: never DELETE marker lines - a payload sharing its line with the sentinel must survive (the old /d deleted the payload; regression-asserted in the stub)
   flong(){ dump || return 1; local XY; XY=$(python3 tools/ui.py out/ui.xml "$1") || return 1; A shell input swipe $XY $XY 900; }
   FRUNAS=0; RAP=$(A shell "run-as $PKG sh -c 'echo probe'" 2>&1 | tr -d '\r')
   if [ "$RAP" = "probe" ]; then FRUNAS=1; RPB=$(frun "wc -c < shared_prefs/tiwari.xml 2>/dev/null" | tr -d '\r'); echo "stageF: run-as probe ok; real prefs read bytes=[${RPB:-none}]" >> out/steps.txt; else echo "stageF: run-as probe FAILED at +$((SECONDS-START))s out=[$RAP] - store-file readbacks blind this run; the UI readback paths are unaffected" >> out/steps.txt; fi
@@ -692,8 +692,16 @@ if stage_on F; then
   histui(){ local m=$1 t R0; for t in 1 2 3 4 5; do R0=$(ev "msg_ok op=ready page=history"); NAVTRY=1 navtyped "tiwari://history" >/dev/null 2>&1
     waitev "msg_ok op=ready page=history" 8 $((R0+1)) || { nap 3; continue; }   # the page itself must finish rendering first
     nap 2; dump || return 1
-    echo "histui poll $t at +$((SECONDS-START))s: page_dom=[$(evlast "doc_reply bytes=[0-9]* page=history")] (DOM-side entry evidence: bytes grow when entries are baked into the served HTML)" >> out/steps.txt
-    grep -qF "$m" out/ui.xml && return 0; nap 4; done; return 1; }
+    echo "histui poll $t at +$((SECONDS-START))s: page_dom=[$(evlast "doc_reply bytes=[0-9]* page=history")] (DOM-side entry signal, not visibility proof)" >> out/steps.txt
+    local sc prev= cur
+    for sc in $(seq 0 7); do
+      grep -qF "$m" out/ui.xml && { echo "histui poll $t: marker FOUND at scroll $sc at +$((SECONDS-START))s" >> out/steps.txt; return 0; }
+      grep -qF 'tiwari://history' out/ui.xml || { echo "histui poll $t scroll $sc: dump no longer shows the history page - scroll STOPPED (never scroll an unidentified page); next poll re-navigates" >> out/steps.txt; break; }
+      cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
+      if [ "$cur" = "$prev" ]; then echo "histui poll $t: scroll EXHAUSTED at swipe $sc (dump stable = rendered page bottom reached, all rows visited); over_budget_replies=$(ev reply_over_budget_refused) (if >0, page-1 rows are not whole-store coverage)" >> out/steps.txt; break; fi
+      prev=$cur
+      A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2; dump || return 1
+    done; nap 2; done; return 1; }
   if [ $FRUNAS -eq 1 ]; then
     fread files/local_history.json > out/f_base_history.json; fread shared_prefs/tiwari.xml > out/f_base_tiwari.xml
     echo "stageF: baselines history=$(wc -c < out/f_base_history.json)B prefs=$(wc -c < out/f_base_tiwari.xml)B at +$((SECONDS-START))s" >> out/steps.txt
@@ -718,14 +726,22 @@ if stage_on F; then
           if [ "$PREST" = FAILED ]; then echo "stageF: pre-restart store corroboration UNKNOWN (run-as read FAILED, stated explicitly)" >> out/steps.txt
           elif grep -qF "f=norm-$RID" out/f_pre_history.json; then echo "stageF: run-as corroboration agrees (control in the store file, read=$PREST)" >> out/steps.txt
           else echo "stageF: run-as corroboration MISSING the control the UI shows (read=$PREST; discrepancy recorded, UI path is the verdict)" >> out/steps.txt; fi; fi
-      else FCTRL=0; nr "check 12 (F3 readback): control URL not on the history page after ~40s of UI polling (write never landed; no F3 verdict - if this repeats, history recording itself needs investigation)"; fi
+      else FCTRL=0
+        if [ $FRUNAS -eq 1 ]; then fread files/local_history.json > out/f_pre_history.json; PREST=$(freadstate out/f_pre_history.json)
+          if [ "$PREST" = ok ] && grep -qF "f=norm-$RID" out/f_pre_history.json; then echo "stageF: STORE HAS the control but the history page does NOT show it (store-present+UI-absent)" >> out/steps.txt
+            nr "check 12 (F3 readback): control URL not on the history page after ~40s of UI polling BUT present in the store file (run-as read ok) - a REAL user-visible history rendering gap in the read/build/serve path, NOT a recording gap and not a11y-only (served doc byte signal + dump both lack the entry; no F3 verdict)"
+          elif [ "$PREST" = FAILED ]; then nr "check 12 (F3 readback): control URL not on the history page after ~40s of UI polling; store corroboration UNKNOWN (run-as read FAILED, stated explicitly; no F3 verdict)"
+          else nr "check 12 (F3 readback): control URL not on the history page after ~40s of UI polling and ABSENT from the store file (read=$PREST; write never landed - recording gap; no F3 verdict)"; fi
+        else nr "check 12 (F3 readback): control URL not on the history page after ~40s of UI polling (run-as blind, store state unknown; no F3 verdict)"; fi; fi
     else FCTRL=0; fi
   fi
   # F refusal + F3 private visit: cur.priv is MEASURED - the app logs secure_private_refused only on the cur.priv branch.
   if need 50 "check 12 (F refusal + F3 private)"; then
     A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB >/dev/null 2>&1; nap 4; dump || true
     PTID=$(addrtext 2>/dev/null)
-    if [ "$PTID" != "Private tab" ]; then bad "check 12 (F3 private): current tab does not show the private indicator after SHORTCUT_PRIVATE_TAB (addr=[$PTID]; private identity unproven, no verdict)"
+    echo "stageF: private-tab identity probe: PTID=[$PTID] ui_bytes=$(wc -c < out/ui.xml 2>/dev/null) at +$((SECONDS-START))s (evidence for an addr-empty read; an empty dump is transient, never 'node absent')" >> out/steps.txt
+    if [ "$PTID" != "Private tab" ] && [ "$(wc -c < out/ui.xml 2>/dev/null || echo 0)" -lt 400 ]; then nr "check 12 (F3 private): dump after SHORTCUT_PRIVATE_TAB is an empty/transient hierarchy (ui_bytes < 400) - identity UNPROVEN, not a defect verdict (run 48: addr=[] fired FAIL with no steps trace; fixed)"
+    elif [ "$PTID" != "Private tab" ]; then bad "check 12 (F3 private): current tab does not show the private indicator after SHORTCUT_PRIVATE_TAB on a NON-EMPTY dump (addr=[$PTID]; private identity contradicted by a readable dump)"
     elif NAVY=453 navtyped "$FU" && addrtext 2>/dev/null | grep -q privmark.html; then
       PR0=$(ev "secure_private_refused page=history"); RN0=$(ev "msg_ok op=ready page=history")
       NAVTRY=1 navtyped "tiwari://history" >/dev/null 2>&1

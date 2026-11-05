@@ -103,4 +103,15 @@ fi
 sed -n '/^# v446 stage F/,/^fi$/p' tools/emu-secure.sh > "$ST/stageF.sh"
 grep -q 'v446 stage F' "$ST/stageF.sh" || { echo 'F block extraction FAILED'; exit 2; }
 source "$ST/stageF.sh"
+# fclean regression (run-48 bug): a payload sharing its line with the sentinel must survive; raw and parsed views must agree.
+mkdir -p out
+printf '{"u":"x","t":"","ts":1}__FREAD_OK__\n' > out/fclean-regression.json
+fclean out/fclean-regression.json > out/fclean-regression.clean.json
+grep -qF '{"u":"x","t":"","ts":1}' out/fclean-regression.clean.json || { echo "STUB SELF-TEST FAILED: fclean destroyed a same-line payload"; exit 3; }
+grep -qF '"u":"x"' out/fclean-regression.json && grep -qF '"u":"x"' out/fclean-regression.clean.json || { echo "STUB SELF-TEST FAILED: raw-vs-parsed disagreement"; exit 3; }
+printf '__FREAD_ABSENT__\n' > out/fclean-absent.json
+[ "$(fclean out/fclean-absent.json | tr -d '\n')" = "" ] || { echo "STUB SELF-TEST FAILED: fclean leaked an ABSENT marker"; exit 3; }
+[ "$(freadstate out/fclean-regression.json)" = "ok" ] && [ "$(freadstate out/fclean-absent.json)" = "absent" ] || { echo "STUB SELF-TEST FAILED: freadstate misread"; exit 3; }
+rm -f out/fclean-regression.json out/fclean-regression.clean.json out/fclean-absent.json
+
 echo "=== $SC verdicts ==="; cat $R
