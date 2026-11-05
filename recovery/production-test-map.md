@@ -1,6 +1,8 @@
 # Production-release device-test map (v431, working draft for main)
 Goal: for every device check, the UNDERLYING production behavior and the hook-free evidence that can verify it on the actual RELEASE artifact (SECURE_PAGES=false, TEST_BUILD=false, no TestEvidence, TEST_* intents inert - all five gated on Cfg.TEST_BUILD in MainActivity:1068-1072, clipCheck() also returns early when !Cfg.TEST_BUILD; TestEvidence.log itself is TEST_BUILD-gated).
 
+REQUESTED OUTCOME vs INTERIM CONTAINMENT (recovered originals, 2026-11-05): user verbatim 2026-11-02 19:15:43 IST "urls alag khulne chahiye usme url dalta hu toh setting ke page khul jate h chrome me jaise khula h waise kholo" - the requested outcome is ALL listed addresses opening Chrome-style IN-TAB. The 12 private-data + 4 sensitive native fallbacks below are CONTAINMENT from the v326/v328 hash-exposure gate (main approved), never accepted by the user as the final state (record checked: no such acceptance). Restoring them in-tab is what SECURE_PAGES is for, and what the secure-pages device evidence (R/W/K/C/X/L) feeds. Private protection explicitly retained by user 2026-11-03 00:23:40 IST.
+
 Key structural fact: tiwari://notes|tabs|password-generator are extension pages that exist ONLY when SECURE_PAGES=true (test builds). In the shipped artifact these features are NATIVE phone screens. A release device pass therefore cannot reuse the baseline as-is; each check maps to one of: (P) production behavior verifiable hook-free on release, (X) secure-pages experiment only (keep in experiment bucket, not production acceptance), (H) host-test-only by nature.
 
 | # | Current check (test build) | Underlying production behavior | Release-artifact evidence (hook-free) | Bucket |
