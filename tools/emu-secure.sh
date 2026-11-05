@@ -24,9 +24,15 @@ chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exc
 if [ "${REQUIRE_FOCUSED:-0}" = "1" ] && [ "${EXT_ONLY:-}" != "1" ]; then
   fatal "FOCUSED-MODE ASSERTION FAILED: REQUIRE_FOCUSED=1 but EXT_ONLY='${EXT_ONLY:-<unset>}' in the script environment (workflow env key missing or misplaced). Aborted before install/launch so no baseline run was spent."
 fi
+# STAGES filter (comma list; default = all focused stages). A minimal run (e.g. STAGES=C) skips the others entirely:
+# skipped stages never execute, so their PASS/NOTRUN lines are absent - never read absence as a verdict.
+STAGES="${STAGES:-R,W,K,5b,C,X,L}"
+stage_on(){ case ",$STAGES," in *",$1,"*) return 0;; *) return 1;; esac; }
+echo "STAGES: ${STAGES}" >> $R
+[ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo "STAGES filter active (${STAGES}); skipped stages emit no lines" >> out/steps.txt
 if [ "${EXT_ONLY:-0}" = "1" ]; then
   echo "MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)" >> $R
-  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock)" >> $R
+  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock)$([ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo " - FILTERED to: $STAGES")" >> $R
 else
   echo "MODE: baseline (EXT_ONLY not set)" >> $R
 fi
@@ -175,9 +181,16 @@ EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
 
 # run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
-tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 L0="" LT="" LW="" LA=""
+tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed L0="" LT="" LW="" LA=""
   for off in 0 txt -178; do v=$off
     dump; drc=$?
+    # run 42 lesson: a dump can come back an EMPTY hierarchy (no webview, no url node) during a surface redraw; that is a
+    # bad capture, not "node missing". Re-dump a bounded number of times before judging content.
+    ed=0
+    while [ $drc -eq 0 ] && [ $ed -lt 2 ] && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml; do
+      ed=$((ed+1)); echo "tapact($label): empty-hierarchy dump (no webview/url node) at +$((SECONDS-START))s; re-dump $ed/2" >> out/steps.txt; nap 3; dump; drc=$?
+    done
+    [ $ed -gt 0 ] && echo "tapact($label): re-dumps done ($ed), proceeding with the $([ $drc -eq 0 ] && echo latest || echo failed) capture" >> out/steps.txt
     if [ $drc -ne 0 ]; then echo "tapact($label): variant $v skipped: dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; continue; fi
     CW=$(grep -o 'class="android.webkit.WebView"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)
     CA=$(addrtext nd 2>/dev/null)
@@ -383,7 +396,7 @@ fi
 # v422 EXT stages (device evidence for checks 5, 6/7-recents, 8, 10). Each pre-checks the remaining script budget and degrades to its own NOTRUN line; nothing here is a PASS without positive evidence. Synthetic SAMPLE-fixture-not-real data only; all PASSes are on this API/SWWR test config, never the shipped default.
 need(){ local n=$1 what=$2; if [ $((BUDGET-(SECONDS-START))) -lt $n ]; then nr "$what: not run, script budget left under ${n}s at +$((SECONDS-START))s"; return 1; fi; return 0; }
 # Stage R (checks 6/7 recents): notes open, FRESH FLAG_SECURE evidence for this showing, then Android recents captured.
-if need 50 "check 6/7 (recents snapshot over a secure page)"; then
+if stage_on R && need 50 "check 6/7 (recents snapshot over a secure page)"; then
   SF0=$(ev "secure_flag applied=true window_has=true"); RYR=$(ev "msg_ok op=ready page=notes")
   if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYR+1)); then nap 4
     if [ "$(ev "secure_flag applied=true window_has=true")" -le "$SF0" ]; then bad "check 6/7 (recents): no fresh secure_flag applied=true window_has=true for this notes showing (no verdict on the capture)"
@@ -399,7 +412,7 @@ if need 50 "check 6/7 (recents snapshot over a secure page)"; then
   else bad "check 6/7 (recents): could not open notes after restart (no verdict)"; fi
 fi
 # Stage W (check 9c, swipe-away wipe - the 28 Oct requirement): notes open, real overview swipe removes the task, relaunch shows NO secure content. Distinct from recents hiding (stage R) and process kill (stage K).
-if need 60 "check 9c (swipe-away wipe: task removal clears private content)"; then
+if stage_on W && need 60 "check 9c (swipe-away wipe: task removal clears private content)"; then
   RYW=$(ev "msg_ok op=ready page=notes")
   if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYW+1)); then nap 2
     PA0=$(ev port_accepted)
@@ -434,7 +447,7 @@ fi
 # page stayed alive (it sent op=leave over its pre-kill port 13 s later; the secure page is hosted outside those processes -
 # strong inference, hosting unconfirmed). A restore verdict now REQUIRES page-death proof: a fresh port_disconnect_wiped tied
 # to the kill. No death proof -> NOTRUN, never FAIL. Stage A2 (full app kill) covers the same property on a route that always dies.
-if need 80 "check 5 (session state / content-process kill)"; then
+if stage_on K && need 80 "check 5 (session state / content-process kill)"; then
   [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYK=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYK+1)); }
   if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then bad "check 5: notes not open for the kill test (no verdict)"
   else
@@ -469,7 +482,7 @@ if need 80 "check 5 (session state / content-process kill)"; then
 fi
 # Stage A2 (check 5b, focused runs only): FULL app-process kill - distinct from W (task removal) and K (content-process kill).
 # Every in-memory bridge secret dies with the process; on relaunch any secure text must arrive only through a FRESH Port accept.
-if [ "${EXT_ONLY:-0}" = 1 ] && need 70 "check 5b (full app-process kill / fresh-Port property)"; then
+if [ "${EXT_ONLY:-0}" = 1 ] && stage_on 5b && need 70 "check 5b (full app-process kill / fresh-Port property)"; then
   [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYA=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYA+1)); }
   if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then nr "check 5b: notes not open for the app-kill test (no verdict)"
   else
@@ -500,7 +513,7 @@ if [ "${EXT_ONLY:-0}" = 1 ] && need 70 "check 5b (full app-process kill / fresh-
   fi
 fi
 # Stage C (check 8 clipboard): explicit Copy on the passgen page; write evidence + TEST read-back match (lengths only logged).
-if need 60 "check 8 (passgen copy to clipboard)"; then
+if stage_on C && need 60 "check 8 (passgen copy to clipboard)"; then
   RYG=$(ev "msg_ok op=ready page=passgen")
   if navtyped "tiwari://password-generator" && waitev "msg_ok op=ready page=passgen" 15 $((RYG+1)); then nap 4; shot c10_passgen; dump; cp out/ui.xml out/ui-passgen.xml 2>/dev/null
     CW0=$(ev "clipboard_write")
@@ -515,7 +528,7 @@ if need 60 "check 8 (passgen copy to clipboard)"; then
   else bad "check 8 (clipboard): could not open tiwari://password-generator (no verdict)"; fi
 fi
 # Stage X (check 10): no secure text in crash storage or the run logcat (tested paths only).
-if need 30 "check 10 (crash reports and logs)"; then
+if stage_on X && need 30 "check 10 (crash reports and logs)"; then
   A shell run-as $PKG sh -c "find files -iname *crash* -o -iname *.dmp -o -iname *.extra 2>/dev/null | head -20" > out/crashfiles.txt 2>&1
   HITS=$(A shell run-as $PKG sh -c "grep -rl SAMPLE-fixture-not-real files/mozilla 2>/dev/null | head -5" 2>/dev/null)
   LCHITS=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -vc "AccessibilityNodeInfoDumper"); EXC=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -c "AccessibilityNodeInfoDumper")   # run 40: all 16 sentinel lines were our own uiautomator dump subprocess logging skipped a11y nodes; a11y exposure of page text is check 7's documented NOTRUN, not an app log leak
@@ -530,7 +543,7 @@ if need 30 "check 10 (crash reports and logs)"; then
 fi
 [ "${EXC:-0}" != "0" ] && echo "INFO: $EXC sentinel line(s) in this run's logcat are attributable to our own uiautomator dump subprocess (AccessibilityNodeInfoDumper logs skipped a11y nodes while the harness dumps the UI); not app-origin, excluded from the check-10 count. a11y-tree exposure of secure-page text is check 7's documented NOTRUN. Raw log retained unfiltered in logcat_secure.txt" >> $R
 # Stage L (check 8 lock prompt): device screen lock + lockPriv pref on, leave with private tabs, return -> system credential prompt, content hidden until unlocked. Last and most fragile; degrades to NOTRUN when budget is short.
-if need 150 "check 8 (private-tab lock prompt)"; then
+if stage_on L && need 150 "check 8 (private-tab lock prompt)"; then
   if [ "$ADB_ROOT" != 1 ]; then nr "check 8 (lock prompt): adb root unavailable, cannot set a device screen lock on this emulator"
   else
     timeout 20 adb shell locksettings set-pin 1212 > out/lockset.txt 2>&1; echo "locksettings set-pin rc=$? out=$(head -c 80 out/lockset.txt | tr "\n" " ")" >> out/steps.txt

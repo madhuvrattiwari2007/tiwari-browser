@@ -18,6 +18,7 @@ jobs:
       # Run 39 lesson: a key under the runner action's with: is an action input, NOT an environment variable -
       # unknown inputs are ignored, so EXT_ONLY never reached the script and the baseline replayed.
       EXT_ONLY: '1'        # mode selector read by tools/emu-secure.sh (skips the 20-check baseline)
+      STAGES: 'C'          # THIS PUSH ONLY: minimal decisive C re-check; remove for any full focused run
       REQUIRE_FOCUSED: '1' # tripwire: script aborts at entry if EXT_ONLY did not reach its shell
     steps:
       - uses: actions/checkout@v4

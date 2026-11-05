@@ -60,6 +60,8 @@ case "$cmd" in
           fg=$(get fg); case "${fg:-app}" in recents|home) echo "  mCurrentFocus=Window{abc u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}";; *) echo "  mCurrentFocus=Window{abc u0 $PKG/com.tiwari.browser.MainActivity}";; esac;;
       uiautomator)
         [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
+        if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump ] && [ "$(($(get pgc)+1))" = 5 ]; then echo 5 > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
+        if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump_stuck ] && [ "$(($(get pgc)+1))" -ge 5 ]; then echo $(( $(get pgc) + 1 )) > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
         [ -n "$(get fg)" ] && [ "$(get fg)" != app ] && { echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; }
         a=$(get addr); { echo "<hierarchy>"
           if [ -f $S/lockshow ]; then echo "<node text=\"Unlock private tabs\" resource-id=\"\" content-desc=\"\" bounds=\"[10,400][400,440]\"/>"; [ "$SC" = lock_leak ] && echo "<node text=\"http://10.0.2.2:8000/privmark.html\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"; else
@@ -99,8 +101,8 @@ case "$cmd" in
           tap) [ "$SC" = onboarding ] && [ "$2" = 55 ] && [ "$3" = 320 ] && touch $S/ob
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ] && [ "$2" = 155 ] && [ "$3" = 320 ]; then ev "msg_ok op=act page=notes"; ev "doc_reply bytes=$([ "$SC" = capover ] && echo 70000 || echo 45000) page=notes"; fi
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$2" = 200 ] && [ "$3" = 520 ]; then ev "msg_ok op=act page=notes"; echo 1 > $S/pgn; [ "$SC" = samepage ] && echo 0 > $S/pgn; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=notes"; fi
-               if [ "$a" = tiwari://password-generator ] && [ "$SC" != clip_notap ] && [ "$SC" != clip_drift ] && [ "$SC" != clip_drift_changed ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
-               if [ "$a" = tiwari://password-generator ] && [ "$SC" = clip_drift ] && [ "$2" = 200 ] && [ "$3" = 442 ]; then ev "msg_ok op=act page=passgen"; ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && [ "$SC" != clip_notap ] && [ "$SC" != clip_drift ] && [ "$SC" != clip_drift_changed ] && [ "$SC" != clip_emptydump ] && [ "$SC" != clip_emptydump_stuck ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && { [ "$SC" = clip_drift ] || [ "$SC" = clip_emptydump ]; } && [ "$2" = 200 ] && [ "$3" = 442 ]; then ev "msg_ok op=act page=passgen"; ev "clipboard_write sensitive=true chars=16"; fi
                case "$a" in *fullscreen.html) if [ "$2" = 200 ] && [ "$3" = 430 ]; then echo 1 > $S/fs; [ "$SC" = nofs ] || ev "fullscreen on requestedOrientation=6"; fi;; esac;;
         esac;;
     esac;;

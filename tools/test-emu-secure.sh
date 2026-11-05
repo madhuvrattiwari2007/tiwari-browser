@@ -95,4 +95,7 @@ EXT=1 run appkill_notext 0 400 "^PASS: check 5b: after a full app-process kill n
 EXT=1 run clip_drift 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:variant -178: node absent in this dump; reusing bounds 200 620" "STEPS:verified same addr=\\[tiwari://password-generator\\]" -x "^FAIL" -x "^NOTRUN: check 8 \\(clipboard\\)"
 EXT=1 run clip_drift_changed 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy control responded" "STEPS:reuse refused: addr=\\[tiwari://other-page\\]" -x "^FAIL"
 
+EXT=1 run clip_emptydump 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:empty-hierarchy dump" "STEPS:tapped 200,442 variant=-178" -x "^FAIL"
+EXT=1 run clip_emptydump_stuck 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy control responded" "STEPS:re-dump 2/2" -x "^FAIL" -x "^PASS: check 8 \\(clipboard\\)"
+STAGES=C EXT=1 run only_clip 0 400 "^PASS: check 8 \\(clipboard\\)" "^STAGES: C$" "STEPS:STAGES filter active" -x "^PASS: check 6/7" -x "^PASS: check 5" -x "^NOTRUN: check 5:" -x "^PASS: check 10" -x "^PASS: check 8 (lock" -x "^FAIL"
 echo "scenario failures: $FAILS"; [ $FAILS = 0 ]
