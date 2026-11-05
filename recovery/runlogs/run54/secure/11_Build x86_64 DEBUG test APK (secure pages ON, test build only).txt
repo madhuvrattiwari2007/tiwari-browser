@@ -1,0 +1,109 @@
+﻿2026-11-05T23:30:14.1867101Z ##[group]Run gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace
+2026-11-05T23:30:14.1867825Z [36;1mgradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace[0m
+2026-11-05T23:30:14.1902870Z shell: /usr/bin/bash -e {0}
+2026-11-05T23:30:14.1903164Z env:
+2026-11-05T23:30:14.1903390Z   EXT_ONLY: 1
+2026-11-05T23:30:14.1903620Z   STAGES: FM
+2026-11-05T23:30:14.1903841Z   FMSUB: F5,F6,F2,F7
+2026-11-05T23:30:14.1904096Z   REQUIRE_FOCUSED: 1
+2026-11-05T23:30:14.1904710Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-05T23:30:14.1905292Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-05T23:30:14.1905766Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-05T23:30:14.1906114Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-05T23:30:14.1906445Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-05T23:30:14.1906778Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-05T23:30:14.1907264Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-05T23:30:14.1907838Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-05T23:30:14.1908205Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-05T23:30:14.1908517Z   TIWARI_TEST_SECURE: 1
+2026-11-05T23:30:14.1908768Z   EMU_HOST: 10.0.2.2
+2026-11-05T23:30:14.1909005Z ##[endgroup]
+2026-11-05T23:30:15.7358445Z Starting a Gradle Daemon (subsequent builds will be faster)
+2026-11-05T23:31:13.6366504Z 
+2026-11-05T23:31:13.6405405Z > Configure project :browser
+2026-11-05T23:31:13.6425999Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/build.gradle.kts:34:46: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+2026-11-05T23:31:13.6445869Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/build.gradle.kts:34:72: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+2026-11-05T23:31:20.0358681Z 
+2026-11-05T23:31:20.0395775Z > Task :browser:preBuild UP-TO-DATE
+2026-11-05T23:31:20.0396821Z > Task :browser:preDebugBuild UP-TO-DATE
+2026-11-05T23:31:20.1385577Z > Task :browser:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-11-05T23:31:20.2346122Z > Task :browser:generateDebugBuildConfig
+2026-11-05T23:31:20.3350068Z > Task :browser:generateDebugResValues
+2026-11-05T23:31:20.3351279Z > Task :browser:generateDebugResources
+2026-11-05T23:31:21.3345926Z > Task :browser:packageDebugResources
+2026-11-05T23:31:26.9345389Z > Task :browser:processDebugNavigationResources
+2026-11-05T23:31:32.6385450Z > Task :browser:javaPreCompileDebug
+2026-11-05T23:31:32.6411822Z > Task :browser:generateDebugAssets UP-TO-DATE
+2026-11-05T23:31:32.9355637Z > Task :browser:parseDebugLocalResources
+2026-11-05T23:31:33.0345800Z > Task :browser:mergeDebugAssets
+2026-11-05T23:31:33.2355770Z > Task :browser:generateDebugRFile
+2026-11-05T23:31:34.2355481Z > Task :browser:compressDebugAssets
+2026-11-05T23:31:42.3365721Z > Task :browser:generateDebugGlobalSynthetics
+2026-11-05T23:31:43.2345597Z > Task :browser:checkDebugDuplicateClasses
+2026-11-05T23:31:44.6345798Z > Task :browser:desugarDebugFileDependencies
+2026-11-05T23:32:03.2356217Z > Task :browser:compileDebugKotlin
+2026-11-05T23:32:14.6348942Z > Task :browser:mergeExtDexDebug
+2026-11-05T23:32:16.8345771Z > Task :browser:mergeLibDexDebug
+2026-11-05T23:32:17.2349272Z > Task :browser:checkDebugAarMetadata
+2026-11-05T23:32:17.2386345Z > Task :browser:mapDebugSourceSetPaths
+2026-11-05T23:32:17.2389363Z > Task :browser:compileDebugNavigationResources
+2026-11-05T23:32:24.0355626Z > Task :browser:mergeDebugResources
+2026-11-05T23:32:24.1365828Z > Task :browser:createDebugCompatibleScreenManifests
+2026-11-05T23:32:24.1385244Z > Task :browser:extractDeepLinksDebug
+2026-11-05T23:32:24.8373147Z > Task :browser:processDebugMainManifest
+2026-11-05T23:32:25.3365483Z > Task :browser:processDebugManifest
+2026-11-05T23:32:25.4385528Z > Task :browser:processDebugManifestForPackage
+2026-11-05T23:32:27.9355464Z > Task :browser:processDebugResources
+2026-11-05T23:32:28.0346414Z > Task :browser:mergeDebugJniLibFolders
+2026-11-05T23:32:29.1345302Z > Task :browser:mergeDebugNativeLibs
+2026-11-05T23:32:29.9369074Z 
+2026-11-05T23:32:29.9405904Z > Task :browser:stripDebugDebugSymbols
+2026-11-05T23:32:29.9466484Z Unable to strip the following libraries, packaging them as they are: libclearkey.so, libcrashhelper.so, libcrashtools.so, libfreebl3.so, libgkcodecs.so, libjpeg.so, libleptonica.so, liblgpllibs.so, libmozavcodec.so, libmozavutil.so, libmozglue.so, libnss3.so, libplugin-container.so, libpngx.so, libsoftokn3.so, libtesseract.so, libxul.so. Run with --info option to learn more.
+2026-11-05T23:32:33.1365012Z 
+2026-11-05T23:32:33.1385393Z > Task :browser:validateSigningDebug
+2026-11-05T23:32:33.1405140Z > Task :browser:writeDebugAppMetadata
+2026-11-05T23:32:33.1425123Z > Task :browser:writeDebugSigningConfigVersions
+2026-11-05T23:33:15.8344363Z 
+2026-11-05T23:33:15.8379980Z > Task :browser:compileDebugKotlin
+2026-11-05T23:33:15.8416291Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/AppAccess.kt:53:129 'field protectionLevel: Int' is deprecated. Deprecated in Java.
+2026-11-05T23:33:15.8426118Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/AppAccess.kt:53:164 'static field PROTECTION_MASK_BASE: Int' is deprecated. Deprecated in Java.
+2026-11-05T23:33:15.8465760Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/BridgeGate.kt:30:33 Cast is redundant.
+2026-11-05T23:33:15.8506229Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/FormPromptUi.kt:65:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<FormPrompts.Row>'.
+2026-11-05T23:33:15.8545587Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:693:102 Cast is redundant.
+2026-11-05T23:33:15.8547906Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:699:132 Cast is redundant.
+2026-11-05T23:33:15.8586351Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:929:13 'when' is exhaustive so 'else' is redundant here.
+2026-11-05T23:33:15.8626835Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:29:44 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-05T23:33:15.8651756Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:110:73 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-05T23:33:15.8676936Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:112:52 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-05T23:33:15.8696935Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:118:55 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-05T23:33:15.8733196Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:609:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-05T23:33:15.8736768Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:834:66 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+2026-11-05T23:33:15.8739699Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:834:95 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+2026-11-05T23:33:15.8765862Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1087:25 Condition is always 'true'.
+2026-11-05T23:33:15.8786630Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1427:30 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-11-05T23:33:15.8790134Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:2804:73 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+2026-11-05T23:33:15.8816498Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:3429:62 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-05T23:33:15.8834582Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/SettingsActivity.kt:63:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-05T23:33:15.8850355Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/TranslateUi.kt:10:37 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+2026-11-05T23:33:26.4376665Z 
+2026-11-05T23:33:26.4395681Z > Task :browser:compileDebugJavaWithJavac
+2026-11-05T23:33:26.4413434Z > Task :browser:processDebugJavaRes
+2026-11-05T23:33:29.0345515Z > Task :browser:mergeDebugJavaResource
+2026-11-05T23:33:41.4359122Z > Task :browser:dexBuilderDebug
+2026-11-05T23:33:42.4388034Z > Task :browser:mergeProjectDexDebug
+2026-11-05T23:33:48.6345554Z > Task :browser:packageDebug
+2026-11-05T23:33:48.6365511Z > Task :browser:createDebugApkListingFileRedirect
+2026-11-05T23:33:48.6381359Z > Task :browser:assembleDebug
+2026-11-05T23:33:48.8346442Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1793921432506.json
+2026-11-05T23:33:49.0355112Z 
+2026-11-05T23:33:49.0399940Z [Incubating] Problems report is available at: file:///home/runner/work/tiwari-browser/tiwari-browser/build/reports/problems/problems-report.html
+2026-11-05T23:33:49.0421882Z 
+2026-11-05T23:33:49.0455632Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-11-05T23:33:49.0508049Z 
+2026-11-05T23:33:49.0566098Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-11-05T23:33:49.0586214Z 
+2026-11-05T23:33:49.0606341Z For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-11-05T23:33:49.0607816Z 
+2026-11-05T23:33:49.0608272Z BUILD SUCCESSFUL in 3m 34s
+2026-11-05T23:33:49.0608974Z 39 actionable tasks: 39 executed
+2026-11-05T23:33:49.0610289Z Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html

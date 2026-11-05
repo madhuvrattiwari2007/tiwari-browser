@@ -1,0 +1,10 @@
+﻿2026-11-05T23:29:34.8310646Z ##[group]Run bash tools/check-stages.sh
+2026-11-05T23:29:34.8311077Z [36;1mbash tools/check-stages.sh[0m
+2026-11-05T23:29:34.8359055Z shell: /usr/bin/bash -e {0}
+2026-11-05T23:29:34.8359371Z env:
+2026-11-05T23:29:34.8359599Z   EXT_ONLY: 1
+2026-11-05T23:29:34.8359825Z   STAGES: FM
+2026-11-05T23:29:34.8360060Z   FMSUB: F5,F6,F2,F7
+2026-11-05T23:29:34.8360312Z   REQUIRE_FOCUSED: 1
+2026-11-05T23:29:34.8360553Z ##[endgroup]
+2026-11-05T23:29:34.8540488Z STAGES selection valid: [FM] - every requested stage has a reachable path; each must emit begin/done lines plus its check inventory at runtime

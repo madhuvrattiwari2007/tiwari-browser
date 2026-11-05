@@ -1,0 +1,6 @@
+run_started 2026-11-05T23:29:34Z sha=e0f621370327bfb802a271fb479f83678e7fe23e
+host: nproc=2 mem=7931MB total, 6996MB avail
+sdkmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+image attempt 1 23:34:00
+image verified on attempt 1 (system.img over 100 MB, source.properties present)
+outcomes: build=success image=success emulator_and_script=failure

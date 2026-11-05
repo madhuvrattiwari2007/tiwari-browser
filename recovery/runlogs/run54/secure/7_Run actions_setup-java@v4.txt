@@ -1,0 +1,35 @@
+﻿2026-11-05T23:29:49.9062851Z ##[group]Run actions/setup-java@v4
+2026-11-05T23:29:49.9063175Z with:
+2026-11-05T23:29:49.9063382Z   distribution: temurin
+2026-11-05T23:29:49.9063606Z   java-version: 21
+2026-11-05T23:29:49.9063810Z   java-package: jdk
+2026-11-05T23:29:49.9064019Z   check-latest: false
+2026-11-05T23:29:49.9064231Z   server-id: github
+2026-11-05T23:29:49.9064737Z   server-username: GITHUB_ACTOR
+2026-11-05T23:29:49.9065052Z   server-password: GITHUB_TOKEN
+2026-11-05T23:29:49.9065311Z   overwrite-settings: true
+2026-11-05T23:29:49.9065546Z   job-status: success
+2026-11-05T23:29:49.9067898Z   token: ***
+2026-11-05T23:29:49.9068096Z env:
+2026-11-05T23:29:49.9068276Z   EXT_ONLY: 1
+2026-11-05T23:29:49.9068471Z   STAGES: FM
+2026-11-05T23:29:49.9068657Z   FMSUB: F5,F6,F2,F7
+2026-11-05T23:29:49.9068865Z   REQUIRE_FOCUSED: 1
+2026-11-05T23:29:49.9069070Z ##[endgroup]
+2026-11-05T23:29:50.1038120Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-11-05T23:29:50.1051479Z ##[group]Installed distributions
+2026-11-05T23:29:50.1083543Z Resolved Java 21.0.13+9 from tool-cache
+2026-11-05T23:29:50.1084682Z Setting Java 21.0.13+9 as the default
+2026-11-05T23:29:50.1097273Z (node:2194) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-05T23:29:50.1098364Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-05T23:29:50.1102886Z Creating toolchains.xml for JDK version 21 from temurin
+2026-11-05T23:29:50.1191033Z Writing to /home/runner/.m2/toolchains.xml
+2026-11-05T23:29:50.1194205Z 
+2026-11-05T23:29:50.1205239Z Java configuration:
+2026-11-05T23:29:50.1209853Z   Distribution: temurin
+2026-11-05T23:29:50.1231592Z   Version: 21.0.13+9
+2026-11-05T23:29:50.1235949Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-05T23:29:50.1236544Z 
+2026-11-05T23:29:50.1263908Z ##[endgroup]
+2026-11-05T23:29:50.1382414Z Creating settings.xml with server-id: github
+2026-11-05T23:29:50.1383518Z Writing to /home/runner/.m2/settings.xml

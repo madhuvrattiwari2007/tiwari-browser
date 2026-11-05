@@ -1,0 +1,35 @@
+﻿2026-11-05T23:30:12.5335007Z ##[group]Run bash recovery/fetch-ocr.sh
+2026-11-05T23:30:12.5335468Z [36;1mbash recovery/fetch-ocr.sh[0m
+2026-11-05T23:30:12.5370393Z shell: /usr/bin/bash -e {0}
+2026-11-05T23:30:12.5370694Z env:
+2026-11-05T23:30:12.5370919Z   EXT_ONLY: 1
+2026-11-05T23:30:12.5371153Z   STAGES: FM
+2026-11-05T23:30:12.5371386Z   FMSUB: F5,F6,F2,F7
+2026-11-05T23:30:12.5371661Z   REQUIRE_FOCUSED: 1
+2026-11-05T23:30:12.5372027Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-05T23:30:12.5372600Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-05T23:30:12.5373077Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-05T23:30:12.5373424Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-05T23:30:12.5373753Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-05T23:30:12.5374090Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-05T23:30:12.5374812Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-05T23:30:12.5375423Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-05T23:30:12.5375797Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-05T23:30:12.5376115Z ##[endgroup]
+2026-11-05T23:30:12.7024143Z /tmp/tmp.fWgQiuAP0H/t4a.aar: OK
+2026-11-05T23:30:14.1601881Z ./assets/tessdata/eng.traineddata: OK
+2026-11-05T23:30:14.1616749Z ./assets/tessdata/hin.traineddata: OK
+2026-11-05T23:30:14.1625518Z ./jni/arm64-v8a/libjpeg.so: OK
+2026-11-05T23:30:14.1636871Z ./jni/arm64-v8a/libleptonica.so: OK
+2026-11-05T23:30:14.1638934Z ./jni/arm64-v8a/libpngx.so: OK
+2026-11-05T23:30:14.1671995Z ./jni/arm64-v8a/libtesseract.so: OK
+2026-11-05T23:30:14.1673677Z ./jni/armeabi-v7a/libjpeg.so: OK
+2026-11-05T23:30:14.1691134Z ./jni/armeabi-v7a/libleptonica.so: OK
+2026-11-05T23:30:14.1692466Z ./jni/armeabi-v7a/libpngx.so: OK
+2026-11-05T23:30:14.1716422Z ./jni/armeabi-v7a/libtesseract.so: OK
+2026-11-05T23:30:14.1719344Z ./jni/x86_64/libjpeg.so: OK
+2026-11-05T23:30:14.1743612Z ./jni/x86_64/libleptonica.so: OK
+2026-11-05T23:30:14.1765397Z ./jni/x86_64/libpngx.so: OK
+2026-11-05T23:30:14.1779937Z ./jni/x86_64/libtesseract.so: OK
+2026-11-05T23:30:14.1780745Z ./tesseract4android-classes.jar: OK
+2026-11-05T23:30:14.1826817Z OCR vendor files restored and verified
