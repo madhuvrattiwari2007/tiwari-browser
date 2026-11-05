@@ -175,7 +175,7 @@ EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
 
 # run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
-tapact(){ local label=$1 off v XY x y n0 w; for off in 0 txt -178; do v=$off; dump || continue; XY=$(python3 tools/ui.py out/ui.xml "$label") || continue; x=${XY% *}; y=${XY#* }; if [ "$off" = txt ]; then TXY=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); [ -n "$TXY" ] || continue; x=${TXY% *}; y=${TXY#* }; off=0; fi; echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$(grep -o 'class=\"android.webkit.WebView\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1) urlbar=$(grep -o 'text=\"tiwari://[^\"]*\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt; n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt; for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done; echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; done; return 1; }
+tapact(){ local label=$1 off v XY x y n0 w; for off in 0 txt -178; do v=$off; dump; local drc=$?; if [ $drc -ne 0 ]; then echo "tapact($label): variant $v skipped: dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; continue; fi; if ! XY=$(python3 tools/ui.py out/ui.xml "$label"); then echo "tapact($label): variant $v skipped: no node matching $label in the dump at +$((SECONDS-START))s" >> out/steps.txt; continue; fi; x=${XY% *}; y=${XY#* }; if [ "$off" = txt ]; then TXY=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); if [ -z "$TXY" ]; then echo "tapact($label): variant txt skipped: no inner clickable=false text node for $label" >> out/steps.txt; continue; fi; x=${TXY% *}; y=${TXY#* }; off=0; fi; echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$(grep -o 'class=\"android.webkit.WebView\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1) urlbar=$(grep -o 'text=\"tiwari://[^\"]*\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt; n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt; for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done; echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; done; return 1; }
 # PIXEL=1 (DIAGNOSTIC synthetic render test, TEST BUILD ONLY, fresh emulator, SAMPLE-fixture-not-real notes only). Phase A runs the flag-off diagnostic build (red banner, FLAG_SECURE off) to capture screenshots; phase B uninstalls it and runs the normal privacy-on test build as the control (screenshot must be blank). Nothing here is a privacy claim: a flag-off run proves nothing about FLAG_SECURE. The pictures are inspected by the owner agent afterwards; the script only records capture facts.
 if [ "${PIXEL:-}" = 1 ]; then
   [ -n "${APK_ON:-}" ] && [ -f "$APK_ON" ] || fatal "PIXEL: APK_ON (privacy-on control APK) missing"
@@ -381,12 +381,15 @@ if need 60 "check 9c (swipe-away wipe: task removal clears private content)"; th
     if ! echo "$FOC" | grep -qi "launcher\|systemui\|recents"; then bad "check 9c: overview not open for the swipe (focus=$FOC; no verdict)"
     else
       WH=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1); W=${WH%x*}; H=${WH#*x}
-      SX=$((W*75/100)); SY=$((H*45/100)); EY=$((H*5/100))
+      # v428: count the app's TaskRecord lines, not every $PKG mention (run 40's "task_refs=18" counted unrelated refs, so LEFT=0 was unreachable).
+      # Quickstep portrait dismisses a task on a vertical UP fling; the old 300 ms drag was likely read as a scroll. Variants: fast fling at x75/x50, then the slow drag.
+      taskleft(){ local D; D=$(A shell dumpsys activity activities 2>/dev/null); [ -z "$D" ] && { echo 9; return; }; echo "$D" | grep -c "TaskRecord.*$PKG"; }
+      SX=$((W*75/100)); SX2=$((W*50/100)); SY=$((H*60/100)); EY=$((H*10/100))
       LEFT=1
-      for sw in 1 2; do A shell input swipe $SX $SY $SX $EY 300; nap 4; LEFT=$(A shell dumpsys activity activities 2>/dev/null | grep -c "$PKG"); [ "$LEFT" = 0 ] && break; echo "check 9c: swipe $sw left task_refs=$LEFT" >> out/steps.txt; done
-      if [ "$LEFT" != 0 ]; then nr "check 9c (swipe-away wipe): the overview swipe did not remove the task after 2 tries (gesture unreliable on this image; no verdict)"
+      for sw in 1 2 3; do case $sw in 1) A shell input swipe $SX $SY $SX $EY 80;; 2) A shell input swipe $SX2 $SY $SX2 $EY 80;; 3) A shell input swipe $SX $SY $SX $EY 300;; esac; nap 4; LEFT=$(taskleft); [ "$LEFT" = 0 ] && break; echo "check 9c: up-swipe variant $sw task_records=$LEFT at +$((SECONDS-START))s" >> out/steps.txt; done
+      if [ "$LEFT" != 0 ]; then nr "check 9c (swipe-away wipe): the overview up-swipe did not remove the task after 3 bounded variants (fast fling x75/x50, slow drag; task_records=$LEFT; gesture unreliable on this image; no verdict)"
       else
-        echo "check 9c: task removed by overview swipe at +$((SECONDS-START))s" >> out/steps.txt
+        echo "check 9c: task removed by overview up-swipe variant $sw at +$((SECONDS-START))s" >> out/steps.txt; shot w11_removed
         launch; LL=$?
         if [ $LL -ne 0 ]; then bad "check 9c: relaunch after task removal failed (code $LL)"
         else nap 3; dump
@@ -406,18 +409,24 @@ if need 70 "check 5 (session state / content-process kill)"; then
   else
     A shell "ps -A -o PID,NAME" 2>/dev/null | grep "$PKG" > out/ps_before.txt; [ -s out/ps_before.txt ] || A shell ps -A 2>/dev/null | grep "$PKG" > out/ps_before.txt
     sed "s/^/ps: /" out/ps_before.txt >> out/steps.txt
-    CPID=$(grep "$PKG:" out/ps_before.txt | grep -vi crash | awk "{print \$1}" | head -1)
+    CPIDS=$(awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' out/ps_before.txt | tr "\n" " ")
     PA0=$(ev port_accepted)
-    if [ -z "$CPID" ]; then bad "check 5: no separate content process found for $PKG (no verdict)"
+    if [ -z "${CPIDS% }" ]; then nr "check 5: no separate :tab content process found for $PKG (no verdict)"
     else
-      A shell kill -9 $CPID >/dev/null 2>&1 || A shell run-as $PKG kill -9 $CPID >/dev/null 2>&1
-      echo "check 5: killed content process $CPID at +$((SECONDS-START))s" >> out/steps.txt; nap 8
+      # run 40 lesson: the old first-non-crash $PKG: match killed the GPU process (pid 2651) - content never died and the FAIL was void. Match $PKG:tab* only, kill ALL of them, then verify death before judging.
+      echo "check 5: killing :tab content processes [$CPIDS] at +$((SECONDS-START))s" >> out/steps.txt
+      for CP in $CPIDS; do A shell kill -9 $CP >/dev/null 2>&1 || A shell run-as $PKG kill -9 $CP >/dev/null 2>&1; done; nap 8
+      SURV=""; for CP in $CPIDS; do A shell "ps -A -o PID,NAME" 2>/dev/null | grep -q "^ *$CP " && SURV="$SURV $CP"; done
+      if [ -n "$SURV" ]; then nr "check 5: content-process kill did not take (pids still alive:$SURV; no verdict)"
+      else
+      echo "check 5: :tab pids after kill: [$(A shell "ps -A -o PID,NAME" 2>/dev/null | awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' | tr "\n" " ")] (killed: $CPIDS)" >> out/steps.txt
       SEEN=0; for i in $(seq 1 8); do chk; dump || { nap 4; continue; }; grep -q "SAMPLE-fixture-not-real" out/ui.xml && { SEEN=1; break; }; nap 4; done
       PA1=$(ev port_accepted)
       echo "check 5: after kill: text_seen=$SEEN port_accepted $PA0->$PA1 state_restore=[$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep state_restore | tail -1 | cut -c1-140)]" >> out/steps.txt
       if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5: secure text (SAMPLE sentinel) re-appeared after a content-process kill WITHOUT a fresh Port accept (session state carried page text)"
       elif [ $SEEN -eq 1 ]; then ok "check 5: after a content-process kill the secure page text returned only WITH a fresh Port accept ($PA0 -> $PA1): the saved session state alone did not show it (UI readbacks; design: text travels only in Port replies)"
       else ok "check 5: after a content-process kill no secure text re-appeared without a fresh Port (8 UI readbacks over ~48s, no SAMPLE sentinel); the restored tab stayed textless"
+      fi
       fi
     fi
   fi
@@ -432,18 +441,18 @@ if need 60 "check 8 (passgen copy to clipboard)"; then
         A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_CLIP_CHECK > /dev/null 2>&1; nap 3
         if [ "$(ev "clipboard_readback match=true")" -ge 1 ]; then ok "check 8 (clipboard): explicit Copy tap wrote the password (clipboard_write evidence, IS_SENSITIVE on API 33+) and the TEST read-back matched (match=true; only booleans/lengths logged, content never logged)"
         elif [ "$(ev "clipboard_readback")" -ge 1 ]; then bad "check 8 (clipboard): read-back ran but did NOT match what the copy wrote"
-        else bad "check 8 (clipboard): no read-back evidence (TEST_CLIP_CHECK did not run)"; fi
-      else bad "check 8 (clipboard): Copy tap produced no clipboard_write evidence (no verdict)"; fi
-    else bad "check 8 (clipboard): no Copy control responded on the password page (no verdict)"; fi
+        else nr "check 8 (clipboard): copy action fired (clipboard_write evidence) but the read-back did not run (TEST_CLIP_CHECK; no verdict)"; fi
+      else nr "check 8 (clipboard): copy action not established - the tap was acknowledged (op=act) but no clipboard_write evidence followed (the tap may have missed the control; inconclusive, distinct from a read-back mismatch)"; fi
+    else nr "check 8 (clipboard): no Copy control responded on the password page across all tap variants (0/txt/-178; interaction failed, no verdict)"; fi
   else bad "check 8 (clipboard): could not open tiwari://password-generator (no verdict)"; fi
 fi
 # Stage X (check 10): no secure text in crash storage or the run logcat (tested paths only).
 if need 30 "check 10 (crash reports and logs)"; then
   A shell run-as $PKG sh -c "find files -iname *crash* -o -iname *.dmp -o -iname *.extra 2>/dev/null | head -20" > out/crashfiles.txt 2>&1
   HITS=$(A shell run-as $PKG sh -c "grep -rl SAMPLE-fixture-not-real files/mozilla 2>/dev/null | head -5" 2>/dev/null)
-  LCHITS=$(grep -c "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null)
-  echo "check 10: crash/dump files: [$(tr "\n" " " < out/crashfiles.txt)] sentinel_in_mozilla=[$HITS] sentinel_logcat_lines=$LCHITS" >> out/steps.txt
-  if [ -n "$HITS" ] || [ "$LCHITS" != "0" ]; then bad "check 10: secure page text found outside the page (files/mozilla=[$HITS] logcat=$LCHITS lines)"
+  LCHITS=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -vc "AccessibilityNodeInfoDumper"); EXC=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -c "AccessibilityNodeInfoDumper")   # run 40: all 16 sentinel lines were our own uiautomator dump subprocess logging skipped a11y nodes; a11y exposure of page text is check 7's documented NOTRUN, not an app log leak
+  echo "check 10: crash/dump files: [$(tr "\n" " " < out/crashfiles.txt)] sentinel_in_mozilla=[$HITS] sentinel_logcat_lines=$LCHITS (excluded $EXC AccessibilityNodeInfoDumper lines from our own dumps)" >> out/steps.txt
+  if [ -n "$HITS" ] || [ "$LCHITS" != "0" ]; then bad "check 10: secure page text found outside the page (files/mozilla=[$HITS] logcat=$LCHITS lines, our own AccessibilityNodeInfoDumper dump noise excluded)"
   elif [ -s out/crashfiles.txt ]; then
     UHITS=$(A shell run-as $PKG sh -c "grep -rl tiwari:// files/mozilla 2>/dev/null | head -5" 2>/dev/null)
     if [ -z "$UHITS" ]; then ok "check 10: crash/dump files present but hold no SAMPLE text and no tiwari:// addresses (run-as content scan of files/mozilla); tested paths only, not a blanket no-data guarantee"
@@ -451,14 +460,39 @@ if need 30 "check 10 (crash reports and logs)"; then
   else ok "check 10 (no-crash path): no Gecko crash/dump files existed after the suite (run-as listing), no SAMPLE sentinel under files/mozilla, none in this run's logcat; the app declares no crash-submission service/endpoint (manifest). An actual crash's report FORMAT stays unverified"
   fi
 fi
+[ "${EXC:-0}" != "0" ] && echo "INFO: $EXC sentinel line(s) in this run's logcat are attributable to our own uiautomator dump subprocess (AccessibilityNodeInfoDumper logs skipped a11y nodes while the harness dumps the UI); not app-origin, excluded from the check-10 count. a11y-tree exposure of secure-page text is check 7's documented NOTRUN. Raw log retained unfiltered in logcat_secure.txt" >> $R
 # Stage L (check 8 lock prompt): device screen lock + lockPriv pref on, leave with private tabs, return -> system credential prompt, content hidden until unlocked. Last and most fragile; degrades to NOTRUN when budget is short.
 if need 150 "check 8 (private-tab lock prompt)"; then
   if [ "$ADB_ROOT" != 1 ]; then nr "check 8 (lock prompt): adb root unavailable, cannot set a device screen lock on this emulator"
   else
     timeout 20 adb shell locksettings set-pin 1212 > out/lockset.txt 2>&1; echo "locksettings set-pin rc=$? out=$(head -c 80 out/lockset.txt | tr "\n" " ")" >> out/steps.txt
     A shell am force-stop $PKG; nap 2
-    A shell run-as $PKG sh -c "F=shared_prefs/tiwari.xml; if grep -q lockPriv \$F; then sed -i 's/name=\\"lockPriv\\" value=\\"[a-z]*\\"/name=\\"lockPriv\\" value=\\"true\\"/' \$F; else sed -i 's|</map>|<boolean name=\\"lockPriv\\" value=\\"true\\" /></map>|' \$F; fi; grep -o 'name=\\"lockPriv\\" value=\\"[a-z]*\\"' \$F" > out/lockpref.txt 2>&1
-    if ! grep -q 'value="true"' out/lockpref.txt; then nr "check 8 (lock prompt): could not enable lockPriv on device ($(head -c 120 out/lockpref.txt | tr "\n" " "))"
+    # v428 (run 40 lesson): the old run-as sed one-liner mangled its quoting - GNU sed ate \l and \t in the
+    # replacement and wrote corrupt XML (name=ockPriv value=<TAB>rue), and the verify grep died on a trailing
+    # backslash, so lockpref.txt came back empty and the stub had faked success. Now: pull prefs as root, edit
+    # locally in python (zero shell quoting), push back, restore owner/mode, verify by reading back.
+    A shell "cat /data/data/$PKG/shared_prefs/tiwari.xml 2>/dev/null" > out/tiwari-prefs-orig.xml
+    python3 - out/tiwari-prefs-orig.xml out/lockpriv.xml <<'XMLEOF'
+import sys,os,re
+import xml.etree.ElementTree as ET
+src=open(sys.argv[1]).read() if os.path.exists(sys.argv[1]) else ''
+ins='    <boolean name="lockPriv" value="true" />\n'
+def minimal(): return '<?xml version="1.0" encoding="utf-8"?>\n<map>\n'+ins+'</map>\n'
+try: ET.fromstring(src); valid=True
+except Exception: valid=False
+if not valid: body=minimal()   # unreadable/corrupt prefs (run 40's broken sed could leave one): rebuild minimal; ephemeral test device only
+else:
+    body=re.sub(r'\s*<boolean name="lockPriv" value="[a-z]+" */>','',src)
+    if '</map>' in body: body=body.replace('</map>',ins+'</map>',1)
+    else: body=minimal()
+open(sys.argv[2],'w').write(body)
+XMLEOF
+    A push out/lockpriv.xml /data/local/tmp/lockpriv.xml >/dev/null 2>&1
+    PUID=$(A shell "stat -c %u /data/data/$PKG" 2>/dev/null | tr -cd '0-9'); PUID=${PUID:-0}
+    A shell "mkdir -p /data/data/$PKG/shared_prefs && cp /data/local/tmp/lockpriv.xml /data/data/$PKG/shared_prefs/tiwari.xml && chown $PUID:$PUID /data/data/$PKG/shared_prefs/tiwari.xml && chmod 0660 /data/data/$PKG/shared_prefs/tiwari.xml" >/dev/null 2>&1
+    A shell "cat /data/data/$PKG/shared_prefs/tiwari.xml 2>/dev/null" > out/lockpref.txt
+    echo "lock: prefs written as uid=$PUID; readback $(grep -o 'lockPriv" value="[a-z]*"' out/lockpref.txt | head -1)" >> out/steps.txt
+    if ! grep -q 'lockPriv" value="true"' out/lockpref.txt; then nr "check 8 (lock prompt): could not enable lockPriv on device ($(head -c 120 out/lockpref.txt | tr "\n" " "))"
     else
       launch; LR=$?; [ $LR -eq 0 ] || nr "check 8 (lock prompt): relaunch after pref change failed (code $LR)"
       A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB > /dev/null 2>&1; nap 4

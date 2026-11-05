@@ -6,13 +6,14 @@ get(){ cat $S/$1 2>/dev/null; }
 ev(){ [ "$SC" = noevidence ] || echo "01-01 00:00:00.000 I TIWARI_EVIDENCE: $1" >> $S/evidence; }
 case "$cmd" in
   emu) echo "$*" >> $S/emu_calls; exit 0;;
+  push) cp "$1" $S/pushed 2>/dev/null; exit 0;;
   wait-for-device) [ "$SC" = boot_hang ] && sleep 1000; exit 0;;
   install) case "$SC" in installfail) echo "Failure [INSTALL_FAILED]"; exit 1;; install_slow) sleep 3;; install_timeout) sleep 100;; install_offline) echo "adb: device offline"; exit 1;; install_nosuccess) exit 0;; esac
            echo "Performing Streamed Install"; echo Success;;
   pull) [ "$SC" = pullfail ] && exit 1; cp $S/ui.xml "$2" 2>/dev/null || exit 1;;
   exec-out) head -c 2000 /dev/zero | tr "\0" "P";;
   logcat) if [ "$1" = "-c" ]; then : > $S/evidence; exit 0; fi
-          if [ "$1" = "-d" ]; then cat $S/evidence 2>/dev/null; exit 0; fi; sleep 2; exit 0;;
+          if [ "$1" = "-d" ]; then cat $S/evidence 2>/dev/null; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; exit 0; fi; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; sleep 2; exit 0;;
   shell)
     sub="$1"; shift
     case "$sub" in
@@ -23,7 +24,12 @@ case "$cmd" in
           *tiwari.xml*) touch $S/lockon; echo 'name="lockPriv" value="true"';;
           *find*|*SAMPLE*) [ "$SC" = crash_hits ] && echo "files/mozilla/x/Crash Reports/pending/a.extra";;
         esac; exit 0;;
-      ps) [ "$(get running)" = 1 ] && { echo "1234 $PKG"; echo "2001 $PKG:tab0"; echo "2002 $PKG:crashhandler"; }; exit 0;;
+      ps*) [ "$(get running)" = 1 ] && { echo "1234 $PKG"; [ "$SC" = kill_gpu_first ] && echo "2003 $PKG:gpu0"; [ "$SC" = kill_notab ] || [ -f $S/killed ] || echo "2001 $PKG:tab0"; echo "2002 $PKG:crashhandler"; }; exit 0;;
+      *tiwari.xml*) case "$sub" in   # the whole remote command is one arg; after sub=...; shift, $* is empty - match $sub
+          cat*) [ -f $S/pushed ] && cat $S/pushed || echo '<?xml version="1.0" encoding="utf-8"?><map></map>';;
+          mkdir*) [ -f $S/pushed ] && grep -q 'lockPriv" value="true"' $S/pushed && touch $S/lockon;;
+        esac; exit 0;;
+      stat*) exit 0;;
       kill) [ "$2" = 2001 ] && touch $S/killed; exit 0;;   # only the harness content-process kill (pid 2001); forensic kill -3 must not arm the simulation
       getprop) case "$1" in sys.boot_completed) [ "$SC" = bootnever ] || echo 1;; ro.build.version.sdk) echo 36;; ro.build.version.release) echo 16;; esac;;
       am) if [ "$1" = force-stop ]; then echo 0 > $S/running; exit 0; fi
@@ -32,7 +38,7 @@ case "$cmd" in
             *TEST_PROBE_RELOAD*) ev probe_reload_attempt; [ "$SC" = nodrop ] || { ev port_disconnect_wiped; ev "port_drop_state port_null=true token_empty=true secure_state_empty=true auth_gen_bumped=true"; ev port_accepted; ev "msg_ok op=ready page=notes"; }; exit 0;;
             *TEST_SEED_BIG_NOTES*) echo 1 > $S/big; echo 0 > $S/seeded; ev "seed_big saved=true n=3 bytes=60000"; exit 0;;
             *TEST_SEED_NOTES*) echo 1 > $S/seeded; echo 0 > $S/pgn; ev "seed_notes saved=true n=60 bytes=120000"; exit 0;;
-            *TEST_CLIP_CHECK*) case "$SC" in clip_nowrite) ;; clip_mismatch) ev "clipboard_readback match=false chars=16";; *) ev "clipboard_readback match=true chars=16";; esac; exit 0;;
+            *TEST_CLIP_CHECK*) case "$SC" in clip_nowrite|clip_noreadback) ;; clip_mismatch) ev "clipboard_readback match=false chars=16";; *) ev "clipboard_readback match=true chars=16";; esac; exit 0;;
             *SHORTCUT_PRIVATE_TAB*) echo 1 > $S/priv; exit 0;;
             *SHORTCUT_NEW_TAB*) echo 0 > $S/priv; exit 0;;
           esac
@@ -47,7 +53,8 @@ case "$cmd" in
       task) if [ "$SC" != wipe_leak ]; then echo start > $S/addr; echo 0 > $S/priv; fi; echo 0 > $S/running; rm -f $S/recents; echo home > $S/fg;;
       pm) [ "$SC" = install_nopkg ] || echo "package:$PKG"; echo "package:com.other.app";;
       pidof) [ "$(get running)" = 1 ] && echo 1234;;
-      dumpsys) [ "$(get running)" = 1 ] && [ "$SC" != background ] && echo "  mResumedActivity: ActivityRecord{abc u0 $PKG/com.tiwari.browser.MainActivity t5}"
+      dumpsys) { [ "$(get running)" = 1 ] || [ -f $S/recents ]; } && echo "  * TaskRecord{9d0f2e0 #5 A=$PKG U=0 Stack=1}"
+          [ "$(get running)" = 1 ] && [ "$SC" != background ] && echo "  mResumedActivity: ActivityRecord{abc u0 $PKG/com.tiwari.browser.MainActivity t5}"
           fg=$(get fg); case "${fg:-app}" in recents|home) echo "  mCurrentFocus=Window{abc u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}";; *) echo "  mCurrentFocus=Window{abc u0 $PKG/com.tiwari.browser.MainActivity}";; esac;;
       uiautomator)
         [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
@@ -87,7 +94,7 @@ case "$cmd" in
           tap) [ "$SC" = onboarding ] && [ "$2" = 55 ] && [ "$3" = 320 ] && touch $S/ob
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ] && [ "$2" = 155 ] && [ "$3" = 320 ]; then ev "msg_ok op=act page=notes"; ev "doc_reply bytes=$([ "$SC" = capover ] && echo 70000 || echo 45000) page=notes"; fi
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$2" = 200 ] && [ "$3" = 520 ]; then ev "msg_ok op=act page=notes"; echo 1 > $S/pgn; [ "$SC" = samepage ] && echo 0 > $S/pgn; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=notes"; fi
-               if [ "$a" = tiwari://password-generator ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && [ "$SC" != clip_notap ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
                case "$a" in *fullscreen.html) if [ "$2" = 200 ] && [ "$3" = 430 ]; then echo 1 > $S/fs; [ "$SC" = nofs ] || ev "fullscreen on requestedOrientation=6"; fi;; esac;;
         esac;;
     esac;;
