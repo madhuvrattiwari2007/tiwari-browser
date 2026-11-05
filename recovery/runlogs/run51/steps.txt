@@ -1,0 +1,51 @@
+STAGES filter active (F); skipped stages emit no lines
+adb root: 1 (restarting adbd as root )
+adb install rc=0 after 20s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.30 at +75s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +79s pid=[2549]
+settle: load 4.80 at +83s
+vitals +106s state=device load=3.76 2.60 1.05 1/1831 3037 mem=MemAvailable:    1709088 kB
+shot s01_launch: bytes=96817 secs=0 at +106s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +125s state=device load=3.34 2.58 1.07 1/1830 3164 mem=MemAvailable:    1857640 kB
+shot s01b_after_onboarding: bytes=98638 secs=1 at +126s
+settle: load 3.34 at +126s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +126s pid=2549 root=1
+EXT_ONLY: 20-check baseline skipped (run-38 evidence on identical app bytes stands); onboarding/settle/server ran unconditionally; notes+big seeded at +138s
+stageF: run-as probe ok; real prefs read bytes=[60802]
+stageF: baselines history=17B prefs=60816B at +139s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/privmark.html?f=norm-4208246288110454) try 1: wm=768x1280 focus=  mCurrentFocus=Window{f2769d1 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=norm-4208246288110454]
+stageF site.log: 127.0.0.1 - - [05/Nov/2026 18:25:09] "GET /privmark.html?f=norm-4208246288110454 HTTP/1.1" 200 -
+stageF: control tab identity: addr=[http://10.0.2.2:8000/privmark.html?f=norm-4208246288110454] private_indicator=no body_marker=1 at +177s
+navtyped(tiwari://history) try 1: wm=768x1280 focus=  mCurrentFocus=Window{f2769d1 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://history]
+histui poll 1 at +205s: page_dom=[11-05 18:25:37.185  2549  2549 I TIWARI_EVIDENCE: doc_reply bytes=1127 page=history] (DOM-side entry signal, not visibility proof)
+histui poll 1: marker FOUND at scroll 1 at +210s
+stageF: control URL rendered on the history page after <=210s elapsed (UI readback proven; the write landed)
+stageF: run-as corroboration agrees (control in the store file, read=ok)
+stageF: private identity lineage: priv=true pagestops 0 -> 2 across THIS intent (fresh-only counts; pagestop logs priv=true only on private-tab loads) PTID=[] ui_bytes=8265 at +218s
+stageF: private identity PROVEN app-side (FRESH pagestop priv=true after this intent); a11y addr text is unreliable here (native bar hidden on the private start page by design)
+navtyped: native url hidden, tapped start-page search input at 245,579
+navtyped(http://10.0.2.2:8000/privmark.html) try 1: wm=768x1280 focus=  mCurrentFocus=Window{f2769d1 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html]
+navtyped(tiwari://history) try 1: wm=768x1280 focus=  mCurrentFocus=Window{f2769d1 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[Private tab]
+navtyped(tiwari://history): landed on [Private tab] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation
+shot nv_fail: bytes=11086 secs=0 at +268s
+navtyped(tiwari://history): FAILED after 3 attempts; requested=[tiwari://history] last read-back addr=[Private tab]; failure evidence nv_fail.png + nv_fail_ui.xml
+navtyped(http://10.0.2.2:8000/privmark.html?f=priv-4208246288110454) try 1: wm=768x1280 focus=  mCurrentFocus=Window{f2769d1 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=priv-4208246288110454]
+stageF site.log: 127.0.0.1 - - [05/Nov/2026 18:26:59] "GET /privmark.html?f=priv-4208246288110454 HTTP/1.1" 200 -
+stageF: private fixture lineage: priv=true pagestops 3 -> 4 across THIS fixture load; addr shows the fixture URL in the current tab
+stageF: private fixture body rendered (marker present) in a tab whose load logged priv=true at +288s
+stageF: cold restart pid 2549 -> 4107
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(tiwari://history) try 1: wm=768x1280 focus=  mCurrentFocus=Window{f2080f6 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://history]
+stageF: post-restart readback page_rendered=1 page_dom=[11-05 18:27:53.367  4107  4107 I TIWARI_EVIDENCE: doc_reply bytes=1127 page=history] ui_control=0 ui_private=0 store_read=ok store_control=1 store_private=0 baseline_missing=0/0 at +341s
+backend-log-lines(exit): 2 ; 
+forensic exit at +342s pid=4107 root=1
+vitals +346s state=device load=1.18 1.84 1.09 2/1813 4610 mem=MemAvailable:    2005712 kB
+stop_emu done

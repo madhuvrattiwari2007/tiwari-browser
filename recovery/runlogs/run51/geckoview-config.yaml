@@ -1,0 +1,3 @@
+prefs:
+  gfx.webrender.all: true
+  gfx.webrender.software: true
