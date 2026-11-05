@@ -1,0 +1,21 @@
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock)
+SOURCE: sha=0ccd869fa52cd95bca21fb08abec543712fee25b ref=refs/heads/test-v338
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=5377b304bcd9982eb23663a3a19dfe8cac1e4429c0dbaa9647624d9a1950c083 path=browser/build/outputs/apk/debug/browser-debug.apk
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+PASS: check 6/7 (recents): APP_SWITCH over the secure page with fresh secure_flag applied=true window_has=true; overview capture r10_recents.png (23587 bytes) recorded (focus=[  mCurrentFocus=Window{adaf803 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}]); owner pixel inspection decides the thumbnail verdict (test config only)
+NOTRUN: check 9c (swipe-away wipe): the overview swipe did not remove the task after 2 tries (gesture unreliable on this image; no verdict)
+FAIL: check 5: secure text (SAMPLE sentinel) re-appeared after a content-process kill WITHOUT a fresh Port accept (session state carried page text)
+FAIL: check 8 (clipboard): no Copy control responded on the password page (no verdict)
+FAIL: check 10: secure page text found outside the page (files/mozilla=[] logcat=16 lines)
+NOTRUN: check 8 (lock prompt): could not enable lockPriv on device ()
+NOTRUN: check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect
+NOTRUN: check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests
+NOTRUN: check 10 (actual crash): no crash was forced in this run; the crash-report FORMAT content check needs a real crash
+NOTRUN: shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only
+SUMMARY pass=5 fail=3 notrun=6 elapsed=347s
