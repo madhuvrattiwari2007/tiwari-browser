@@ -77,3 +77,16 @@ to each of the 20 pages returns port_accepted/doc_reply/op=ready page=<name> in 
 negative stubs: wrong-sequence ready, duplicate page, unresolved name -> FAIL paths.
 tools/test-emu-secure.sh gains one scenario per page plus the identity/negative cases;
 full local suite green before any authorization request.
+
+## 7. Per-page identity table (address -> resolved Port name, from InternalPages.listed + nameOf)
+
+history->history bookmarks->bookmarks read-later->read_later recently-closed->closed
+sessions->sessions downloads->downloads reminders->reminders site-permissions->perms
+blocked-sites->blocked homepage->homepage privacy->privacy browsing->browsing
+notes->notes offline->offline password-generator->passgen tabs->tabs
+calculator->calc link-cleaner->linkclean qr-code->qrcode start-sites->startsites
+
+Typed address-bar sample: notes + history. List-tap route: the other 18.
+Benign act sample (5): calc (calc.in -> 84), bookmarks (_pp.next/_pp.prev on fixture),
+tabs (tabs.seg switch on fixture tabs), downloads (dl.kind filter cycle), notes (list only).
+FLAG_SECURE screencap samples: passgen + history. Private-mode sample: bookmarks.
