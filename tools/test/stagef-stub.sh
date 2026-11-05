@@ -6,13 +6,13 @@
 set -u; SC=${1:?scenario}; cd "$(dirname "$0")/../.."
 ST=$(mktemp -d); trap 'rm -rf "$ST"' EXIT
 mkdir -p out "$ST/files/offline" "$ST/shared_prefs"; R=out/result-stub-$SC.txt; : > $R; : > out/steps.txt
-START=$SECONDS; BUDGET=570; PKG=com.tiwari.browser.one; ACT=.MainActivity; STAGES=F
-stage_on(){ [ "$1" = F ]; }
+START=$SECONDS; BUDGET=570; PKG=com.tiwari.browser.one; ACT=.MainActivity; STAGES=${STAGELIST:-F}
+stage_on(){ case ",${STAGELIST:-F}," in *,"$1",*) return 0;; esac; return 1; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
 need(){ return 0; }; nap(){ :; }; chk(){ :; }
 shot(){ :; }; appfg(){ return 0; }; tapt(){ return ${NOMENU:+1}0 2>/dev/null || return 0; }
 dump(){ printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; return 0; }
-addrtext(){ echo "${ADDR:-}"; }
+addrtext(){ if [ "$PRIVATE" = 1 ]; then case "${ADDR:-}" in http*) echo "$ADDR";; *) echo "Private tab";; esac; else echo "${ADDR:-}"; fi; }
 EVF=$ST/ev.log; : > $EVF
 ev(){ grep -c -- "$1" "$EVF" 2>/dev/null; }
 waitev(){ [ "$(ev "$1")" -ge "${3:-1}" ]; }
@@ -21,7 +21,7 @@ emit_prefs(){ { echo '<map>'; echo '<set name="bookmarks">'; for u in "${BMURLS[
 pagename(){ case "$1" in *bookmarks) echo bookmarks;; *offline) echo offline;; *read-later) echo read_later;; *link-cleaner) echo linkclean;; *notes) echo notes;; *password-generator) echo passgen;; *tabs) echo tabs;; *history) echo history;; *) echo unknown;; esac; }
 navtyped(){ local u=$1 pn; ADDR="$u"
   case "$u" in
-    tiwari://history) [ "$PRIVATE" = 1 ] && { [ "${NOREFUSE:-}" = 1 ] || echo "secure_private_refused page=history" >> $EVF; }; return 0;;
+    tiwari://history) if [ "$PRIVATE" = 1 ]; then [ "${NOREFUSE:-}" = 1 ] || echo "secure_private_refused page=history" >> $EVF; DUMPTEXT="Private tab"; else echo port_accepted >> $EVF; echo "doc_reply bytes=900 page=history" >> $EVF; echo "msg_ok op=ready page=history" >> $EVF; DUMPTEXT=$(cat "$ST/files/local_history.json" 2>/dev/null); fi; return 0;;
     tiwari://*) pn=$(pagename "$u"); [ "${NOBIND:-}" = 1 ] && return 1
       echo port_accepted >> $EVF; echo "doc_reply bytes=700 page=$pn" >> $EVF; echo "msg_ok op=ready page=$pn" >> $EVF
       case "$pn" in bookmarks) DUMPTEXT="${BMURLS[*]:-}";; offline) ls "$ST/files/offline/"* >/dev/null 2>&1 && DUMPTEXT="PRIVMARK-SAMPLE-fixture-not-real" || DUMPTEXT="";; read_later) DUMPTEXT="${RLURLS[*]:-}";; notes) DUMPTEXT="$NOTETXT";; linkclean) DUMPTEXT="Web address";; *) DUMPTEXT="$pn page";; esac
@@ -29,9 +29,14 @@ navtyped(){ local u=$1 pn; ADDR="$u"
     http*) LASTWEB="$u"; [ "${WEBFAIL:-}" = 1 ] && return 1
       if [ "$PRIVATE" = 1 ]; then [ "${PRIVLEAK:-}" = 1 ] && echo "{\"u\":\"$u\"}" >> "$ST/files/local_history.json"
       else case "$u" in *f=norm-*) [ "${NOWRITE:-}" = 1 ] || echo "{\"u\":\"$u\"}" >> "$ST/files/local_history.json";; *) echo "{\"u\":\"$u\"}" >> "$ST/files/local_history.json";; esac; fi
-      case "$u" in *flink.html) DUMPTEXT="SAMPLE-fixture-not-real link";; *) DUMPTEXT="PRIVMARK-SAMPLE-fixture-not-real";; esac
+      case "$u" in *flink.html) DUMPTEXT="SAMPLE-fixture-not-real link";; *) [ "${WEBNOMARK:-}" = 1 ] && DUMPTEXT="generic page" || DUMPTEXT="PRIVMARK-SAMPLE-fixture-not-real";; esac
       return 0;;
   esac; return 0; }
+tapsheet(){ local l=$1
+  [ "${TS_STUCK:-}" = 1 ] && return 2
+  [ "${TS_OFFSCREEN:-}" = 1 ] && echo "(stub: row found after in-sheet scroll)"
+  [ "${TS_NOOP:-}" = 1 ] && return 1
+  tapact "$@"; }
 tapact(){ local l=$1
   case "$l" in
     "Add bookmark") [ "${NOMENU:-}" = 1 ] && return 1; BMURLS+=("$LASTWEB"); emit_prefs;;
@@ -58,19 +63,27 @@ A(){ # adb stub
       pidof) [ -n "$PIDCUR" ] && echo "$PIDCUR"; return 0;;
       am) case "$*" in
         *force-stop*) OLDPID=$PIDCUR; PIDCUR="";;
-        *SHORTCUT_PRIVATE_TAB*) PRIVATE=1; PIDCUR=${PIDCUR:-$((3000+RANDOM))};;
+        *SHORTCUT_PRIVATE_TAB*) PRIVATE=1; ADDR=""; PIDCUR=${PIDCUR:-$((3000+RANDOM))};;
+        *SHORTCUT_NEW_TAB*) PRIVATE=0; ADDR="";;
         *TEST_CLIP_CHECK*) echo "clipboard_readback match=true chars=16" >> $EVF;;
-        *"am start"*) [ -z "$PIDCUR" ] && { if [ "${SAMEPID:-}" = 1 ]; then PIDCUR=$OLDPID; else PIDCUR=$((2000+RANDOM)); fi; };;
+        *"am start -n $PKG/$ACT") [ -z "$PIDCUR" ] && { if [ "${SAMEPID:-}" = 1 ]; then PIDCUR=$OLDPID; else PIDCUR=$((2000+RANDOM)); fi; [ "${RESTORE_PRIVATE:-}" = 1 ] && PRIVATE=1; };;
+        *"am start"*);;
         esac; return 0;;
-      run-as) local cmd="${@: -1}"; cmd="${cmd//files\//$ST/files/}"; cmd="${cmd//shared_prefs\//$ST/shared_prefs/}"; eval "$cmd"; return 0;;
+      run-as) [ "${RUNAS_FAIL:-}" = 1 ] && return 1; local cmd; if [ "$4" = "sh" ] && [ "$5" = "-c" ]; then cmd="${@: -1}"; else cmd="${*:4}"; fi; cmd="${cmd//files\//$ST/files/}"; cmd="${cmd//shared_prefs\//$ST/shared_prefs/}"; eval "$cmd"; return 0;;
       *) return 0;;
     esac
   fi; return 0; }
 # scenario flags
-case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) SAMEPID=1;; cleanbad) CLEANBAD=1;; *) echo "unknown scenario $SC"; exit 2;; esac
+case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) SAMEPID=1;;
+  cleanbad) STAGELIST="F,FM"; CLEANBAD=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1;;
+  tsnoop) STAGELIST="F,FM"; TS_NOOP=1;; tsoffscreen) STAGELIST="F,FM"; TS_OFFSCREEN=1;; tsstuck) STAGELIST="F,FM"; TS_STUCK=1;;
+  restoreprivate) STAGELIST="F,FM"; RESTORE_PRIVATE=1;;
+  webnomark) WEBNOMARK=1;;
+  *) echo "unknown scenario $SC"; exit 2;; esac
 # baseline: one pre-existing history entry + empty prefs
 echo '{"u":"http://old.example/","t":"pre","ts":1}' > "$ST/files/local_history.json"; emit_prefs
 # extract and run the REAL stage F block
-sed -n '/^# v443 stage F/,/^fi$/p' tools/emu-secure.sh > "$ST/stageF.sh"
+sed -n '/^# v446 stage F/,/^fi$/p' tools/emu-secure.sh > "$ST/stageF.sh"
+grep -q 'v446 stage F' "$ST/stageF.sh" || { echo 'F block extraction FAILED'; exit 2; }
 source "$ST/stageF.sh"
 echo "=== $SC verdicts ==="; cat $R
