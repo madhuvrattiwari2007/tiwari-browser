@@ -41,3 +41,14 @@ Corrections and final sample design, now implemented as tools/emu-secure.sh stag
 - Budget: per-sample need() reserves total ~420s + ~160s worst overhead; expected ~455s inside 570s with an honest NOTRUN tail (the earlier 336s was an estimate, as main flagged).
 - Local greening for new paths: bash -n clean; ev() regexes verified against run45 archived logcat (doc_reply/msg_ok/clipboard_readback formats); awk prefs extraction and history "u" extraction dry-run on synthetic files; per-sample NOTRUN paths carry exact evidence; no synthetic substitutes.
 - Still open: perm.<i> host fixture (bounded fromJson investigation continues); device run awaits push after a fresh billing gate.
+
+## v444 amendment (stub qualification + budget fix, pre-launch)
+- Budget corrected: per-sample need() reserves trimmed to 322s total + 160s worst overhead = 482s, inside 570s with ~88s margin. Hard partial-run boundary: chk()/fatal() abort at the 570s script budget with an explicit NOTRUN inventory, and each sample's need() reserve degrades it to its own NOTRUN line first. F7 (store boundary, most fragile: link long-press) and F8 (tabs capture) are the designated optional trim-first samples and run last.
+- Entry points are validated as the actual user routes, not described as in-tab forms: the harness taps the native menu ("Add bookmark"/"Save offline") and long-presses the fixture link ("Save link for later"); a missing entrypoint is a FAIL/NOTRUN with dump evidence, never assumed.
+- New-path local qualification (tools/test/stagef-stub.sh): the REAL stage F block extracted from emu-secure.sh runs against a stubbed adb/UI world; the stub world implements store/pid/clipboard/page state so the script's own decision logic is exercised end to end. Five scenarios:
+  * happy: 9 PASS + INFO(F8), 0 FAIL/NOTRUN.
+  * nowrite (control history write never landed): F3 readback NOTRUN + F3 nonpersistence NOTRUN - no false PASS (a URL that never landed is never asserted absent).
+  * norefuse (no fresh secure_private_refused): refusal FAIL "cur.priv unproven", F3 nonpersistence NOTRUN.
+  * samepid (pid unchanged across restart): F3 nonpersistence FAIL with pid evidence.
+  * cleanbad (output node still carries trackers): F6 FAIL.
+- Stub limits: this qualifies the HARNESS logic only; device behavior is proven by the authorized run itself. One stub-side bug was found and fixed during qualification (stub's own cleaner, not the harness).
