@@ -1,0 +1,59 @@
+[s[999C[999B[6n[u[H[J[?25l[H[J[s[999C[999B[6n[uTasks: 339 total,   2 running, 337 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3382520K used,   631756K free,   312888K buffers
+ Swap:  3010700K total,   149400K used,  2861300K free,  2118584K cached
+200%cpu  32%user  25%nice  79%sys   7%idle   0%iow   0%irq   0%sirq  71%host
+[7m  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS            [0m
+[1m 2574 u0_a150      10 -10  16G 121M  52M R 64.2   3.0   0:00.17 com.tiwari.brow+[m
+ 1023 u0_a124      10 -10  15G 254M 148M S 35.7   6.4   0:05.41 com.android.sys+
+  490 system       -3   0  10G  15M  10M S 21.4   0.3   0:08.16 android.hardwar+
+[1m 2594 root         20   0  10G 5.2M 4.2M R  3.5   0.1   0:00.02 top -n 2 -m 25 +[m
+ 1466 u0_a120      10 -10  15G 237M 129M S  3.5   6.0   0:04.45 com.android.lau+
+  668 system       18  -2  18G 392M 265M S  3.5  10.0   0:21.82 system_server
+  526 system       -3  -8  11G  33M  21M S  3.5   0.8   0:18.35 surfaceflinger
+ 2561 root         20   0  10G 4.3M 3.7M S  0.0   0.1   0:00.00 logcat
+ 2450 artd         20   0  10G  11M  10M S  0.0   0.2   0:00.05 artd
+ 2414 u0_a93       20   0  16G 103M  53M S  0.0   2.6   0:00.03 com.android.car+
+ 2383 u0_a112      20   0  15G 117M  68M S  0.0   2.9   0:00.14 com.android.mes+
+ 2356 shell        20   0  15G 101M  52M S  0.0   2.5   0:00.02 com.android.she+
+ 2331 u0_a101      20   0  15G 120M  66M S  0.0   3.0   0:00.08 com.android.dia+
+ 2324 u0_a143      20   0  15G 116M  67M S  0.0   2.9   0:00.17 com.android.rkp+
+ 2313 u0_a69       20   0  15G 103M  54M S  0.0   2.6   0:00.02 com.android.pac+
+ 2301 u0_a129      20   0  15G 101M  52M S  0.0   2.5   0:00.02 com.android.ond+
+ 2244 system       20   0  15G 102M  52M S  0.0   2.5   0:00.02 com.android.dyn+
+ 2243 u0_a130      20   0  15G 101M  51M S  0.0   2.5   0:00.02 com.android.fed+
+ 2220 system       20   0  15G 101M  52M S  0.0   2.5   0:00.02 com.android.dyn+
+ 2201 u0_a99       20   0  16G 106M  56M S  0.0   2.7   0:00.03 com.android.ims+
+ 2187 u0_a75       20   0  15G 107M  58M S  0.0   2.7   0:00.03 com.android.dev+
+ 2164 u0_a106      20   0  16G 105M  55M S  0.0   2.6   0:00.04 com.android.cam+
+ 2144 u0_a133      20   0  15G 108M  58M S  0.0   2.7   0:00.03 .adservices
+ 2118 u0_a121      20   0  16G 102M  52M S  0.0   2.5   0:00.03 com.android.car+
+ 2101 u0_a133      20   0  15G 112M  59M S  0.0   2.8   0:00.03 android.ext.ser+[H[JTasks: 339 total,   4 running, 335 sleeping,   0 stopped,   0 zombie
+  Mem:  4014276K total,  3410492K used,   603784K free,   312896K buffers
+ Swap:  3010700K total,   149400K used,  2861300K free,  2120752K cached
+200%cpu  78%user  36%nice  55%sys  12%idle   1%iow   0%irq   0%sirq  42%host
+[7m  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS            [0m
+[1m 2574 u0_a150      10 -10  16G 130M  55M R  103   3.3   0:00.35 com.tiwari.brow+[m
+  668 system       18  -2  18G 392M 265M S  9.0  10.0   0:21.83 system_server
+  490 system       -3   0  10G  15M  10M S  8.0   0.3   0:08.22 android.hardwar+
+ 1023 u0_a124      10 -10  15G 254M 148M S  6.0   6.4   0:05.51 com.android.sys+
+[1m 2594 root         20   0  10G 5.3M 4.2M R  4.0   0.1   0:00.03 top -n 2 -m 25 +[m
+  455 root         20   0  14G 189M 136M S  4.0   4.8   0:02.18 zygote64
+  526 system       -3  -8  11G  33M  21M S  2.0   0.8   0:18.36 surfaceflinger
+ 1604 root         20   0  10G  13M 6.4M S  1.0   0.3   0:00.28 adbd --root_sec+
+ 1466 u0_a120      10 -10  15G 237M 129M S  1.0   6.0   0:04.46 com.android.lau+
+ 1186 radio        20   0  15G 154M  94M S  1.0   3.9   0:02.54 com.android.pho+
+ 1094 network_sta+ 20   0  15G 130M  74M S  1.0   3.3   0:00.61 com.android.net+
+  562 logd         30  10  10G 4.6M 3.8M S  1.0   0.1   0:02.66 logcat -f /dev/+
+  479 system       20   0  10G 6.9M 5.9M S  1.0   0.1   0:00.26 android.hardwar+
+[1m  430 root         20   0    0    0    0 R  1.0   0.0   0:00.48 [kworker/1:3-vi+[m
+  351 root         20   0    0    0    0 I  1.0   0.0   0:00.89 [kworker/u4:3-f+
+   16 root         -2   0    0    0    0 I  1.0   0.0   0:00.27 [rcu_preempt]
+[1m 2561 root         20   0  10G 4.3M 3.7M R  0.0   0.1   0:00.00 logcat[m
+ 2450 artd         20   0  10G  11M  10M S  0.0   0.2   0:00.05 artd
+ 2414 u0_a93       20   0  16G 103M  53M S  0.0   2.6   0:00.03 com.android.car+
+ 2383 u0_a112      20   0  15G 117M  68M S  0.0   2.9   0:00.14 com.android.mes+
+ 2356 shell        20   0  15G 101M  52M S  0.0   2.5   0:00.02 com.android.she+
+ 2331 u0_a101      20   0  15G 120M  66M S  0.0   3.0   0:00.08 com.android.dia+
+ 2324 u0_a143      20   0  15G 116M  67M S  0.0   2.9   0:00.17 com.android.rkp+
+ 2313 u0_a69       20   0  15G 103M  54M S  0.0   2.6   0:00.02 com.android.pac+
+ 2301 u0_a129      20   0  15G 101M  52M S  0.0   2.5   0:00.02 com.android.ond+[?25h[0m[999H[K[?25h[?25h[0m[999H[K

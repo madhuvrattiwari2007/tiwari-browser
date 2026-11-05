@@ -1,0 +1,96 @@
+name: Synthetic flag-off pixel test (DIAGNOSTIC, test builds only)
+# Test-only. One job, Android API from input (default 36). Synthetic data, no Firebase, no sharing flow, no real accounts.
+# Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
+on:
+  push:
+    branches: [test-pixel]   # DIAGNOSTIC pixel test branch (own branch, so the normal test-v338 workflow is not triggered)
+  workflow_dispatch:
+    inputs:
+      api:
+        description: 'Android API level (one job only)'
+        default: '36'
+jobs:
+  secure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25   # approved cap is 30; setup ~5 min + image provisioning <=3x300 s worst case + emulator step <=16 min + upload. Image retries share this job cap, so they cannot exceed it.
+    steps:
+      - uses: actions/checkout@v4
+      - name: Status file (always-created evidence of how far the run got)
+        run: |
+          mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.8.2' }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Restore OCR vendor files (hash-verified, recovery/fetch-ocr.sh)
+        run: bash recovery/fetch-ocr.sh
+      - name: Build x86_64 DEBUG DIAGNOSTIC flag-off APK (TEST ONLY, FLAG_SECURE off, red banner)
+        env:
+          TIWARI_TEST_SECURE: '1'
+          TIWARI_TEST_FLAGOFF: '1'
+          EMU_HOST: 10.0.2.2
+        run: gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace && mkdir -p apk && cp browser/build/outputs/apk/debug/browser-debug.apk apk/off.apk
+      - name: Build x86_64 DEBUG privacy-on control APK (normal test build, FLAG_SECURE on)
+        id: build
+        env:
+          TIWARI_TEST_SECURE: '1'
+          EMU_HOST: 10.0.2.2
+        run: rm -rf browser/build/generated/source/buildConfig browser/build/outputs/apk && gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace && cp browser/build/outputs/apk/debug/browser-debug.apk apk/on.apk && ls -l apk
+      - name: Provision API system image (bounded, verified retries, no cache)
+        id: image
+        run: |
+          API=${{ inputs.api || '36' }}; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk
+          DIR="$SDK/system-images/android-${API}/default/x86_64"
+          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$SDK}}; DIR="$SDK/system-images/android-${API}/default/x86_64"
+          # run 5 failed here: plain `sdkmanager` was not on PATH in this step ("timeout: failed to execute process"). Resolve it explicitly and fail at once with a clear message.
+          SM=$(command -v sdkmanager || ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$SM" ] || SM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name sdkmanager -type f 2>/dev/null | head -1)
+          if [ -z "$SM" ] || [ ! -x "$SM" ]; then echo "sdkmanager NOT FOUND (SDK=$SDK, PATH has none): emulator and script NOT run" >> out/status.txt; ls "$SDK"/cmdline-tools >> out/status.txt 2>&1; exit 1; fi
+          echo "sdkmanager=$SM" >> out/status.txt
+          yes | "$SM" --licenses > /dev/null 2>&1 || true
+          for n in 1 2 3; do
+            echo "image attempt $n $(date -u +%T)" >> out/status.txt
+            rm -rf "$DIR"
+            if timeout 300 "$SM" --install "$PKG" --channel=0 > out/sdk-image-$n.log 2>&1 \
+               && [ -n "$(find "$DIR" -name system.img -size +100M 2>/dev/null | head -1)" ] && [ -s "$DIR/source.properties" ] \
+               && "$SM" --list_installed 2>/dev/null | grep -q "$PKG"; then
+              echo "image verified on attempt $n (system.img over 100 MB, source.properties present)" >> out/status.txt; exit 0
+            fi
+            echo "image attempt $n FAILED: $(tail -c 300 out/sdk-image-$n.log | tr '\n' ' ')" >> out/status.txt; sleep 10
+          done
+          echo "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1
+      - uses: reactivecircus/android-emulator-runner@v2
+        id: emu
+        env:
+          SWWR: '1'   # TEST ISOLATION only (Gecko software WebRender via documented debug config file); not a shipping change. Functional PASSes in this run are on this test config, NOT the shipped default.
+          # run 17: functional script on the SWWR test-isolation config (TIMING/CONTROL off). Not the shipped default.
+        timeout-minutes: 16   # image download + boot + script (<=10 min) + teardown. Run 2 hung ~17 min AFTER the script ended (cause unproven), so the step itself is bounded.
+        with:
+          emulator-boot-timeout: 300
+          api-level: ${{ inputs.api || '36' }}
+          arch: x86_64
+          target: default   # run 9: matches the provisioned default image; GMS not needed for these checks
+          cores: 2   # run 8: load avg 35 with 3 cores on a 2-core runner (docs). Hypothesis: oversubscription; unproven.
+          profile: 'Nexus 4'   # run 11: 95% kernel CPU in ranchu composer/allocator on the default Nexus 6 (1440x2560). Fewer pixels, less software compositing. Hypothesis test, not exoneration.
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim   # run 12 backtrace: stall in legacy renderControl qemu-pipe (rcMakeCurrent_enc) + guest composer3-service.ranchu at 103% kernel. Action default pins DEPRECATED swiftshader_indirect (legacy ranchu path; docs list swiftshader_indirect deprecated since emulator 36.4.9, runner has 37.2.13). Current 'swiftshader' = documented software mode via the gfxstream path. Diagnostic: if wedge persists, implicates host software rasterizer starvation on 2 vCPUs generally, not the legacy pipe. Not a claim qemu-pipe is bypassed entirely.
+          ram-size: 4096M
+          disk-size: 4096M
+          disable-animations: true
+          script: PIXEL=1 APK=apk/off.apk APK_ON=apk/on.apk timeout -k 10 600 bash tools/emu-secure.sh
+      - name: Final status (always)
+        if: always()
+        run: |
+          mkdir -p out
+          echo "outcomes: build=${{ steps.build.outcome }} image=${{ steps.image.outcome }} emulator_and_script=${{ steps.emu.outcome }}" >> out/status.txt
+          [ -f out/result-secure.txt ] || echo "result-secure.txt absent: the script never ran, every check is NOTRUN" >> out/status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixel-evidence-api${{ inputs.api || '36' }}
+          path: out/

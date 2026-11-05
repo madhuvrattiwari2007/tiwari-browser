@@ -17,6 +17,8 @@ object Cfg {
     /** Test-build switch only: true needs a debug build made with TIWARI_TEST_SECURE=1. Release builds and normal debug builds are always false. */
     val TEST_BUILD: Boolean = BuildConfig.DEBUG && BuildConfig.TEST_SECURE
     val SECURE_PAGES: Boolean = TEST_BUILD
+    /** DIAGNOSTIC synthetic-pixel test ONLY: FLAG_SECURE is left off on secure pages so a screenshot of synthetic data can be inspected. Needs a DEBUG build, TIWARI_TEST_SECURE=1 and TIWARI_TEST_FLAGOFF=1; false in every release and normal build (a unit test asserts it). Proves nothing about privacy. */
+    val DIAG_FLAG_OFF: Boolean = BuildConfig.DEBUG && BuildConfig.TEST_SECURE && BuildConfig.TEST_FLAGOFF
     /** Typed-input and private-data pages (calculator, link cleaner, QR code, start-page sites) inside a tab. OFF until the secure page transport is checked on a phone: their text would sit in the tab address hash, which the engine keeps in memory (back list, session state). Not removed, only unavailable meanwhile. */
     const val IN_TAB_USER_INPUT = false
     const val SESSION_PERMISSIONS = false

@@ -1,0 +1,26 @@
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+PASS: check 2: address bar element shows tiwari://notes and no moz-extension
+PASS: check 3/4: Port accepted and ready message exchanged for notes (evidence)
+PASS: check 2: address bar element shows tiwari://tabs and no moz-extension
+PASS: check 3/4: Port accepted and ready message exchanged for tabs (evidence)
+PASS: check 2: address bar element shows tiwari://password-generator and no moz-extension
+PASS: check 3/4: Port accepted and ready message exchanged for passgen (evidence)
+PASS: check 9a: leaving a secure page produced leave/wipe evidence
+PASS: check 3b (stale/non-current session): probe attempted, gate logged port_refused, no port_accepted and no msg_ok (evidence)
+PASS: check 3b (private tab): normal-only secure page refused in app (secure_private_refused), no port_accepted, no extension URL shown (evidence; app-level refusal, not a Port refusal)
+PASS: port drop: reload tore down the page, wipe + state readback (port null, token empty, secure state empty, auth gen bumped) logged, page reconnected with a fresh ready (evidence; no secret was held, pending-request and late-message handling stay host-tested)
+PASS: paging: seeded 60 synthetic notes (~120,000 bytes) paged: page 1 of 2 (items 1-N) then page 2 of 2 (items N+1-60, contiguous, no overlap), largest reply 5768 bytes <= 62,000 (UI text + log evidence)
+PASS: byte cap: opened a 20,000-character synthetic note; largest reply 20913 bytes (>= 20,000 so the note text travelled, <= 62,000 cap) (log evidence; whether text was clipped or split is not separately shown)
+PASS: tabs page: list built (Tabs N present, no No tabs placeholder) and no text of the open private tab visible (UI text, not pixels; lock-gated private segment host-tested only)
+PASS: fullscreen: entering page fullscreen requested SENSOR_LANDSCAPE (6) (evidence)
+PASS: fullscreen: leaving restored the previous orientation (-1 = unspecified, the normal initial state only) (evidence)
+PASS: check 9b: app restarted (new identity evidence), no secure page shown
+NOTRUN: check 5 (session state holds no page text), 6 (FLAG_SECURE), 7 (recents/accessibility/autofill), 8 (lock prompt, clipboard), 10 (crash reports): need manual or deeper instrumentation
+NOTRUN: check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests
+NOTRUN: shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only
+SUMMARY pass=20 fail=0 notrun=3 elapsed=527s
