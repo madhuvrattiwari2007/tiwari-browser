@@ -1,0 +1,12 @@
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+PASS: pixel A: the installed build identifies itself as the DIAGNOSTIC flag-off build (diag_flag_off=true in its own log)
+PASS: pixel A: red DIAGNOSTIC banner shown (log + UI text)
+PASS: pixel A: flag-off screenshots captured (px_off_notes, px_tap_*, px_off_after); render NOT verdicted by the script, owner inspects the pixels
+PASS: pixel B: control build identifies itself as the normal privacy-on test build (diag_flag_off=false)
+FAIL: pixel on: could not open tiwari://notes
+SUMMARY pass=8 fail=1 notrun=0 elapsed=448s

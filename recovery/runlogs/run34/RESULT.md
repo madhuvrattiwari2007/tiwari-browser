@@ -1,0 +1,2 @@
+Run 34 (41976883682): workflow SUCCESS, 9 pass / 0 fail / 0 notrun, elapsed 456s. v419 (sha 1c82e12), API 36, SWWR test config, test-pixel branch.
+Pixel diagnostic complete on this config: flag-off notes render + paging 1->2 pixel-verified (-178px tap; offset reproduces, cause hypothesis); privacy-on control foregrounded on tiwari://notes with secure_flag applied=true window_has=true and screenshot fully black (8,377 B vs 68,168 B flag-off) - fail-closed capture protection on this config only. Not hardware, not shipped default, TalkBack unverified.
