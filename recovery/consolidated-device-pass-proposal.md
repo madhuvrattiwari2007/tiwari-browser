@@ -100,3 +100,33 @@ gated, ~40s) while the store corroboration was blind. The next small run with fi
 absent => real app-side recording gap (then investigate FailGuard timing / gen guard / io write with a proposed
 TEST_BUILD-only diagnostic log); store present + UI absent => Gecko a11y readback gap, UI path replaced by store+page
 dual evidence. No further CI authorized; awaiting main's decision.
+
+## v449 amendment (adb-transport qualification, claim invalidation, real-gate host proof)
+1. TRUE-TRANSPORT STUB: stagef-stub.sh's A() now models adb faithfully - every arg after "shell" is space-joined into
+   one command line, then tokenized with real sh quoting semantics. The oldstyle scenario PROVES the run 46/47 bug on
+   this emulator (multi-arg readback = 0 bytes; frun single-arg = 44 bytes) and all 11 scenario matrices stay green on
+   it. The emulator immediately caught a SECOND latent transport bug: `A shell input text "https://x/?a=1&b=2"` reached
+   the device as `input text https://x/?a=1` (& = shell background operator; the rest ran as junk commands). Every
+   typing path now uses type_in() (remote-single-quoted payload). Affected on-device behavior: F6's linkclean URL has
+   two & and would have been typed truncated; navtyped URLs never carried & (query fixture used f= only).
+2. INVALIDATED CLAIMS (durable correction): run 41 and run 42 "check 10 PASS (run-as content scan of files/mozilla)" -
+   the content-scan clause is INVALID: the space-join bug ran `sh -c grep` = grep with no args = empty output, so
+   "holds no SAMPLE text and no tiwari:// addresses" was never actually scanned. INDEPENDENTLY PRESERVED: the same bug
+   ran `find` with no args = a FULL app-filesDir tree listing, archived in each run's crashfiles.txt (20 lines); both
+   contain ZERO crash/dump/.extra/minidump entries, so "no crash/dump files existed" holds on that independent
+   evidence. No other PASS verdict in runlogs 33-47 relied on the helper; F-stage readbacks in runs 46/47 were already
+   NOTRUN. Run 42's check 5b PASS is Port-accept-count evidence, not run-as - stands.
+3. REAL-GATE HOST PROOF: MainActivity's actual recording gate extracted verbatim to internal recordVisit(tab, url, now)
+   (pure refactor, one call-site substitution). RecordVisitTest 5/5: fixture-shaped URL in a normal tab lands in the
+   REAL store file via the real FailGuard+LocalHistory path; private tab / tiwari-search handoff / data: URL record
+   nothing; engine-error suppression works (15s window INCLUSIVE at the boundary - test initially mis-specified the
+   boundary, the gate was right); a just-added entry is dropped by the real onLoadError path; an error for a different
+   URL does not suppress. Host suite now 100 tests. CONCLUSION: the recording gate + in-process store round-trip are
+   sound; run 47's on-device absence (LocationChange fired, no loaderror, body rendered, entries absent from the
+   rendered page) therefore needs the store-file corroboration the quoting bug blinded - not more gate logic.
+4. CORRECTED SMALLEST DECISIVE SCOPE (unchanged budget): STAGES=F, no FM - control 30s + UI readback 35s +
+   refusal+private 50s + restart+readback 60s = 175s reserves + ~206s overhead = ~381s worst. Now with WORKING store
+   corroboration (probe-verified frun, sentinel read states) + fresh-dump private identity + body-load proofs. Verdict
+   tree: store+UI both absent => real recording gap (then propose a TEST_BUILD-only hist_add diagnostic log: marker
+   host, allow value, gen, post-write file bytes - no content); store present + UI absent => Gecko a11y readback gap,
+   UI path downgraded to secondary evidence. No CI/enablement/release authorized by this note.
