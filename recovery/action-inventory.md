@@ -71,3 +71,9 @@ UNEXERCISED (by page, first 8 each):
   STARTSITES: ss.showall
   TABS: tabs.sel.bm.ok tabs.sel.done tabs.sel.inv tabs.sel.share.ok tabs.sel.unpin
   TABSET: tabs.restore
+
+## Refresh v437 (2026-11-05, after Bulk/Row/Settings host tests)
+Method unchanged: literal first-arg keys in InternalDocs registration helpers + acts[...] entries, dynamic `$` templates excluded (row families qualified behaviorally in RowActionsTest instead). Counts regenerated against current source:
+- 173 literal keys / 95 dynamic templates; 144 named in host tests; 29 unexercised.
+- Unexercised now: aa.refresh, bm.export, bm.import, bm.paste, bm.share, bm.sort, bm.up, browse.bangs.ask, browse.bangs.ok, crashes.clear, dl.ask, dl.failed, dl.folder, dl.refresh, dl.sort, dl.sys, lc.open, look.solar.perm, note.orig.copy, off.orig, off.reset.ok, perm.reload, priv.orig.copy, priv.orig.fix.ask, priv.orig.fix.ok, ss.showall, tabs.restore, tabs.sel.done, tabs.sel.unpin.
+- Caveat stands: named-key presence is not functional acceptance; the v435-v437 classes assert behavior (state, callbacks, confirm gating, intents), while older name-only mentions remain floor coverage.
