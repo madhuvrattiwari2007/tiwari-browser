@@ -16,6 +16,7 @@ addrtext(){ if [ "$PRIVATE" = 1 ]; then case "${ADDR:-}" in http*) echo "$ADDR";
 EVF=$ST/ev.log; : > $EVF
 ev(){ grep -c -- "$1" "$EVF" 2>/dev/null; }
 waitev(){ [ "$(ev "$1")" -ge "${3:-1}" ]; }
+evlast(){ grep -- "$1" $EVF | tail -1; }
 BMURLS=(); RLURLS=(); NOTETXT=""; PRIVATE=0; PIDCUR=1000; OLDPID=; TYPED=; DUMPTEXT=; ADDR=; LASTWEB=
 emit_prefs(){ { echo '<map>'; echo '<set name="bookmarks">'; for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && echo "<string>$u</string>"; done; echo '</set>'; echo '<set name="readlater">'; for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && echo "<string>$u</string>"; done; echo '</set>'; [ -n "$NOTETXT" ] && echo "<string name=\"notes\">$NOTETXT</string>"; echo '</map>'; } > "$ST/shared_prefs/tiwari.xml"; }
 pagename(){ case "$1" in *bookmarks) echo bookmarks;; *offline) echo offline;; *read-later) echo read_later;; *link-cleaner) echo linkclean;; *notes) echo notes;; *password-generator) echo passgen;; *tabs) echo tabs;; *history) echo history;; *) echo unknown;; esac; }
@@ -32,6 +33,7 @@ navtyped(){ local u=$1 pn; ADDR="$u"
       case "$u" in *flink.html) DUMPTEXT="SAMPLE-fixture-not-real link";; *) [ "${WEBNOMARK:-}" = 1 ] && DUMPTEXT="generic page" || DUMPTEXT="PRIVMARK-SAMPLE-fixture-not-real";; esac
       return 0;;
   esac; return 0; }
+type_in(){ local q; q=$(printf %s "$1" | sed "s/'/'\\\\''/g"); A shell "input text '$q'"; }
 tapsheet(){ local l=$1
   [ "${TS_STUCK:-}" = 1 ] && return 2
   [ "${TS_OFFSCREEN:-}" = 1 ] && echo "(stub: row found after in-sheet scroll)"
@@ -56,32 +58,47 @@ tapact(){ local l=$1
     "Copy") : ;;
     *) return 1;;
   esac; return 0; }
-A(){ # adb stub
-  if [ "$1" = "shell" ]; then
-    case "$2" in
-      input) [ "$3" = "text" ] && TYPED="$4"; return 0;;
-      pidof) [ -n "$PIDCUR" ] && echo "$PIDCUR"; return 0;;
-      am) case "$*" in
-        *force-stop*) OLDPID=$PIDCUR; PIDCUR="";;
-        *SHORTCUT_PRIVATE_TAB*) PRIVATE=1; ADDR=""; PIDCUR=${PIDCUR:-$((3000+RANDOM))};;
-        *SHORTCUT_NEW_TAB*) PRIVATE=0; ADDR="";;
-        *TEST_CLIP_CHECK*) echo "clipboard_readback match=true chars=16" >> $EVF;;
-        *"am start -n $PKG/$ACT") [ -z "$PIDCUR" ] && { if [ "${SAMEPID:-}" = 1 ]; then PIDCUR=$OLDPID; else PIDCUR=$((2000+RANDOM)); fi; [ "${RESTORE_PRIVATE:-}" = 1 ] && PRIVATE=1; };;
-        *"am start"*);;
-        esac; return 0;;
-      run-as) [ "${RUNAS_FAIL:-}" = 1 ] && return 1; local cmd; if [ "$4" = "sh" ] && [ "$5" = "-c" ]; then cmd="${@: -1}"; else cmd="${*:4}"; fi; cmd="${cmd//files\//$ST/files/}"; cmd="${cmd//shared_prefs\//$ST/shared_prefs/}"; eval "$cmd"; return 0;;
-      *) return 0;;
-    esac
-  fi; return 0; }
+A(){ # adb stub modeling the REAL transport: adb space-joins every arg after "shell" into ONE command line, then the
+  # device shell tokenizes it (honoring only the quotes that survived the join). A multi-arg sh -c payload loses its
+  # quoting in the join and collapses to its first word - the run 46/47 readback bug is reproduced by this stub.
+  [ "$1" = "logcat" ] && { cat $EVF; return 0; }
+  [ "$1" = "shell" ] || return 0
+  local CMDLINE="${*:2}"
+  eval "set -- $CMDLINE"   # device-shell tokenization of the joined line (stub world: harness-fixed strings only)
+  case "${1:-}" in
+    input) [ "${2:-}" = "text" ] && TYPED="${3:-}"; return 0;;
+    pidof) [ -n "$PIDCUR" ] && echo "$PIDCUR"; return 0;;
+    wm) echo "Physical size: 768x1280"; return 0;;
+    dumpsys) echo "  mCurrentFocus=Window{deadbef u0 $PKG/$ACT}"; return 0;;
+    am) case "$*" in
+      *force-stop*) OLDPID=$PIDCUR; PIDCUR="";;
+      *SHORTCUT_PRIVATE_TAB*) PRIVATE=1; ADDR=""; PIDCUR=${PIDCUR:-$((3000+RANDOM))};;
+      *SHORTCUT_NEW_TAB*) PRIVATE=0; ADDR="";;
+      *TEST_CLIP_CHECK*) echo "clipboard_readback match=true chars=16" >> $EVF;;
+      *"am start -n $PKG/$ACT") [ -z "$PIDCUR" ] && { if [ "${SAMEPID:-}" = 1 ]; then PIDCUR=$OLDPID; else PIDCUR=$((2000+RANDOM)); fi; [ "${RESTORE_PRIVATE:-}" = 1 ] && PRIVATE=1; };;
+      *"am start"*);;
+      esac; return 0;;
+    run-as) [ "${RUNAS_FAIL:-}" = 1 ] && return 1
+      local cmd; if [ "${3:-}" = "sh" ] && [ "${4:-}" = "-c" ]; then cmd="${5:-}"; else cmd="${*:3}"; fi
+      cmd="${cmd//files\//$ST/files/}"; cmd="${cmd//shared_prefs\//$ST/shared_prefs/}"
+      eval "$cmd" </dev/null; return 0;;
+  esac; return 0; }
 # scenario flags
 case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) SAMEPID=1;;
   cleanbad) STAGELIST="F,FM"; CLEANBAD=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1;;
   tsnoop) STAGELIST="F,FM"; TS_NOOP=1;; tsoffscreen) STAGELIST="F,FM"; TS_OFFSCREEN=1;; tsstuck) STAGELIST="F,FM"; TS_STUCK=1;;
   restoreprivate) STAGELIST="F,FM"; RESTORE_PRIVATE=1;;
-  webnomark) WEBNOMARK=1;;
+  webnomark) WEBNOMARK=1;; oldstyle) OLDSTYLE=1;;
   *) echo "unknown scenario $SC"; exit 2;; esac
 # baseline: one pre-existing history entry + empty prefs
 echo '{"u":"http://old.example/","t":"pre","ts":1}' > "$ST/files/local_history.json"; emit_prefs
+if [ "${OLDSTYLE:-}" = 1 ]; then
+  OUT=$(A shell run-as $PKG sh -c "cat files/local_history.json" 2>/dev/null)
+  echo "oldstyle: multi-arg readback returned ${#OUT} bytes (0 reproduces the space-join bug: device ran 'sh -c cat' = cat with no args)"
+  OUT2=$(A shell "run-as $PKG sh -c 'cat files/local_history.json'" 2>/dev/null)
+  echo "oldstyle: single-arg form returned ${#OUT2} bytes (nonzero = frun quoting preserves the remote payload)"
+  exit 0
+fi
 # extract and run the REAL stage F block
 sed -n '/^# v446 stage F/,/^fi$/p' tools/emu-secure.sh > "$ST/stageF.sh"
 grep -q 'v446 stage F' "$ST/stageF.sh" || { echo 'F block extraction FAILED'; exit 2; }

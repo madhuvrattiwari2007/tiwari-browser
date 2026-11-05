@@ -39,6 +39,9 @@ fi
 echo "SOURCE: sha=${GITHUB_SHA:-local} ref=${GITHUB_REF:-local}" >> $R
 # A(): short adb calls only (shell, pull, logcat, dumpsys). NEVER use it for install: a 120 MB install exceeds 40 s (run 3 failure).
 A(){ timeout ${EMU_A_TIMEOUT:-40} adb "$@"; }
+# type_in: adb space-joins args, so bare text with shell metachars (& ? space quotes) is mangled by the device shell
+# (run 46/47 fread lesson). Single-quote the payload for the REMOTE shell, escaping embedded quotes.
+type_in(){ local q; q=$(printf %s "$1" | sed "s/'/'\\\\''/g"); A shell "input text '$q'"; }
 # UI: 0 found, 1 not found, 2 UI could not be read (never treated as "not found")
 dump(){ local t0=$SECONDS rc=0; rm -f out/ui.xml; A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || rc=2; [ $rc -eq 0 ] && { A pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || rc=2; }; [ $rc -eq 0 ] && { [ -s out/ui.xml ] || rc=2; }
   [ $((SECONDS-t0)) -ge 10 ] || [ $rc -ne 0 ] && echo "dump rc=$rc secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt
@@ -46,10 +49,11 @@ dump(){ local t0=$SECONDS rc=0; rm -f out/ui.xml; A shell uiautomator dump /sdca
 seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
 tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py out/ui.xml "$1"); then A shell input tap $XY; return 0; fi; fi; nap 2; done; return 1; }
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
+evlast(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -- "$1" | tail -1; }
 waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
 # run 18: on the start page the native address bar (urlFrame) is INVISIBLE by design (MainActivity.kt:1267), the page's own bottom search input is used. Fall back to tapping that input by screen ratio (x 32%, y 86.5%: 245,1108 of 768x1280 in run 17 screenshot). Disclosed harness fix; the web input is not in the accessibility tree.
 appfg(){ local F; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); case "$F" in *"$PKG/"*) return 0;; esac; echo "appfg: app not foreground (focus=[$(echo "$F" | cut -c1-100)]), one bounded relaunch attempt at +$((SECONDS-START))s" >> out/steps.txt; A shell am start -n "$PKG/$ACT" >/dev/null 2>&1; nap 4; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "appfg: focus after relaunch=[$F]" >> out/steps.txt; case "$F" in *"$PKG/"*) return 0;; *) return 1;; esac; }
-navtyped(){ local want=$1 try AW; for try in $(seq 1 ${NAVTRY:-3}); do if ! appfg; then echo "navtyped($want) try $try: app not in foreground, NO input sent (wrong-app input refused)" >> out/steps.txt; nap 2; continue; fi; if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
+navtyped(){ local want=$1 try AW; for try in $(seq 1 ${NAVTRY:-3}); do if ! appfg; then echo "navtyped($want) try $try: app not in foreground, NO input sent (wrong-app input refused)" >> out/steps.txt; nap 2; continue; fi; if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); type_in "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
 # Run 7: both screenshots were 0 bytes with no explanation. shot() now logs rc, bytes and seconds, retries once through a file on the device, and keeps nothing that is empty.
 shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
   if [ "$sz" -lt 1000 ]; then timeout 20 adb shell screencap -p /sdcard/$1.png >/dev/null 2>&1; timeout 20 adb pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
@@ -556,8 +560,8 @@ if stage_on C && need 60 "check 8 (passgen copy to clipboard)"; then
 fi
 # Stage X (check 10): no secure text in crash storage or the run logcat (tested paths only).
 if stage_on X && need 30 "check 10 (crash reports and logs)"; then
-  A shell run-as $PKG sh -c "find files -iname *crash* -o -iname *.dmp -o -iname *.extra 2>/dev/null | head -20" > out/crashfiles.txt 2>&1
-  HITS=$(A shell run-as $PKG sh -c "grep -rl SAMPLE-fixture-not-real files/mozilla 2>/dev/null | head -5" 2>/dev/null)
+  A shell "run-as $PKG sh -c 'find files -iname \"*crash*\" -o -iname \"*.dmp\" -o -iname \"*.extra\" 2>/dev/null | head -20'" > out/crashfiles.txt 2>&1
+  HITS=$(A shell "run-as $PKG sh -c 'grep -rl SAMPLE-fixture-not-real files/mozilla 2>/dev/null | head -5'" 2>/dev/null)
   LCHITS=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -vc "AccessibilityNodeInfoDumper"); EXC=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -c "AccessibilityNodeInfoDumper")   # run 40: all 16 sentinel lines were our own uiautomator dump subprocess logging skipped a11y nodes; a11y exposure of page text is check 7's documented NOTRUN, not an app log leak
   echo "check 10: crash/dump files: [$(tr "\n" " " < out/crashfiles.txt)] sentinel_in_mozilla=[$HITS] sentinel_logcat_lines=$LCHITS (excluded $EXC AccessibilityNodeInfoDumper lines from our own dumps)" >> out/steps.txt
   if [ -n "$HITS" ] || [ "$LCHITS" != "0" ]; then bad "check 10: secure page text found outside the page (files/mozilla=[$HITS] logcat=$LCHITS lines, our own AccessibilityNodeInfoDumper dump noise excluded)"
@@ -612,7 +616,7 @@ XMLEOF
         if grep -qi "Unlock private tabs" out/ui.xml || echo "$FOC" | grep -qi "keyguard\|ConfirmDeviceCredential\|password"; then
           if grep -qi "privmark" out/ui.xml; then bad "check 8 (lock prompt): credential prompt shown BUT private page content readable behind it"
           else
-            A shell input text 1212; A shell input keyevent 66; nap 5; dump
+            type_in 1212; A shell input keyevent 66; nap 5; dump
             if grep -qi "privmark" out/ui.xml || [ "$(addrtext 2>/dev/null)" = "http://10.0.2.2:8000/privmark.html" ]; then ok "check 8 (lock prompt): leaving with the lock on produced the system device-credential prompt; the private page was NOT readable before unlock; the device PIN unlocked the private tab (UI evidence; prompt is the phone's screen lock, enabled only because lockPriv was turned on)"
             else bad "check 8 (lock prompt): prompt shown but the PIN step did not return to the private tab (evidence l10_lock.png, ui-lock.xml, post-PIN dump)"; fi
           fi
@@ -675,22 +679,25 @@ if stage_on F; then
     return 0; }
   # fread emits the file plus a sentinel: __FREAD_OK__ (read worked), __FREAD_ABSENT__ (file legitimately absent =
   # empty store), or NEITHER (the read itself FAILED - corroboration is unknown, never an empty-store proof).
-  fread(){ A shell run-as $PKG sh -c "if [ -f '$1' ]; then cat '$1'; echo __FREAD_OK__; else echo __FREAD_ABSENT__; fi" 2>/dev/null; }
+  frun(){ A shell "run-as $PKG sh -c '$1'" 2>/dev/null; }
+  fread(){ frun "if [ -f \"$1\" ]; then cat \"$1\"; echo __FREAD_OK__; else echo __FREAD_ABSENT__; fi"; }
   freadstate(){ grep -q __FREAD_OK__ "$1" && echo ok || { grep -q __FREAD_ABSENT__ "$1" && echo absent || echo FAILED; }; }
   fclean(){ sed '/__FREAD_OK__/d; /__FREAD_ABSENT__/d' "$1"; }
   flong(){ dump || return 1; local XY; XY=$(python3 tools/ui.py out/ui.xml "$1") || return 1; A shell input swipe $XY $XY 900; }
-  FRUNAS=0; RAP=$(A shell run-as $PKG sh -c "echo probe" 2>&1 | tr -d '\r')
-  if [ "$RAP" = "probe" ]; then FRUNAS=1; RPB=$(A shell run-as $PKG sh -c "wc -c < shared_prefs/tiwari.xml 2>/dev/null" 2>/dev/null | tr -d '\r'); echo "stageF: run-as probe ok; real prefs read bytes=[${RPB:-none}]" >> out/steps.txt; else echo "stageF: run-as probe FAILED at +$((SECONDS-START))s out=[$RAP] - store-file readbacks blind this run; the UI readback paths are unaffected" >> out/steps.txt; fi
+  FRUNAS=0; RAP=$(A shell "run-as $PKG sh -c 'echo probe'" 2>&1 | tr -d '\r')
+  if [ "$RAP" = "probe" ]; then FRUNAS=1; RPB=$(frun "wc -c < shared_prefs/tiwari.xml 2>/dev/null" | tr -d '\r'); echo "stageF: run-as probe ok; real prefs read bytes=[${RPB:-none}]" >> out/steps.txt; else echo "stageF: run-as probe FAILED at +$((SECONDS-START))s out=[$RAP] - store-file readbacks blind this run; the UI readback paths are unaffected" >> out/steps.txt; fi
   # histui MARKER: UI-side history readback - opens tiwari://history in the CURRENT normal tab and greps the rendered
   # entry rows for MARKER. It reads the same store the user sees, independent of run-as. The control visit precedes the
   # private one, so a rendered control row proves new entries are visible and an absent private row is meaningful.
   histui(){ local m=$1 t R0; for t in 1 2 3 4 5; do R0=$(ev "msg_ok op=ready page=history"); NAVTRY=1 navtyped "tiwari://history" >/dev/null 2>&1
     waitev "msg_ok op=ready page=history" 8 $((R0+1)) || { nap 3; continue; }   # the page itself must finish rendering first
     nap 2; dump || return 1
+    echo "histui poll $t at +$((SECONDS-START))s: page_dom=[$(evlast "doc_reply bytes=[0-9]* page=history")] (DOM-side entry evidence: bytes grow when entries are baked into the served HTML)" >> out/steps.txt
     grep -qF "$m" out/ui.xml && return 0; nap 4; done; return 1; }
-  fread files/local_history.json > out/f_base_history.json
-  fread shared_prefs/tiwari.xml > out/f_base_tiwari.xml
-  echo "stageF: baselines history=$(wc -c < out/f_base_history.json)B prefs=$(wc -c < out/f_base_tiwari.xml)B at +$((SECONDS-START))s" >> out/steps.txt
+  if [ $FRUNAS -eq 1 ]; then
+    fread files/local_history.json > out/f_base_history.json; fread shared_prefs/tiwari.xml > out/f_base_tiwari.xml
+    echo "stageF: baselines history=$(wc -c < out/f_base_history.json)B prefs=$(wc -c < out/f_base_tiwari.xml)B at +$((SECONDS-START))s" >> out/steps.txt
+  else echo "stageF: baselines SKIPPED (run-as blind); the baseline-diff corroboration is unavailable this run" >> out/steps.txt; fi
   FCTRL=0; FPRIVOK=0; FREF=0
   # F3 control (normal tab): the history readback path is proven by a NORMAL visit that must persist.
   if need 30 "check 12 (F3 control)"; then
@@ -716,7 +723,7 @@ if stage_on F; then
   fi
   # F refusal + F3 private visit: cur.priv is MEASURED - the app logs secure_private_refused only on the cur.priv branch.
   if need 50 "check 12 (F refusal + F3 private)"; then
-    A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB >/dev/null 2>&1; nap 4
+    A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB >/dev/null 2>&1; nap 4; dump || true
     PTID=$(addrtext 2>/dev/null)
     if [ "$PTID" != "Private tab" ]; then bad "check 12 (F3 private): current tab does not show the private indicator after SHORTCUT_PRIVATE_TAB (addr=[$PTID]; private identity unproven, no verdict)"
     elif NAVY=453 navtyped "$FU" && addrtext 2>/dev/null | grep -q privmark.html; then
@@ -759,7 +766,7 @@ if stage_on F; then
         CN=0; CP=0; NB=$(grep -o '"u":"[^"]*"' out/f_base_history.json | sort -u | grep -c .); MISS=$NB   # a store that existed at baseline and is absent now lost every entry
       fi
     fi
-    echo "stageF: post-restart readback page_rendered=$HR ui_control=$CNU ui_private=$CPU store_read=$FST store_control=$CN store_private=$CP baseline_missing=$MISS/$NB at +$((SECONDS-START))s" >> out/steps.txt
+    echo "stageF: post-restart readback page_rendered=$HR page_dom=[$(evlast "doc_reply bytes=[0-9]* page=history")] ui_control=$CNU ui_private=$CPU store_read=$FST store_control=$CN store_private=$CP baseline_missing=$MISS/$NB at +$((SECONDS-START))s" >> out/steps.txt
     if [ $FCTRL -eq 1 ] && [ $FPRIVOK -eq 1 ]; then
       if [ -z "$PID0" ] || [ -z "$PID1" ] || [ "$PID0" = "$PID1" ]; then bad "check 12 (F3 nonpersistence): not a true cold restart (pid0=[$PID0] pid1=[$PID1])"
       elif [ $HR -eq 0 ]; then nr "check 12 (F3 nonpersistence): the history page never finished rendering post-restart (no fresh ready; absence cannot count, no verdict)"
@@ -767,6 +774,7 @@ if stage_on F; then
       elif [ $CNU -eq 0 ]; then bad "check 12 (F3 nonpersistence): control URL rendered pre-restart but ABSENT post-restart (history lost across restart; dump captured)"
       elif [ "$CP" = "1" ]; then bad "check 12 (F3 nonpersistence): private fixture URL present in the post-restart store file (run-as corroboration contradicts the UI; store leak)"
       elif [ "${MISS:-0}" != "0" ] && [ "${MISS:-0}" != "-1" ]; then bad "check 12 (F3 nonpersistence): $MISS/$NB pre-existing baseline entries lost across the restart (state preservation failed)"
+      elif [ "$CN" = "1" ] && [ $CNU -eq 0 ]; then bad "check 12 (F3 nonpersistence): store file HAS the control but the rendered history page does NOT show it - a REAL user-visible history rendering gap (page_dom byte counts in steps are a diagnostic SIGNAL only, not content/visibility proof; FLAG_SECURE blocks our pixel capture by design)"
       else ok "check 12 (F3 nonpersistence): history page fully rendered post-restart (fresh ready); private fixture URL absent while the EARLIER control visit renders (positive control present, absence meaningful); pid $PID0 -> $PID1 (true cold restart)$(case "$FST" in ok) echo "; store file corroborates (control in, private out, all $NB baseline entries preserved)";; absent) echo "; store file legitimately absent (empty store, baseline had 0 entries)";; FAILED) echo "; store corroboration UNKNOWN - the run-as read FAILED, stated explicitly, never counted as empty-store proof";; *) echo "; run-as blind: store corroboration skipped";; esac)"; fi
     else nr "check 12 (F3 nonpersistence): no verdict (control=$FCTRL private=$FPRIVOK; a URL that never landed cannot be asserted absent)"; fi
   fi
@@ -797,17 +805,17 @@ if stage_on F; then
       elif [ $TSR -ne 0 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; nr "check 12 (F5): menu row tap not confirmed (activation uncertain; route not exercised; no verdict)"
       else
       nap 3
-      M0=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+      M0=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
       if fbind "tiwari://offline" offline; then
         nap 2; shot f_offline_page; dump; LD=0; grep -q "PRIVMARK-SAMPLE" out/ui.xml && LD=1
         echo "stageF(F5): marker_files=$M0 listed=$LD" >> out/steps.txt
         if [ "${M0:-0}" -ge 1 ]; then
           if tapact "PRIVMARK-SAMPLE" && nap 2 && tapact "Delete"; then
             nap 2
-            M1=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+            M1=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
             if [ "$M1" = "$M0" ]; then
               if tapact "Delete this offline copy"; then nap 3
-                M2=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+                M2=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
                 if [ "$M2" = "0" ]; then ok "check 12 (F5): offline save stored the real page text (marker in item file); delete ask removed NOTHING; ok deleted it (store readbacks $M0->$M1->$M2)"; else bad "check 12 (F5): after ok marker files=$M2 (expected 0)"; fi
               else bad "check 12 (F5): delete confirm row not found after ask"; fi
             else bad "check 12 (F5): delete ASK alone changed the store ($M0->$M1) (confirm gate failed)"; fi
@@ -820,7 +828,7 @@ if stage_on F; then
   # F6 linkclean.
   if need 25 "check 12 (F6 linkclean)"; then
     if fbind "tiwari://link-cleaner" linkclean; then
-      if tapact "Web address" && A shell input text "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
+      if tapact "Web address" && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
         nap 3; dump
         OUT=$(grep -o 'text="[^"]*example[.]com/x?a=1[^"]*"' out/ui.xml | head -1)
         if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (cleaned output [$OUT], real param kept; input field retains the typed original by design)"
@@ -832,7 +840,7 @@ if stage_on F; then
   if need 40 "check 12 (F2 notes confirm gate)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F2): store readback blind (run-as probe failed; no verdict)"; elif fbind "tiwari://notes" notes; then
       nap 2; shot f_notes_page
-      if tapact "Add" && A shell input text "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
+      if tapact "Add" && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
         nap 3; dump
         if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml; then
           if tapact "SAMPLE-fixture-not-real-F2" && nap 2 && tapact "Delete"; then

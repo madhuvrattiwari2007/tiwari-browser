@@ -593,6 +593,11 @@ class MainActivity : AppCompatActivity() {
     private var autoSkip = false  // after Cancel, do not re-open the lock screen in a loop; the cover has Unlock / Go to normal tabs buttons
     private var afterAuth: (() -> Unit)? = null
     private var cover: android.view.View? = null
+    /** The single history-recording gate for every committed navigation: normal tabs only, FailGuard suppresses
+     *  addresses the engine just reported as failed. Extracted from the navigation delegate for direct host tests. */
+    internal fun recordVisit(tab: Tab, url: String, now: Long = System.currentTimeMillis()) {
+        if (!tab.priv && tab.fg.allowAdd(url, now)) LocalHistory.add(applicationContext, url, "")
+    }
     private fun lockOn() = Cfg.lockPrivate(this) && tabs.any { it.priv }
     private val authLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
         authInProgress = false
@@ -996,7 +1001,7 @@ class MainActivity : AppCompatActivity() {
                     updateNameTag()
                     if (tab === cur) { lastUrl = url; runOnUiThread { updateChrome(); urlBox.setText(InternalDoc.addressOf(url) ?: secureAddressOf(url, secureBridge.pageUrl) ?: if (url.startsWith("resource://")) "" else url) } }
                     if (tab === cur && InternalDoc.isDocUrl(url)) runOnUiThread { refreshDoc(tab) }
-                    if (!tab.priv && tab.fg.allowAdd(url, System.currentTimeMillis())) LocalHistory.add(applicationContext, url, "")
+                    recordVisit(tab, url)
                 }
             }
         }

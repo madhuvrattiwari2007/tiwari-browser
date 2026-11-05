@@ -86,3 +86,59 @@ Decisive questions it answers: (1) does the normal-history control write land an
 when available); (2) is the private visit absent while the earlier control renders; (3) does a true cold restart
 preserve normal history and baseline entries. If (1) fails again WITH a working UI readback and corroborating probe,
 history recording itself becomes the investigation (FailGuard suppression vs async write vs store path).
+
+## v448 amendment (run 47 outcome + adb quoting root cause)
+Run 47 (42061489375, a17c4d3): pass=5 fail=1 notrun=6 in 333s. The body-marker/tab-identity/site.log evidence chain
+worked: control visit proven loaded (GET 200 + marker + normal tab). The F3 private FAIL was a harness stale-dump read
+(no dump between SHORTCUT_PRIVATE_TAB and addrtext) - fixed. ROOT CAUSE of the multi-run "run-as blind" state: adb
+space-joins arguments, so every `A shell run-as $PKG sh -c "<payload>"` reached the device as `sh -c cat files/x` (or
+`sh -c echo probe`), running the first word with no arguments = empty output. Never a device/run-as limitation. v448
+routes all run-as calls through frun() (remote command as ONE adb arg), including stage X's crash-file scans. Baselines
+now skip explicitly when run-as is blind. Stub: 11/11 scenarios green on the new plumbing.
+ESSENTIAL NEXT GAP: run 47's UI-primary readback showed the control URL ABSENT from the rendered history page (ready-
+gated, ~40s) while the store corroboration was blind. The next small run with fixed frun settles it: store+UI both
+absent => real app-side recording gap (then investigate FailGuard timing / gen guard / io write with a proposed
+TEST_BUILD-only diagnostic log); store present + UI absent => Gecko a11y readback gap, UI path replaced by store+page
+dual evidence. No further CI authorized; awaiting main's decision.
+
+## v449 amendment (adb-transport qualification, claim invalidation, real-gate host proof)
+1. TRUE-TRANSPORT STUB: stagef-stub.sh's A() now models adb faithfully - every arg after "shell" is space-joined into
+   one command line, then tokenized with real sh quoting semantics. The oldstyle scenario PROVES the run 46/47 bug on
+   this emulator (multi-arg readback = 0 bytes; frun single-arg = 44 bytes) and all 11 scenario matrices stay green on
+   it. The emulator immediately caught a SECOND latent transport bug: `A shell input text "https://x/?a=1&b=2"` reached
+   the device as `input text https://x/?a=1` (& = shell background operator; the rest ran as junk commands). Every
+   typing path now uses type_in() (remote-single-quoted payload). Affected on-device behavior: F6's linkclean URL has
+   two & and would have been typed truncated; navtyped URLs never carried & (query fixture used f= only).
+2. INVALIDATED CLAIMS (durable correction): run 41 and run 42 "check 10 PASS (run-as content scan of files/mozilla)" -
+   the content-scan clause is INVALID: the space-join bug ran `sh -c grep` = grep with no args = empty output, so
+   "holds no SAMPLE text and no tiwari:// addresses" was never actually scanned. INDEPENDENTLY PRESERVED: the same bug
+   ran `find` with no args = a FULL app-filesDir tree listing, archived in each run's crashfiles.txt (20 lines); both
+   contain ZERO crash/dump/.extra/minidump entries, so "no crash/dump files existed" holds on that independent
+   evidence. No other PASS verdict in runlogs 33-47 relied on the helper; F-stage readbacks in runs 46/47 were already
+   NOTRUN. Run 42's check 5b PASS is Port-accept-count evidence, not run-as - stands.
+3. REAL-GATE HOST PROOF: MainActivity's actual recording gate extracted verbatim to internal recordVisit(tab, url, now)
+   (pure refactor, one call-site substitution). RecordVisitTest 5/5: fixture-shaped URL in a normal tab lands in the
+   REAL store file via the real FailGuard+LocalHistory path; private tab / tiwari-search handoff / data: URL record
+   nothing; engine-error suppression works (15s window INCLUSIVE at the boundary - test initially mis-specified the
+   boundary, the gate was right); a just-added entry is dropped by the real onLoadError path; an error for a different
+   URL does not suppress. Host suite now 100 tests. CONCLUSION: the recording gate + in-process store round-trip are
+   sound; run 47's on-device absence (LocationChange fired, no loaderror, body rendered, entries absent from the
+   rendered page) therefore needs the store-file corroboration the quoting bug blinded - not more gate logic.
+4. CORRECTED SMALLEST DECISIVE SCOPE (unchanged budget): STAGES=F, no FM - control 30s + UI readback 35s +
+   refusal+private 50s + restart+readback 60s = 175s reserves + ~206s overhead = ~381s worst. Now with WORKING store
+   corroboration (probe-verified frun, sentinel read states) + fresh-dump private identity + body-load proofs. Verdict
+   tree: store+UI both absent => real recording gap (then propose a TEST_BUILD-only hist_add diagnostic log: marker
+   host, allow value, gen, post-write file bytes - no content); store present + UI absent => Gecko a11y readback gap,
+   UI path downgraded to secondary evidence. No CI/enablement/release authorized by this note.
+
+## v450 CORRECTION + DOM-bytes evidence
+CORRECTION to the v449 invalidation note: the run 41/42 crashfiles.txt listings are head -20 TRUNCATED (20 lines, all
+under ./cache, alphabetical) - they never reached ./files or ./shared_prefs. The "no crash/dump files existed" clause is
+therefore NOT established by them either: run 41 and run 42 check 10 PASS are BOTH FULLY UNPROVEN and are rescinded as
+verdicts (both clauses). No independent complete listing exists for those runs. (Self-caught while re-checking the
+"complete listing" condition before the next push.)
+v450: histui and the post-restart readback now log the served history page's doc_reply bytes per poll - the DOM-side
+signal distinguishing "store has entries but the page HTML was built empty" (real page-build/rendering gap) from
+"entries baked into HTML but not a11y-exposed" (dump-exposure gap). Per main: store-present+UI-absent is reported as a
+REAL user-visible rendering gap, not auto-labeled a11y; FLAG_SECURE blocks our pixel capture by design, so DOM bytes +
+store content + dump are the evidence trio.
