@@ -90,3 +90,12 @@ Typed address-bar sample: notes + history. List-tap route: the other 18.
 Benign act sample (5): calc (calc.in -> 84), bookmarks (_pp.next/_pp.prev on fixture),
 tabs (tabs.seg switch on fixture tabs), downloads (dl.kind filter cycle), notes (list only).
 FLAG_SECURE screencap samples: passgen + history. Private-mode sample: bookmarks.
+
+## 8. Measured overhead variability (11 archived runs, steps.txt anchors)
+
+launch pidof-loop end: +53s (run33) to +106s (run41); post_onboarding forensic: +103s
+(run33) to +160s (run41/run43). Fixed-overhead spread ~57s. Budget design uses 140s mean
+and 160s P90: with all-list-tap navigation (typed-path proof already stands for
+notes/passgen, runs 42-44) the plan is ~494s mean / ~514s P90 of 570s, margin ~56-76s.
+The per-page budget guard (need 25) degrades to an honest NOTRUN tail on slow runs;
+visited pages keep their per-page verdicts, unvisited pages are never counted.
