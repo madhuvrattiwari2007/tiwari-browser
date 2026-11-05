@@ -49,8 +49,9 @@ case "$cmd" in
       input) case "$1" in
           text) echo "$2" > $S/typed;;
           keyevent) case "$2" in
-              66) t=$(get typed); case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || t="blocked-by-dialog";; esac; echo "$t" > $S/addr
+              66) t=$(get typed); case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || t="blocked-by-dialog";; esac
                   if [ "$(get priv)" = 1 ] && [ "$t" = tiwari://notes ]; then [ "$SC" = noprivlog ] || ev "secure_private_refused page=notes"; exit 0; fi
+                  echo "$t" > $S/addr
                   case "$t" in tiwari://*) p=${t#tiwari://}; [ "$p" = password-generator ] && p=passgen; [ "$SC" = noport ] || { ev port_accepted; ev "msg_ok op=ready page=$p"; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=$p"; };; esac;;
               4) if [ "$(get fs)" = 1 ]; then echo 0 > $S/fs; [ "$SC" = norestore ] || ev "fullscreen off requestedOrientation=-1"
                  else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=${a#tiwari://}"; echo start > $S/addr;; esac; fi;;
