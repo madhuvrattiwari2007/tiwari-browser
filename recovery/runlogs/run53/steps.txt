@@ -1,0 +1,90 @@
+STAGES filter active (FM); skipped stages emit no lines
+adb root: 1 ()
+adb install rc=0 after 16s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.86 at +52s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +56s pid=[2564]
+settle: load 5.40 at +61s
+vitals +85s state=device load=4.13 2.27 0.88 1/1833 3052 mem=MemAvailable:    1718208 kB
+shot s01_launch: bytes=96536 secs=0 at +85s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +104s state=device load=3.30 2.20 0.89 1/1828 3180 mem=MemAvailable:    2026404 kB
+shot s01b_after_onboarding: bytes=98304 secs=1 at +105s
+settle: load 3.30 at +105s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +105s pid=2564 root=1
+EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +118s
+stage F: begin +118s
+stageF: run-as probe ok; real prefs read bytes=[60802]
+stageF: baselines history=17B prefs=60816B at +118s
+stage FM: begin +118s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/privmark.html?f=bm-4211727419727118) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=bm-4211727419727118]
+tapsheet(Add bookmark): tapped 452 691 at +158s
+navtyped(tiwari://bookmarks) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://bookmarks]
+navtyped(http://10.0.2.2:8000/privmark.html?f=off-4211727419727118) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=off-4211727419727118]
+tapsheet(Save offline): row not visible, in-sheet scroll 1/3 at +231s
+tapsheet(Save offline): row not visible, in-sheet scroll 2/3 at +236s
+tapsheet(Save offline): row not visible, in-sheet scroll 3/3 at +240s
+tapsheet(Save offline): row not found after 3 scroll(s) at +245s (dump captured)
+navtyped(tiwari://link-cleaner) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://link-cleaner]
+tapact(Web address): tap-time dump nodes: [32,507][690,621] clickable=false centre=361,564;[64,671][249,709] clickable=false centre=156,690; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Web address): tapped 361,564 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916552
+tapact(Web address): no op=act within ~12s for off=0
+tapact(Web address): tap-time dump nodes: [32,507][690,621] clickable=false centre=361,564;[64,671][249,709] clickable=false centre=156,690; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Web address): tapped 361,564 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916567
+tapact(Web address): no op=act within ~12s for off=0
+tapact(Web address): tap-time dump nodes: [32,507][690,621] clickable=false centre=361,564;[64,671][249,709] clickable=false centre=156,690; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Web address): tapped 361,386 variant=-178 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off -178 at 1793916581
+tapact(Web address): no op=act within ~12s for off=-178
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+shot f_notes_page: bytes=8377 secs=0 at +327s
+tapact(Add): tap-time dump nodes: [64,631][121,669] clickable=false centre=92,650; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Add): tapped 92,650 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916612
+tapact(Add): no op=act within ~12s for off=0
+tapact(Add): tap-time dump nodes: [64,631][121,669] clickable=false centre=92,650; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Add): tapped 92,650 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916626
+tapact(Add): no op=act within ~12s for off=0
+tapact(Add): tap-time dump nodes: [64,631][121,669] clickable=false centre=92,650; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Add): tapped 92,472 variant=-178 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off -178 at 1793916641
+tapact(Add): no op=act within ~12s for off=-178
+navtyped(tiwari://password-generator) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://password-generator]
+shot f_passgen_page: bytes=8377 secs=0 at +386s
+tapact(Make a new one): tap-time dump nodes: [32,617][736,717] clickable=true centre=384,667;[64,648][295,686] clickable=false centre=179,667; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Make a new one): tapped 384,667 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916671
+tapact(Make a new one): no op=act within ~12s for off=0
+tapact(Make a new one): tap-time dump nodes: [32,617][736,717] clickable=true centre=384,667;[64,648][295,686] clickable=false centre=179,667; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Make a new one): tapped 179,667 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916685
+tapact(Make a new one): no op=act within ~12s for off=0
+tapact(Make a new one): tap-time dump nodes: [32,617][736,717] clickable=true centre=384,667;[64,648][295,686] clickable=false centre=179,667; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Make a new one): tapped 384,489 variant=-178 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off -178 at 1793916700
+tapact(Make a new one): op=act seen with off=-178 after ~2s at 1793916702
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 384,768 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916706
+tapact(Copy): no op=act within ~12s for off=0
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 100,769 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916721
+tapact(Copy): no op=act within ~12s for off=0
+tapact(Copy): modal dialog covering the page at +453s; BACK to dismiss (1/2)
+tapact(Copy): dialog dismissed after 1 BACK(s); intended page nodes verified back at +458s
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 384,590 variant=-178 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off -178 at 1793916740
+tapact(Copy): op=act seen with off=-178 after ~2s at 1793916742
+navtyped(http://10.0.2.2:8000/flink.html) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/flink.html]
+tapsheet(Save link for later): tapped 384 1114 at +487s
+navtyped(tiwari://read-later) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://read-later]
+tapact(Move to bookmarks): tap-time dump nodes: [32,890][736,992] clickable=true centre=384,941;[64,923][346,961] clickable=false centre=205,942; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Move to bookmarks): tapped 384,941 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793916811
+tapact(Move to bookmarks): op=act seen with off=0 after ~2s at 1793916813
+navtyped(tiwari://tabs) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bbcc9d9 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://tabs]
+shot f_tabs_page: bytes=8377 secs=0 at +548s
+stage FM: done in 430s (total +548s)
+stage F: done in 430s (total +548s)
+backend-log-lines(exit): 1 ; 
+forensic exit at +548s pid=2564 root=1
+vitals +553s state=device load=1.04 1.16 0.89 1/1769 5323 mem=MemAvailable:    2165020 kB
+stop_emu done
