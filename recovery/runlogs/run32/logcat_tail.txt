@@ -1,0 +1,612 @@
+--------- beginning of kernel
+11-04 01:53:57.516     0     0 I logd    : logdr: UID=0 GID=0 PID=2561 b tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+--------- beginning of main
+11-04 01:53:57.341  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+11-04 01:53:57.341  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+11-04 01:53:57.341  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+11-04 01:53:57.342  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+11-04 01:53:57.342  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+11-04 01:53:57.342  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+11-04 01:53:58.267  2565  2565 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: package
+11-04 01:53:58.288  2450  2452 I artd    : GetBestInfo: /data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/base.apk has no usable artifacts
+--------- beginning of system
+11-04 01:53:58.315   668   996 W ActivityTaskManager: callingPackage for (uid=0, pid=2571) has no WPC
+11-04 01:53:58.316   668   996 I system_server: AssetManager2(0x731d9bfa9f18) locale list changing from [] to [en-US]
+11-04 01:53:58.317   668   996 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@770a02c, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-04 01:53:58.318   668   996 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+11-04 01:53:58.318   668   996 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+11-04 01:53:58.320   668   996 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+11-04 01:53:58.324   668   996 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+11-04 01:53:58.325  1023  1070 V WindowManagerShell: Transition requested (#6): android.os.BinderProxy@758bbcd TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10150 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity } baseActivity=ComponentInfo{com.tiwari.browser.one/com.tiwari.browser.MainActivity} topActivity=ComponentInfo{com.tiwari.browser.one/com.tiwari.browser.MainActivity} origActivity=null realActivity=ComponentInfo{com.tiwari.browser.one/com.tiwari.browser.MainActivity} numActivities=1 lastActiveTime=169506 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@78e9c82} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{9f46f93 com.tiwari.browser.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(125, 232 - 644, 1000) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 768, 1280) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 6 }
+11-04 01:53:58.325  1023  1070 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+11-04 01:53:58.326  1023  1139 I ndroid.systemui: AssetManager2(0x731d9bfa3e38) locale list changing from [] to [en-US]
+11-04 01:53:58.326   668   698 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@770a02c, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-04 01:53:58.327   526   526 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+11-04 01:53:58.331  1023  1070 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=false, height=220
+11-04 01:53:58.332   668  1653 D CompatChangeReporter: Compat change id reported: 377864165; UID 10150; state: ENABLED
+11-04 01:53:58.334  1466  1466 W SplitSelectStateCtor: Missing session instanceIds
+11-04 01:53:58.334  1466  1466 D StatsLog: LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+11-04 01:53:58.345   455   455 D Zygote  : Forked child process 2574
+11-04 01:53:58.366   668   706 I ActivityManager: Start proc 2574:com.tiwari.browser.one/u0a150 for next-top-activity {com.tiwari.browser.one/com.tiwari.browser.MainActivity}
+11-04 01:53:58.366   668   706 I ActivityManager: ProcessObserver broadcast disabled
+11-04 01:53:58.369  2574  2574 I ari.browser.one: Late-enabling -Xcheck:jni
+11-04 01:53:58.373   668   996 D OomAdjuster: Not killing cached processes
+11-04 01:53:58.374  1023  1141 W HWUI    : Image decoding logging dropped!
+11-04 01:53:58.385   668   978 D BackgroundInstallControlService: Package event received: 0
+11-04 01:53:58.389   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.389   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.389   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.389   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.389   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.390   668   698 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:53:58.396   451   487 I netd    : tetherGetStats() -> {[]} <6.67ms>
+11-04 01:53:58.416  2574  2574 I ari.browser.one: Using CollectorTypeCMC GC.
+11-04 01:53:58.416  2574  2574 W ari.browser.one: Unexpected CPU variant for x86: x86_64.
+11-04 01:53:58.416  2574  2574 W ari.browser.one: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+11-04 01:53:58.433  1604  1612 I adbd    : jdwp connection from 2574
+11-04 01:53:58.437  1023  1141 D SplashScreenView: Build android.window.SplashScreenView{5d59deb V.E...... ......ID 0,0-0,0}
+11-04 01:53:58.437  1023  1141 D SplashScreenView: Icon: view: android.widget.ImageView{d40748 V.ED..... ......I. 0,0-0,0 #1020542 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@e2f39e1 size: 384
+11-04 01:53:58.437  1023  1141 D SplashScreenView: Branding: view: android.view.View{2c46306 G.ED..... ......I. 0,0-0,0 #1020541 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+11-04 01:53:58.453   668   963 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+11-04 01:53:58.453   668   963 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10150 package com.tiwari.browser.one isStopped false
+11-04 01:53:58.454  2574  2574 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-04 01:53:58.578   668   978 D BackgroundInstallControlService: Package event received: 0
+11-04 01:53:58.593  1023  1070 W Looper  : Slow delivery took 60ms wmshell.main app=com.android.systemui main=false group=TOP_APP h=android.os.Handler c=com.android.wm.shell.pip.phone.PipController$$ExternalSyntheticLambda3@2fd0ebf m=0
+11-04 01:53:59.003  1023  1139 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+11-04 01:53:59.006   668   695 V WindowManager: Sent Transition (#6) createdAt=11-04 01:53:58.318 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10150 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity } baseActivity=ComponentInfo{com.tiwari.browser.one/com.tiwari.browser.MainActivity} topActivity=ComponentInfo{com.tiwari.browser.one/com.tiwari.browser.MainActivity} origActivity=null realActivity=ComponentInfo{com.tiwari.browser.one/com.tiwari.browser.MainActivity} numActivities=1 lastActiveTime=169506 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6a7952 Task{9acd2a8 #8 type=standard A=10150:com.tiwari.browser.one}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{5b8d423 com.tiwari.browser.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(125, 232 - 644, 1000) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 768, 1280) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 6 }
+11-04 01:53:59.006   668   695 V WindowManager:     startWCT=WindowContainerTransaction { changes= {} hops= [] errorCallbackToken=null taskFragmentOrganizer=null }
+11-04 01:53:59.006   668   695 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+11-04 01:53:59.006   668   695 V WindowManager:         {WCT{RemoteToken{6a7952 Task{9acd2a8 #8 type=standard A=10150:com.tiwari.browser.one}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x5a729b4 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0 taskParent=-1},
+11-04 01:53:59.006   668   695 V WindowManager:         {WCT{RemoteToken{6672d20 Task{389cd08 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x93a0af7 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0 taskParent=-1},
+11-04 01:53:59.006   668   695 V WindowManager:         {m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{5a069ca showWhenLocked=false})/@0xffea495 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0}
+11-04 01:53:59.006   668   695 V WindowManager:     ]}
+11-04 01:53:59.022  1023  1070 W Looper  : Drained
+11-04 01:53:59.032  1023  1264 V WindowManagerShell: onTransitionReady(transaction=2869038154041)
+11-04 01:53:59.033  1023  1070 V WindowManagerShell: onTransitionReady (#6) android.os.BinderProxy@758bbcd: {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+11-04 01:53:59.033  1023  1070 V WindowManagerShell:         {m=OPEN f=NONE leash=Surface(name=Task=8)/@0x3695d51 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0 taskParent=-1},
+11-04 01:53:59.033  1023  1070 V WindowManagerShell:         {m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbf199b6 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0 taskParent=-1},
+11-04 01:53:59.033  1023  1070 V WindowManagerShell:         {m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{5a069ca showWhenLocked=false})/@0xb7816b7 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0}
+11-04 01:53:59.033  1023  1070 V WindowManagerShell:     ]}
+11-04 01:53:59.034  1023  1070 V WindowManagerShell: Playing animation for (#6) android.os.BinderProxy@758bbcd@0
+11-04 01:53:59.035  1023  1070 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+11-04 01:53:59.035  1023  1070 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NONE leash=Surface(name=Task=8)/@0x3695d51 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0 taskParent=-1},{m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbf199b6 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0 taskParent=-1},{m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{5a069ca showWhenLocked=false})/@0xb7816b7 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0}]}
+11-04 01:53:59.036  1023  1070 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null windowingMode=undefined},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@3957d8d, appThread = android.app.IApplicationThread$Stub$Proxy@af59b42, debugName = QuickstepLaunchHome }}
+11-04 01:53:59.041  1023  1070 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null windowingMode=undefined},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@6ed6753, appThread = android.app.IApplicationThread$Stub$Proxy@5c27890, debugName = QuickstepLaunchHome }}
+11-04 01:53:59.041  1023  1070 V WindowManagerShell:  Delegate animation for (#6) to null
+11-04 01:53:59.042  1023  1070 V WindowManagerShell: start default transition animation, info = {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NONE leash=Surface(name=Task=8)/@0x3695d51 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0 taskParent=-1},{m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbf199b6 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0 taskParent=-1},{m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{5a069ca showWhenLocked=false})/@0xb7816b7 sb=Rect(0, 0 - 768, 1280) eb=Rect(0, 0 - 768, 1280) epz=Point(768, 1280) d=0}]}
+11-04 01:53:59.042  1023  1070 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@846298e animAttr=0x13 type=OPEN isEntrance=false
+11-04 01:53:59.042  1023  1070 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@eff509a animAttr=0x12 type=OPEN isEntrance=true
+11-04 01:53:59.073  1023  1070 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@35162b5
+11-04 01:53:59.073  1023  1070 W Looper  : Slow dispatch took 40ms wmshell.main app=com.android.systemui main=false group=TOP_APP h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@beb3cc1 m=0
+11-04 01:53:59.077  1023  1095 W Looper  : Drained
+11-04 01:53:59.077  1023  1095 W Looper  : Slow dispatch took 34ms wmshell.anim app=com.android.systemui main=false group=TOP_APP h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda3@df1dc66 m=0
+11-04 01:53:59.079  1023  1070 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#6) android.os.BinderProxy@758bbcd@0
+11-04 01:53:59.080  1023  1070 V WindowManagerShell: Track 0 became idle
+11-04 01:53:59.081  1023  1070 V WindowManagerShell: All active transition animations finished
+11-04 01:53:59.133   668   695 V WindowManager: Finish Transition (#6): created at 11-04 01:53:58.318 collect-started=0.043ms request-sent=5.157ms started=6.975ms ready=685.212ms sent=686.859ms commit=41.017ms finished=761.23ms
+11-04 01:53:59.228  1466  1466 D VRI[QuickstepLauncher]: visibilityChanged oldVisibility=true newVisibility=false
+11-04 01:53:59.320  2574  2574 D nativeloader: Configuring clns-9 for other apk /data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/lib/x86_64:/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.tiwari.browser.one
+11-04 01:53:59.341  2574  2574 I ari.browser.one: AssetManager2(0x731d9bf8f938) locale list changing from [] to [en-US]
+11-04 01:53:59.364  2574  2574 V GraphicsEnvironment: Currently set values for:
+11-04 01:53:59.364  2574  2574 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+11-04 01:53:59.364  2574  2574 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+11-04 01:53:59.364  2574  2574 V GraphicsEnvironment: com.tiwari.browser.one is not listed in per-application setting
+11-04 01:53:59.364  2574  2574 V GraphicsEnvironment: ANGLE allowlist from config: 
+11-04 01:53:59.365  2574  2574 V GraphicsEnvironment: com.tiwari.browser.one is not listed in ANGLE allowlist or settings, returning default
+11-04 01:53:59.365  2574  2574 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-04 01:53:59.396   668   978 D BackgroundInstallControlService: Package event received: 0
+11-04 01:53:59.396   668   978 D BackgroundInstallControlService: Package event received: 0
+11-04 01:53:59.401  2574  2574 I ari.browser.one: AssetManager2(0x731d9bf908d8) locale list changing from [] to [en-US]
+11-04 01:53:59.402  2574  2598 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+11-04 01:53:59.480  2574  2598 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+11-04 01:53:59.481  2574  2598 I EGL_emulation: Opening libGLESv2_emulation.so
+11-04 01:53:59.486  2574  2574 I ari.browser.one: AssetManager2(0x731d9bf90298) locale list changing from [] to [en-US]
+11-04 01:53:59.491  2574  2598 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-04 01:53:59.491  2574  2574 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+11-04 01:53:59.496  2574  2574 I TIWARI_EVIDENCE: build debug=true vc=52 secure_pages=true in_tab_input=false session_permissions=false diag_flag_off=true
+11-04 01:53:59.499   668   996 W PackageConfigPersister: App-specific configuration not found for packageName: com.tiwari.browser.one and userId: 0
+11-04 01:53:59.499   668   996 V Configuration: Updating configuration, locales updated from [en_US] to []
+11-04 01:53:59.499   668   996 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@770a02c, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-04 01:53:59.499   668   996 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@770a02c, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-04 01:53:59.500   668   996 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+11-04 01:53:59.500   668   996 D PackageManager: Clear ephemeral installer activity
+11-04 01:53:59.505  2574  2574 D CompatChangeReporter: Compat change id reported: 377864165; UID 10150; state: ENABLED
+11-04 01:53:59.510  2574  2574 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+11-04 01:53:59.547  2574  2574 I ari.browser.one: hiddenapi: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/appcompat/widget/ViewUtils; (domain=app) using reflection: allowed
+11-04 01:53:59.601  2574  2574 D CompatChangeReporter: Compat change id reported: 379365266; UID 10150; state: ENABLED
+11-04 01:53:59.633  2574  2574 W HWUI    : Unknown dataspace 0
+11-04 01:53:59.900     0     0 I servicemanager: Caller(pid=2574,uid=10150,sid=u:r:untrusted_app:s0:c150,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+11-04 01:53:59.905     0     0 I servicemanager: Caller(pid=2574,uid=10150,sid=u:r:untrusted_app:s0:c150,c256,c512,c768) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+11-04 01:53:59.917     0     0 I servicemanager: Caller(pid=2574,uid=10150,sid=u:r:untrusted_app:s0:c150,c256,c512,c768) Found mapper/ranchu in device VINTF manifest.
+11-04 01:53:59.749   668   928 D WifiClientModeImpl[69591:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+11-04 01:53:59.751   668   928 D WifiDataStall: tx tput in kbps: 37000
+11-04 01:53:59.751   668   928 D WifiDataStall: rx tput in kbps: 37000
+11-04 01:53:59.751   668   928 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+11-04 01:53:59.751   668   928 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+11-04 01:53:59.751   668   928 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+11-04 01:53:59.751   668   928 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+11-04 01:53:59.751   668   928 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+11-04 01:53:59.755   668   928 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+11-04 01:53:59.755   668   928 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+11-04 01:53:59.755   668   928 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+11-04 01:53:59.755   668   928 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+11-04 01:53:59.757  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+11-04 01:53:59.757  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+11-04 01:53:59.757  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+11-04 01:53:59.762   668   928 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 580609214 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+11-04 01:53:59.762   668   928 D WifiScoreCard: txRate: 1 txSpeed: 2
+11-04 01:53:59.762   668   928 D WifiScoreCard: network update SIGNAL_POLL "AndroidWifi" ID: 88024423 RSSI -50 txSpeed -1
+11-04 01:53:59.765   668   928 D WifiClientModeImpl[69591:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=2 tx=0.2, 0.0, 0.0 rx=0.0 bcn=0 [on:0 tx:0 rx:0 period:3025] from screen [on:0 period:-1539089963] score=60
+11-04 01:53:59.802  2574  2574 I GeckoRuntime: Adding debug configuration from: /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml
+11-04 01:53:59.802  2574  2574 D GeckoDebugConfig: Adding prefs from debug config: {gfx.webrender.all=true, gfx.webrender.software=true}
+11-04 01:53:59.814   668  1653 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@770a02c, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-04 01:53:59.818  2574  2574 D GeckoThread: State changed to LAUNCHED
+11-04 01:53:59.819  2574  2607 I GeckoThread: preparing to run Gecko
+11-04 01:53:59.823  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: allSubInfos.size()=1
+11-04 01:53:59.823  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: newSubsInfoListPerPriority.size()=0
+11-04 01:53:59.823  1186  1410 D SatelliteController: evaluateESOSProfilesPrioritization: no satellite subscription available
+11-04 01:53:59.831  2574  2574 D GeckoRuntime: Lifecycle: onCreate
+11-04 01:53:59.837  2574  2608 I ari.browser.one: AssetManager2(0x731d9bf99bb8) locale list changing from [] to [en-US]
+11-04 01:53:59.871   455   455 D Zygote  : Forked child process 2609
+11-04 01:53:59.871   668   706 W ActivityManager: Slow operation: 56ms so far, now at startProcess: returned from zygote!
+11-04 01:53:59.871   668   706 W ActivityManager: Slow operation: 56ms so far, now at startProcess: done updating battery stats
+11-04 01:53:59.872   668   706 W ActivityManager: Slow operation: 57ms so far, now at startProcess: building log message
+11-04 01:53:59.872   668   706 I ActivityManager: Start proc 2609:com.tiwari.browser.one:crashhelper_disable_art_image_/u0a150 for service {com.tiwari.browser.one/org.mozilla.gecko.crashhelper.CrashHelper}
+11-04 01:53:59.872   668   706 W ActivityManager: Slow operation: 57ms so far, now at startProcess: starting to update pids map
+11-04 01:53:59.872   668   706 I ActivityManager: ProcessObserver broadcast disabled
+11-04 01:53:59.872   668   706 W ActivityManager: Slow operation: 57ms so far, now at startProcess: done updating pids map
+11-04 01:53:59.874  2574  2608 I ari.browser.one: AssetManager2(0x731d9bf9ae78) locale list changing from [] to [en-US]
+11-04 01:53:59.895  2574  2574 I TIWARI_EVIDENCE: secure_flag applied=false window_has=false
+11-04 01:53:59.902  2574  2607 D nativeloader: Load /data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/lib/x86_64/libmozglue.so using class loader ns clns-9 (caller=/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/base.apk!classes5.dex): ok
+11-04 01:53:59.908  2609  2609 I able_art_image_: Late-enabling -Xcheck:jni
+11-04 01:53:59.918  2574  2607 D GeckoThread: State changed to MOZGLUE_READY
+11-04 01:53:59.922  2574  2574 W HWUI    : Image decoding logging dropped!
+11-04 01:53:59.922  2574  2574 W HWUI    : Image decoding logging dropped!
+11-04 01:53:59.925  2574  2574 W HWUI    : Image decoding logging dropped!
+11-04 01:53:59.954  2609  2609 I able_art_image_: Using CollectorTypeCMC GC.
+11-04 01:53:59.956  2609  2609 W able_art_image_: Unexpected CPU variant for x86: x86_64.
+11-04 01:53:59.956  2609  2609 W able_art_image_: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+11-04 01:53:59.970  2609  2609 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-04 01:53:59.970  1604  1612 I adbd    : jdwp connection from 2609
+11-04 01:54:00.033  2574  2574 D GeckoRuntime: Lifecycle: onStart
+11-04 01:54:00.041  2574  2574 D GeckoRuntime: Lifecycle: onResume
+11-04 01:54:00.046  2574  2574 D GeckoNetworkManager: Incoming event start for state OffNoListeners -> OnNoListeners
+11-04 01:54:00.057  2574  2574 D GeckoNetworkManager: New network state: UP, WIFI, WIFI
+11-04 01:54:00.074   668   689 W ActivityManager: Slow operation: 81ms so far, now at attachApplicationLocked: immediately after bindApplication
+11-04 01:54:00.076   668   689 W ActivityManager: Slow operation: 83ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+11-04 01:54:00.089   668   689 W ActivityManager: Slow operation: 96ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+11-04 01:54:00.094   668   689 D ConnectivityService: requestNetwork for uid/pid:10150/2574 activeRequest: null callbackRequest: 66 [NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.tiwari.browser.one UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647 isUidTracked: false declaredMethods: AVAIL|LOST|LP
+11-04 01:54:00.099   668   934 D ConnectivityService: NetReassign [67 : null → 100] [c 0] [a 1] [i 1]
+11-04 01:54:00.133   668   928 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.tiwari.browser.one UnderlyingNetworks: Null] ]
+11-04 01:54:00.133   668   928 V WifiNetworkFactory: Accepted network request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.tiwari.browser.one UnderlyingNetworks: Null] ]
+11-04 01:54:00.133   668   928 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.tiwari.browser.one UnderlyingNetworks: Null] ]
+11-04 01:54:00.133   668   928 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.tiwari.browser.one UnderlyingNetworks: Null] ]
+11-04 01:54:00.133   668   928 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED Uid: 10150 RequestorUid: 10150 RequestorPkg: com.tiwari.browser.one UnderlyingNetworks: Null] ]
+11-04 01:54:00.133   668   996 D CoreBackPreview: Window{7019214 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b7a6247, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+11-04 01:54:00.202   526   550 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10150 pid=2574
+11-04 01:54:00.202   526   604 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10150 pid=0
+11-04 01:54:00.203   526   604 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10150 => denied (1535 us)
+11-04 01:54:00.203   526   550 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10150 => denied (1124 us)
+11-04 01:54:00.203   526   604 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10150 pid=0
+11-04 01:54:00.203   526   604 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10150 => denied (79 us)
+11-04 01:54:00.203   526   550 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10150 pid=2574
+11-04 01:54:00.203   526   550 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10150 => denied (201 us)
+11-04 01:54:00.204   526   550 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10150 pid=2574
+11-04 01:54:00.204   526   550 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10150 => denied (1602 us)
+11-04 01:54:00.205   526   604 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10150 pid=0
+11-04 01:54:00.205   526   604 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10150 => denied (2128 us)
+11-04 01:54:00.274  2574  2607 D GeckoLoader: Library base=/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/lib/x86_64
+11-04 01:54:00.364  2574  2607 W Settings: Setting animator_duration_scale has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only global URI.
+11-04 01:54:00.510  2574  2607 D GeckoLoader: Library base=/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/lib/x86_64
+11-04 01:54:00.528   668   695 I ServiceWatcher: [TrustManagerService] chose new implementation null
+11-04 01:54:00.533   668   963 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_CHANGED on user 0
+11-04 01:54:00.533   668   963 D AppWidgetServiceImpl: Trying to notify widget providers changed
+11-04 01:54:00.533   668   963 D AppWidgetServiceImpl: Trying to notify widget providers changed
+11-04 01:54:00.539   668   704 W VoiceInteractionManager: no available voice recognition services found for user 0
+11-04 01:54:00.541  2574  2607 E GeckoLibLoad: Load sqlite start
+11-04 01:54:00.542  2574  2607 E GeckoLibLoad: Load sqlite done
+11-04 01:54:00.547  2574  2607 D GeckoLoader: Library base=/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/lib/x86_64
+11-04 01:54:00.547  2574  2607 E GeckoLibLoad: Load nss start
+11-04 01:54:00.547  2574  2607 E GeckoLibLoad: Load nss done
+11-04 01:54:00.547  2574  2607 D GeckoLoader: Library base=/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/lib/x86_64
+11-04 01:54:00.567  1466  1562 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[com.tiwari.browser.one], user=UserHandle{0}
+11-04 01:54:00.570   668   978 D BackgroundInstallControlService: Package event received: 0
+11-04 01:54:00.579  2574  2577 I ari.browser.one: Thread[2,tid=2577,WaitingInMainSignalCatcherLoop,Thread*=0x731d0bf97f50,peer=0x2090020,"Signal Catcher"]: reacting to signal 3
+11-04 01:54:00.579  2574  2577 I ari.browser.one: 
+11-04 01:54:00.581   668   689 I AppWidgetServiceImpl: getInstalledProvidersForProfiles() 0
+11-04 01:54:00.582   668   793 V AccessibilityManagerService: onUserStateChangedLocked for userId: 0, forceUpdate: false
+11-04 01:54:00.584   668   769 I RoleService: Granting default roles...
+11-04 01:54:00.585  1466  1466 D b/267448330: provider: ComponentInfo{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}, paddedSizes: [356.0x105.5, 356.0x105.5, 462.0x74.0, 462.0x74.0], getMinMaxSizes: Rect(356, 74 - 462, 105)
+11-04 01:54:00.590   668   689 I AppWidgetServiceImpl: getAppWidgetInfo() 0
+11-04 01:54:00.591   668   977 D ShortcutService: received package broadcast intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=android (has extras) }
+11-04 01:54:00.591   668   977 D ShortcutService: changing package: com.tiwari.browser.one userId=0
+11-04 01:54:00.595   668   689 I AppWidgetServiceImpl: getAppWidgetViews() 0
+11-04 01:54:00.615   668   977 E system_server: No package ID 7f found for resource ID 0x7f0700b0.
+11-04 01:54:00.625   668   977 E system_server: No package ID 7f found for resource ID 0x7f0d0215.
+11-04 01:54:00.625   668   977 E system_server: No package ID 7f found for resource ID 0x7f0d0215.
+11-04 01:54:00.627   668   689 I AppWidgetServiceImpl: getAppWidgetOptions() 0
+11-04 01:54:00.642   668   793 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-04 01:54:00.645   668   668 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:54:00.645   668   668 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:54:00.647   668   668 W IPCThreadState: Sending oneway calls to frozen process.
+11-04 01:54:00.665   668   977 E system_server: No package ID 7f found for resource ID 0x7f0d048e.
+11-04 01:54:00.665   668   977 E system_server: No package ID 7f found for resource ID 0x7f0700b1.
+11-04 01:54:00.681   668   977 E system_server: No package ID 7f found for resource ID 0x7f0d0213.
+11-04 01:54:00.681   668   977 E system_server: No package ID 7f found for resource ID 0x7f0d0213.
+11-04 01:54:00.694   668  1006 D ActivityManager: sync unfroze 1025 com.android.permissioncontroller for 6
+11-04 01:54:00.696   668   978 D BackgroundInstallControlService: Package event received: 0
+11-04 01:54:00.720   668  1109 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.android.devicelockcontroller, role: android.app.role.SYSTEM_FINANCED_DEVICE_CONTROLLER
+11-04 01:54:00.727   668  1006 W Looper  : Slow dispatch took 159ms android.perm app=system_server main=false group=FOREGROUND h=android.os.Handler c=com.android.internal.infra.ServiceConnector$Impl$$ExternalSyntheticLambda2@52caeed m=0
+11-04 01:54:00.738   668   977 E system_server: No package ID 7f found for resource ID 0x7f0d048e.
+11-04 01:54:00.784   668   689 W ProcessStats: Tracking association SourceState{8b24ce9 system/1000 ImpFg #536} whose proc state 5 is better than process ProcessState{a8fa76c com.android.permissioncontroller/10147 pkg=com.android.permissioncontroller} proc state 14 (0 skipped)
+11-04 01:54:00.793  1025  1423 I PermissionControllerServiceImpl: Updating user sensitive for uid 10150
+11-04 01:54:00.815   451   487 I netd    : tetherGetStats() -> {[]} <4.86ms>
+11-04 01:54:00.866  1466  1562 W HWUI    : Image decoding logging dropped!
+11-04 01:54:01.090  2609  2609 D nativeloader: Configuring clns-9 for other apk /data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/lib/x86_64:/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.tiwari.browser.one
+11-04 01:54:01.094  2609  2609 I able_art_image_: AssetManager2(0x731d9bf8f938) locale list changing from [] to [en-US]
+11-04 01:54:01.097  2609  2609 V GraphicsEnvironment: Currently set values for:
+11-04 01:54:01.097  2609  2609 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+11-04 01:54:01.097  2609  2609 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+11-04 01:54:01.097  2609  2609 V GraphicsEnvironment: com.tiwari.browser.one is not listed in per-application setting
+11-04 01:54:01.098  2609  2609 V GraphicsEnvironment: ANGLE allowlist from config: 
+11-04 01:54:01.099  2609  2609 V GraphicsEnvironment: com.tiwari.browser.one is not listed in ANGLE allowlist or settings, returning default
+11-04 01:54:01.100  2609  2609 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-04 01:54:01.107   668   978 D BackgroundInstallControlService: Package event received: 0
+11-04 01:54:01.120  2609  2609 D nativeloader: Load /data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/lib/x86_64/libcrashhelper.so using class loader ns clns-9 (caller=/data/app/~~5HSuNIswnw48SkDlp0aNaA==/com.tiwari.browser.one-Ii9_Y-_x91FFz3vMZ71Jmg==/base.apk!classes5.dex): ok
+11-04 01:54:01.162  2574  2607 E GeckoLibLoad: Loaded libs in 614.978735ms total, 4ms(23ms) user, 14ms(293ms) system, 0(15) faults
+11-04 01:54:01.164  2574  2607 D GeckoThread: State changed to LIBS_READY
+11-04 01:54:01.168  2574  2607 W GeckoThread: zerdatime 172351 - runGecko
+11-04 01:54:01.207  1466  1562 W HWUI    : Image decoding logging dropped!
+11-04 01:54:01.208  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Tiwari sectionName: T
+11-04 01:54:01.218   668  1653 I AppWidgetServiceImpl: getInstalledProvidersForProfiles() 0
+11-04 01:54:01.221  1466  1466 D AllAppsStore: setApps: apps.length=13
+11-04 01:54:01.221  1466  1466 D AllAppsStore: notifyUpdate: notifying listeners
+11-04 01:54:01.221  1466  1466 D ActivityAllAppsContainerView: onAppsUpdated; number of apps: 13
+11-04 01:54:01.221  1466  1466 D ActivityAllAppsContainerView: rebindAdapters: force: false
+11-04 01:54:01.224  1466  1466 D ActivityAllAppsContainerView: rebindAdapters: Not needed.
+11-04 01:54:01.225  1466  1466 D StatsLog: LAUNCHER_ALLAPPS_COUNT
+11-04 01:54:01.227  1466  1466 D AlphabeticalAppsList: Clearing FastScrollerSections.
+11-04 01:54:01.228  2574  2589 I HWUI    : Davey! duration=1519ms; Flags=1, FrameTimelineVsyncId=11913, IntendedVsync=170826678052, Vsync=171276678034, InputEventId=0, HandleInputStart=171291613030, AnimationStart=171291614312, PerformTraversalsStart=171291614963, DrawStart=171432170084, FrameDeadline=170843344718, FrameStartTime=171291376910, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=171446341823, SyncStart=171464927043, IssueDrawCommandsStart=171464983518, SwapBuffers=171976577308, FrameCompleted=172364325389, DequeueBufferDuration=5050, QueueBufferDuration=21312776, GpuCompleted=172364249898, SwapBuffersCompleted=172364325389, DisplayPresentTime=0, CommandSubmissionCompleted=171976577308, 
+11-04 01:54:01.229  1466  1466 D AlphabeticalAppsList: Adding apps with sections. HasPrivateApps: false
+11-04 01:54:01.229  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: C with appInfoTitle: Calendar
+11-04 01:54:01.229  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: F with appInfoTitle: Files
+11-04 01:54:01.229  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: G with appInfoTitle: Gallery
+11-04 01:54:01.229  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: M with appInfoTitle: Messaging
+11-04 01:54:01.237  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: P with appInfoTitle: Phone
+11-04 01:54:01.237  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: S with appInfoTitle: Search
+11-04 01:54:01.237  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: T with appInfoTitle: Tiwari
+11-04 01:54:01.237  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: W with appInfoTitle: WebView Browser Tester
+11-04 01:54:01.237  1466  1466 D AlphabeticalAppsList: Adding FastScrollSection duplicate to scroll to the bottom.
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: Clearing FastScrollerSections.
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: Adding apps with sections. HasPrivateApps: false
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: C with appInfoTitle: Calendar
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: F with appInfoTitle: Files
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: G with appInfoTitle: Gallery
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: M with appInfoTitle: Messaging
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: P with appInfoTitle: Phone
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: S with appInfoTitle: Search
+11-04 01:54:01.245  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: T with appInfoTitle: Tiwari
+11-04 01:54:01.247  1466  1466 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: W with appInfoTitle: WebView Browser Tester
+11-04 01:54:01.247  1466  1466 D AlphabeticalAppsList: Adding FastScrollSection duplicate to scroll to the bottom.
+11-04 01:54:01.249  2574  2623 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+11-04 01:54:01.256   668  1653 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10150 pid=0
+11-04 01:54:01.256   668  1653 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10150 => denied (455 us)
+11-04 01:54:01.256   668  1653 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10150 pid=0
+11-04 01:54:01.256   668  1653 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10150 => denied (114 us)
+11-04 01:54:01.256   668  1653 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10150 pid=0
+11-04 01:54:01.256   668  1653 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10150 => denied (54 us)
+11-04 01:54:01.317  1466  1562 W HWUI    : Image decoding logging dropped!
+11-04 01:54:01.453   668   689 D CoreBackPreview: Window{67eced6 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7b78385, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+11-04 01:54:01.463  1466  1562 W HWUI    : Image decoding logging dropped!
+11-04 01:54:01.582  2331  2411 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+11-04 01:54:01.583  2331  2331 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+11-04 01:54:01.585  2331  2331 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+11-04 01:54:01.586  2331  2331 I Dialer  : VvmTaskReceiver - task received
+11-04 01:54:01.586  2331  2331 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+11-04 01:54:01.586  2331  2331 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+11-04 01:54:01.586  2331  2331 I Dialer  : RetryPolicy - retry #1 for com.android.voicemail.impl.ActivationTask@8fb368b queued, executing in 5000
+11-04 01:54:01.586  2331  2331 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@8fb368b added
+11-04 01:54:01.586  2331  2331 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+11-04 01:54:01.586  2331  2331 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+11-04 01:54:01.692   451  2642 I resolv  : GetHostByNameHandler::run: {100 100 100 983140 10150 0}
+11-04 01:54:01.712  1466  1562 W HWUI    : Image decoding logging dropped!
+11-04 01:54:01.818  1466  1562 W HWUI    : Image decoding logging dropped!
+11-04 01:54:01.835   287   287 I tombstoned: received crash request for pid 2574
+11-04 01:54:01.840  2574  2577 I ari.browser.one: Wrote stack traces to tombstoned
+11-04 01:54:01.842   668  2021 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+11-04 01:54:01.842   287   287 E tombstoned: Traces for pid 2574 written to: trace_00
+11-04 01:54:01.894  2574  2607 I Gecko:DumpUtils: Fifo watcher disabled via pref.
+11-04 01:54:01.909  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Settings sectionName: S
+11-04 01:54:01.910  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Contacts sectionName: C
+11-04 01:54:01.910  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Gallery sectionName: G
+11-04 01:54:01.910  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Tiwari Browser sectionName: T
+11-04 01:54:01.910  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Search sectionName: S
+11-04 01:54:01.911  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Clock sectionName: C
+11-04 01:54:02.193     0     0 I logd    : start watching /data/system/packages.list ...
+11-04 01:54:02.211     0     0 I logd    : ReadPackageList, total packages: 158
+11-04 01:54:01.924  2574  2574 W com.tiwari.browser.one: type=1400 audit(0.0:5): avc:  denied  { bind } for  comm=4E65746C696E6B204D6F6E69746F72 scontext=u:r:untrusted_app:s0:c150,c256,c512,c768 tcontext=u:r:untrusted_app:s0:c150,c256,c512,c768 tclass=netlink_route_socket permissive=0 bug=b/155595000 app=com.tiwari.browser.one
+11-04 01:54:01.956  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Messaging sectionName: M
+11-04 01:54:01.956  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Calendar sectionName: C
+11-04 01:54:01.957  1466  1562 D AlphabeticIndexCompat: computeSectionName: cs: Conversations sectionName: C
+11-04 01:54:01.966  2574  2586 I HWUI    : Davey! duration=2314ms; Flags=1, FrameTimelineVsyncId=11913, IntendedVsync=170826678052, Vsync=171276678034, InputEventId=0, HandleInputStart=171291613030, AnimationStart=171291614312, PerformTraversalsStart=171291614963, DrawStart=172823400890, FrameDeadline=170843344718, FrameStartTime=171291376910, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=172832531067, SyncStart=172834661167, IssueDrawCommandsStart=172834904250, SwapBuffers=172859298453, FrameCompleted=173143597784, DequeueBufferDuration=2786, QueueBufferDuration=126797, GpuCompleted=173143597784, SwapBuffersCompleted=173139257939, DisplayPresentTime=0, CommandSubmissionCompleted=172859298453, 
+11-04 01:54:01.974   668   695 I ActivityTaskManager: Displayed com.tiwari.browser.one/com.tiwari.browser.MainActivity for user 0: +3s648ms
+11-04 01:54:01.979   668   996 D CoreBackPreview: Window{c163a61 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fd48bfb, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+11-04 01:54:01.979   668   996 D CoreBackPreview: Window{c163a61 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f484418, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+11-04 01:54:01.991  1466  1466 D BaseDepthController: setSurface:
+11-04 01:54:01.991  1466  1466 D BaseDepthController: 	mWaitingOnSurfaceValidity: false
+11-04 01:54:01.991  1466  1466 D BaseDepthController: 	mBaseSurface: null
+11-04 01:54:02.002  1466  1466 D BaseDepthController: mSurface is null and mCurrentBlur is: 0
+11-04 01:54:02.005  1466  1466 D StateManager: goToState - fromState: Normal, toState: Normal, partial trace:
+11-04 01:54:02.005  1466  1466 D StateManager: 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:463)
+11-04 01:54:02.005  1466  1466 D StateManager: 	at com.android.launcher3.statemanager.StateManager.moveToRestState(StateManager.java:454)
+11-04 01:54:02.005  1466  1466 D StateManager: 	at com.android.launcher3.statemanager.StatefulActivity.onStop(StatefulActivity.java:120)
+11-04 01:54:02.008  1466  1466 D StatsLog: LAUNCHER_ONSTOP
+11-04 01:54:02.009   668   689 I AppWidgetServiceImpl: setAppWidgetHidden() 0
+11-04 01:54:02.042   668   978 D BackgroundInstallControlService: Package event received: 0
+11-04 01:54:02.058   451   487 I netd    : tetherGetStats() -> {[]} <0.36ms>
+11-04 01:54:02.221  2574  2607 E ari.browser.one: hiddenapi: Accessing hidden field Ljava/lang/Boolean;->value:Z (runtime_flags=0, domain=core-platform, api=max-target-p) from Lorg/mozilla/gecko/GeckoThread; (domain=app) using JNI: denied
+11-04 01:54:02.221  2574  2607 E ari.browser.one: hiddenapi: Accessing hidden field Ljava/lang/Integer;->value:I (runtime_flags=0, domain=core-platform, api=max-target-p) from Lorg/mozilla/gecko/GeckoThread; (domain=app) using JNI: denied
+11-04 01:54:02.222  2574  2607 E ari.browser.one: hiddenapi: Accessing hidden field Ljava/lang/Long;->value:J (runtime_flags=0, domain=core-platform, api=max-target-p) from Lorg/mozilla/gecko/GeckoThread; (domain=app) using JNI: denied
+11-04 01:54:02.222  2574  2607 E ari.browser.one: hiddenapi: Accessing hidden field Ljava/lang/Double;->value:D (runtime_flags=0, domain=core-platform, api=max-target-p) from Lorg/mozilla/gecko/GeckoThread; (domain=app) using JNI: denied
+11-04 01:54:02.222  2574  2607 D GeckoThread: State changed to JNI_READY
+11-04 01:54:02.344  2574  2607 I GeckoConsole: No chrome package registered for chrome://browser/content/built_in_addons.json
+11-04 01:54:02.362  2574  2607 D GeckoThread: State changed to PROFILE_READY
+11-04 01:54:02.375  2574  2607 D GeckoThread: State changed to RUNNING
+11-04 01:54:02.764   668   928 D WifiClientModeImpl[69591:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+11-04 01:54:02.764   668   928 D WifiDataStall: tx tput in kbps: 37000
+11-04 01:54:02.764   668   928 D WifiDataStall: rx tput in kbps: 37000
+11-04 01:54:02.764   668   928 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+11-04 01:54:02.764   668   928 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+11-04 01:54:02.764   668   928 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+11-04 01:54:02.764   668   928 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+11-04 01:54:02.764   668   928 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+11-04 01:54:02.764   668   928 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+11-04 01:54:02.764   668   928 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+11-04 01:54:02.764   668   928 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+11-04 01:54:02.764   668   928 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+11-04 01:54:02.765   668   928 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 580609214 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+11-04 01:54:02.765   668   928 D WifiScoreCard: txRate: 1 txSpeed: 2
+11-04 01:54:02.765   668   928 D WifiScoreCard: network update SIGNAL_POLL "AndroidWifi" ID: 88024423 RSSI -50 txSpeed -1
+11-04 01:54:02.765   668   928 D WifiClientModeImpl[69591:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=60 link=2 tx=0.0, 0.0, 0.0 rx=0.0 bcn=0 [on:0 tx:0 rx:0 period:3000] from screen [on:0 period:-1539086963] score=60
+11-04 01:54:02.852  2574  2591 I HWUI    : Davey! duration=3203ms; Flags=1, FrameTimelineVsyncId=11913, IntendedVsync=170826678052, Vsync=171276678034, InputEventId=0, HandleInputStart=171291613030, AnimationStart=171291614312, PerformTraversalsStart=171291614963, DrawStart=173201169019, FrameDeadline=170843344718, FrameStartTime=171291376910, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=173203049676, SyncStart=173205583159, IssueDrawCommandsStart=173205729101, SwapBuffers=173774366251, FrameCompleted=174032840059, DequeueBufferDuration=3758699, QueueBufferDuration=185466, GpuCompleted=174028564825, SwapBuffersCompleted=174032840059, DisplayPresentTime=0, CommandSubmissionCompleted=173774366251, 
+11-04 01:54:02.858  2574  2574 D GeckoNetworkManager: Incoming event receivedUpdate for state OnNoListeners -> OnNoListeners
+11-04 01:54:02.866  2574  2574 D GeckoNetworkManager: New network state: UP, WIFI, WIFI
+11-04 01:54:02.870   668   996 I WifiService: getVerboseLoggingLevel uid=10150
+11-04 01:54:02.874  2574  2574 I Choreographer: Skipped 164 frames!  The application may be doing too much work on its main thread.
+11-04 01:54:02.929  2574  2591 I HWUI    : Davey! duration=2799ms; Flags=0, FrameTimelineVsyncId=11968, IntendedVsync=171310011366, Vsync=174043344590, InputEventId=0, HandleInputStart=174062828877, AnimationStart=174062830169, PerformTraversalsStart=174063272464, DrawStart=174066682704, FrameDeadline=172393344656, FrameStartTime=174057907219, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=174069954756, SyncStart=174071040157, IssueDrawCommandsStart=174071090531, SwapBuffers=174074914032, FrameCompleted=174110238911, DequeueBufferDuration=2575, QueueBufferDuration=103985, GpuCompleted=174110238911, SwapBuffersCompleted=174102785790, DisplayPresentTime=0, CommandSubmissionCompleted=174074914032, 
+11-04 01:54:02.979  2574  2574 I TIWARI_EVIDENCE: diag_banner shown
+11-04 01:54:03.012   668   788 I ImeTracker: com.tiwari.browser.one:da60c8c7: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+11-04 01:54:03.052   668   689 I ImeTracker: system_server:c4fe055d: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false
+11-04 01:54:03.085   668   698 I ImeTracker: system_server:c4fe055d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+11-04 01:54:03.157  2574  2591 I HWUI    : Davey! duration=2941ms; Flags=0, FrameTimelineVsyncId=11968, IntendedVsync=171310011366, Vsync=174043344590, InputEventId=0, HandleInputStart=174062828877, AnimationStart=174062830169, PerformTraversalsStart=174063272464, DrawStart=174133292945, FrameDeadline=173176677958, FrameStartTime=174057907219, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=174138040730, SyncStart=174150646575, IssueDrawCommandsStart=174150753104, SwapBuffers=174197297297, FrameCompleted=174264193611, DequeueBufferDuration=33037662, QueueBufferDuration=2959339, GpuCompleted=174231099344, SwapBuffersCompleted=174264193611, DisplayPresentTime=0, CommandSubmissionCompleted=174197297297, 
+11-04 01:54:03.246  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.android.av1-dav1d.decoder
+11-04 01:54:03.246  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.android.av1.decoder
+11-04 01:54:03.246  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.av1.encoder
+11-04 01:54:03.246  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.vp8.decoder
+11-04 01:54:03.246  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.246  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.246  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.247  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.247  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.247  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.247  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x1
+11-04 01:54:03.247  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.vp8.decoder. Color: 0x13
+11-04 01:54:03.251  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.vp8.encoder
+11-04 01:54:03.252  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.vp8.encoder
+11-04 01:54:03.252  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.vp9.decoder
+11-04 01:54:03.252  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.252  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.252  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.253  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.253  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.253  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.253  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x100
+11-04 01:54:03.253  2574  2607 V HardwareCodecCapability:    Profile: 0x4/Level=0x100
+11-04 01:54:03.253  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.vp9.decoder. Color: 0x13
+11-04 01:54:03.257  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.vp9.encoder
+11-04 01:54:03.257  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.vp9.encoder
+11-04 01:54:03.258  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.h264.decoder
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Profile: 0x10000/Level=0x10000
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x10000
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Profile: 0x2/Level=0x10000
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Profile: 0x80000/Level=0x10000
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Profile: 0x8/Level=0x10000
+11-04 01:54:03.258  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.h264.decoder. Color: 0x13
+11-04 01:54:03.258  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.avc.encoder
+11-04 01:54:03.258  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.h264.encoder
+11-04 01:54:03.258  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.hevc.decoder
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.258  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x80000
+11-04 01:54:03.259  2574  2607 V HardwareCodecCapability:    Profile: 0x4/Level=0x80000
+11-04 01:54:03.259  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.hevc.decoder. Color: 0x13
+11-04 01:54:03.259  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.hevc.encoder
+11-04 01:54:03.259  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.avc.encoder
+11-04 01:54:03.263  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.h264.encoder
+11-04 01:54:03.264  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.android.av1-dav1d.decoder
+11-04 01:54:03.264  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.android.av1.decoder
+11-04 01:54:03.264  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.av1.encoder
+11-04 01:54:03.264  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.vp8.decoder
+11-04 01:54:03.265  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.265  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.265  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.269  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.269  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.269  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.269  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x1
+11-04 01:54:03.269  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.vp8.decoder. Color: 0x13
+11-04 01:54:03.269  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.vp8.encoder
+11-04 01:54:03.269  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.vp8.encoder
+11-04 01:54:03.269  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.vp9.decoder
+11-04 01:54:03.269  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.270  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.270  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.270  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.270  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.270  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.274  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x100
+11-04 01:54:03.274  2574  2607 V HardwareCodecCapability:    Profile: 0x4/Level=0x100
+11-04 01:54:03.275  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.vp9.decoder. Color: 0x13
+11-04 01:54:03.275  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.vp9.encoder
+11-04 01:54:03.275  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.vp9.encoder
+11-04 01:54:03.275  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.h264.decoder
+11-04 01:54:03.275  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.275  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.275  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.275  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.275  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.275  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.275  2574  2607 V HardwareCodecCapability:    Profile: 0x10000/Level=0x10000
+11-04 01:54:03.276  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x10000
+11-04 01:54:03.276  2574  2607 V HardwareCodecCapability:    Profile: 0x2/Level=0x10000
+11-04 01:54:03.276  2574  2607 V HardwareCodecCapability:    Profile: 0x80000/Level=0x10000
+11-04 01:54:03.276  2574  2607 V HardwareCodecCapability:    Profile: 0x8/Level=0x10000
+11-04 01:54:03.276  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.h264.decoder. Color: 0x13
+11-04 01:54:03.276  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.avc.encoder
+11-04 01:54:03.276  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.h264.encoder
+11-04 01:54:03.278  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.hevc.decoder
+11-04 01:54:03.278  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.278  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.278  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.278  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.278  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.278  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.278  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x80000
+11-04 01:54:03.278  2574  2607 V HardwareCodecCapability:    Profile: 0x4/Level=0x80000
+11-04 01:54:03.278  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.hevc.decoder. Color: 0x13
+11-04 01:54:03.278  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.hevc.encoder
+11-04 01:54:03.279  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.android.av1-dav1d.decoder
+11-04 01:54:03.279  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.android.av1.decoder
+11-04 01:54:03.281  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.av1.encoder
+11-04 01:54:03.281  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.vp8.decoder
+11-04 01:54:03.281  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.281  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.281  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.281  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.281  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.281  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.281  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x1
+11-04 01:54:03.281  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.vp8.decoder. Color: 0x13
+11-04 01:54:03.282  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.vp8.encoder
+11-04 01:54:03.282  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.vp8.encoder
+11-04 01:54:03.282  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.vp9.decoder
+11-04 01:54:03.282  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.282  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.282  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.282  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.282  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.282  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.282  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x100
+11-04 01:54:03.282  2574  2607 V HardwareCodecCapability:    Profile: 0x4/Level=0x100
+11-04 01:54:03.283  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.vp9.decoder. Color: 0x13
+11-04 01:54:03.286  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.vp9.encoder
+11-04 01:54:03.286  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.vp9.encoder
+11-04 01:54:03.286  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.h264.decoder
+11-04 01:54:03.286  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Profile: 0x10000/Level=0x10000
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x10000
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Profile: 0x2/Level=0x10000
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Profile: 0x80000/Level=0x10000
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Profile: 0x8/Level=0x10000
+11-04 01:54:03.287  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.h264.decoder. Color: 0x13
+11-04 01:54:03.287  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.avc.encoder
+11-04 01:54:03.287  2574  2607 D HardwareCodecCapability: Found candidate encoder OMX.google.h264.encoder
+11-04 01:54:03.287  2574  2607 D HardwareCodecCapability: Found candidate decoder c2.goldfish.hevc.decoder
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x7f000789
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x7f420888
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x13
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x15
+11-04 01:54:03.287  2574  2607 V HardwareCodecCapability:    Color: 0x14
+11-04 01:54:03.288  2574  2607 V HardwareCodecCapability:    Color: 0x27
+11-04 01:54:03.288  2574  2607 V HardwareCodecCapability:    Profile: 0x1/Level=0x80000
+11-04 01:54:03.288  2574  2607 V HardwareCodecCapability:    Profile: 0x4/Level=0x80000
+11-04 01:54:03.288  2574  2607 D HardwareCodecCapability: Found target decoder c2.goldfish.hevc.decoder. Color: 0x13
+11-04 01:54:03.292  2574  2607 D HardwareCodecCapability: Found candidate encoder c2.android.hevc.encoder
+11-04 01:54:03.348   668   689 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10150, packageName = null, attributionTag = null, token = android.os.Binder@770a02c, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-04 01:54:03.371   455   455 D Zygote  : Forked child process 2672
+11-04 01:54:03.372   668   706 I ActivityManager: Start proc 2672:com.tiwari.browser.one:gpu_disable_art_image_/u0a150 for service {com.tiwari.browser.one/org.mozilla.gecko.process.GeckoChildProcessServices$gpu}
+11-04 01:54:03.373   668   706 I ActivityManager: ProcessObserver broadcast disabled
+11-04 01:54:03.378  2574  2651 D ServiceAllocator: org.mozilla.gecko.process.GeckoChildProcessServices$gpu updateBindings: FOREGROUND priority, 0 importance, not connected pid, 3 successful binds, 0 failed binds, 0 successful unbinds
+11-04 01:54:03.498  2574  2574 D InsetsController: hide(ime(), fromIme=false)
+11-04 01:54:03.499  2574  2574 I ImeTracker: com.tiwari.browser.one:da60c8c7: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+11-04 01:54:03.536  2574  2574 W Gecko   : type=1400 audit(0.0:6): avc:  denied  { read } for  name="product_name" dev="sysfs" ino=1162 scontext=u:r:untrusted_app:s0:c150,c256,c512,c768 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0 app=com.tiwari.browser.one
+11-04 01:54:03.536  2574  2574 W Gecko   : type=1400 audit(0.0:7): avc:  denied  { read } for  name="product_sku" dev="sysfs" ino=1166 scontext=u:r:untrusted_app:s0:c150,c256,c512,c768 tcontext=u:object_r:sysfs:s0 tclass=file permissive=0 app=com.tiwari.browser.one
+11-04 01:54:03.657  2672  2672 I able_art_image_: Late-enabling -Xcheck:jni
+11-04 01:54:03.683  2574  2574 D GeckoNetworkManager: Incoming event enableNotifications for state OnNoListeners -> OnWithListeners
+11-04 01:54:03.715  2574  2574 D GeckoNetworkManager: New network state: UP, WIFI, WIFI
+11-04 01:54:03.718   668   689 W ActivityManager: Receiver with filter android.content.IntentFilter@94fa3db already registered for pid 2574, callerPackage is com.tiwari.browser.one
+11-04 01:54:03.719  2677  2677 W libprocessgroup: A JoinCgroup action in the SystemMemoryProcess profile is used for controller memory in the cgroup v2 hierarchy and will be ignored
+11-04 01:54:03.730  2677  2677 I debuggerd: libdebuggerd_client: started dumping process 2574
+11-04 01:54:03.730   287   287 I tombstoned: registered intercept for pid 2574 and type kDebuggerdNativeBacktrace
+11-04 01:54:03.733  2574  2574 I libc    : Requested dump for pid 2574 (AndroidUI)
+11-04 01:54:03.793  2672  2672 I able_art_image_: Using CollectorTypeCMC GC.
+11-04 01:54:03.795  2672  2672 W able_art_image_: Unexpected CPU variant for x86: x86_64.
+11-04 01:54:03.795  2672  2672 W able_art_image_: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+11-04 01:54:03.801  1604  1612 I adbd    : jdwp connection from 2672
+11-04 01:54:03.829  2672  2672 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-04 01:54:03.853   668   996 D OomAdjuster: Not killing cached processes
+11-04 01:54:03.925  2681  2681 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+11-04 01:54:03.929   287   287 I tombstoned: received crash request for pid 2574
+11-04 01:54:03.929   287   287 I tombstoned: found intercept fd 512 for pid 2574 and type kDebuggerdNativeBacktrace
+11-04 01:54:03.929  2681  2681 I crash_dump64: performing dump of process 2574 (target tid = 2574)
+11-04 01:54:03.974  2574  2574 D GeckoNetworkManager: Incoming event receivedUpdate for state OnWithListeners -> OnWithListeners
+11-04 01:54:03.981  2574  2574 D GeckoNetworkManager: New network state: UP, WIFI, WIFI
+11-04 01:54:04.194   451  2701 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10150 0}
+11-04 01:54:04.195   451  2702 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+11-04 01:54:04.195   451  2703 I resolv  : res_nmkquery: (QUERY, IN, A)
+11-04 01:54:04.197   451  2700 I resolv  : ResNSendHandler::run: 0 / {100 100 100 983140 10150 0}
+11-04 01:54:04.197   451  2700 I resolv  : _dnsPacket_checkQR: unsupported TYPE
+11-04 01:54:04.198   451  2700 I resolv  : resolv_cache_lookup: unsupported query
+11-04 01:54:04.205   451  2702 I resolv  : res_nsend: used send_dg 148 terrno: 0
+11-04 01:54:04.205   451  2700 I resolv  : res_nsend: used send_dg 117 terrno: 0
+11-04 01:54:04.207   451  2702 I resolv  : doQuery: rcode=0, ancount=4, return value=148
+11-04 01:54:04.234   451  2703 I resolv  : res_nsend: used send_dg 100 terrno: 0
+11-04 01:54:04.234   451  2703 I resolv  : doQuery: rcode=0, ancount=4, return value=100
+11-04 01:54:04.307   287   287 W tombstoned: skipping tombstone file creation due to intercept
+11-04 01:54:04.307  2677  2677 I debuggerd: libdebuggerd_client: done dumping process 2574
+11-04 01:54:04.601     0     0 I init    : Untracked pid 2681 exited with status 0
+11-04 01:54:04.602     0     0 I init    : Untracked pid 2681 did not have an associated service entry and will not be reaped

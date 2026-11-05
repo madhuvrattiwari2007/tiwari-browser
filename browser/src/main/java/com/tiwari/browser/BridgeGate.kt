@@ -29,4 +29,7 @@ object BridgeGate {
         val b = o.opt("b"); if (b != null && b !is JSONObject) return Msg.Bad
         return Msg.Ok(k, op, (b as? JSONObject) ?: JSONObject())
     }
+    /** Last check on every reply before it leaves for the page: a reply over the paging budget is never sent (and never cut): the page gets a plain error instead. PortPaging keeps documents under the budget; this only catches what it did not. */
+    fun overBudget(r: JSONObject): Boolean = r.toString().toByteArray(Charsets.UTF_8).size > PortPaging.REPLY_MAX
+    fun guardReply(r: JSONObject): JSONObject = if (overBudget(r)) JSONObject().put("c", "err") else r
 }

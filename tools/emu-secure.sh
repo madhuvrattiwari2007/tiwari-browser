@@ -89,7 +89,13 @@ A logcat -c
 launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "am start: $o" >> out/steps.txt
   if [ $rc -ne 0 ] || echo "$o" | grep -qi "error\|exception\|does not exist"; then return 1; fi
   for i in $(seq 1 30); do chk; [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] && break; nap 2; done
-  [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || return 2
+  echo "launch: pidof loop ended i=$i at +$((SECONDS-START))s pid=[$(A shell pidof $PKG 2>&1 | tr -d '\r' | head -c 60)]" >> out/steps.txt
+  # run 32: launch() returned 2 within ~1-2 s although the app process existed (logcat) and the loop above should poll for 60 s: unexplained. Do not give up on one empty read: wait for the device, then poll pidof AND ps for up to ~60 s more, and log every miss.
+  if [ -z "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ]; then
+    echo "launch: pidof empty after loop; second pass (wait-for-device + pidof/ps)" >> out/steps.txt; timeout 30 adb wait-for-device >/dev/null 2>&1
+    for i in $(seq 1 30); do chk; { [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || A shell ps -A 2>/dev/null | grep -q "$PKG"; } && break; echo "launch: second pass miss $i at +$((SECONDS-START))s" >> out/steps.txt; nap 2; done
+  fi
+  [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || A shell ps -A 2>/dev/null | grep -q "$PKG" || return 2
   for i in $(seq 1 30); do chk; A shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | grep -q "$PKG" && return 0; nap 2; done
   return 3; }
 # CONTROL MODE (run 14, CONTROL=1): app-free baseline. Same emulator, image, profile, gpu, cores, install, quieting, settle and logcat as the app runs; the app is installed but NEVER launched.
