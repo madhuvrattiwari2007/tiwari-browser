@@ -1,0 +1,1 @@
+run 39 (42004512924): v425 f20aa58, conclusion=success, 20/0/10, elapsed 568s. CONFIG BUG: EXT_ONLY was under with: (ignored), so the baseline replayed and every EXT stage degraded NOTRUN at +568s. No EXT evidence. Fix in v426 (env:).
