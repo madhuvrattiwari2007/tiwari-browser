@@ -50,6 +50,7 @@ seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
 tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py out/ui.xml "$1"); then A shell input tap $XY; return 0; fi; fi; nap 2; done; return 1; }
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
 evlast(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -- "$1" | tail -1; }
+evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # run 50: pagestop lines are TIWARI-tagged, NOT TIWARI_EVIDENCE - ev() was blind to them (lineage read 0->0 with the proof in the buffer)
 waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
 # run 18: on the start page the native address bar (urlFrame) is INVISIBLE by design (MainActivity.kt:1267), the page's own bottom search input is used. Fall back to tapping that input by screen ratio (x 32%, y 86.5%: 245,1108 of 768x1280 in run 17 screenshot). Disclosed harness fix; the web input is not in the accessibility tree.
 appfg(){ local F; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); case "$F" in *"$PKG/"*) return 0;; esac; echo "appfg: app not foreground (focus=[$(echo "$F" | cut -c1-100)]), one bounded relaunch attempt at +$((SECONDS-START))s" >> out/steps.txt; A shell am start -n "$PKG/$ACT" >/dev/null 2>&1; nap 4; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "appfg: focus after relaunch=[$F]" >> out/steps.txt; case "$F" in *"$PKG/"*) return 0;; *) return 1;; esac; }
@@ -738,11 +739,11 @@ if stage_on F; then
   fi
   # F refusal + F3 private visit: cur.priv is MEASURED - the app logs secure_private_refused only on the cur.priv branch.
   if need 50 "check 12 (F refusal + F3 private)"; then
-    P0=$(ev "pagestop success=true priv=true")   # freshness baseline: an OLD priv=true line must never prove THIS intent
+    P0=$(evp "pagestop success=true priv=true")   # freshness baseline: an OLD priv=true line must never prove THIS intent
     A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB >/dev/null 2>&1; nap 4
-    waitev "pagestop success=true priv=true" 6 $((P0+1)) && PRIVNEW=1 || PRIVNEW=0   # bounded ~12s: only a FRESH priv=true pagestop after THIS intent counts
+    for pw in 1 2 3 4 5 6; do [ "$(evp "pagestop success=true priv=true")" -ge $((P0+1)) ] && { PRIVNEW=1; break; }; nap 2; done; PRIVNEW=${PRIVNEW:-0}   # bounded ~12s: only a FRESH priv=true pagestop after THIS intent counts
     dump || true; PTID=$(addrtext 2>/dev/null)
-    echo "stageF: private identity lineage: priv=true pagestops $P0 -> $(ev "pagestop success=true priv=true") across THIS intent (fresh-only counts; pagestop logs priv=true only on private-tab loads) PTID=[$PTID] ui_bytes=$(wc -c < out/ui.xml 2>/dev/null) at +$((SECONDS-START))s" >> out/steps.txt
+    echo "stageF: private identity lineage: priv=true pagestops $P0 -> $(evp "pagestop success=true priv=true") across THIS intent (fresh-only counts; pagestop logs priv=true only on private-tab loads) PTID=[$PTID] ui_bytes=$(wc -c < out/ui.xml 2>/dev/null) at +$((SECONDS-START))s" >> out/steps.txt
     if [ $PRIVNEW -eq 1 ]; then echo "stageF: private identity PROVEN app-side (FRESH pagestop priv=true after this intent); a11y addr text is unreliable here (native bar hidden on the private start page by design)" >> out/steps.txt
     elif [ "$PTID" != "Private tab" ]; then nr "check 12 (F3 private): no FRESH private identity evidence after SHORTCUT_PRIVATE_TAB (priv=true pagestops stayed at $P0, addr=[$PTID] ui_bytes=$(wc -c < out/ui.xml 2>/dev/null); identity UNPROVEN, no verdict - NOT an app-defect attribution)"
     fi
@@ -754,9 +755,9 @@ if stage_on F; then
         if [ "$(ev "msg_ok op=ready page=history")" -gt "$RN0" ]; then bad "check 12 (F refusal): refusal logged BUT history served in the private tab after THIS probe (gate failed)"; else FREF=1; ok "check 12 (F refusal): tiwari://history refused in the private tab (fresh secure_private_refused after THIS probe, logged only on the cur.priv branch = measured private state; no fresh ready)"; fi
       else bad "check 12 (F refusal): no fresh secure_private_refused for THIS probe (cur.priv unproven)"; fi
       if [ $FREF -eq 1 ]; then
-        FP0=$(ev "pagestop success=true priv=true")
+        FP0=$(evp "pagestop success=true priv=true")
         if NAVY=453 navtyped "$FPRIV"; then
-          FP1=$(ev "pagestop success=true priv=true")
+          FP1=$(evp "pagestop success=true priv=true")
           nap 2; dump || true; grep -E "f=priv-$RID" site.log 2>/dev/null | tail -2 | sed 's/^/stageF site.log: /' >> out/steps.txt
           echo "stageF: private fixture lineage: priv=true pagestops $FP0 -> $FP1 across THIS fixture load; addr shows the fixture URL in the current tab" >> out/steps.txt
           if [ "$FP1" -le "$FP0" ]; then nr "check 12 (F3 private): fixture URL in the address bar but NO fresh priv=true pagestop for THIS load (the visit's private identity is unproven; the absence sample would be meaningless, no verdict)"

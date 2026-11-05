@@ -14,22 +14,25 @@ shot(){ :; }; appfg(){ return 0; }; tapt(){ return ${NOMENU:+1}0 2>/dev/null || 
 dump(){ printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; return 0; }
 addrtext(){ if [ "$PRIVATE" = 1 ]; then case "${ADDR:-}" in http*) echo "$ADDR";; *) echo "Private tab";; esac; else echo "${ADDR:-}"; fi; }
 EVF=$ST/ev.log; : > $EVF
-[ "${STALEPRIV:-}" = 1 ] && echo "pagestop success=true priv=true" >> $EVF   # stale line from "earlier activity": must never prove a later intent
+emitraw(){ local tag=$1; shift; echo "11-05 18:00:00.000  2554  2554 I $tag: $*" >> $EVF; }   # replay: real device line shape (pad like logcat: evidence tag is unpadded in capture, pagestop tag padded)
+emit(){ local tag=$1; shift; if [ "${REPLAY:-}" = 1 ]; then case "$tag" in TIWARI) emitraw "TIWARI  " "$*";; *) emitraw "$tag" "$*";; esac; else echo "$*" >> $EVF; fi; }   # pagestop=TIWARI (padded, as captured), TestEvidence=TIWARI_EVIDENCE; classic mode: bare message
+[ "${STALEPRIV:-}" = 1 ] && emit TIWARI "pagestop success=true priv=true"   # stale line from "earlier activity": must never prove a later intent
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }   # same transport as the harness: every poll is an adb call (drives the stub's delayed-event counter)
 waitev(){ local i; for i in $(seq 1 ${2:-30}); do [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; done; return 1; }   # polls like the harness (no nap in stub time) - lets DELAYEDPRIV's late pagestop land mid-wait
-evlast(){ grep -- "$1" $EVF | tail -1; }
+evlast(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -- "$1" | tail -1; }   # harness-exact (emu-secure.sh); replay mode routes it through the real tag filter
+evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # stub: EVF is tag-agnostic; same callsite shape as the harness
 BMURLS=(); RLURLS=(); NOTETXT=""; PRIVATE=0; PIDCUR=1000; OLDPID=; TYPED=; DUMPTEXT=; ADDR=; LASTWEB=
 emit_prefs(){ { echo '<map>'; echo '<set name="bookmarks">'; for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && echo "<string>$u</string>"; done; echo '</set>'; echo '<set name="readlater">'; for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && echo "<string>$u</string>"; done; echo '</set>'; [ -n "$NOTETXT" ] && echo "<string name=\"notes\">$NOTETXT</string>"; echo '</map>'; } > "$ST/shared_prefs/tiwari.xml"; }
 pagename(){ case "$1" in *bookmarks) echo bookmarks;; *offline) echo offline;; *read-later) echo read_later;; *link-cleaner) echo linkclean;; *notes) echo notes;; *password-generator) echo passgen;; *tabs) echo tabs;; *history) echo history;; *) echo unknown;; esac; }
 navtyped(){ local u=$1 pn; ADDR="$u"
   case "$u" in
-    tiwari://history) if [ "$PRIVATE" = 1 ]; then [ "${NOREFUSE:-}" = 1 ] || echo "secure_private_refused page=history" >> $EVF; DUMPTEXT="Private tab"; else echo port_accepted >> $EVF; echo "doc_reply bytes=900 page=history" >> $EVF; echo "msg_ok op=ready page=history" >> $EVF; echo "pagestop success=true priv=false" >> $EVF; DUMPTEXT=$(cat "$ST/files/local_history.json" 2>/dev/null); fi; return 0;;
+    tiwari://history) if [ "$PRIVATE" = 1 ]; then [ "${NOREFUSE:-}" = 1 ] || emit TIWARI_EVIDENCE "secure_private_refused page=history"; DUMPTEXT="Private tab"; else emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=900 page=history"; emit TIWARI_EVIDENCE "msg_ok op=ready page=history"; emit TIWARI "pagestop success=true priv=false"; DUMPTEXT=$(cat "$ST/files/local_history.json" 2>/dev/null); fi; return 0;;
     tiwari://*) pn=$(pagename "$u"); [ "${NOBIND:-}" = 1 ] && return 1
-      echo port_accepted >> $EVF; echo "doc_reply bytes=700 page=$pn" >> $EVF; echo "msg_ok op=ready page=$pn" >> $EVF
+      emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=700 page=$pn"; emit TIWARI_EVIDENCE "msg_ok op=ready page=$pn"
       case "$pn" in bookmarks) DUMPTEXT="${BMURLS[*]:-}";; offline) ls "$ST/files/offline/"* >/dev/null 2>&1 && DUMPTEXT="PRIVMARK-SAMPLE-fixture-not-real" || DUMPTEXT="";; read_later) DUMPTEXT="${RLURLS[*]:-}";; notes) DUMPTEXT="$NOTETXT";; linkclean) DUMPTEXT="Web address";; *) DUMPTEXT="$pn page";; esac
       return 0;;
     http*) LASTWEB="$u"; [ "${WEBFAIL:-}" = 1 ] && return 1
-      local pv=false; [ "$PRIVATE" = 1 ] && pv=true; echo "pagestop success=true priv=$pv" >> $EVF
+      local pv=false; [ "$PRIVATE" = 1 ] && pv=true; emit TIWARI "pagestop success=true priv=$pv"
       if [ "$PRIVATE" = 1 ]; then [ "${PRIVLEAK:-}" = 1 ] && echo "{\"u\":\"$u\"}" >> "$ST/files/local_history.json"
       else case "$u" in *f=norm-*) [ "${NOWRITE:-}" = 1 ] || echo "{\"u\":\"$u\"}" >> "$ST/files/local_history.json";; *) echo "{\"u\":\"$u\"}" >> "$ST/files/local_history.json";; esac; fi
       case "$u" in *flink.html) DUMPTEXT="SAMPLE-fixture-not-real link";; *) [ "${WEBNOMARK:-}" = 1 ] && DUMPTEXT="generic page" || DUMPTEXT="PRIVMARK-SAMPLE-fixture-not-real";; esac
@@ -60,13 +63,24 @@ tapact(){ local l=$1
     "Copy") : ;;
     *) return 1;;
   esac; return 0; }
+schedule(){ echo "$1|$2" >> "$ST/sched"; }   # replay: reveal this raw line once the adb-call counter reaches $1
+reveal(){ [ -s "$ST/sched" ] || return 0; local n; n=$(wc -l < "$ST/calls" 2>/dev/null || echo 0); local keep=$ST/sched.keep; : > $keep
+  while IFS='|' read -r at line; do if [ "$at" -le "$n" ] 2>/dev/null; then echo "$line" >> $EVF; else echo "$at|$line" >> $keep; fi; done < "$ST/sched"; mv $keep "$ST/sched"; }
 A(){ # adb stub modeling the REAL transport
+  if [ "${REPLAY:-}" = 1 ]; then echo x >> "$ST/calls"; reveal; fi   # replay: every adb call advances time; scheduled log lines surface by call order (before/after timing preserved)
   if [ "${DELAYEDPRIV:-}" = 1 ] && [ ! -f "$ST/delay.done" ]; then local dn; dn=$(cat "$ST/delay.ctr" 2>/dev/null || echo 0); dn=$((dn+1)); echo $dn > "$ST/delay.ctr"
-    [ "$dn" -ge 4 ] && { echo "pagestop success=true priv=true" >> $EVF; touch "$ST/delay.done"; }; fi
+    [ "$dn" -ge 4 ] && { emit TIWARI "pagestop success=true priv=true"; touch "$ST/delay.done"; }; fi
   # adb space-joins every arg after "shell" into ONE command line, then the
   # device shell tokenizes it (honoring only the quotes that survived the join). A multi-arg sh -c payload loses its
   # quoting in the join and collapses to its first word - the run 46/47 readback bug is reproduced by this stub.
-  [ "$1" = "logcat" ] && { cat $EVF; return 0; }
+  if [ "$1" = "logcat" ]; then
+    if [ "${REPLAY:-}" = 1 ]; then
+      local tag="" prev="" a   # REAL -s semantics: keep only lines whose TAG field matches (logcat pads short tags; the colon may be its own field)
+      for a in "$@"; do [ "$prev" = "-s" ] && tag="${a%%:*}"; prev="$a"; done
+      if [ -z "$tag" ]; then cat $EVF; else awk -v T="$tag" '$5 ~ /^[VDIWEA]$/ { t=$6; sub(/:$/, "", t); if (t == T) print }' $EVF; fi
+    else cat $EVF; fi
+    return 0
+  fi
   [ "$1" = "shell" ] || return 0
   local CMDLINE="${*:2}"
   eval "set -- $CMDLINE"   # device-shell tokenization of the joined line (stub world: harness-fixed strings only)
@@ -78,13 +92,23 @@ A(){ # adb stub modeling the REAL transport
     am) case "$*" in
       *force-stop*) OLDPID=$PIDCUR; PIDCUR="";;
       *SHORTCUT_PRIVATE_TAB*) ADDR=""; PIDCUR=${PIDCUR:-$((3000+RANDOM))}
-        if [ "${STALEPRIV:-}" = 1 ]; then :   # failed-intent model: NO fresh pagestop AND no private UI - the pre-seeded old line must not count
+        if [ "${REPLAY:-}" = 1 ]; then local cn; cn=$(wc -l < "$ST/calls")
+          case "$SC" in
+            replayfresh) PRIVATE=1; schedule $((cn+1)) "$REAL_PS1"; schedule $((cn+2)) "$REAL_PS2";;   # the two ACTUAL run-50 priv=true lines land right after THIS intent
+            replaystale) : ;;   # open fails to produce anything: only the pre-seeded OLD lines exist - baseline must absorb them
+            replaydelayed) PRIVATE=1; schedule $((cn+20)) "$REAL_PS1"; schedule $((cn+21)) "$REAL_PS2";;   # lands AFTER the 6-poll identity window: must not count
+            replaywrongtag) PRIVATE=1; schedule $((cn+1)) "${REAL_PS1/ I TIWARI  :/ I TIWARI_EVIDENCE:}"; schedule $((cn+2)) "${REAL_PS2/ I TIWARI  :/ I TIWARI_EVIDENCE:}";;   # run-50 inversion reversed: same bytes, evidence tag -> evp must stay blind
+            replaymissing) : ;;   # nothing ever lands: identity must stay unproven
+            replayconcurrent) schedule $((cn+1)) "${REAL_PS1/ 2554  2554 I/ 2600  2600 I}";;   # PRIVATE stays 0: a FOREIGN private load (pid 2600) lands in the window - count alone would "prove" identity
+          esac
+        elif [ "${STALEPRIV:-}" = 1 ]; then :   # failed-intent model: NO fresh pagestop AND no private UI - the pre-seeded old line must not count
         else PRIVATE=1; fi
-        if [ "${STALEPRIV:-}" = 1 ]; then :
+        if [ "${REPLAY:-}" = 1 ]; then :
+        elif [ "${STALEPRIV:-}" = 1 ]; then :
         elif [ "${DELAYEDPRIV:-}" = 1 ]; then rm -f "$ST/delay.ctr" "$ST/delay.done"   # late pagestop: file-counter in A() emits it on the ~3rd following adb call (waitev polls must catch it)
-        else echo "pagestop success=true priv=true" >> $EVF; fi;;
+        else emit TIWARI "pagestop success=true priv=true"; fi;;
       *SHORTCUT_NEW_TAB*) PRIVATE=0; ADDR="";;
-      *TEST_CLIP_CHECK*) echo "clipboard_readback match=true chars=16" >> $EVF;;
+      *TEST_CLIP_CHECK*) emit TIWARI_EVIDENCE "clipboard_readback match=true chars=16";;
       *"am start -n $PKG/$ACT") [ -z "$PIDCUR" ] && { if [ "${SAMEPID:-}" = 1 ]; then PIDCUR=$OLDPID; else PIDCUR=$((2000+RANDOM)); fi; [ "${RESTORE_PRIVATE:-}" = 1 ] && PRIVATE=1; };;
       *"am start"*);;
       esac; return 0;;
@@ -99,11 +123,15 @@ case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) S
   tsnoop) STAGELIST="F,FM"; TS_NOOP=1;; tsoffscreen) STAGELIST="F,FM"; TS_OFFSCREEN=1;; tsstuck) STAGELIST="F,FM"; TS_STUCK=1;;
   restoreprivate) STAGELIST="F,FM"; RESTORE_PRIVATE=1;;
   stalepriv) STALEPRIV=1;; delayedpriv) DELAYEDPRIV=1;;
+  replay*) REPLAY=1; : > "$ST/sched"; : > "$ST/calls"
+    REAL_PS1='11-05 17:59:36.945  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line (GH 42078268683, pid 2554)
+    REAL_PS2='11-05 17:59:37.438  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line
+    [ "$SC" = replaystale ] && { echo "$REAL_PS1" >> $EVF; echo "$REAL_PS2" >> $EVF; };;   # old lines from EARLIER activity, present before the intent
   webnomark) WEBNOMARK=1;; oldstyle) OLDSTYLE=1;;
   *) echo "unknown scenario $SC"; exit 2;; esac
 # baseline: one pre-existing history entry + empty prefs
 echo '{"u":"http://old.example/","t":"pre","ts":1}' > "$ST/files/local_history.json"; emit_prefs
-[ "${STALEPRIV:-}" = 1 ] && echo "pagestop success=true priv=true" >> $EVF   # stale line from "earlier activity": the harness baseline must absorb it, never count it as THIS intent's proof
+[ "${STALEPRIV:-}" = 1 ] && emit TIWARI "pagestop success=true priv=true"   # stale line from "earlier activity": the harness baseline must absorb it, never count it as THIS intent's proof
 if [ "${OLDSTYLE:-}" = 1 ]; then
   OUT=$(A shell run-as $PKG sh -c "cat files/local_history.json" 2>/dev/null)
   echo "oldstyle: multi-arg readback returned ${#OUT} bytes (0 reproduces the space-join bug: device ran 'sh -c cat' = cat with no args)"
@@ -126,4 +154,7 @@ printf '__FREAD_ABSENT__\n' > out/fclean-absent.json
 [ "$(freadstate out/fclean-regression.json)" = "ok" ] && [ "$(freadstate out/fclean-absent.json)" = "absent" ] || { echo "STUB SELF-TEST FAILED: freadstate misread"; exit 3; }
 rm -f out/fclean-regression.json out/fclean-regression.clean.json out/fclean-absent.json
 
+if [ "${REPLAY:-}" = 1 ]; then
+  echo "replay-selfcheck: priv=true pagestops: evp=$(evp "pagestop success=true priv=true") ev=$(ev "pagestop success=true priv=true") raw_evf_lines=$(wc -l < $EVF)"
+fi
 echo "=== $SC verdicts ==="; cat $R
