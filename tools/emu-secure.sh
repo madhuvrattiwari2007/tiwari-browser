@@ -14,7 +14,7 @@ cleanup(){ forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt
 trap cleanup EXIT
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
-fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 5b" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)" "check 11"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
+fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 5b" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)" "check 11" "check 12 (F functional samples)"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
 nap(){ sleep "${EMU_FAST:-$1}"; }
 chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exceeded"; }
 # v427 focused-mode assertion (fail fast, before any install/launch/check spend). The workflow currently runs ONLY
@@ -32,7 +32,7 @@ echo "STAGES: ${STAGES}" >> $R
 [ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo "STAGES filter active (${STAGES}); skipped stages emit no lines" >> out/steps.txt
 if [ "${EXT_ONLY:-0}" = "1" ]; then
   echo "MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)" >> $R
-  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in)$([ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo " - FILTERED to: $STAGES")" >> $R
+  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in)$([ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo " - FILTERED to: $STAGES")" >> $R
 else
   echo "MODE: baseline (EXT_ONLY not set)" >> $R
 fi
@@ -632,6 +632,170 @@ if stage_on P; then
     PLV0=$(ev "msg_ok op=leave page=$pn"); PPREV=$pn
     ok "check 11 ($pn): tiwari://$pa served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)"
   done
+fi
+
+# v443 stage F (check 12, opt-in via STAGES=F): bounded representative functional pass on the secure in-tab route.
+# Every page action follows the trimmed identity chain (fresh port_accepted + doc_reply + ready for the resolved name on
+# THIS navigation). Stores are READ ONLY via run-as; every store assertion is a delta against the baseline snapshot taken
+# at stage start (pre-existing entries must be preserved and are never counted as leaks). SAMPLE-fixture-not-real data
+# only; note/clipboard contents are never logged (readbacks assert booleans, lengths and fixture markers). Screencaps
+# are capture facts for owner pixel inspection, never a PASS by themselves. A route that cannot be exercised is a
+# per-sample NOTRUN with its exact evidence; no synthetic substitute is silently used.
+if stage_on F; then
+  RID="${GITHUB_RUN_ID:-local}$RANDOM"
+  FU="http://10.0.2.2:8000/privmark.html"
+  FPRIV="$FU?f=priv-$RID"; FNORM="$FU?f=norm-$RID"
+  fbind(){ local A0 D0 R0; A0=$(ev port_accepted); D0=$(ev "doc_reply bytes=[0-9]* page=$2"); R0=$(ev "msg_ok op=ready page=$2")
+    navtyped "$1" || return 1
+    waitev "msg_ok op=ready page=$2" 12 $((R0+1)) || return 1
+    [ "$(ev port_accepted)" -gt "$A0" ] || return 1
+    [ "$(ev "doc_reply bytes=[0-9]* page=$2")" -gt "$D0" ] || return 1
+    return 0; }
+  fread(){ A shell run-as $PKG sh -c "cat $1 2>/dev/null" 2>/dev/null; }
+  flong(){ dump || return 1; local XY; XY=$(python3 tools/ui.py out/ui.xml "$1") || return 1; A shell input swipe $XY $XY 900; }
+  fread files/local_history.json > out/f_base_history.json
+  fread shared_prefs/tiwari.xml > out/f_base_tiwari.xml
+  echo "stageF: baselines history=$(wc -c < out/f_base_history.json)B prefs=$(wc -c < out/f_base_tiwari.xml)B at +$((SECONDS-START))s" >> out/steps.txt
+  FCTRL=0; FPRIVOK=0; FREF=0
+  # F3 control (normal tab): the history readback path is proven by a NORMAL visit that must persist.
+  if need 20 "check 12 (F3 control)"; then
+    if navtyped "$FNORM"; then FCTRL=1; ok "check 12 (F3 control): normal-tab fixture visit landed (addr read-back $FNORM)"; else bad "check 12 (F3 control): normal control navigation FAILED (readback path unproven; F3 verdict impossible)"; fi
+  fi
+  if [ $FCTRL -eq 1 ]; then nap 4; fread files/local_history.json > out/f_pre_history.json
+    if grep -q "f=norm-$RID" out/f_pre_history.json; then echo "stageF: control URL present in pre-restart history (write landed)" >> out/steps.txt; else FCTRL=0; nr "check 12 (F3 readback): control URL not in pre-restart history (write did not land before restart; no F3 verdict)"; fi
+  fi
+  # F refusal + F3 private visit: cur.priv is MEASURED - the app logs secure_private_refused only on the cur.priv branch.
+  if need 50 "check 12 (F refusal + F3 private)"; then
+    A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB >/dev/null 2>&1; nap 4
+    if NAVY=453 navtyped "$FU" && addrtext 2>/dev/null | grep -q privmark.html; then
+      PR0=$(ev "secure_private_refused page=history"); RN0=$(ev "msg_ok op=ready page=history")
+      NAVTRY=1 navtyped "tiwari://history" >/dev/null 2>&1
+      if waitev "secure_private_refused page=history" 8 $((PR0+1)); then
+        if [ "$(ev "msg_ok op=ready page=history")" -gt "$RN0" ]; then bad "check 12 (F refusal): refusal logged BUT history served in the private tab after THIS probe (gate failed)"; else FREF=1; ok "check 12 (F refusal): tiwari://history refused in the private tab (fresh secure_private_refused after THIS probe, logged only on the cur.priv branch = measured private state; no fresh ready)"; fi
+      else bad "check 12 (F refusal): no fresh secure_private_refused for THIS probe (cur.priv unproven)"; fi
+      if [ $FREF -eq 1 ]; then NAVY=453 navtyped "$FPRIV" && FPRIVOK=1 || bad "check 12 (F3 private): private fixture navigation failed (no F3 verdict)"; fi
+    else bad "check 12 (F3 private): could not prove web navigation in the private tab (no verdict)"; fi
+  fi
+  # F3 cold restart + delta readback.
+  if need 45 "check 12 (F3 restart+readback)"; then
+    PID0=$(A shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
+    A shell am force-stop $PKG >/dev/null 2>&1; nap 4
+    A shell am start -n $PKG/$ACT >/dev/null 2>&1; nap 8; appfg || true
+    PID1=$(A shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
+    echo "stageF: cold restart pid $PID0 -> $PID1" >> out/steps.txt
+    fread files/local_history.json > out/f_post_history.json
+    CN=0; CP=0; CW=0; MISS=0; NB=0
+    grep -q "f=norm-$RID" out/f_post_history.json && CN=1
+    grep -q "f=priv-$RID" out/f_post_history.json && CP=1
+    grep -q 'privmark.html"' out/f_post_history.json && CW=1
+    while read -r u; do [ -n "$u" ] || continue; NB=$((NB+1)); grep -qF "$u" out/f_post_history.json || MISS=$((MISS+1)); done < <(grep -o '"u":"[^"]*"' out/f_base_history.json | sort -u)
+    if [ $FCTRL -eq 1 ] && [ $FPRIVOK -eq 1 ]; then
+      if [ -n "$PID0" ] && [ -n "$PID1" ] && [ "$PID0" != "$PID1" ] && [ $CN -eq 1 ] && [ $CP -eq 0 ] && [ $CW -eq 0 ] && [ $MISS -eq 0 ]; then
+        ok "check 12 (F3 nonpersistence): private fixture URLs absent from post-restart history store; normal control URL present (readback proven on both sides); all $NB baseline entries preserved; pid $PID0 -> $PID1 (true cold restart)"
+      else bad "check 12 (F3 nonpersistence): pid0=[$PID0] pid1=[$PID1] control_present=$CN private_present=$CP privateproof_present=$CW baseline_missing=$MISS/$NB (any deviation is a failure; see steps)"; fi
+    else nr "check 12 (F3 nonpersistence): no verdict (control=$FCTRL private=$FPRIVOK; a URL that never landed cannot be asserted absent)"; fi
+  fi
+  # F1 bookmark: save route = native page menu on a loaded web page; verify on the rebuilt in-tab page + prefs readback.
+  if need 30 "check 12 (F1 bookmark)"; then
+    if navtyped "$FU?f=bm-$RID" && tapt "$PKG:id/menu" && nap 2 && tapact "Add bookmark"; then
+      nap 2; A shell input keyevent 4 >/dev/null 2>&1; nap 2
+      if fbind "tiwari://bookmarks" bookmarks; then
+        nap 2; dump; fread shared_prefs/tiwari.xml > out/f_bm_prefs.xml
+        LD=0; LS=0; grep -q "f=bm-$RID" out/ui.xml && LD=1; grep -q "f=bm-$RID" out/f_bm_prefs.xml && LS=1
+        if [ $LD -eq 1 ] && [ $LS -eq 1 ]; then ok "check 12 (F1): bookmark added via the page menu, listed on the identity-bound rebuilt bookmarks page AND present in the prefs store readback"
+        else bad "check 12 (F1): listed=$LD store=$LS after the menu add (one-sided persistence)"; fi
+      else nr "check 12 (F1): bookmarks page identity binding failed (no verdict)"; fi
+    else bad "check 12 (F1): bookmark menu route failed (see steps; dump captured)"; fi
+  fi
+  # F5 offline: actual save route (menu on a loaded page) + content readback, then the delete confirm gate.
+  if need 40 "check 12 (F5 offline)"; then
+    if navtyped "$FU?f=off-$RID" && tapt "$PKG:id/menu" && nap 2 && tapact "Save offline"; then
+      nap 3
+      M0=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+      if fbind "tiwari://offline" offline; then
+        nap 2; shot f_offline_page; dump; LD=0; grep -q "PRIVMARK-SAMPLE" out/ui.xml && LD=1
+        echo "stageF(F5): marker_files=$M0 listed=$LD" >> out/steps.txt
+        if [ "${M0:-0}" -ge 1 ]; then
+          if tapact "PRIVMARK-SAMPLE" && nap 2 && tapact "Delete"; then
+            nap 2
+            M1=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+            if [ "$M1" = "$M0" ]; then
+              if tapact "Delete this offline copy"; then nap 3
+                M2=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+                if [ "$M2" = "0" ]; then ok "check 12 (F5): offline save stored the real page text (marker in item file); delete ask removed NOTHING; ok deleted it (store readbacks $M0->$M1->$M2)"; else bad "check 12 (F5): after ok marker files=$M2 (expected 0)"; fi
+              else bad "check 12 (F5): delete confirm row not found after ask"; fi
+            else bad "check 12 (F5): delete ASK alone changed the store ($M0->$M1) (confirm gate failed)"; fi
+          else bad "check 12 (F5): saved entry or Delete row not reachable in the reading view (listed=$LD)"; fi
+        else bad "check 12 (F5): save route did not store the page text (marker_files=${M0:-?} listed=$LD)"; fi
+      else nr "check 12 (F5): offline page identity binding failed (no verdict)"; fi
+    else bad "check 12 (F5): offline menu save route failed (see steps)"; fi
+  fi
+  # F6 linkclean.
+  if need 25 "check 12 (F6 linkclean)"; then
+    if fbind "tiwari://link-cleaner" linkclean; then
+      if tapact "Web address" && A shell input text "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
+        nap 3; dump
+        OUT=$(grep -o 'text="[^"]*example[.]com/x?a=1[^"]*"' out/ui.xml | head -1)
+        if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (cleaned output [$OUT], real param kept; input field retains the typed original by design)"
+        else bad "check 12 (F6): cleaned output missing or still carries trackers (dump captured)"; fi
+      else bad "check 12 (F6): field or keyboard route failed (no verdict)"; fi
+    else nr "check 12 (F6): linkclean identity binding failed (no verdict)"; fi
+  fi
+  # F2 notes confirm gate (UI creation route; note body is a fixture marker, never logged beyond the marker itself).
+  if need 40 "check 12 (F2 notes confirm gate)"; then
+    if fbind "tiwari://notes" notes; then
+      nap 2; shot f_notes_page
+      if tapact "Add" && A shell input text "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
+        nap 3; dump
+        if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml; then
+          if tapact "SAMPLE-fixture-not-real-F2" && nap 2 && tapact "Delete"; then
+            nap 2; dump; fread shared_prefs/tiwari.xml > out/f_n2.xml
+            if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml && grep -q "SAMPLE-fixture-not-real-F2" out/f_n2.xml; then
+              if tapact "Delete this note"; then nap 3; dump; fread shared_prefs/tiwari.xml > out/f_n3.xml
+                if ! grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml && ! grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then ok "check 12 (F2): note created via the page UI; delete ask removed NOTHING (list+store unchanged); ok deleted it (list+store)"; else bad "check 12 (F2): note still present after ok (list or store)"; fi
+              else bad "check 12 (F2): confirm row not found after ask"; fi
+            else bad "check 12 (F2): delete ASK alone removed the note from the list or store (confirm gate failed)"; fi
+          else bad "check 12 (F2): note row or Delete control not found"; fi
+        else bad "check 12 (F2): note not listed after Save (creation route failed)"; fi
+      else bad "check 12 (F2): Add field or keyboard or Save route failed (no verdict)"; fi
+    else nr "check 12 (F2): notes identity binding failed (no verdict)"; fi
+  fi
+  # F4 passgen: clipboard readback logs match+length only, never content.
+  if need 20 "check 12 (F4 passgen)"; then
+    if fbind "tiwari://password-generator" passgen; then
+      nap 2; shot f_passgen_page
+      if tapact "Make a new one" && nap 2 && tapact "Copy"; then
+        CB0=$(ev clipboard_readback); nap 1
+        A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_CLIP_CHECK >/dev/null 2>&1; nap 3
+        if waitev "clipboard_readback match=true chars=16" 6 $((CB0+1)); then ok "check 12 (F4): passgen generate+copy via the page UI (clipboard readback match=true chars=16; length only, content never logged)"
+        else bad "check 12 (F4): no matching clipboard readback after Copy (op or length unverified)"; fi
+      else bad "check 12 (F4): generate or Copy controls not found"; fi
+    else nr "check 12 (F4): passgen identity binding failed (no verdict)"; fi
+  fi
+  # F7 store boundary: link menu save-for-later, then move to bookmarks from the read-later page.
+  if need 40 "check 12 (F7 store boundary, optional trim-first)"; then
+    if navtyped "http://10.0.2.2:8000/flink.html" && flong "SAMPLE-fixture-not-real link"; then
+      nap 2
+      if tapact "Save link for later"; then
+        nap 2
+        if fbind "tiwari://read-later" read_later; then
+          nap 2; dump
+          if tapact "Move to bookmarks"; then nap 2
+            fread shared_prefs/tiwari.xml > out/f_rl_prefs.xml
+            RL=$(awk '/name="readlater"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
+            BM=$(awk '/name="bookmarks"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
+            if [ "${RL:-1}" = "0" ] && [ "${BM:-0}" -ge 1 ]; then ok "check 12 (F7): link saved for later via the link menu, then moved to bookmarks from the read-later page (store readback: readlater empty of it, bookmarks gained it)"
+            else bad "check 12 (F7): post-move readback readlater_hits=${RL:-?} bookmarks_hits=${BM:-?} (boundary not demonstrated)"; fi
+          else bad "check 12 (F7): Move to bookmarks control not found on the read-later page"; fi
+        else nr "check 12 (F7): read-later page identity binding failed (no verdict)"; fi
+      else bad "check 12 (F7): link menu did not offer or tap Save link for later (dump captured)"; fi
+    else bad "check 12 (F7): fixture page or link long-press failed (no verdict)"; fi
+  fi
+  # F8 tabs capture + capture-facts line (pixel verdict belongs to the owner agent's inspection after the run).
+  if need 12 "check 12 (F8 tabs capture)"; then
+    if fbind "tiwari://tabs" tabs; then nap 2; shot f_tabs_page; echo "INFO: check 12 (F8): sensitive-page screencaps captured (f_notes_page/f_offline_page/f_passgen_page/f_tabs_page); the all-black verdict is the owner agent's pixel inspection after the run - capture facts only, no pixel PASS from this script" >> $R
+    else nr "check 12 (F8): tabs identity binding failed (captures taken so far stand)"; fi
+  fi
 fi
 nr "check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect"
 nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests"
