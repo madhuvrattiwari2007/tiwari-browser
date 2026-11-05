@@ -36,3 +36,17 @@ SOURCE CHECKS ANSWERED (v431, from source):
 3. Restore policy: tab SessionState saved ONLY for !priv tabs (MainActivity:914); restoreTabs() restores normal tabs; private tabs are never persisted -> after kill -9 or task removal, private content is gone BY DESIGN (production 9b/9c analog has source support; device check still worthwhile as end-to-end proof).
 4. Autofill: Cfg.autofill pref default TRUE (Cfg.kt:135-137) = the phone's own password-manager autofill on web forms; the browser stores no passwords. Production feature, default on; not the secure-pages concern (secure text never enters a web form field in the experiment either).
 5. Release build into CI: keystore procedure in recovery/RECOVERY.md (vault item tiwari-beta-1.0-signing-keystore), signer must stay sha256 10fb7ada3eb7cee25e3b1e21e4245dd4a50328a218be9e266ea1b3fba293eea2, never plaintext. OPEN: whether CI builds the release APK (secrets handling) or a locally-built signed APK is uploaded as the test artifact.
+
+## Final-artifact qualification (v4 addition, 2026-11-05; NO release rebuild without main)
+tools/verify-release-apk.sh APK - scripted, local, free. Smoke-tested on the current-source
+debug build: 12/13 PASS, the one FAIL being the signer pin on a debug cert (must-fail there).
+Checks: signer cert sha256 == 10fb7ada...eea2 (pin), package id com.tiwari.browser.one,
+versionCode present, minSdk >= 26 (aapt2 36 prints minSdkVersion:'26'), launchable
+MainActivity, no autofill service declaration, no TEST_* components in the merged manifest,
+3 ABIs, OCR eng+hin traineddata, no SAMPLE fixtures, no forced TIWARI_TEST_SECURE marker in
+dex. Still manual per RECOVERY.md: keystore from vault at build time only, then delete.
+OPEN for main before any release rebuild: versionCode/versionName policy - current source
+still stamps vc52 / Beta 1.9.39, the same code as the STALE never-delivered vc52 candidate;
+a fresh release needs a new version identity so no stale build can be confused with it.
+Host-side flag assertions for the release shape stay in CfgPrivacyTest/DiagFlagOffTest/
+SecurePrivatePagesTest (SECURE_PAGES=false, IN_TAB_USER_INPUT=false, DIAG_FLAG_OFF impossible).
