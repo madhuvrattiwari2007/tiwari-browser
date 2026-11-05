@@ -130,3 +130,15 @@ dual evidence. No further CI authorized; awaiting main's decision.
    tree: store+UI both absent => real recording gap (then propose a TEST_BUILD-only hist_add diagnostic log: marker
    host, allow value, gen, post-write file bytes - no content); store present + UI absent => Gecko a11y readback gap,
    UI path downgraded to secondary evidence. No CI/enablement/release authorized by this note.
+
+## v450 CORRECTION + DOM-bytes evidence
+CORRECTION to the v449 invalidation note: the run 41/42 crashfiles.txt listings are head -20 TRUNCATED (20 lines, all
+under ./cache, alphabetical) - they never reached ./files or ./shared_prefs. The "no crash/dump files existed" clause is
+therefore NOT established by them either: run 41 and run 42 check 10 PASS are BOTH FULLY UNPROVEN and are rescinded as
+verdicts (both clauses). No independent complete listing exists for those runs. (Self-caught while re-checking the
+"complete listing" condition before the next push.)
+v450: histui and the post-restart readback now log the served history page's doc_reply bytes per poll - the DOM-side
+signal distinguishing "store has entries but the page HTML was built empty" (real page-build/rendering gap) from
+"entries baked into HTML but not a11y-exposed" (dump-exposure gap). Per main: store-present+UI-absent is reported as a
+REAL user-visible rendering gap, not auto-labeled a11y; FLAG_SECURE blocks our pixel capture by design, so DOM bytes +
+store content + dump are the evidence trio.
