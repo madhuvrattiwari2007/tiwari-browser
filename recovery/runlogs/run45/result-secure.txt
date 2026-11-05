@@ -1,0 +1,36 @@
+STAGES: P
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) - FILTERED to: P
+SOURCE: sha=6d3cd60a99f0495c06b4212350d2bf6205bfe217 ref=refs/heads/test-v338
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=eb95ef7c7675e7f96adbd6e84d72e0e6b1714964b39b6eb95bff9c8f8a2ffb5b path=browser/build/outputs/apk/debug/browser-debug.apk
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+PASS: check 11 (notes): tiwari://notes served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (offline): tiwari://offline served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (passgen): tiwari://password-generator served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (tabs): tiwari://tabs served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (history): tiwari://history served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (bookmarks): tiwari://bookmarks served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (read_later): tiwari://read-later served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (closed): tiwari://recently-closed served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (sessions): tiwari://sessions served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (downloads): tiwari://downloads served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (reminders): tiwari://reminders served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (perms): tiwari://site-permissions served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (blocked): tiwari://blocked-sites served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (homepage): tiwari://homepage served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (privacy): tiwari://privacy served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (browsing): tiwari://browsing served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (calc): tiwari://calculator served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (linkclean): tiwari://link-cleaner served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (qrcode): tiwari://qr-code served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+PASS: check 11 (startsites): tiwari://start-sites served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)
+NOTRUN: check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect
+NOTRUN: check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests
+NOTRUN: check 10 (actual crash): no crash was forced in this run; the crash-report FORMAT content check needs a real crash
+NOTRUN: shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only
+SUMMARY pass=24 fail=0 notrun=4 elapsed=498s

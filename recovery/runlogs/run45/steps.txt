@@ -1,0 +1,67 @@
+STAGES filter active (P); skipped stages emit no lines
+adb root: 1 (restarting adbd as root )
+adb install rc=0 after 36s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.10 at +110s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +114s pid=[2599]
+settle: load 5.15 at +122s
+ANR DIALOG #1 seen at +125s: text="System UI isn't responding"
+ANR DIALOG: tapped Wait
+vitals +148s state=device load=4.23 4.11 1.80 4/1819 3093 mem=MemAvailable:    1591176 kB
+shot s01_launch: bytes=96439 secs=1 at +149s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +169s state=device load=4.47 4.21 1.89 1/1822 3225 mem=MemAvailable:    1672448 kB
+shot s01b_after_onboarding: bytes=98293 secs=1 at +170s
+settle: load 4.47 at +170s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +170s pid=2599 root=1
+EXT_ONLY: 20-check baseline skipped (run-38 evidence on identical app bytes stands); onboarding/settle/server ran unconditionally; notes+big seeded at +183s
+stageP(notes): navigating tiwari://notes at +183s (anchors accept=0 doc=0 ready=0)
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+stageP(offline): navigating tiwari://offline at +222s (anchors accept=1 doc=0 ready=0)
+navtyped(tiwari://offline) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://offline]
+stageP(passgen): navigating tiwari://password-generator at +236s (anchors accept=2 doc=0 ready=0)
+navtyped(tiwari://password-generator) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://password-generator]
+stageP(tabs): navigating tiwari://tabs at +251s (anchors accept=3 doc=0 ready=0)
+navtyped(tiwari://tabs) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://tabs]
+stageP(history): navigating tiwari://history at +265s (anchors accept=4 doc=0 ready=0)
+navtyped(tiwari://history) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://history]
+stageP(bookmarks): navigating tiwari://bookmarks at +279s (anchors accept=5 doc=0 ready=0)
+navtyped(tiwari://bookmarks) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://bookmarks]
+stageP(read_later): navigating tiwari://read-later at +293s (anchors accept=6 doc=0 ready=0)
+navtyped(tiwari://read-later) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://read-later]
+stageP(closed): navigating tiwari://recently-closed at +308s (anchors accept=7 doc=0 ready=0)
+navtyped(tiwari://recently-closed) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://recently-closed]
+stageP(sessions): navigating tiwari://sessions at +323s (anchors accept=8 doc=0 ready=0)
+navtyped(tiwari://sessions) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://sessions]
+stageP(downloads): navigating tiwari://downloads at +337s (anchors accept=9 doc=0 ready=0)
+navtyped(tiwari://downloads) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://downloads]
+stageP(reminders): navigating tiwari://reminders at +352s (anchors accept=10 doc=0 ready=0)
+navtyped(tiwari://reminders) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://reminders]
+stageP(perms): navigating tiwari://site-permissions at +366s (anchors accept=11 doc=0 ready=0)
+navtyped(tiwari://site-permissions) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://site-permissions]
+stageP(blocked): navigating tiwari://blocked-sites at +381s (anchors accept=12 doc=0 ready=0)
+navtyped(tiwari://blocked-sites) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://blocked-sites]
+stageP(homepage): navigating tiwari://homepage at +396s (anchors accept=13 doc=0 ready=0)
+navtyped(tiwari://homepage) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://homepage]
+stageP(privacy): navigating tiwari://privacy at +410s (anchors accept=14 doc=0 ready=0)
+navtyped(tiwari://privacy) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://privacy]
+stageP(browsing): navigating tiwari://browsing at +425s (anchors accept=15 doc=0 ready=0)
+navtyped(tiwari://browsing) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://browsing]
+stageP(calc): navigating tiwari://calculator at +440s (anchors accept=16 doc=0 ready=0)
+navtyped(tiwari://calculator) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://calculator]
+stageP(linkclean): navigating tiwari://link-cleaner at +454s (anchors accept=17 doc=0 ready=0)
+navtyped(tiwari://link-cleaner) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://link-cleaner]
+stageP(qrcode): navigating tiwari://qr-code at +469s (anchors accept=18 doc=0 ready=0)
+navtyped(tiwari://qr-code) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://qr-code]
+stageP(startsites): navigating tiwari://start-sites at +484s (anchors accept=19 doc=0 ready=0)
+navtyped(tiwari://start-sites) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6171ee0 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://start-sites]
+backend-log-lines(exit): 1 ; 
+forensic exit at +498s pid=2599 root=1
+vitals +503s state=device load=0.99 2.01 1.59 1/1769 5212 mem=MemAvailable:    2268256 kB
+stop_emu done
