@@ -98,4 +98,5 @@ EXT=1 run clip_drift_changed 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy co
 EXT=1 run clip_emptydump 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:empty-hierarchy dump" "STEPS:tapped 200,442 variant=-178" -x "^FAIL"
 EXT=1 run clip_emptydump_stuck 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy control responded" "STEPS:re-dump 2/2" -x "^FAIL" -x "^PASS: check 8 \\(clipboard\\)"
 STAGES=C EXT=1 run only_clip 0 400 "^PASS: check 8 \\(clipboard\\)" "^STAGES: C$" "STEPS:STAGES filter active" -x "^PASS: check 6/7" -x "^PASS: check 5" -x "^NOTRUN: check 5:" -x "^PASS: check 10" -x "^PASS: check 8 (lock" -x "^FAIL"
+EXT=1 run clip_dialog 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:modal dialog covering the page" "STEPS:dialog dismissed after 1 BACK\\(s\\); intended page nodes verified back" "STEPS:tapped 200,442 variant=-178" -x "^FAIL"
 echo "scenario failures: $FAILS"; [ $FAILS = 0 ]

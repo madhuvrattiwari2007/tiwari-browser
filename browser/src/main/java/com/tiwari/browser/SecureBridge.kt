@@ -11,6 +11,9 @@ import org.mozilla.geckoview.WebExtension
 /** Pages of the secure extension hold private text; the window must be capture-blocked while one is current. */
 fun isSecureUrl(u: String?, base: String?): Boolean = u != null && base != null && base.startsWith("moz-extension://") && (u == base || u.startsWith("$base?") || u.startsWith("$base#"))
 
+/** Window FLAG_SECURE decision: on while a PRIVATE tab is current (recents/screenshot protection, Chrome-incognito parity), or while a secure-extension page is current (unless the diagnostic flag-off build). Pure; MainActivity applies it on every tab/page change. */
+fun secureWindowOn(priv: Boolean, url: String?, base: String?, diagOff: Boolean): Boolean = priv || (isSecureUrl(url, base) && !diagOff)
+
 /** The secure page address for a private page, or null when that page is not served there or the extension address is not known yet. Only a fixed page name is added; no text. */
 fun secureUrlFor(base: String?, pg: InternalPages.Page): String? {
     if (!InternalDocs.secureServes(pg)) return null

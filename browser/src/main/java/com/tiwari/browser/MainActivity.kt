@@ -622,11 +622,8 @@ class MainActivity : AppCompatActivity() {
         cover = c
     }
     private fun hideCover() { cover?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; cover = null }
-    /** While the lock is on, a private tab on screen is hidden from Recents and screenshots. */
-    private fun updateSecureFlag() {
-        val on = Cfg.lockPrivate(this) && ::cur.isInitialized && cur.priv
-        if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-    }
+    /** A private tab on screen is hidden from Recents and screenshots (the lock adds the credential gate on top). Same decision as applySecureFlag so the two never disagree. */
+    private fun updateSecureFlag() = applySecureFlag()
     private fun afterSettings() {
         runtime?.let { Cfg.apply(this, it) }
         try { findViewById<GeckoView>(R.id.gecko).setAutofillEnabled(Cfg.autofill(this)) } catch (e: Exception) { }
@@ -1192,6 +1189,7 @@ class MainActivity : AppCompatActivity() {
         if (::cur.isInitialized && cur !== t) cur.session.setActive(false)   // background tabs stop rendering to save memory/battery
         if (fullscreenOn && ::cur.isInitialized && cur !== t) { try { cur.session.exitFullScreen() } catch (e: Exception) { }; setFullscreenUi(false) }
         cur = t
+        applySecureFlag()   // before the (possibly private) session is activated/attached below: the window must already be protected when its first frame can appear
         t.lazy?.let { u -> t.lazy = null; t.session.open(runtime!!); if (u.isNotEmpty()) t.session.loadUri(restoredUrl(t)) else t.session.loadUri(if (t.priv) privHomeUrl() else homeUrl(t.desktop)) }
         if (t.priv) MediaCtl.endAll(applicationContext)   // private tab in front: drop any media notification from a normal tab
         t.session.setActive(true)
@@ -1265,7 +1263,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** On the start page the address box is hidden (the page has its own search); on websites it is shown so the site address stays visible. */
-    /** FLAG_SECURE only while a secure-extension page is the current tab's page; cleared as soon as the tab or page changes. */
+    /** FLAG_SECURE while the current tab is private or shows a secure-extension page; re-evaluated on every tab/page change via updateChrome, cleared as soon as neither holds. */
     /** DIAGNOSTIC flag-off build only (Cfg.DIAG_FLAG_OFF): an unmistakable red banner so nobody takes a screenshot of this build for the production screen. */
     private fun showDiagBanner() {
         if (!Cfg.DIAG_FLAG_OFF) return
@@ -1275,7 +1273,7 @@ class MainActivity : AppCompatActivity() {
             TestEvidence.log("diag_banner shown")
         }
     }
-    private fun applySecureFlag() { try { val on = ::cur.isInitialized && isSecureUrl(cur.url, secureBridge.pageUrl) && !Cfg.DIAG_FLAG_OFF; if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); TestEvidence.log("secure_flag applied=" + on + " window_has=" + ((window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE) != 0)) } catch (e: Exception) { } }
+    private fun applySecureFlag() { try { val on = ::cur.isInitialized && secureWindowOn(cur.priv, cur.url, secureBridge.pageUrl, Cfg.DIAG_FLAG_OFF); if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE); TestEvidence.log("secure_flag applied=" + on + " window_has=" + ((window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE) != 0)) } catch (e: Exception) { } }
     private fun updateChrome() {
         applySecureFlag()
         if (!::cur.isInitialized) return

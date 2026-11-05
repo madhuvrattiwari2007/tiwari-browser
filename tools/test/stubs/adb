@@ -60,6 +60,7 @@ case "$cmd" in
           fg=$(get fg); case "${fg:-app}" in recents|home) echo "  mCurrentFocus=Window{abc u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}";; *) echo "  mCurrentFocus=Window{abc u0 $PKG/com.tiwari.browser.MainActivity}";; esac;;
       uiautomator)
         [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
+        if [ "$SC" = clip_dialog ] && [ -f $S/dialog ]; then echo "<hierarchy rotation=\"0\"><node class=\"android.widget.FrameLayout\" resource-id=\"android:id/parentPanel\" bounds=\"[0,300][768,900]\"><node resource-id=\"android:id/alertTitle\" text=\"Choose\" bounds=\"[40,320][400,380]\"/><node resource-id=\"android:id/button2\" text=\"CANCEL\" bounds=\"[500,800][700,880]\"/></node></hierarchy>" > $S/ui.xml; exit 0; fi
         if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump ] && [ "$(($(get pgc)+1))" = 5 ]; then echo 5 > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
         if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump_stuck ] && [ "$(($(get pgc)+1))" -ge 5 ]; then echo $(( $(get pgc) + 1 )) > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
         [ -n "$(get fg)" ] && [ "$(get fg)" != app ] && { echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; }
@@ -94,15 +95,16 @@ case "$cmd" in
                   if [ "$(get priv)" = 1 ] && [ "$t" = tiwari://notes ]; then [ "$SC" = noprivlog ] || ev "secure_private_refused page=notes"; exit 0; fi
                   echo "$t" > $S/addr
                   case "$t" in tiwari://*) p=${t#tiwari://}; [ "$p" = password-generator ] && p=passgen; { [ "$SC" = noport ] || [ -f $S/noaccept ]; } || { ev port_accepted; ev "msg_ok op=ready page=$p"; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=$p"; [ "$SC" = recents_noflag ] || ev "secure_flag applied=true window_has=true"; };; esac;;
-              4) if [ -f $S/recents ]; then rm -f $S/recents; echo home > $S/fg; fi; if [ "$(get fs)" = 1 ]; then echo 0 > $S/fs; [ "$SC" = norestore ] || ev "fullscreen off requestedOrientation=-1"
-                 else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=${a#tiwari://}"; echo start > $S/addr;; esac; fi;;
+              4) if [ -f $S/dialog ]; then rm -f $S/dialog; else if [ -f $S/recents ]; then rm -f $S/recents; echo home > $S/fg; fi; if [ "$(get fs)" = 1 ]; then echo 0 > $S/fs; [ "$SC" = norestore ] || ev "fullscreen off requestedOrientation=-1"
+                 else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=${a#tiwari://}"; echo start > $S/addr;; esac; fi; fi;;
             esac;;
           swipe) if [ -f $S/recents ] && [ "$SC" != swipe_miss ]; then rm -f $S/recents; [ "$SC" = wipe_leak ] || { echo start > $S/addr; echo 0 > $S/priv; }; echo 0 > $S/running; echo home > $S/fg; fi;;
           tap) [ "$SC" = onboarding ] && [ "$2" = 55 ] && [ "$3" = 320 ] && touch $S/ob
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ] && [ "$2" = 155 ] && [ "$3" = 320 ]; then ev "msg_ok op=act page=notes"; ev "doc_reply bytes=$([ "$SC" = capover ] && echo 70000 || echo 45000) page=notes"; fi
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$2" = 200 ] && [ "$3" = 520 ]; then ev "msg_ok op=act page=notes"; echo 1 > $S/pgn; [ "$SC" = samepage ] && echo 0 > $S/pgn; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=notes"; fi
-               if [ "$a" = tiwari://password-generator ] && [ "$SC" != clip_notap ] && [ "$SC" != clip_drift ] && [ "$SC" != clip_drift_changed ] && [ "$SC" != clip_emptydump ] && [ "$SC" != clip_emptydump_stuck ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
-               if [ "$a" = tiwari://password-generator ] && { [ "$SC" = clip_drift ] || [ "$SC" = clip_emptydump ]; } && [ "$2" = 200 ] && [ "$3" = 442 ]; then ev "msg_ok op=act page=passgen"; ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && [ "$SC" != clip_notap ] && [ "$SC" != clip_drift ] && [ "$SC" != clip_drift_changed ] && [ "$SC" != clip_emptydump ] && [ "$SC" != clip_emptydump_stuck ] && [ "$SC" != clip_dialog ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && { [ "$SC" = clip_drift ] || [ "$SC" = clip_emptydump ] || [ "$SC" = clip_dialog ]; } && [ "$2" = 200 ] && [ "$3" = 442 ]; then ev "msg_ok op=act page=passgen"; ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && [ "$SC" = clip_dialog ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then touch $S/dialog; fi
                case "$a" in *fullscreen.html) if [ "$2" = 200 ] && [ "$3" = 430 ]; then echo 1 > $S/fs; [ "$SC" = nofs ] || ev "fullscreen on requestedOrientation=6"; fi;; esac;;
         esac;;
     esac;;

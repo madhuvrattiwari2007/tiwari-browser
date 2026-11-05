@@ -181,9 +181,17 @@ EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
 
 # run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
-tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed L0="" LT="" LW="" LA=""
+tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed dd L0="" LT="" LW="" LA=""
   for off in 0 txt -178; do v=$off
     dump; drc=$?
+    # run 43 lesson: a mis-tap can open a MODAL DIALOG (the passgen length chooser opened when the tap landed ~178px below
+    # the drawn Copy control); every later dump then lacks webview/url nodes because the dialog covers the page. Dismiss it
+    # (BACK) and require the actual page nodes back before judging - BACK only ever fires when dialog markers are present.
+    dd=0
+    while [ $drc -eq 0 ] && [ $dd -lt 2 ] && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml && grep -q 'android:id/alertTitle\|android:id/parentPanel' out/ui.xml; do
+      dd=$((dd+1)); echo "tapact($label): modal dialog covering the page at +$((SECONDS-START))s; BACK to dismiss ($dd/2)" >> out/steps.txt; A shell input keyevent 4; nap 3; dump; drc=$?
+    done
+    if [ $dd -gt 0 ]; then if grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml || grep -q 'class="android.webkit.WebView"' out/ui.xml; then echo "tapact($label): dialog dismissed after $dd BACK(s); intended page nodes verified back at +$((SECONDS-START))s" >> out/steps.txt; else echo "tapact($label): $dd BACK(s) sent but page nodes NOT back at +$((SECONDS-START))s; variant judged on the actual dump" >> out/steps.txt; fi; fi
     # run 42 lesson: a dump can come back an EMPTY hierarchy (no webview, no url node) during a surface redraw; that is a
     # bad capture, not "node missing". Re-dump a bounded number of times before judging content.
     ed=0
