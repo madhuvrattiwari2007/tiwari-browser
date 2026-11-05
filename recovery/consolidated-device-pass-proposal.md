@@ -86,3 +86,17 @@ Decisive questions it answers: (1) does the normal-history control write land an
 when available); (2) is the private visit absent while the earlier control renders; (3) does a true cold restart
 preserve normal history and baseline entries. If (1) fails again WITH a working UI readback and corroborating probe,
 history recording itself becomes the investigation (FailGuard suppression vs async write vs store path).
+
+## v448 amendment (run 47 outcome + adb quoting root cause)
+Run 47 (42061489375, a17c4d3): pass=5 fail=1 notrun=6 in 333s. The body-marker/tab-identity/site.log evidence chain
+worked: control visit proven loaded (GET 200 + marker + normal tab). The F3 private FAIL was a harness stale-dump read
+(no dump between SHORTCUT_PRIVATE_TAB and addrtext) - fixed. ROOT CAUSE of the multi-run "run-as blind" state: adb
+space-joins arguments, so every `A shell run-as $PKG sh -c "<payload>"` reached the device as `sh -c cat files/x` (or
+`sh -c echo probe`), running the first word with no arguments = empty output. Never a device/run-as limitation. v448
+routes all run-as calls through frun() (remote command as ONE adb arg), including stage X's crash-file scans. Baselines
+now skip explicitly when run-as is blind. Stub: 11/11 scenarios green on the new plumbing.
+ESSENTIAL NEXT GAP: run 47's UI-primary readback showed the control URL ABSENT from the rendered history page (ready-
+gated, ~40s) while the store corroboration was blind. The next small run with fixed frun settles it: store+UI both
+absent => real app-side recording gap (then investigate FailGuard timing / gen guard / io write with a proposed
+TEST_BUILD-only diagnostic log); store present + UI absent => Gecko a11y readback gap, UI path replaced by store+page
+dual evidence. No further CI authorized; awaiting main's decision.

@@ -1,0 +1,20 @@
+STAGES: F
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in) - FILTERED to: F
+SOURCE: sha=a17c4d3fb866db28d9e5db3f1e62c91df95012a1 ref=refs/heads/test-v338
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=a16287633bb19608a5cbe21a877df3d3fd58f593f2e05583b9df7ea0ad0d99d7 path=browser/build/outputs/apk/debug/browser-debug.apk
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+PASS: check 12 (F3 control): normal-tab fixture visit landed AND the fixture body rendered (PRIVMARK-SAMPLE marker in the page content, not just urlBox); tab identity normal (no private indicator); site.log GET evidence preserved
+NOTRUN: check 12 (F3 readback): control URL not on the history page after ~40s of UI polling (write never landed; no F3 verdict - if this repeats, history recording itself needs investigation)
+FAIL: check 12 (F3 private): current tab does not show the private indicator after SHORTCUT_PRIVATE_TAB (addr=[]; private identity unproven, no verdict)
+NOTRUN: check 12 (F3 nonpersistence): no verdict (control=0 private=0; a URL that never landed cannot be asserted absent)
+NOTRUN: check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect
+NOTRUN: check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests
+NOTRUN: check 10 (actual crash): no crash was forced in this run; the crash-report FORMAT content check needs a real crash
+NOTRUN: shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only
+SUMMARY pass=5 fail=1 notrun=6 elapsed=333s
