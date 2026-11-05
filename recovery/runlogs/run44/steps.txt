@@ -1,0 +1,38 @@
+STAGES filter active (C); skipped stages emit no lines
+adb root: 1 ()
+adb install rc=0 after 23s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.40 at +78s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +81s pid=[2564]
+settle: load 5.57 at +89s
+vitals +112s state=device load=4.52 3.01 1.22 1/1811 3054 mem=MemAvailable:    1500112 kB
+shot s01_launch: bytes=96124 secs=0 at +112s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +131s state=device load=4.30 3.04 1.26 1/1809 3185 mem=MemAvailable:    2010288 kB
+shot s01b_after_onboarding: bytes=97926 secs=0 at +131s
+settle: load 4.20 at +131s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +131s pid=2564 root=1
+EXT_ONLY: 20-check baseline skipped (run-38 evidence on identical app bytes stands); onboarding/settle/server ran unconditionally; notes+big seeded at +144s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(tiwari://password-generator) try 1: wm=768x1280 focus=  mCurrentFocus=Window{f04f6fb u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://password-generator]
+shot c10_passgen: bytes=8377 secs=0 at +182s
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 384,768 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793884788
+tapact(Copy): no op=act within ~12s for off=0
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 100,769 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793884802
+tapact(Copy): no op=act within ~12s for off=0
+tapact(Copy): modal dialog covering the page at +217s; BACK to dismiss (1/2)
+tapact(Copy): dialog dismissed after 1 BACK(s); intended page nodes verified back at +222s
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 384,590 variant=-178 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off -178 at 1793884822
+tapact(Copy): op=act seen with off=-178 after ~2s at 1793884824
+backend-log-lines(exit): 1 ; 
+forensic exit at +227s pid=2564 root=1
+vitals +232s state=device load=0.92 2.21 1.15 1/1773 3585 mem=MemAvailable:    2146648 kB
+stop_emu done
