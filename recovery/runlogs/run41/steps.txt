@@ -1,0 +1,65 @@
+adb root: 1 (restarting adbd as root )
+adb install rc=0 after 28s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.28 at +102s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +106s pid=[2601]
+settle: load 5.65 at +113s
+ANR DIALOG #1 seen at +116s: text="System UI isn't responding"
+ANR DIALOG: tapped Wait
+vitals +140s state=device load=4.17 3.93 1.71 2/1807 3118 mem=MemAvailable:    1704004 kB
+shot s01_launch: bytes=96203 secs=0 at +140s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +160s state=device load=3.77 3.87 1.73 1/1805 3245 mem=MemAvailable:    1946212 kB
+shot s01b_after_onboarding: bytes=97765 secs=0 at +160s
+settle: load 3.77 at +160s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +160s pid=2601 root=1
+EXT_ONLY: 20-check baseline skipped (run-38 evidence on identical app bytes stands); onboarding/settle/server ran unconditionally; notes+big seeded at +173s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bac88ca u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+shot r10_recents: bytes=22673 secs=0 at +216s
+recents: focus=[  mCurrentFocus=Window{859dbb8 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}] at +216s
+appfg: app not foreground (focus=[  mCurrentFocus=Window{859dbb8 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepL]), one bounded relaunch attempt at +219s
+appfg: focus after relaunch=[  mCurrentFocus=Window{bac88ca u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity}]
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{bac88ca u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+shot w10_overview: bytes=24152 secs=0 at +244s
+check 9c: task removed by overview up-swipe variant 1 at +248s
+shot w11_removed: bytes=722830 secs=1 at +249s
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +252s pid=[3607]
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6b29acd u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+ps:  3607 com.tiwari.browser.one
+ps:  3630 com.tiwari.browser.one:crashhelper_disable_art_image_
+ps:  3696 com.tiwari.browser.one:gpu_disable_art_image_
+ps:  3711 com.tiwari.browser.one:tab_disable_art_image_37
+ps:  3833 com.tiwari.browser.one:tab_disable_art_image_27
+check 5: killing :tab content processes [3711 3833 ] at +301s
+check 5: :tab pids after kill: [] (killed: 3711 3833 )
+check 5: after kill: text_seen=1 port_accepted 3->3 state_restore=[]
+navtyped(tiwari://password-generator) try 1: wm=768x1280 focus=  mCurrentFocus=Window{6b29acd u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://password-generator]
+shot c10_passgen: bytes=8377 secs=0 at +330s
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 384,768 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793877429
+tapact(Copy): no op=act within ~12s for off=0
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 100,769 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793877444
+tapact(Copy): no op=act within ~12s for off=0
+tapact(Copy): variant -178 skipped: no node matching Copy in the dump at +365s
+check 10: crash/dump files: [. ./cache ./cache/gecko_temp ./cache/gecko_temp/f73a2e03-b7d3-43eb-af19-1d9d9c1f1b57.zip ./cache/e3z9wowf.default ./cache/e3z9wowf.default/cache2 ./cache/e3z9wowf.default/cache2/entries ./cache/e3z9wowf.default/cache2/entries/FE1A6FBFEA236002B7E0D7869250705277CCF5FF ./cache/e3z9wowf.default/cache2/entries/9085CF9B24AE65C77BD081772230413CCEE1184A ./cache/e3z9wowf.default/cache2/entries/360DE1F3E174E84794C36651DD126686164A2F9A ./cache/e3z9wowf.default/cache2/entries/06A6D86B39A0E3DCE68006525D21C3AAB6C8E0B4 ./cache/e3z9wowf.default/cache2/entries/C6A0A79FC4222804D511A2AED2B4CAFB6906A2B2 ./cache/e3z9wowf.default/cache2/entries/7D4951A9FE7A78EFDEFC2D33D3CACDD2616567A0 ./cache/e3z9wowf.default/cache2/entries/71893B9AE9C3F52807C25564BAE89C860C21CE5C ./cache/e3z9wowf.default/cache2/entries/1F70E0D1B7D663E366FE66CC3BE69C2EAC1630CD ./cache/e3z9wowf.default/cache2/entries/81B6B2B9FE3E40E8703E5B2D6FD8803FBD6AB897 ./cache/e3z9wowf.default/cache2/entries/EC7A411282578B6F9C7C096ACE4F49C4689E5091 ./cache/e3z9wowf.default/cache2/entries/419A455FE267C66F0168B02C2656CD4E92948278 ./cache/e3z9wowf.default/cache2/entries/33303ABD6EFDFEC0BA53628975DAA29C55B39BE2 ./cache/e3z9wowf.default/cache2/entries/A7BCB0128ED7E4556F8FF7E32AC401CE2AF16308 ] sentinel_in_mozilla=[] sentinel_logcat_lines=0 (excluded 10 AccessibilityNodeInfoDumper lines from our own dumps)
+locksettings set-pin rc=0 out=Pin set to '1212' 
+lock: prefs written as uid=10150; readback lockPriv" value="true"
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +370s pid=[4392]
+navtyped: native url hidden, tapped start-page search input at 245,579
+navtyped(http://10.0.2.2:8000/privmark.html) try 1: wm=768x1280 focus=  mCurrentFocus=Window{1b053bf u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html]
+shot l10_lock: bytes=10845 secs=0 at +419s
+lock: return focus=[  mCurrentFocus=Window{a2dff0a u0 BiometricPrompt}] unlock_title=1
+backend-log-lines(exit): 3 ; 
+forensic exit at +429s pid=4392 root=1
+vitals +434s state=device load=2.23 2.57 1.69 1/1812 5106 mem=MemAvailable:    2188768 kB
+stop_emu done
