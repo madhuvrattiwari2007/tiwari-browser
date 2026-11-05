@@ -1,24 +1,33 @@
-# Consolidated functional device pass - concrete scope proposal (v439, for main authorization)
+# Bounded functional + nonpersistence device pass - revised scope (v442, for main authorization)
 
-Status: PROPOSAL ONLY. No CI, no push, no run without main's explicit authorization and a fresh billing-gate read (Overview metered/gross + all 5 Budgets rows incl. Actions "Usage blocked"; push only if gross + conservative estimate < $12.30). Emulator API 36 / SWWR / test config (TIWARI_TEST_SECURE=1); results are test-config evidence, never shipped-default or hardware claims. Caps unchanged: 570s script / 600s outer / 16m step / 25m job, single bounded run, no parallel, no retries.
+Status: PROPOSAL ONLY. No CI/push/run without main's authorization and a fresh billing-gate read (Overview metered/gross + all 5 Budgets rows incl. Actions "Usage blocked"; push only if gross + conservative estimate < $12.30). Emulator API 36 / SWWR / test config (TIWARI_TEST_SECURE=1). Caps unchanged: 570s script / 600s outer / 16m step / 25m job; one bounded run; no parallel; no retries.
 
-## Measured budget anchors (from consolidated-pages-run.md + run 45 actuals)
-- Fixed overhead: 140s mean, 103-160s spread (11 archived runs).
-- Per-page secure-serving identity chain (port_accepted + doc_reply + ready bound): ~18s (run 45: (498-140)/20).
-- Screencap + pull: ~2s. One in-page action with state assertion (tap/a11y-verify): ~10-15s depending on page.
+Supersedes the v439 all-20-pages design. Run 45 already established serving of all 20 SECURE_OK pages on the exact app bytes (v432b, unchanged since); this pass does NOT re-serve pages for completeness. Each sample below is bound to its page on the exact bytes by the trimmed identity chain (port_accepted + doc_reply byte match, ~4s/page) immediately before the action - that is what proves the action hit the intended page, not a re-run of the serving suite.
 
-## Proposed scope: STAGES=F, one run, all 20 SECURE_OK pages, budget-ordered
-Per page, in user-facing priority order (sensitive 4 -> private-data 12 -> tools 4):
-1. Trimmed identity re-verify (port_accepted + doc_reply bytes match the exact app bytes under test; skip ready-bound re-measure): ~8s/page. The bytes tested must be recorded in the run log.
-2. ONE functional action sample per page with an on-device state/result assertion, chosen from the host-qualified behaviors (v435-v438 classes): e.g. notes: create+listed; offline: save+listed; bookmarks: add+listed; history: row present after visit; read_later: add+listed; downloads: row remove keeps file; reminders/perms/blocked/homepage/privacy/browsing: page-specific safe toggle with pref readback; passgen: generate produces a value and clipboard-write op fires; tabs: open/close via bridge op; calc/linkclean/qrcode/startsites: one interaction each. ~12s/page average.
-3. ONE G2 FLAG_SECURE screencap-black capture per page (app-region pixels all-black; identity from logs, never pixels): ~2s/page.
+## Samples (8, spanning the behavior/privacy categories, all host-qualified in v435-v441)
+| # | Category | Page | Action | Verifiable state outcome |
+|---|----------|------|--------|--------------------------|
+| 1 | Persistence + row identity | bookmarks | add bookmark in-page, rebuild | new entry listed; store readback matches |
+| 2 | Destructive confirm gate | notes | create note; del ask | note still present after ask |
+|   |   |   | del ok | note gone from list + store |
+| 3 | Non-persistence (decisive G3) | history | private tab: visit page; cold restart app | history store readback EMPTY for the private URL |
+| 4 | Sensitive native page | passgen | generate + copy | clipboard-write op in log; non-empty value of chosen length |
+| 5 | Private-data page | offline | save page; delete ask/ok | listed after save; gone only after ok |
+| 6 | Tools page | linkclean | enter URL with tracking params | cleaned URL shown without the trackers |
+| 7 | Store boundary | read_later | add; move-to-bookmarks | read-later empty; bookmarks gained the entry |
+| 8 | G2 FLAG_SECURE sample | 4 sensitive pages | screencap each | app-region pixels all-black (identity from logs, never pixels) |
 
-Estimated: 160s worst-case overhead + 20 x (8+12+2)s = 600s -> ~30-60s OVER the 570s script budget in the worst case. Mitigations, in order: (a) tools pages use cheaper samples (~6s, saves ~24s); (b) pages are ordered so any overrun lands on the tail, which reports honest per-page NOTRUN (established rule) rather than a false pass; (c) expected case is 140 + 20x22 = 580s, i.e. ~10-30s of trim via (a) brings the expected case inside budget with the NOTRUN tail as the safety valve.
+## Conservative budget (measured anchors: overhead 140s mean/160s worst; identity trim ~4s/page; screencap ~2s; in-page action with a11y/state verify ~10-15s; cold restart ~25s)
+- Fixed overhead (worst): 160s
+- Identity binding: 7 pages x 4s = 28s
+- Samples 1,2,5,6,7 (5 x ~15s): 75s
+- Sample 4: 10s
+- Sample 3 (navigate + cold restart + readback): 40s
+- Sample 8 (4 x 2s): 8s
+- Total: ~321s conservative; expected ~280s. Comfortably inside 570s with >200s margin; the honest NOTRUN tail covers any residual overrun.
 
-## Explicitly deferred (does NOT fit this run honestly)
-- G3 private-mode non-persistence readbacks per category: each needs a cold app restart (~20s) plus store readbacks. Proposed as a separate small pass (3 highest-risk categories: history, offline, notes; ~3 restarts + readbacks, ~250-300s) to be scoped after Run F lands.
-- Dynamic row-family device samples (bm./hist./rl. row actions): host-qualified where done; device sampling can ride a later pass once Run F evidence exists.
-- Production enablement, release rebuild, version bump to vc53/Beta 1.9.40: separate decisions for main; nothing in this run changes shipped defaults.
+## Explicitly out of scope
+No production enablement, no release rebuild, no vc53 bump, no shipped-default or hardware claims, no pixel-based identity. Private-tab navigation in sample 3 uses the harness's existing verified private-open op; refusal/landing judged on fresh gate evidence tied to the attempt.
 
-## Remaining blockers
-None technical. Authorization + fresh billing gate are the only gates.
+## Blockers
+None technical. Authorization + fresh billing gate only.
