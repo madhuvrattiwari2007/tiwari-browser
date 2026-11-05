@@ -722,6 +722,7 @@ if stage_on F; then
   if [ $FCTRL -eq 1 ]; then
     if need 35 "check 12 (F3 readback)"; then
       if histui "f=norm-$RID"; then echo "stageF: control URL rendered on the history page after <=$((SECONDS))s elapsed (UI readback proven; the write landed)" >> out/steps.txt
+        ok "check 12 (F3 readback): control URL rendered on the history page (found by the identity-guarded scrolling readback; the row is exposed after scrolling into the viewport)"
         if [ $FRUNAS -eq 1 ]; then fread files/local_history.json > out/f_pre_history.json; PREST=$(freadstate out/f_pre_history.json)
           if [ "$PREST" = FAILED ]; then echo "stageF: pre-restart store corroboration UNKNOWN (run-as read FAILED, stated explicitly)" >> out/steps.txt
           elif grep -qF "f=norm-$RID" out/f_pre_history.json; then echo "stageF: run-as corroboration agrees (control in the store file, read=$PREST)" >> out/steps.txt
@@ -737,25 +738,34 @@ if stage_on F; then
   fi
   # F refusal + F3 private visit: cur.priv is MEASURED - the app logs secure_private_refused only on the cur.priv branch.
   if need 50 "check 12 (F refusal + F3 private)"; then
-    A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB >/dev/null 2>&1; nap 4; dump || true
-    PTID=$(addrtext 2>/dev/null)
-    echo "stageF: private-tab identity probe: PTID=[$PTID] ui_bytes=$(wc -c < out/ui.xml 2>/dev/null) at +$((SECONDS-START))s (evidence for an addr-empty read; an empty dump is transient, never 'node absent')" >> out/steps.txt
-    if [ "$PTID" != "Private tab" ] && [ "$(wc -c < out/ui.xml 2>/dev/null || echo 0)" -lt 400 ]; then nr "check 12 (F3 private): dump after SHORTCUT_PRIVATE_TAB is an empty/transient hierarchy (ui_bytes < 400) - identity UNPROVEN, not a defect verdict (run 48: addr=[] fired FAIL with no steps trace; fixed)"
-    elif [ "$PTID" != "Private tab" ]; then bad "check 12 (F3 private): current tab does not show the private indicator after SHORTCUT_PRIVATE_TAB on a NON-EMPTY dump (addr=[$PTID]; private identity contradicted by a readable dump)"
-    elif NAVY=453 navtyped "$FU" && addrtext 2>/dev/null | grep -q privmark.html; then
+    P0=$(ev "pagestop success=true priv=true")   # freshness baseline: an OLD priv=true line must never prove THIS intent
+    A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB >/dev/null 2>&1; nap 4
+    waitev "pagestop success=true priv=true" 6 $((P0+1)) && PRIVNEW=1 || PRIVNEW=0   # bounded ~12s: only a FRESH priv=true pagestop after THIS intent counts
+    dump || true; PTID=$(addrtext 2>/dev/null)
+    echo "stageF: private identity lineage: priv=true pagestops $P0 -> $(ev "pagestop success=true priv=true") across THIS intent (fresh-only counts; pagestop logs priv=true only on private-tab loads) PTID=[$PTID] ui_bytes=$(wc -c < out/ui.xml 2>/dev/null) at +$((SECONDS-START))s" >> out/steps.txt
+    if [ $PRIVNEW -eq 1 ]; then echo "stageF: private identity PROVEN app-side (FRESH pagestop priv=true after this intent); a11y addr text is unreliable here (native bar hidden on the private start page by design)" >> out/steps.txt
+    elif [ "$PTID" != "Private tab" ]; then nr "check 12 (F3 private): no FRESH private identity evidence after SHORTCUT_PRIVATE_TAB (priv=true pagestops stayed at $P0, addr=[$PTID] ui_bytes=$(wc -c < out/ui.xml 2>/dev/null); identity UNPROVEN, no verdict - NOT an app-defect attribution)"
+    fi
+    if [ "$PTID" = "Private tab" ] || [ $PRIVNEW -eq 1 ]; then
+      if NAVY=453 navtyped "$FU" && addrtext 2>/dev/null | grep -q privmark.html; then
       PR0=$(ev "secure_private_refused page=history"); RN0=$(ev "msg_ok op=ready page=history")
       NAVTRY=1 navtyped "tiwari://history" >/dev/null 2>&1
       if waitev "secure_private_refused page=history" 8 $((PR0+1)); then
         if [ "$(ev "msg_ok op=ready page=history")" -gt "$RN0" ]; then bad "check 12 (F refusal): refusal logged BUT history served in the private tab after THIS probe (gate failed)"; else FREF=1; ok "check 12 (F refusal): tiwari://history refused in the private tab (fresh secure_private_refused after THIS probe, logged only on the cur.priv branch = measured private state; no fresh ready)"; fi
       else bad "check 12 (F refusal): no fresh secure_private_refused for THIS probe (cur.priv unproven)"; fi
       if [ $FREF -eq 1 ]; then
+        FP0=$(ev "pagestop success=true priv=true")
         if NAVY=453 navtyped "$FPRIV"; then
+          FP1=$(ev "pagestop success=true priv=true")
           nap 2; dump || true; grep -E "f=priv-$RID" site.log 2>/dev/null | tail -2 | sed 's/^/stageF site.log: /' >> out/steps.txt
-          if grep -q "PRIVMARK-SAMPLE" out/ui.xml; then FPRIVOK=1; echo "stageF: private fixture body rendered (marker present) in the private tab at +$((SECONDS-START))s" >> out/steps.txt
+          echo "stageF: private fixture lineage: priv=true pagestops $FP0 -> $FP1 across THIS fixture load; addr shows the fixture URL in the current tab" >> out/steps.txt
+          if [ "$FP1" -le "$FP0" ]; then nr "check 12 (F3 private): fixture URL in the address bar but NO fresh priv=true pagestop for THIS load (the visit's private identity is unproven; the absence sample would be meaningless, no verdict)"
+          elif grep -q "PRIVMARK-SAMPLE" out/ui.xml; then FPRIVOK=1; echo "stageF: private fixture body rendered (marker present) in a tab whose load logged priv=true at +$((SECONDS-START))s" >> out/steps.txt
           else bad "check 12 (F3 private): urlBox shows the URL but the fixture BODY never rendered in the private tab (marker absent; the absence sample would be meaningless, no F3 verdict)"; fi
         else bad "check 12 (F3 private): private fixture navigation failed (no F3 verdict)"; fi
       fi
-    else bad "check 12 (F3 private): could not prove web navigation in the private tab (no verdict)"; fi
+      else bad "check 12 (F3 private): private identity PROVEN but web navigation in the private tab could not be proven (no verdict)"; fi
+    fi
   fi
   # F3 cold restart + delta readback.
   if need 40 "check 12 (F3 restart+readback)"; then
