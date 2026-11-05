@@ -6,7 +6,7 @@ run(){ # scenario expected_exit [budget] must_match... ; -x pattern means must N
   local sc=$1 want=$2; shift 2
   case "${1:-}" in ''|*[!0-9]*) ;; *) local BUDGET=$1; shift;; esac
   local W=$(mktemp -d); mkdir -p $W/stub $W/apk; ln -s $ROOT/tools $W/tools; touch $W/apk/a.apk
-  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EXT_ONLY=${EXT:-0} REQUIRE_FOCUSED=${REQ:-0} EMU_WAIT_BOOT=2 EMU_A_TIMEOUT=${ATO:-40} EMU_INSTALL_TIMEOUT=${ITO:-200} timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
+  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EXT_ONLY=${EXT:-0} REQUIRE_FOCUSED=${REQ:-0} STAGES=${STG:-${STAGES:-R,W,K,5b,C,X,L}} EMU_WAIT_BOOT=2 EMU_A_TIMEOUT=${ATO:-40} EMU_INSTALL_TIMEOUT=${ITO:-200} timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
   local rc=$(cat $W/rc) res=$W/out/result-secure.txt; local okk=1
   [ "$rc" = "$want" ] || { echo "  exit $rc, wanted $want"; okk=0; }
   while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; elif [ "${1#STEPS:}" != "$1" ]; then grep -Eq -- "${1#STEPS:}" $W/out/steps.txt || { echo "  steps missing: ${1#STEPS:}"; okk=0; }; shift; elif [ "${1#STEPS-NOT:}" != "$1" ]; then grep -Eq -- "${1#STEPS-NOT:}" $W/out/steps.txt && { echo "  steps must NOT match: ${1#STEPS-NOT:}"; okk=0; }; shift; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
@@ -97,6 +97,9 @@ EXT=1 run clip_drift_changed 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy co
 
 EXT=1 run clip_emptydump 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:empty-hierarchy dump" "STEPS:tapped 200,442 variant=-178" -x "^FAIL"
 EXT=1 run clip_emptydump_stuck 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy control responded" "STEPS:re-dump 2/2" -x "^FAIL" -x "^PASS: check 8 \\(clipboard\\)"
-STAGES=C EXT=1 run only_clip 0 400 "^PASS: check 8 \\(clipboard\\)" "^STAGES: C$" "STEPS:STAGES filter active" -x "^PASS: check 6/7" -x "^PASS: check 5" -x "^NOTRUN: check 5:" -x "^PASS: check 10" -x "^PASS: check 8 (lock" -x "^FAIL"
+STAGES=C EXT=1 run only_clip 0 400 "^PASS: check 8 \\(clipboard\\)" "^STAGES: C$" "STEPS:STAGES filter active" -x "^PASS: check 6/7" -x "^PASS: check 5" -x "^NOTRUN: check 5:" -x "^PASS: check 10" -x "^PASS: check 8 \\(lock" -x "^FAIL"
+STG=P EXT=1 run pages_all 0 400 "^PASS: check 11 \(notes\)" "^PASS: check 11 \(offline\)" "^PASS: check 11 \(passgen\)" "^PASS: check 11 \(tabs\)" "^PASS: check 11 \(history\)" "^PASS: check 11 \(bookmarks\)" "^PASS: check 11 \(read_later\)" "^PASS: check 11 \(closed\)" "^PASS: check 11 \(sessions\)" "^PASS: check 11 \(downloads\)" "^PASS: check 11 \(reminders\)" "^PASS: check 11 \(perms\)" "^PASS: check 11 \(blocked\)" "^PASS: check 11 \(homepage\)" "^PASS: check 11 \(privacy\)" "^PASS: check 11 \(browsing\)" "^PASS: check 11 \(calc\)" "^PASS: check 11 \(linkclean\)" "^PASS: check 11 \(qrcode\)" "^PASS: check 11 \(startsites\)" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL" -x "^NOTRUN: check 11"
+STG=P EXT=1 run pages_wrongname 1 400 "^FAIL: check 11 \(history\): no ready for the resolved page" "^PASS: check 11 \(bookmarks\)" -x "^PASS: check 11 \(history\)"
+STG=P EXT=1 run pages_nodoc 1 400 "^FAIL: check 11 \(downloads\): ready seen but NO doc_reply" "^PASS: check 11 \(sessions\)" -x "^PASS: check 11 \(downloads\)"
 EXT=1 run clip_dialog 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:modal dialog covering the page" "STEPS:dialog dismissed after 1 BACK\\(s\\); intended page nodes verified back" "STEPS:tapped 200,442 variant=-178" -x "^FAIL"
 echo "scenario failures: $FAILS"; [ $FAILS = 0 ]

@@ -14,7 +14,7 @@ cleanup(){ forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt
 trap cleanup EXIT
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
-fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 5b" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
+fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 5b" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)" "check 11"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
 nap(){ sleep "${EMU_FAST:-$1}"; }
 chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exceeded"; }
 # v427 focused-mode assertion (fail fast, before any install/launch/check spend). The workflow currently runs ONLY
@@ -32,7 +32,7 @@ echo "STAGES: ${STAGES}" >> $R
 [ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo "STAGES filter active (${STAGES}); skipped stages emit no lines" >> out/steps.txt
 if [ "${EXT_ONLY:-0}" = "1" ]; then
   echo "MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)" >> $R
-  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock)$([ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo " - FILTERED to: $STAGES")" >> $R
+  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in)$([ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo " - FILTERED to: $STAGES")" >> $R
 else
   echo "MODE: baseline (EXT_ONLY not set)" >> $R
 fi
@@ -602,6 +602,36 @@ XMLEOF
       fi
     fi
   fi
+fi
+# Stage P (check 11): consolidated secure-transport serving qualification for every page the
+# secure Port may serve (SECURE_OK = 12 private-data + 4 sensitive + 4 tools). Per page, bound to
+# THIS navigation: a fresh port_accepted AND a doc_reply for the RESOLVED page name AND a ready for
+# that same resolved name. A ready for another page, a missing doc_reply, or no fresh accept is a
+# FAIL for that page - a generic ready never counts. Pages unreached at the budget guard are
+# NOTRUN (no verdict); a partial run never counts unvisited pages as served. The address-bar typed
+# path is the UI route (runs 42-44 proved it for notes/passgen on device). Benign evidence only:
+# resolved names, counts and byte lengths - never page text. This stage qualifies the TEST-BUILD
+# transport only; production enablement and release-artifact acceptance stay separate.
+if stage_on P; then
+  PSEQ="notes:notes offline:offline password-generator:passgen tabs:tabs history:history bookmarks:bookmarks read-later:read_later recently-closed:closed sessions:sessions downloads:downloads reminders:reminders site-permissions:perms blocked-sites:blocked homepage:homepage privacy:privacy browsing:browsing calculator:calc link-cleaner:linkclean qr-code:qrcode start-sites:startsites"
+  PPREV=""
+  for pair in $PSEQ; do
+    pa=${pair%%:*}; pn=${pair##*:}
+    need 25 "check 11 ($pn): tiwari://$pa" || continue
+    AC0=$(ev port_accepted); DR0=$(ev "doc_reply bytes=[0-9]* page=$pn"); RY0=$(ev "msg_ok op=ready page=$pn")
+    echo "stageP($pn): navigating tiwari://$pa at +$((SECONDS-START))s (anchors accept=$AC0 doc=$DR0 ready=$RY0)" >> out/steps.txt
+    if ! navtyped "tiwari://$pa"; then nr "check 11 ($pn): navigation to tiwari://$pa failed (no verdict)"; continue; fi
+    if ! waitev "msg_ok op=ready page=$pn" 12 $((RY0+1)); then
+      WR=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "msg_ok op=ready page=[a-z_]*" | tail -1)
+      bad "check 11 ($pn): no ready for the resolved page after THIS navigation (last ready seen: [${WR:-none}]; a ready for any other page does not count)"
+      continue
+    fi
+    if [ "$(ev port_accepted)" -le "$AC0" ]; then bad "check 11 ($pn): ready seen but NO fresh port_accepted for this navigation (identity not bound to this page)"; continue; fi
+    if [ "$(ev "doc_reply bytes=[0-9]* page=$pn")" -le "$DR0" ]; then bad "check 11 ($pn): ready seen but NO doc_reply for page=$pn (a ready without the served document does not count)"; continue; fi
+    if [ -n "$PPREV" ] && [ "$(ev "msg_ok op=leave page=$PPREV")" -le "${PLV0:-0}" ]; then echo "stageP($pn): note: no leave evidence for previous page $PPREV (wipe-on-leave checked in the drop/recents stages)" >> out/steps.txt; fi
+    PLV0=$(ev "msg_ok op=leave page=$pn"); PPREV=$pn
+    ok "check 11 ($pn): tiwari://$pa served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)"
+  done
 fi
 nr "check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect"
 nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests"

@@ -3,6 +3,7 @@
 S=$STUB; SC=${SCEN:-happy}; PKG=com.tiwari.browser.one
 cmd="$1"; shift
 get(){ cat $S/$1 2>/dev/null; }
+pmap(){ case "$1" in password-generator) echo passgen;; read-later) echo read_later;; recently-closed) echo closed;; site-permissions) echo perms;; blocked-sites) echo blocked;; calculator) echo calc;; link-cleaner) echo linkclean;; qr-code) echo qrcode;; start-sites) echo startsites;; *) echo "$1";; esac; }
 ev(){ [ "$SC" = noevidence ] || echo "01-01 00:00:00.000 I TIWARI_EVIDENCE: $1" >> $S/evidence; }
 case "$cmd" in
   emu) echo "$*" >> $S/emu_calls; exit 0;;
@@ -94,9 +95,9 @@ case "$cmd" in
                   case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || t="blocked-by-dialog";; esac
                   if [ "$(get priv)" = 1 ] && [ "$t" = tiwari://notes ]; then [ "$SC" = noprivlog ] || ev "secure_private_refused page=notes"; exit 0; fi
                   echo "$t" > $S/addr
-                  case "$t" in tiwari://*) p=${t#tiwari://}; [ "$p" = password-generator ] && p=passgen; { [ "$SC" = noport ] || [ -f $S/noaccept ]; } || { ev port_accepted; ev "msg_ok op=ready page=$p"; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=$p"; [ "$SC" = recents_noflag ] || ev "secure_flag applied=true window_has=true"; };; esac;;
+                  case "$t" in tiwari://*) p=$(pmap "${t#tiwari://}"); case "$SC" in pages_wrongname) [ "$t" = tiwari://history ] && p=notes;; esac; { [ "$SC" = noport ] || [ -f $S/noaccept ]; } || { ev port_accepted; ev "msg_ok op=ready page=$p"; { [ "$SC" = pages_nodoc ] && [ "$t" = tiwari://downloads ]; } || ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=$p"; [ "$SC" = recents_noflag ] || ev "secure_flag applied=true window_has=true"; };; esac;;
               4) if [ -f $S/dialog ]; then rm -f $S/dialog; else if [ -f $S/recents ]; then rm -f $S/recents; echo home > $S/fg; fi; if [ "$(get fs)" = 1 ]; then echo 0 > $S/fs; [ "$SC" = norestore ] || ev "fullscreen off requestedOrientation=-1"
-                 else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=${a#tiwari://}"; echo start > $S/addr;; esac; fi; fi;;
+                 else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=$(pmap "${a#tiwari://}")"; echo start > $S/addr;; esac; fi; fi;;
             esac;;
           swipe) if [ -f $S/recents ] && [ "$SC" != swipe_miss ]; then rm -f $S/recents; [ "$SC" = wipe_leak ] || { echo start > $S/addr; echo 0 > $S/priv; }; echo 0 > $S/running; echo home > $S/fg; fi;;
           tap) [ "$SC" = onboarding ] && [ "$2" = 55 ] && [ "$3" = 320 ] && touch $S/ob
