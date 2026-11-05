@@ -11,7 +11,35 @@ stage_on(){ case ",${STAGELIST:-F}," in *,"$1",*) return 0;; esac; return 1; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
 need(){ return 0; }; nap(){ :; }; chk(){ :; }
 shot(){ :; }; appfg(){ return 0; }; tapt(){ return ${NOMENU:+1}0 2>/dev/null || return 0; }
-dump(){ printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; return 0; }
+dump(){ case "${DUMPMODE:-}" in
+    chrome1) if [ -f "$ST/swiped" ]; then printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; else printf '<node text="tiwari://history History Search history Export Clear - Everything" bounds="[0,0][10,10]" />\n' > out/ui.xml; fi;;   # run-51 model: page chrome renders, rows start BELOW the fold
+    chrome) printf '<node text="tiwari://history History Search history Export Clear - Everything" bounds="[0,0][10,10]" />\n' > out/ui.xml;;   # rows never render (store-present + UI-absent model)
+    *) [ "${DUMPFAIL:-}" = 1 ] && { rm -f out/ui.xml; return 2; }
+       if [ "${LISTMODE:-}" = 1 ]; then dumplist; else printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; fi;; esac; return 0; }
+# v461 evolving-view model: a list page renders identity chrome + filler + content rows through a swipe-advanced
+# window (2 rows/screen). Real pages render controls first and rows below the fold even with ONE entry (run-51 lesson).
+listrows(){ local pn; pn=$(pagename "${ADDR:-}"); local i
+  for i in $(seq 1 ${FILLER:-0}); do echo "FILLER-SAMPLE row $i"; done
+  case "$pn" in
+    bookmarks) local u; for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && echo "$u"; done;;
+    notes) [ -n "$NOTETXT" ] && echo "$NOTETXT";;
+    read_later) local u; for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && echo "$u"; done; [ ${#RLURLS[@]} -gt 0 ] && echo "Move to bookmarks";;
+    offline) ls "$ST/files/offline/"* >/dev/null 2>&1 && echo "PRIVMARK-SAMPLE-fixture-not-real";;
+  esac; }
+listchrome(){ case "$(pagename "${ADDR:-}")" in
+    bookmarks) echo "tiwari://bookmarks Bookmarks";; notes) echo "tiwari://notes Notes";;
+    read_later) echo "tiwari://read-later Read later";; offline) echo "tiwari://offline Offline reading";; *) echo "";; esac; }
+dumplist(){ local chrome; chrome=$(listchrome)
+  [ -z "$chrome" ] && { printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; return 0; }
+  local off=0 n max i y; [ -f $ST/off ] && off=$(cat $ST/off)
+  { echo '<hierarchy>'
+    if { [ "${LOSEID:-}" != 1 ] || [ ! -f $ST/swidlose ]; }; then printf '<node text="%s" bounds="[10,10][400,50]" />\n' "$chrome"; fi
+    y=100; i=0
+    while IFS= read -r row; do i=$((i+1)); [ $i -le $off ] && continue; [ $i -gt $((off+2)) ] && break
+      printf '<node text="%s" bounds="[10,%d][300,%d]" />\n' "$row" $y $((y+40)); y=$((y+60))
+    done < <(listrows)
+    if [ "${NEVERSTABLE:-}" = 1 ] || { [ "${UNTOP:-}" = 1 ] && [ "$off" -eq 0 ]; }; then local dc; dc=$(( $(cat $ST/dc 2>/dev/null || echo 0) + 1 )); echo $dc > $ST/dc; printf '<node text="tick %d" bounds="[10,600][300,640]" />\n' $dc; fi   # UNTOP: top region unstable, lower rows stable
+    echo '</hierarchy>'; } > out/ui.xml; }
 addrtext(){ if [ "$PRIVATE" = 1 ]; then case "${ADDR:-}" in http*) echo "$ADDR";; *) echo "Private tab";; esac; else echo "${ADDR:-}"; fi; }
 EVF=$ST/ev.log; : > $EVF
 emitraw(){ local tag=$1; shift; echo "11-05 18:00:00.000  2554  2554 I $tag: $*" >> $EVF; }   # replay: real device line shape (pad like logcat: evidence tag is unpadded in capture, pagestop tag padded)
@@ -24,9 +52,9 @@ evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # stub: EVF is
 BMURLS=(); RLURLS=(); NOTETXT=""; PRIVATE=0; PIDCUR=1000; OLDPID=; TYPED=; DUMPTEXT=; ADDR=; LASTWEB=
 emit_prefs(){ { echo '<map>'; echo '<set name="bookmarks">'; for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && echo "<string>$u</string>"; done; echo '</set>'; echo '<set name="readlater">'; for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && echo "<string>$u</string>"; done; echo '</set>'; [ -n "$NOTETXT" ] && echo "<string name=\"notes\">$NOTETXT</string>"; echo '</map>'; } > "$ST/shared_prefs/tiwari.xml"; }
 pagename(){ case "$1" in *bookmarks) echo bookmarks;; *offline) echo offline;; *read-later) echo read_later;; *link-cleaner) echo linkclean;; *notes) echo notes;; *password-generator) echo passgen;; *tabs) echo tabs;; *history) echo history;; *) echo unknown;; esac; }
-navtyped(){ local u=$1 pn; ADDR="$u"
+navtyped(){ local u=$1 pn; ADDR="$u"; rm -f "$ST/off" "$ST/swidlose"   # a fresh page load starts at the top
   case "$u" in
-    tiwari://history) if [ "$PRIVATE" = 1 ]; then [ "${NOREFUSE:-}" = 1 ] || emit TIWARI_EVIDENCE "secure_private_refused page=history"; DUMPTEXT="Private tab"; else emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=900 page=history"; emit TIWARI_EVIDENCE "msg_ok op=ready page=history"; emit TIWARI "pagestop success=true priv=false"; DUMPTEXT=$(cat "$ST/files/local_history.json" 2>/dev/null); fi; return 0;;
+    tiwari://history) if [ "$PRIVATE" = 1 ]; then [ "${NOREFUSE:-}" = 1 ] || emit TIWARI_EVIDENCE "secure_private_refused page=history"; DUMPTEXT="Private tab"; else emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=900 page=history"; emit TIWARI_EVIDENCE "msg_ok op=ready page=history"; emit TIWARI "pagestop success=true priv=false"; DUMPTEXT="tiwari://history History Search history Export $(cat "$ST/files/local_history.json" 2>/dev/null)"; [ "${RESTARTED:-}" = 1 ] && [ -n "${PR_MODE:-}" ] && DUMPMODE="$PR_MODE"; fi; return 0;;
     tiwari://*) pn=$(pagename "$u"); [ "${NOBIND:-}" = 1 ] && return 1
       emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=700 page=$pn"; emit TIWARI_EVIDENCE "msg_ok op=ready page=$pn"
       case "$pn" in bookmarks) DUMPTEXT="${BMURLS[*]:-}";; offline) ls "$ST/files/offline/"* >/dev/null 2>&1 && DUMPTEXT="PRIVMARK-SAMPLE-fixture-not-real" || DUMPTEXT="";; read_later) DUMPTEXT="${RLURLS[*]:-}";; notes) DUMPTEXT="$NOTETXT";; linkclean) DUMPTEXT="Web address";; *) DUMPTEXT="$pn page";; esac
@@ -83,9 +111,20 @@ A(){ # adb stub modeling the REAL transport
   fi
   [ "$1" = "shell" ] || return 0
   local CMDLINE="${*:2}"
-  eval "set -- $CMDLINE"   # device-shell tokenization of the joined line (stub world: harness-fixed strings only)
+  case "$CMDLINE" in
+    *\'*|*\"*) local TOKS; readarray -t TOKS < <(python3 -c 'import shlex,sys
+for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] && set -- "${TOKS[@]}" || set --;;
+    *) set -f; set -- $CMDLINE; set +f;;   # no quotes: word-split only, noglob just for this split; && | ; stay inert, never host-executed
+  esac   # device-shell tokenization of the joined line, WITHOUT eval (a compound single-arg must not execute on the host - v460)
   case "${1:-}" in
-    input) [ "${2:-}" = "text" ] && TYPED="${3:-}"; return 0;;
+    input) [ "${2:-}" = "text" ] && TYPED="${3:-}"
+      if [ "${2:-}" = "swipe" ]; then touch "$ST/swiped" "$ST/swidlose"; echo $(( $(cat $ST/swct 2>/dev/null || echo 0) + 1 )) > $ST/swct
+        if [ "${LISTMODE:-}" = 1 ] && [ "${NEVERSTABLE:-}" != 1 ]; then local off n max; off=$(cat $ST/off 2>/dev/null || echo 0)
+          n=$(listrows | wc -l); max=$((n-2)); [ $max -lt 0 ] && max=0
+          if [ "${6:-0}" -lt "${4:-0}" ]; then [ $off -lt $max ] && echo $((off+1)) > $ST/off   # finger moves up (y2<y1): content toward bottom
+          else [ $off -gt 0 ] && echo $((off-1)) > $ST/off; fi                                # finger moves down (y2>y1): content toward top
+        fi
+      fi; return 0;;
     pidof) [ -n "$PIDCUR" ] && echo "$PIDCUR"; return 0;;
     wm) echo "Physical size: 768x1280"; return 0;;
     dumpsys) echo "  mCurrentFocus=Window{deadbef u0 $PKG/$ACT}"; return 0;;
@@ -109,7 +148,7 @@ A(){ # adb stub modeling the REAL transport
         else emit TIWARI "pagestop success=true priv=true"; fi;;
       *SHORTCUT_NEW_TAB*) PRIVATE=0; ADDR="";;
       *TEST_CLIP_CHECK*) emit TIWARI_EVIDENCE "clipboard_readback match=true chars=16";;
-      *"am start -n $PKG/$ACT") [ -z "$PIDCUR" ] && { if [ "${SAMEPID:-}" = 1 ]; then PIDCUR=$OLDPID; else PIDCUR=$((2000+RANDOM)); fi; [ "${RESTORE_PRIVATE:-}" = 1 ] && PRIVATE=1; };;
+      *"am start -n $PKG/$ACT") [ -z "$PIDCUR" ] && { if [ "${SAMEPID:-}" = 1 ]; then PIDCUR=$OLDPID; else PIDCUR=$((2000+RANDOM)); fi; [ "${RESTORE_PRIVATE:-}" = 1 ] && PRIVATE=1; RESTARTED=1; [ "${PR_LOSE:-}" = 1 ] && echo '{"u":"http://old.example/","t":"pre","ts":1}' > "$ST/files/local_history.json"; };;   # prlost: the restart LOSES the visit, baseline preserved
       *"am start"*);;
       esac; return 0;;
     run-as) [ "${RUNAS_FAIL:-}" = 1 ] && return 1
@@ -119,15 +158,23 @@ A(){ # adb stub modeling the REAL transport
   esac; return 0; }
 # scenario flags
 case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) SAMEPID=1;;
-  cleanbad) STAGELIST="F,FM"; CLEANBAD=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1;;
-  tsnoop) STAGELIST="F,FM"; TS_NOOP=1;; tsoffscreen) STAGELIST="F,FM"; TS_OFFSCREEN=1;; tsstuck) STAGELIST="F,FM"; TS_STUCK=1;;
-  restoreprivate) STAGELIST="F,FM"; RESTORE_PRIVATE=1;;
+  cleanbad) STAGELIST="F,FM"; CLEANBAD=1; LISTMODE=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1; LISTMODE=1;;
+  tsnoop) STAGELIST="F,FM"; TS_NOOP=1; LISTMODE=1;; tsoffscreen) STAGELIST="F,FM"; TS_OFFSCREEN=1; LISTMODE=1;; tsstuck) STAGELIST="F,FM"; TS_STUCK=1; LISTMODE=1;;
+  restoreprivate) STAGELIST="F,FM"; RESTORE_PRIVATE=1; LISTMODE=1;;
+  sfbelow) STAGELIST="F,FM"; LISTMODE=1; FILLER=3;;        # target below the fold: real scrolling must expose it
+  sfexhaust) STAGELIST="F,FM"; LISTMODE=1; FILLER=3;;      # post-delete absence: evolution THEN stability = genuine exhaustion
+  sfdumpfail) STAGELIST="F,FM"; LISTMODE=1; DUMPFAIL=1;;   # dump rc=2 mid-scan
+  sfidlose) STAGELIST="F,FM"; LISTMODE=1; FILLER=2; LOSEID=1;;   # identity chrome vanishes after a swipe: stop, rc=3
+  sfbound) STAGELIST="F,FM"; LISTMODE=1; FILLER=2; NEVERSTABLE=1;;   # never-stable feed: swipe bound WITHOUT exhaustion, rc=3
+  sfdestructive) STAGELIST="F,FM"; LISTMODE=1; FILLER=3; LOSEID=1;;   # identity lost after scroll: destructive Move/Delete taps must not run
+  sfuntop) STAGELIST="F,FM"; LISTMODE=1; FILLER=4; UNTOP=1;;   # top region never stabilizes: finding stays valid, post-delete absence must be inconclusive
   stalepriv) STALEPRIV=1;; delayedpriv) DELAYEDPRIV=1;;
   replay*) REPLAY=1; : > "$ST/sched"; : > "$ST/calls"
     REAL_PS1='11-05 17:59:36.945  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line (GH 42078268683, pid 2554)
     REAL_PS2='11-05 17:59:37.438  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line
     [ "$SC" = replaystale ] && { echo "$REAL_PS1" >> $EVF; echo "$REAL_PS2" >> $EVF; };;   # old lines from EARLIER activity, present before the intent
   webnomark) WEBNOMARK=1;; oldstyle) OLDSTYLE=1;;
+  prscroll) PR_MODE=chrome1;; prgap) PR_MODE=chrome;; prlost) PR_LOSE=1;;   # run-51 post-restart readback models
   *) echo "unknown scenario $SC"; exit 2;; esac
 # baseline: one pre-existing history entry + empty prefs
 echo '{"u":"http://old.example/","t":"pre","ts":1}' > "$ST/files/local_history.json"; emit_prefs
@@ -139,10 +186,13 @@ if [ "${OLDSTYLE:-}" = 1 ]; then
   echo "oldstyle: single-arg form returned ${#OUT2} bytes (nonzero = frun quoting preserves the remote payload)"
   exit 0
 fi
-# extract and run the REAL stage F block
+# extract and run the REAL stage F block AND the REAL top-level scroll helpers (v461: rc127 is no longer
+# a tolerated qualification - the fixtures must run the actual scrolfind/taexpose code against evolving views)
 sed -n '/^# v446 stage F/,/^fi$/p' tools/emu-secure.sh > "$ST/stageF.sh"
 grep -q 'v446 stage F' "$ST/stageF.sh" || { echo 'F block extraction FAILED'; exit 2; }
-source "$ST/stageF.sh"
+sed -n '/^# v459: bounded scroll readbacks/,/^# end-of-scroll-helpers$/p' tools/emu-secure.sh > "$ST/helpers.sh"
+grep -q '^scrolfind()' "$ST/helpers.sh" && grep -q '^taexpose()' "$ST/helpers.sh" && grep -q '^sctopseek()' "$ST/helpers.sh" && [ "$(grep -cE '^[a-z0-9_]+\(\)' "$ST/helpers.sh")" = 3 ] || { echo 'scroll-helper extraction FAILED'; exit 2; }   # exactly the 3 helpers, no overrun
+source "$ST/helpers.sh"; source "$ST/stageF.sh"
 # fclean regression (run-48 bug): a payload sharing its line with the sentinel must survive; raw and parsed views must agree.
 mkdir -p out
 printf '{"u":"x","t":"","ts":1}__FREAD_OK__\n' > out/fclean-regression.json
@@ -157,4 +207,5 @@ rm -f out/fclean-regression.json out/fclean-regression.clean.json out/fclean-abs
 if [ "${REPLAY:-}" = 1 ]; then
   echo "replay-selfcheck: priv=true pagestops: evp=$(evp "pagestop success=true priv=true") ev=$(ev "pagestop success=true priv=true") raw_evf_lines=$(wc -l < $EVF)"
 fi
+echo "stub-state: swct=$(cat $ST/swct 2>/dev/null || echo 0) rlrows=${#RLURLS[@]} bmrows=${#BMURLS[@]} notetxt=${NOTETXT:+set}"
 echo "=== $SC verdicts ==="; cat $R

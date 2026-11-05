@@ -10,9 +10,9 @@ run(){ # scenario expected_exit [budget] must_match... ; -x pattern means must N
   local rc=$(cat $W/rc) res=$W/out/result-secure.txt; local okk=1
   [ "$rc" = "$want" ] || { echo "  exit $rc, wanted $want"; okk=0; }
   while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; elif [ "${1#STEPS:}" != "$1" ]; then grep -Eq -- "${1#STEPS:}" $W/out/steps.txt || { echo "  steps missing: ${1#STEPS:}"; okk=0; }; shift; elif [ "${1#STEPS-NOT:}" != "$1" ]; then grep -Eq -- "${1#STEPS-NOT:}" $W/out/steps.txt && { echo "  steps must NOT match: ${1#STEPS-NOT:}"; okk=0; }; shift; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
-  if [ $okk = 1 ]; then echo "ok   $sc"; else echo "FAIL $sc"; sed 's/^/    | /' $res | head -20; FAILS=$((FAILS+1)); fi; rm -rf $W
+  if [ $okk = 1 ]; then echo "ok   $sc"; rm -rf $W; else echo "FAIL $sc"; K=$ROOT/out/failed-scenarios/$sc-$(date +%Y%m%d-%H%M%S); mkdir -p $K; cp -r $W/out $K/ 2>/dev/null; cat $W/rc > $K/exit-status.txt 2>/dev/null; echo "  log preserved: $K"; sed 's/^/    | /' $res | head -20; FAILS=$((FAILS+1)); rm -rf $W; fi
 }
-run happy 0 400 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "^PASS: check 6/7 \\(recents\\)" "^PASS: check 5: after a confirmed secure-page death the secure page text returned only WITH a fresh Port" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" "^NOTRUN: check 7 \\(accessibility/autofill\\)" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
+run happy 0 400 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "^PASS: check 6/7 \\(recents\\)" "^PASS: check 5: after a confirmed secure-page death the secure page text returned only WITH a fresh Port" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(storage\\): COMPLETE scan" "^PASS: check 8 \\(lock prompt\\)" "^NOTRUN: check 7 \\(accessibility/autofill\\)" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
 run happy_3b 0 "^PASS: check 3b \\(stale/non-current session\\)" "^PASS: check 3b \\(private tab\\)" "^NOTRUN: check 3b: hostile"
 run noprobe 1 "^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
 run badaccept 1 "^FAIL: check 3b \\(stale session\\): port_refused seen|^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
@@ -65,21 +65,21 @@ REQ=1 run req_missing_ext 1 -x "PASS: test APK installed" -x "PASS: app launched
 REQ=1 EXT=1 run req_focused_ok 0 400 "^MODE: EXT_ONLY=1 focused evidence run" "^EXPECTED EXT STAGES: R recents" "^SOURCE: sha=" "^ARTIFACT: sha256=" "^PASS: check 6/7 \\(recents\\)" "^PASS: check 9c" "^PASS: check 5:" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10" "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL" -x "^PASS: check 2:"
 REQ=0 EXT=1 run req0_focused 0 400 "^MODE: EXT_ONLY=1" "^PASS: check 5:" -x "^FAIL" -x "FOCUSED-MODE ASSERTION"
 run baseline_mode_line 0 400 "^MODE: baseline .EXT_ONLY not set." "^SOURCE: sha=" -x "FOCUSED-MODE ASSERTION"
-EXT=1 run ext_only 0 400 "^PASS: check 6/7 \\(recents\\)" "^PASS: check 9c \\(swipe-away wipe\\)" "^PASS: check 5: after a confirmed secure-page death" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL" -x "^PASS: check 2:" -x "^PASS: check 9b"
+EXT=1 run ext_only 0 400 "^PASS: check 6/7 \\(recents\\)" "^PASS: check 9c \\(swipe-away wipe\\)" "^PASS: check 5: after a confirmed secure-page death" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(storage\\): COMPLETE scan" "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL" -x "^PASS: check 2:" -x "^PASS: check 9b"
 EXT=1 run recents_noopen 1 400 "^FAIL: check 6/7 \\(recents\\): unexpected foreground after APP_SWITCH" -x "^PASS: check 6/7" -x "^PASS: check 2:"
 EXT=1 run refocus_fail 1 400 "^FAIL: check 5: notes not open for the kill test" -x "^PASS: check 5" "STEPS:app not in foreground, NO input sent"
 EXT=1 run budget_abort 0 3 "^NOTRUN: check 6/7 .*not run, script budget" "^NOTRUN: check 8 .private-tab lock prompt" "^PASS: test APK installed" -x "^FAIL"
 run kill_statetext 1 400 "^FAIL: check 5: secure text \\(SAMPLE sentinel\\) re-appeared after a CONFIRMED secure-page death WITHOUT a fresh Port" -x "^PASS: check 5"
 run kill_notext 0 400 "^PASS: check 5: after a confirmed secure-page death no secure text re-appeared without a fresh Port" -x "^FAIL: check 5"
-run kill_gpu_first 0 400 "^PASS: check 5: after a confirmed secure-page death the secure page text returned only WITH" "STEPS:killing :tab content processes .2001"
-run kill_notab 0 400 "^NOTRUN: check 5: no separate :tab content process" -x "^PASS: check 5" -x "^FAIL: check 5"
+run kill_gpu_first 0 400 "^PASS: check 5: after a confirmed secure-page death the secure page text returned only WITH" "STEPS:process enumeration \\(main=" "STEPS:did not take .pid still alive"
+run kill_notab 0 400 "^NOTRUN: check 5: page death NOT established" "STEPS:process enumeration \\(main=" -x "^PASS: check 5" -x "^FAIL: check 5"
 run clip_notap 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy control responded" -x "^FAIL"
 run clip_noreadback 0 400 "^NOTRUN: check 8 \\(clipboard\\): copy action fired .* read-back did not run" -x "^FAIL"
-run crash_dumper_noise 0 400 "^PASS: check 10" "^INFO: 1 sentinel line" -x "^FAIL: check 10"
+run crash_dumper_noise 0 400 "^PASS: check 10 \\(storage\\): COMPLETE scan" "^INFO: all 1 sentinel logcat" "STEPS:unexplained=0" -x "^FAIL: check 10"
 run lock_happy 0 400 "^PASS: check 8 \\(lock prompt\\)" "STEPS:prefs written as uid" -x "^FAIL"
 run clip_nowrite 0 400 "^NOTRUN: check 8 \\(clipboard\\): copy action not established" -x "^FAIL" -x "^PASS: check 8 \\(clipboard\\)"
 run clip_mismatch 1 400 "^FAIL: check 8 \\(clipboard\\): read-back ran but did NOT match" -x "^PASS: check 8 \\(clipboard\\)"
-run crash_hits 1 400 "^FAIL: check 10: secure page text found outside the page" -x "^PASS: check 10"
+run crash_hits 1 400 "^FAIL: check 10: sensitive content in app storage: files holds sentinel=" -x "^PASS: check 10 \\(storage\\)"
 run lock_noprompt 0 400 "^NOTRUN: check 8 \\(lock prompt\\): no credential prompt" -x "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL: check 8 \\(lock prompt\\)"
 run lock_leak 1 400 "^FAIL: check 8 \\(lock prompt\\): credential prompt shown BUT private page content readable" -x "^PASS: check 8 \\(lock prompt\\)"
 CONTROL=1 EMU_CTRL_ITERS=5 run control 0 "^CONTROL: app-free" "^PASS: test APK installed" -x "^PASS: app launched" -x "^PASS: check" -x "^FAIL"
@@ -89,8 +89,8 @@ SWWR=1 run swwr_happy 0 "^PASS: check 2: address bar element shows tiwari://note
 BUDGET=1 EMU_FAST=0.6 run happy 1 "^FAIL: ABORT: script budget" 
 
 # v429: page-death proof for check 5 + full-app-kill check 5b + tapact verified bounds reuse (run-41 lessons)
-EXT=1 run kill_page_alive 0 400 "^NOTRUN: check 5: killed :tab pids .* but the secure page did NOT die" "^PASS: check 5b" "STEPS:page-death proof: port_disconnect_wiped [0-9]+->[0-9]+ died=0" -x "^FAIL: check 5" -x "^PASS: check 5:"
-EXT=1 run appkill_noaccept 1 400 "^FAIL: check 5b: secure text visible after a full app-process kill WITHOUT any fresh Port accept" "^NOTRUN: check 5: killed :tab pids" -x "^PASS: check 5b"
+EXT=1 run kill_page_alive 0 400 "^NOTRUN: check 5: page death NOT established" "^PASS: check 5b" "STEPS:page-death correlation:" "^NOTRUN: check 10 \\(crash\\): no verified crash target" -x "^FAIL: check 5" -x "^PASS: check 5:"
+EXT=1 run appkill_noaccept 1 400 "^FAIL: check 5b: secure text visible after a full app-process kill WITHOUT any fresh Port accept" "^NOTRUN: check 5: page death NOT established" -x "^PASS: check 5b"
 EXT=1 run appkill_notext 0 400 "^PASS: check 5b: after a full app-process kill no secure text appeared" "^PASS: check 5: after a confirmed secure-page death" -x "^FAIL"
 EXT=1 run clip_drift 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:variant -178: node absent in this dump; reusing bounds 200 620" "STEPS:verified same addr=\\[tiwari://password-generator\\]" -x "^FAIL" -x "^NOTRUN: check 8 \\(clipboard\\)"
 EXT=1 run clip_drift_changed 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy control responded" "STEPS:reuse refused: addr=\\[tiwari://other-page\\]" -x "^FAIL"
@@ -102,4 +102,15 @@ STG=P EXT=1 run pages_all 0 400 "^PASS: check 11 \(notes\)" "^PASS: check 11 \(o
 STG=P EXT=1 run pages_wrongname 1 400 "^FAIL: check 11 \(history\): no ready for the resolved page" "^PASS: check 11 \(bookmarks\)" -x "^PASS: check 11 \(history\)"
 STG=P EXT=1 run pages_nodoc 1 400 "^FAIL: check 11 \(downloads\): ready seen but NO doc_reply" "^PASS: check 11 \(sessions\)" -x "^PASS: check 11 \(downloads\)"
 EXT=1 run clip_dialog 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:modal dialog covering the page" "STEPS:dialog dismissed after 1 BACK\\(s\\); intended page nodes verified back" "STEPS:tapped 200,442 variant=-178" -x "^FAIL"
+run k_recreate 0 400 "^PASS: check 5: after a confirmed secure-page death" "STEPS:RECREATED as pid" -x "^FAIL"
+run k_eperm 0 400 "^NOTRUN: check 5: page death NOT established" "STEPS:rc=1 .process class untestable" -x "^PASS: check 5"
+STG=K,X EXT=1 run x_crash_clean 0 400 "^PASS: check 10 \\(crash format\\)" "STEPS:sending SIGSEGV to verified host" -x "^FAIL"
+STG=K,X EXT=1 run x_crash_leak 1 400 "^FAIL: check 10 \\(crash\\): produced crash artifact" -x "^PASS: check 10 \\(crash format\\)"
+STG=K,X EXT=1 run x_crash_noartifact 0 400 "^PASS: check 10 \\(crash\\): real SIGSEGV confirmed .* but NO crash artifact appeared" -x "^FAIL"
+EXT=1 run x_leak_cache 1 400 "^FAIL: check 10: sensitive content in app storage: cache holds" -x "^PASS: check 10 \\(storage\\)"
+EXT=1 run x_unreadable 0 400 "STEPS:storage scope cache UNREADABLE" -x "^PASS: check 10 \\(storage\\)" -x "^FAIL"
+run x_leak_store 1 400 "^FAIL: check 10: sensitive content in app storage: files holds" -x "^PASS: check 10 \\(storage\\)"
+EXT=1 run x_scan_gerr 0 400 "STEPS:scan of files errored" -x "^PASS: check 10 \\(storage\\)" -x "^FAIL"
+EXT=1 run x_leak_6hits 1 400 "^FAIL: check 10: sensitive content in app storage: files holds sentinel=6" "STEPS-NOT:files/mozilla/f6" -x "^PASS: check 10 \\(storage\\)"
+EXT=1 run x_dir_race 0 400 "STEPS:enumeration of files errored" -x "^PASS: check 10 \\(storage\\)" -x "^FAIL"
 echo "scenario failures: $FAILS"; [ $FAILS = 0 ]

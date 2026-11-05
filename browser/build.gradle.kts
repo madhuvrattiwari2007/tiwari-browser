@@ -19,7 +19,7 @@ android {
         buildConfigField("boolean", "TEST_FLAGOFF", "${System.getenv("TIWARI_TEST_FLAGOFF") == "1"}")
         buildConfigField("boolean", "UBLOCK", "${(System.getenv("UBLOCK") ?: "1") != "0"}")
         manifestPlaceholders["cleartext"] = if ((System.getenv("EMU_HOST") ?: "").isNotEmpty()) "true" else "false"
-        versionCode = 52; versionName = "Beta 1.9.39"
+        versionCode = 53; versionName = "Beta 1.9.40"
         ndk { abiFilters += if (abi == "universal") listOf("arm64-v8a", "armeabi-v7a", "x86_64") else listOf(abi) }
     }
     // Signing: only when KS_FILE/KS_PASS_FILE are set in the build environment (never stored in the repo).

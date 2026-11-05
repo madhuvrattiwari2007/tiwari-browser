@@ -28,10 +28,12 @@ fi
 # skipped stages never execute, so their PASS/NOTRUN lines are absent - never read absence as a verdict.
 STAGES="${STAGES:-R,W,K,5b,C,X,L}"
 stage_on(){ case ",$STAGES," in *",$1,"*) return 0;; *) return 1;; esac; }
+stbegin(){ local v=STG0_$1; printf -v $v %s $SECONDS; echo "stage $1: begin +$((SECONDS-START))s" >> out/steps.txt; }
+stend(){ local v=STG0_$1; [ -n "${!v:-}" ] || return 0; echo "stage $1: done in $((SECONDS-${!v}))s (total +$((SECONDS-START))s)" >> out/steps.txt; }
 echo "STAGES: ${STAGES}" >> $R
 [ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo "STAGES filter active (${STAGES}); skipped stages emit no lines" >> out/steps.txt
 if [ "${EXT_ONLY:-0}" = "1" ]; then
-  echo "MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)" >> $R
+  echo "MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped this run; the run-38/39 baseline evidence predates the later TEST_BUILD-only markers, so the bytes differ - the markers no-op on release; the final consolidated qualification re-runs ALL stages on the final bytes)" >> $R
   echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in)$([ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo " - FILTERED to: $STAGES")" >> $R
 else
   echo "MODE: baseline (EXT_ONLY not set)" >> $R
@@ -52,6 +54,51 @@ ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
 evlast(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -- "$1" | tail -1; }
 evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # run 50: pagestop lines are TIWARI-tagged, NOT TIWARI_EVIDENCE - ev() was blind to them (lineage read 0->0 with the proof in the buffer)
 waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
+# v459: bounded scroll readbacks - never claim absence from one viewport (run 51). v463: an absence/exhaustion claim
+# needs WHOLE-LIST coverage: a scan starts from the current scroll position, so seek a stable identity-verified top
+# first (sctopseek). scrolfind: 0 found / 1 exhausted-absent (top+bottom proven, all rows visited) / 2 dump failed /
+# 3 inconclusive (identity lost, swipe bound without exhaustion, or bottom stable with the top UNPROVEN - coverage
+# not established; finding a target stays valid, absence does not).
+sctopseek(){ local label=$1 idre=${2:-} sc prev= cur   # 0 top proven stable, 2 dump failed, 3 identity lost, 4 not stabilized
+  for sc in $(seq 0 3); do
+    dump || return 2
+    if [ -n "$idre" ] && ! grep -qE "$idre" out/ui.xml; then echo "sctopseek($label): page identity lost while seeking top - STOPPED (never scroll an unidentified page)" >> out/steps.txt; return 3; fi
+    cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
+    [ "$cur" = "$prev" ] && return 0
+    prev=$cur; A shell input swipe 384 300 384 1000 600 >/dev/null 2>&1 || true; nap 2
+  done; echo "sctopseek($label): top never stabilized in $((sc+1)) upward swipes (coverage NOT established)" >> out/steps.txt; return 4; }
+scrolfind(){ local m=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
+  sctopseek "$m" "$idre"; ts=$?
+  case $ts in 0) ;; 2) return 2;; 3) return 3;; *) TOPOK=0;; esac
+  for sc in $(seq 0 7); do
+    dump || return 2
+    grep -qiF -- "$m" out/ui.xml && return 0
+    if [ -n "$idre" ] && ! grep -qE "$idre" out/ui.xml; then echo "scrolfind($m): page identity lost at scroll $sc - STOPPED (never scroll an unidentified page)" >> out/steps.txt; return 3; fi
+    cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
+    if [ "$cur" = "$prev" ]; then
+      if [ $TOPOK -eq 1 ]; then echo "scrolfind($m): scroll EXHAUSTED at swipe $sc (top+bottom stable; all rows visited)" >> out/steps.txt; return 1
+      else echo "scrolfind($m): bottom stable at swipe $sc but the TOP was never proven - coverage NOT established, absence unproven" >> out/steps.txt; return 3; fi
+    fi
+    prev=$cur; A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2
+  done; echo "scrolfind($m): swipe bound reached WITHOUT exhaustion (absence NOT established)" >> out/steps.txt; return 3; }
+# taexpose: scroll a list page until a row's node is in the viewport for tapact; 0 exposed, 1 exhausted-absent
+# (whole-list coverage proven), 2 dump failed, 3 inconclusive (identity lost / bound without exhaustion / top unproven)
+taexpose(){ local label=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
+  sctopseek "$label" "$idre"; ts=$?
+  case $ts in 0) ;; 2) return 2;; 3) return 3;; *) TOPOK=0;; esac
+  prev=
+  for sc in $(seq 0 7); do
+    dump || return 2
+    python3 tools/ui.py out/ui.xml "$label" >/dev/null 2>&1 && return 0
+    if ! grep -qE "$idre" out/ui.xml; then echo "taexpose($label): page identity lost at scroll $sc - STOPPED" >> out/steps.txt; return 3; fi
+    cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
+    if [ "$cur" = "$prev" ]; then
+      if [ $TOPOK -eq 1 ]; then echo "taexpose($label): list EXHAUSTED at swipe $sc, control absent (top+bottom stable)" >> out/steps.txt; return 1
+      else echo "taexpose($label): bottom stable but TOP unproven - exposure unproven" >> out/steps.txt; return 3; fi
+    fi
+    prev=$cur; A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2
+  done; echo "taexpose($label): swipe bound reached WITHOUT exhaustion (exposure unproven)" >> out/steps.txt; return 3; }
+# end-of-scroll-helpers
 # run 18: on the start page the native address bar (urlFrame) is INVISIBLE by design (MainActivity.kt:1267), the page's own bottom search input is used. Fall back to tapping that input by screen ratio (x 32%, y 86.5%: 245,1108 of 768x1280 in run 17 screenshot). Disclosed harness fix; the web input is not in the accessibility tree.
 appfg(){ local F; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); case "$F" in *"$PKG/"*) return 0;; esac; echo "appfg: app not foreground (focus=[$(echo "$F" | cut -c1-100)]), one bounded relaunch attempt at +$((SECONDS-START))s" >> out/steps.txt; A shell am start -n "$PKG/$ACT" >/dev/null 2>&1; nap 4; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "appfg: focus after relaunch=[$F]" >> out/steps.txt; case "$F" in *"$PKG/"*) return 0;; *) return 1;; esac; }
 navtyped(){ local want=$1 try AW; for try in $(seq 1 ${NAVTRY:-3}); do if ! appfg; then echo "navtyped($want) try $try: app not in foreground, NO input sent (wrong-app input refused)" >> out/steps.txt; nap 2; continue; fi; if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); type_in "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
@@ -393,8 +440,11 @@ RT0=$(ev "msg_ok op=ready page=tabs")
 if navtyped "tiwari://tabs" && waitev "msg_ok op=ready page=tabs" 15 $((RT0+1)); then nap 4; shot t01_tabs_after_private; dump; cp out/ui.xml out/ui-tabs-after-private.xml 2>/dev/null
   if grep -q 'text="No tabs"' out/ui-tabs-after-private.xml; then bad "tabs page: still shows the No tabs placeholder with tabs open (host missing?)"
   elif ! grep -qE 'text="Tabs [0-9]+"' out/ui-tabs-after-private.xml; then bad "tabs page: no Tabs N control in the UI text (no verdict on the list)"
-  elif grep -qi 'PRIVMARK' out/ui-tabs-after-private.xml; then bad "tabs page: the unique private-tab marker (PRIVMARK, in its URL and title) appears in a normal tab's Tabs page"
-  else ok "tabs page: list built (Tabs N present, no No tabs placeholder) and no text of the open private tab visible (UI text, not pixels; lock-gated private segment host-tested only)"; fi
+  else scrolfind 'PRIVMARK' 'tiwari://tabs'; SFT=$?
+    if [ $SFT -eq 0 ]; then bad "tabs page: the unique private-tab marker (PRIVMARK, in its URL and title) appears in a normal tab's Tabs page"
+    elif [ $SFT -eq 1 ]; then ok "tabs page: list built (Tabs N present, no No tabs placeholder) and no text of the open private tab visible on an exhaustion-verified full-list scan (UI text, not pixels; lock-gated private segment host-tested only)"
+    elif [ $SFT -eq 127 ]; then bad "tabs page: harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
+    else nr "tabs page: private-leak scan inconclusive (scrolfind rc=$SFT; no verdict on the list)"; fi; fi
 else bad "tabs page: could not open tiwari://tabs after the private stage"; fi
 A shell input keyevent 4; nap 3
 # fullscreen: synthetic local page with an explicit fullscreen button
@@ -419,16 +469,17 @@ else nap 20
 fi
 shot r01_restart
 fi
-# EXT_ONLY=1 (focused evidence run): baseline intentionally skipped (run 38's 20 PASS on IDENTICAL app bytes stands); only infra + fixtures repeated. App source MUST be unchanged since v422/run38: source/artifact identity is echoed at script entry and byte-identity is verified by pre-push diff (not by the workflow).
+# EXT_ONLY=1 (focused evidence run): the 20-check baseline is intentionally skipped; only infra + fixtures repeated. The run-38 baseline evidence predates the TEST_BUILD-only markers (bytes differ; markers no-op on release). No byte-identity is assumed anywhere: every run echoes its own source sha + APK sha256, and the FINAL consolidated qualification re-runs ALL stages on the final bytes.
 if [ "${EXT_ONLY:-0}" = 1 ]; then
   A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_NOTES > /dev/null 2>&1; nap 3
   A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_BIG_NOTES > /dev/null 2>&1; nap 3
-  echo "EXT_ONLY: 20-check baseline skipped (run-38 evidence on identical app bytes stands); onboarding/settle/server ran unconditionally; notes+big seeded at +$((SECONDS-START))s" >> out/steps.txt
+  echo "EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +$((SECONDS-START))s" >> out/steps.txt
 fi
 # v422 EXT stages (device evidence for checks 5, 6/7-recents, 8, 10). Each pre-checks the remaining script budget and degrades to its own NOTRUN line; nothing here is a PASS without positive evidence. Synthetic SAMPLE-fixture-not-real data only; all PASSes are on this API/SWWR test config, never the shipped default.
 need(){ local n=$1 what=$2; if [ $((BUDGET-(SECONDS-START))) -lt $n ]; then nr "$what: not run, script budget left under ${n}s at +$((SECONDS-START))s"; return 1; fi; return 0; }
 # Stage R (checks 6/7 recents): notes open, FRESH FLAG_SECURE evidence for this showing, then Android recents captured.
 if stage_on R && need 50 "check 6/7 (recents snapshot over a secure page)"; then
+  stbegin R
   SF0=$(ev "secure_flag applied=true window_has=true"); RYR=$(ev "msg_ok op=ready page=notes")
   if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYR+1)); then nap 4
     if [ "$(ev "secure_flag applied=true window_has=true")" -le "$SF0" ]; then bad "check 6/7 (recents): no fresh secure_flag applied=true window_has=true for this notes showing (no verdict on the capture)"
@@ -443,8 +494,10 @@ if stage_on R && need 50 "check 6/7 (recents snapshot over a secure page)"; then
     fi
   else bad "check 6/7 (recents): could not open notes after restart (no verdict)"; fi
 fi
+stend R
 # Stage W (check 9c, swipe-away wipe - the 28 Oct requirement): notes open, real overview swipe removes the task, relaunch shows NO secure content. Distinct from recents hiding (stage R) and process kill (stage K).
 if stage_on W && need 60 "check 9c (swipe-away wipe: task removal clears private content)"; then
+  stbegin W
   RYW=$(ev "msg_ok op=ready page=notes")
   if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYW+1)); then nap 2
     PA0=$(ev port_accepted)
@@ -464,57 +517,76 @@ if stage_on W && need 60 "check 9c (swipe-away wipe: task removal clears private
         echo "check 9c: task removed by overview up-swipe variant $sw at +$((SECONDS-START))s" >> out/steps.txt; shot w11_removed
         launch; LL=$?
         if [ $LL -ne 0 ]; then bad "check 9c: relaunch after task removal failed (code $LL)"
-        else nap 3; dump
-          if grep -q "SAMPLE-fixture-not-real" out/ui.xml || [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ]; then bad "check 9c (swipe-away wipe): private content/address SURVIVED task removal"
+        else nap 3
+          scrolfind "SAMPLE-fixture-not-real"; SFW=$?
+          if [ $SFW -eq 0 ] || [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ]; then bad "check 9c (swipe-away wipe): private content/address SURVIVED task removal"
+          elif [ $SFW -eq 127 ]; then bad "check 9c (swipe-away wipe): harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
+          elif [ $SFW -ne 1 ]; then nr "check 9c (swipe-away wipe): the relaunched page could not be fully scanned (scrolfind rc=$SFW; absence unproven, no verdict)"
           elif [ "$(ev port_accepted)" -gt "$PA0" ]; then bad "check 9c (swipe-away wipe): a secure Port re-accepted after task removal without new navigation"
-          else ok "check 9c (swipe-away wipe): overview swipe removed the task; relaunch showed no secure text, no secure address, no Port re-accept (UI + log evidence; test config)"
+          else ok "check 9c (swipe-away wipe): overview swipe removed the task; relaunch showed no secure text on an exhaustion-verified full-page scan, no secure address, no Port re-accept (UI + log evidence; test config)"
           fi
         fi
       fi
     fi
   else bad "check 9c: could not open notes for the swipe-away test (no verdict)"; fi
 fi
+stend W
 # Stage K (check 5): kill the content process under the secure page; the saved session state alone must never re-show the text.
 # run 41 lesson: killing every :tab process is NOT proof the secure page died - run 41 killed both :tab pids while the notes
 # page stayed alive (it sent op=leave over its pre-kill port 13 s later; the secure page is hosted outside those processes -
 # strong inference, hosting unconfirmed). A restore verdict now REQUIRES page-death proof: a fresh port_disconnect_wiped tied
 # to the kill. No death proof -> NOTRUN, never FAIL. Stage A2 (full app kill) covers the same property on a route that always dies.
-if stage_on K && need 80 "check 5 (session state / content-process kill)"; then
+if stage_on K && need 100 "check 5 (session state / content-process kill)"; then
+  stbegin K
   [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYK=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYK+1)); }
   if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then bad "check 5: notes not open for the kill test (no verdict)"
   else
-    A shell "ps -A -o PID,NAME" 2>/dev/null | grep "$PKG" > out/ps_before.txt; [ -s out/ps_before.txt ] || A shell ps -A 2>/dev/null | grep "$PKG" > out/ps_before.txt
-    sed "s/^/ps: /" out/ps_before.txt >> out/steps.txt
-    CPIDS=$(awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' out/ps_before.txt | tr "\n" " ")
-    PA0=$(ev port_accepted); DC0=$(ev port_disconnect_wiped)
-    if [ -z "${CPIDS% }" ]; then nr "check 5: no separate :tab content process found for $PKG (no verdict)"
+    MAINPID=$(A shell pidof $PKG 2>/dev/null | tr -d "\r" | awk '{print $1}')
+    A shell "ps -A -o PID,NAME" 2>/dev/null > out/ps_k_all.txt; [ -s out/ps_k_all.txt ] || A shell ps -A 2>/dev/null > out/ps_k_all.txt
+    awk -v p="$PKG" '$2==p || index($2,p":")==1 {print $1" "$2}' out/ps_k_all.txt > out/ps_k_pkg.txt
+    echo "check 5: process enumeration (main=$MAINPID): [$(awk '{print $1":"$2}' out/ps_k_pkg.txt | tr "\n" " ")] full ps retained in out/ps_k_all.txt" >> out/steps.txt
+    CAND=$(awk -v m="$MAINPID" '$1 != m {print $1}' out/ps_k_pkg.txt | tr "\n" " ")
+    PA0=$(ev port_accepted)
+    if [ -z "${CAND% }" ]; then nr "check 5: no non-main package processes exist to test; the partial-death route is UNTESTED and UNPROVEN (this does NOT prove no such route can exist)"
     else
-      echo "check 5: killing :tab content processes [$CPIDS] at +$((SECONDS-START))s" >> out/steps.txt
-      for CP in $CPIDS; do A shell kill -9 $CP >/dev/null 2>&1 || A shell run-as $PKG kill -9 $CP >/dev/null 2>&1; done; nap 8
-      SURV=""; for CP in $CPIDS; do A shell "ps -A -o PID,NAME" 2>/dev/null | grep -q "^ *$CP " && SURV="$SURV $CP"; done
-      if [ -n "$SURV" ]; then nr "check 5: content-process kill did not take (pids still alive:$SURV; no verdict)"
-      else
-        echo "check 5: :tab pids after kill: [$(A shell "ps -A -o PID,NAME" 2>/dev/null | awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' | tr "\n" " ")] (killed: $CPIDS)" >> out/steps.txt
+      DEATH=0; KHOST=""; KRES=""
+      for CP in $CAND; do
+        need 45 "check 5 (kill $CP attempt)" || { KRES="$KRES remaining-candidates-skipped(budget)"; echo "check 5: optional tail cut by the budget guard; candidates tested so far:$KRES" >> out/steps.txt; break; }
+        DC0=$(ev port_disconnect_wiped)
+        A shell kill -9 $CP >/dev/null 2>&1; KRC=$?
+        if [ $KRC -ne 0 ]; then KRES="$KRES $CP=kill-rc$KRC"; echo "check 5: kill -9 $CP rc=$KRC (process class untestable from adb - permissions); its death route stays UNPROVEN" >> out/steps.txt; continue; fi
+        GONE=0; for i in 1 2 3 4; do A shell "ps -A -o PID,NAME" 2>/dev/null | grep -q "^ *$CP " || { GONE=1; break; }; nap 1; done
+        if [ $GONE -eq 0 ]; then KRES="$KRES $CP=survived-sigkill"; echo "check 5: kill -9 $CP did not take (pid still alive 4s later; route UNPROVEN)" >> out/steps.txt; continue; fi
+        CNM=$(awk -v c=$CP '$1==c{print $2}' out/ps_k_pkg.txt)
+        NEWP=$(A shell "ps -A -o PID,NAME" 2>/dev/null | awk -v n="$CNM" -v c=$CP '$2==n && $1!=c {print $1}' | tr "\n" " ")
+        [ -n "${NEWP% }" ] && { KRES="$KRES $CP=recreated-as$NEWP"; echo "check 5: $CP ($CNM) confirmed dead but the name was RECREATED as pid(s) [$NEWP] (process restart; the recreation race window is noted, not hidden)" >> out/steps.txt; }
         DIED=0; for i in $(seq 1 6); do [ "$(ev port_disconnect_wiped)" -gt "$DC0" ] && { DIED=1; break; }; nap 2; done
-        echo "check 5: page-death proof: port_disconnect_wiped $DC0->$(ev port_disconnect_wiped) died=$DIED post-kill addr=[$(addrtext 2>/dev/null)] ps=[$(A shell "ps -A -o PID,NAME" 2>/dev/null | grep "$PKG" | awk '{print $1":"$2}' | tr "\n" " " | cut -c1-200)]" >> out/steps.txt
-        echo "check 5: last disconnect line: [$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep port_disconnect_wiped | tail -1 | cut -c1-120)]" >> out/steps.txt
-        if [ $DIED -eq 0 ]; then nr "check 5: killed :tab pids [$CPIDS] (all verified dead) but the secure page did NOT die (no port_disconnect_wiped within ~12s; run-41 shape: the page survives :tab kills, so it is hosted in another process - which one is unconfirmed). No restore verdict from this route; check 5b (app kill) covers the property."
-        else
+        echo "check 5: $CP ($CNM) confirmed dead; page-death correlation: port_disconnect_wiped $DC0->$(ev port_disconnect_wiped) died=$DIED" >> out/steps.txt
+        if [ $DIED -eq 1 ]; then
+          DEATH=1; KHOST=$CNM
+          echo "check 5: page death CONFIRMED tied to killing $CP ($CNM); last disconnect line: [$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep port_disconnect_wiped | tail -1 | cut -c1-120)]" >> out/steps.txt
           SEEN=0; for i in $(seq 1 8); do chk; dump || { nap 4; continue; }; grep -q "SAMPLE-fixture-not-real" out/ui.xml && { SEEN=1; break; }; nap 4; done
           PA1=$(ev port_accepted)
           echo "check 5: after confirmed page death: text_seen=$SEEN port_accepted $PA0->$PA1 state_restore=[$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep state_restore | tail -1 | cut -c1-140)]" >> out/steps.txt
+          SFK=0; if [ $SEEN -eq 0 ]; then scrolfind "SAMPLE-fixture-not-real"; SFK=$?; [ $SFK -eq 0 ] && SEEN=1; fi
           if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5: secure text (SAMPLE sentinel) re-appeared after a CONFIRMED secure-page death WITHOUT a fresh Port accept (session state carried page text)"
           elif [ $SEEN -eq 1 ]; then ok "check 5: after a confirmed secure-page death the secure page text returned only WITH a fresh Port accept ($PA0 -> $PA1): the saved session state alone did not show it (UI readbacks; design: text travels only in Port replies)"
-          else ok "check 5: after a confirmed secure-page death no secure text re-appeared without a fresh Port (8 UI readbacks over ~48s, no SAMPLE sentinel); the restored tab stayed textless"
+          elif [ $SFK -eq 127 ]; then bad "check 5: harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
+          elif [ $SFK -ne 1 ]; then nr "check 5: after confirmed page death the restored tab's text state is UNVERIFIED (timed readbacks negative but the final scroll scan was inconclusive, rc=$SFK; no verdict)"
+          else ok "check 5: after a confirmed secure-page death no secure text re-appeared without a fresh Port (8 timed UI readbacks over ~48s plus an exhaustion-verified full-page scan, no SAMPLE sentinel); the restored tab stayed textless"
           fi
-        fi
-      fi
+          break
+        else KRES="$KRES $CP=dead-no-page-death"; fi
+      done
+      if [ $DEATH -eq 0 ]; then nr "check 5: page death NOT established (per-pid outcomes:$KRES); the secure page's hosting route is UNCONFIRMED and the partial-death restore property is UNPROVEN - no verdict. W (task removal) and 5b (full app kill) keep only their own tested scope; nothing here generalizes to other routes"; fi
     fi
   fi
 fi
+stend K
 # Stage A2 (check 5b, focused runs only): FULL app-process kill - distinct from W (task removal) and K (content-process kill).
 # Every in-memory bridge secret dies with the process; on relaunch any secure text must arrive only through a FRESH Port accept.
 if [ "${EXT_ONLY:-0}" = 1 ] && stage_on 5b && need 70 "check 5b (full app-process kill / fresh-Port property)"; then
+  stbegin 5b
   [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYA=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYA+1)); }
   if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then nr "check 5b: notes not open for the app-kill test (no verdict)"
   else
@@ -535,17 +607,22 @@ if [ "${EXT_ONLY:-0}" = 1 ] && stage_on 5b && need 70 "check 5b (full app-proces
           PA1=$(ev port_accepted)
           echo "check 5b: after app kill+relaunch: text_seen=$SEEN port_accepted $PA0->$PA1" >> out/steps.txt
           echo "check 5b: boundaries: killed_pid=$APID relaunch_pid=[$NP]; last port_accepted line: [$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep port_accepted | tail -1 | cut -c1-120)]" >> out/steps.txt
+          SFB=0; if [ $SEEN -eq 0 ]; then scrolfind "SAMPLE-fixture-not-real"; SFB=$?; [ $SFB -eq 0 ] && SEEN=1; fi
           if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5b: secure text visible after a full app-process kill WITHOUT any fresh Port accept (state outside the bridge carried it)"
           elif [ $SEEN -eq 1 ]; then ok "check 5b: after a full app-process kill the notes text returned only through a FRESH Port accept ($PA0 -> $PA1; the in-memory token/state died with the process and the bridge re-handshook)"
-          else ok "check 5b: after a full app-process kill no secure text appeared (6 UI readbacks over ~36s; the relaunched notes page stayed textless)"
+          elif [ $SFB -eq 127 ]; then bad "check 5b: harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
+          elif [ $SFB -ne 1 ]; then nr "check 5b: after a full app-process kill the relaunched page's text state is UNVERIFIED (timed readbacks negative but the final scroll scan was inconclusive, rc=$SFB; no verdict)"
+          else ok "check 5b: after a full app-process kill no secure text appeared (6 timed UI readbacks over ~36s plus an exhaustion-verified full-page scan; the relaunched notes page stayed textless)"
           fi
         fi
       fi
     fi
   fi
 fi
+stend 5b
 # Stage C (check 8 clipboard): explicit Copy on the passgen page; write evidence + TEST read-back match (lengths only logged).
 if stage_on C && need 60 "check 8 (passgen copy to clipboard)"; then
+  stbegin C
   RYG=$(ev "msg_ok op=ready page=passgen")
   if navtyped "tiwari://password-generator" && waitev "msg_ok op=ready page=passgen" 15 $((RYG+1)); then nap 4; shot c10_passgen; dump; cp out/ui.xml out/ui-passgen.xml 2>/dev/null
     CW0=$(ev "clipboard_write")
@@ -559,23 +636,81 @@ if stage_on C && need 60 "check 8 (passgen copy to clipboard)"; then
     else nr "check 8 (clipboard): no Copy control responded on the password page across all tap variants (0/txt/-178; interaction failed, no verdict)"; fi
   else bad "check 8 (clipboard): could not open tiwari://password-generator (no verdict)"; fi
 fi
+stend C
 # Stage X (check 10): no secure text in crash storage or the run logcat (tested paths only).
-if stage_on X && need 30 "check 10 (crash reports and logs)"; then
-  A shell "run-as $PKG sh -c 'find files -iname \"*crash*\" -o -iname \"*.dmp\" -o -iname \"*.extra\" 2>/dev/null | head -20'" > out/crashfiles.txt 2>&1
-  HITS=$(A shell "run-as $PKG sh -c 'grep -rl SAMPLE-fixture-not-real files/mozilla 2>/dev/null | head -5'" 2>/dev/null)
-  LCHITS=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -vc "AccessibilityNodeInfoDumper"); EXC=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -c "AccessibilityNodeInfoDumper")   # run 40: all 16 sentinel lines were our own uiautomator dump subprocess logging skipped a11y nodes; a11y exposure of page text is check 7's documented NOTRUN, not an app log leak
-  echo "check 10: crash/dump files: [$(tr "\n" " " < out/crashfiles.txt)] sentinel_in_mozilla=[$HITS] sentinel_logcat_lines=$LCHITS (excluded $EXC AccessibilityNodeInfoDumper lines from our own dumps)" >> out/steps.txt
-  if [ -n "$HITS" ] || [ "$LCHITS" != "0" ]; then bad "check 10: secure page text found outside the page (files/mozilla=[$HITS] logcat=$LCHITS lines, our own AccessibilityNodeInfoDumper dump noise excluded)"
-  elif [ -s out/crashfiles.txt ]; then
-    UHITS=$(A shell run-as $PKG sh -c "grep -rl tiwari:// files/mozilla 2>/dev/null | head -5" 2>/dev/null)
-    if [ -z "$UHITS" ]; then ok "check 10: crash/dump files present but hold no SAMPLE text and no tiwari:// addresses (run-as content scan of files/mozilla); tested paths only, not a blanket no-data guarantee"
-    else bad "check 10: tiwari:// addresses found in crash storage ($UHITS)"; fi
-  else ok "check 10 (no-crash path): no Gecko crash/dump files existed after the suite (run-as listing), no SAMPLE sentinel under files/mozilla, none in this run's logcat; the app declares no crash-submission service/endpoint (manifest). An actual crash's report FORMAT stays unverified"
+if stage_on X && need 60 "check 10 (crash reports and logs)"; then
+  stbegin X
+  SENT="SAMPLE-fixture-not-real"
+  # X3 logcat attribution: EVERY sentinel line must be attributable to documented harness instrumentation; anything unexplained is treated as an exposure.
+  LTOT=$(grep -c "$SENT" out/logcat_secure.txt 2>/dev/null); LHAR=$(grep "$SENT" out/logcat_secure.txt 2>/dev/null | grep -c "AccessibilityNodeInfoDumper"); LUNX=$((LTOT-LHAR))
+  echo "check 10: logcat sentinel lines=$LTOT harness-attributed=$LHAR unexplained=$LUNX (attribution rule: only our own uiautomator dump subprocess is a documented instrumentation source; the raw log is retained unfiltered in logcat_secure.txt)" >> out/steps.txt
+  if [ "$LUNX" != "0" ]; then
+    grep "$SENT" out/logcat_secure.txt | grep -v "AccessibilityNodeInfoDumper" | head -3 | cut -c1-160 | sed "s/^/check 10: UNEXPLAINED sentinel line: /" >> out/steps.txt
+    bad "check 10: $LUNX sentinel logcat line(s) NOT attributable to documented harness instrumentation - treated as app-origin exposure pending attribution (samples in steps.txt)"
+  elif [ "$LTOT" != "0" ]; then echo "INFO: all $LTOT sentinel logcat line(s) attributable to our own uiautomator dump subprocess (AccessibilityNodeInfoDumper logs skipped a11y nodes while the harness dumps the UI); not app-origin. a11y-tree exposure of secure-page text is check 7's documented NOTRUN. Raw log retained unfiltered in logcat_secure.txt" >> $R; fi
+  # X1 storage scan: COMPLETE recursive scan of every present dir in the explicit app-private scope. Output is capped (5 paths), search coverage is NEVER capped.
+  # An unreadable/errored/timed-out dir is a scoped NOTRUN for that dir, never counted clean; a legitimately absent dir is a zero-object scope, not a cleanliness claim.
+  XCLEAN=1; XSCOPE=""
+  for d in files cache code_cache no_backup; do
+    DS=$(A shell "run-as $PKG sh -c 'test -d $d && echo present || echo absent'" 2>/dev/null); RC=$?; DS=$(echo "$DS" | tr -d "\r")
+    if [ $RC -ne 0 ]; then XCLEAN=0; XSCOPE="$XSCOPE $d=UNREADABLE"; echo "check 10: storage scope $d UNREADABLE via run-as (rc=$RC) - NOTRUN for this dir, NOT counted clean" >> out/steps.txt; continue; fi
+    if [ "$DS" != "present" ]; then XSCOPE="$XSCOPE $d=absent"; echo "check 10: storage scope $d absent (never created; zero-object scope, not a cleanliness claim)" >> out/steps.txt; continue; fi
+    FE=$(A shell "run-as $PKG sh -c 'timeout 30 find $d -type f > files/.xscan_list 2>/dev/null; echo RC=$?'" 2>/dev/null | tr -d "\r"); FRC=$(echo "$FE" | grep -o 'RC=[0-9]*' | cut -d= -f2)
+    NF=$(A shell "run-as $PKG sh -c 'wc -l < files/.xscan_list 2>/dev/null; rm -f files/.xscan_list'" 2>/dev/null | tr -d "\r")
+    DU=$(A shell "run-as $PKG sh -c 'timeout 30 du -sk $d 2>/dev/null; echo RC=$?'" 2>/dev/null | tr -d "\r"); DRC=$(echo "$DU" | grep -o 'RC=[0-9]*' | cut -d= -f2); KB=$(echo "$DU" | grep -v RC= | awk '{print $1}')
+    if [ "${FRC:-1}" != "0" ] || [ "${DRC:-1}" != "0" ]; then XCLEAN=0; XSCOPE="$XSCOPE $d=ENUM-ERROR"; echo "check 10: enumeration of $d errored or timed out (find rc=${FRC:-none} du rc=${DRC:-none}; 124=timeout) - NOTRUN for this dir, NOT counted clean" >> out/steps.txt; continue; fi
+    H1=$(A shell "run-as $PKG sh -c 'timeout 60 grep -rIl \"$SENT\" $d 2>/dev/null'" 2>/dev/null); G1=$?
+    H2=$(A shell "run-as $PKG sh -c 'timeout 60 grep -rIl \"tiwari://\" $d 2>/dev/null'" 2>/dev/null); G2=$?
+    N1=$(echo "$H1" | grep -c . 2>/dev/null); N2=$(echo "$H2" | grep -c . 2>/dev/null)
+    echo "check 10: scan $d: files=${NF:-?} kb=${KB:-?} sentinel_hits=$N1 tiwari_hits=$N2 (complete recursive scan; output capped at 5 paths)" >> out/steps.txt
+    [ "$N1" != "0" ] && echo "$H1" | head -5 | sed "s|^|check 10: sentinel in $d: |" >> out/steps.txt
+    [ "$N2" != "0" ] && echo "$H2" | head -5 | sed "s|^|check 10: tiwari address in $d: |" >> out/steps.txt
+    if [ $G1 -gt 1 ] || [ $G2 -gt 1 ]; then XCLEAN=0; XSCOPE="$XSCOPE $d=SCAN-ERROR($G1/$G2)"; echo "check 10: scan of $d errored or hit its 60s timeout (rc $G1/$G2; 124=truncated) - NOTRUN for this dir, NOT counted clean" >> out/steps.txt
+    elif [ "$N1" != "0" ] || [ "$N2" != "0" ]; then XCLEAN=0; bad "check 10: sensitive content in app storage: $d holds sentinel=$N1 tiwari://=$N2 file(s) (complete scan of $d)"
+    else XSCOPE="$XSCOPE $d=clean(${NF:-?}f/${KB:-?}kb)"; fi
+  done
+  [ $XCLEAN = 1 ] && ok "check 10 (storage): COMPLETE scan of every present app-private dir [$XSCOPE ]: zero SAMPLE sentinel, zero tiwari:// addresses (explicit 4-dir scope with byte/file counts; not a blanket no-data guarantee beyond this scope)"
+  # X2 crash format: requires a verified target (stage K's confirmed host), the disposable emulator, a REAL confirmed crash, and a produced artifact.
+  # SIGSEGV sent is not proof a crash report exists; no-artifact and scanned-clean are distinct findings.
+  if need 120 "check 10 (crash format - optional tail)"; then
+    QEMU=$(A shell getprop ro.kernel.qemu 2>/dev/null | tr -d "\r")
+    if [ "$QEMU" != "1" ]; then nr "check 10 (crash): not an emulator (ro.kernel.qemu=[$QEMU]); the forced-crash test runs only on the disposable synthetic AVD (no user accounts/data) - NOTRUN"
+    elif [ -z "${KHOST:-}" ]; then nr "check 10 (crash): no verified crash target - stage K did not confirm the secure page's hosting process this run; SIGSEGV to an unverified target proves nothing - format verdict NOTRUN"
+    else
+      [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYZ=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" >/dev/null 2>&1; waitev "msg_ok op=ready page=notes" 15 $((RYZ+1)) >/dev/null 2>&1; }
+      nap 2
+      TPID=$(A shell "ps -A -o PID,NAME" 2>/dev/null | awk -v n="$KHOST" '$2==n{print $1; exit}')
+      if [ -z "$TPID" ]; then nr "check 10 (crash): verified host $KHOST is not currently running; target identity cannot be re-resolved live - NOTRUN"
+      else
+        A shell "run-as $PKG sh -c 'find files -iname \"*crash*\" -o -iname \"*.dmp\" -o -iname \"*.extra\" 2>/dev/null'" > out/crash_before.txt 2>&1
+        echo "check 10 (crash): sending SIGSEGV to verified host $KHOST pid=$TPID on the disposable synthetic AVD (sentinel rendered this run: $([ "$LTOT" != "0" ] && echo yes || echo no))" >> out/steps.txt
+        A shell kill -11 $TPID >/dev/null 2>&1; SRC=$?
+        GONE=0; for i in 1 2 3 4 5; do A shell "ps -A -o PID,NAME" 2>/dev/null | grep -q "^ *$TPID " || { GONE=1; break; }; nap 1; done
+        if [ $SRC -ne 0 ] || [ $GONE -eq 0 ]; then nr "check 10 (crash): SIGSEGV NOT confirmed (kill rc=$SRC, pid gone=$GONE) - no crash claim, NOTRUN"
+        else
+          for i in $(seq 1 15); do A shell "run-as $PKG sh -c 'find files -iname \"*crash*\" -o -iname \"*.dmp\" -o -iname \"*.extra\" 2>/dev/null'" > out/crash_after.txt 2>&1; comm -13 <(sort out/crash_before.txt) <(sort out/crash_after.txt) | grep -q . && break; nap 2; done
+          if ! comm -13 <(sort out/crash_before.txt) <(sort out/crash_after.txt) | grep -q .; then X2DONE=1; ok "check 10 (crash): real SIGSEGV confirmed ($KHOST pid=$TPID dead) but NO crash artifact appeared within 30s - this build persists no crash report on this path (no-report finding; the report-FORMAT verdict is N/A, distinct from a scanned-clean artifact)"
+          else
+            X2DONE=1
+            comm -13 <(sort out/crash_before.txt) <(sort out/crash_after.txt) | while IFS= read -r f; do [ -n "$f" ] || continue
+              AB=$(A shell "run-as $PKG sh -c 'timeout 30 wc -c < \"$f\" 2>/dev/null; echo RC=$?'" 2>/dev/null | tr -d "\r"); ABRC=$(echo "$AB" | grep -o 'RC=[0-9]*' | cut -d= -f2); AB=$(echo "$AB" | grep -v RC=)
+              if [ "${ABRC:-1}" != "0" ]; then echo "check 10 (crash): artifact $f byte-count errored/timed out (rc=${ABRC:-none})" >> out/steps.txt; fi
+              CS=$(A shell "run-as $PKG grep -c \"$SENT\" \"$f\"" 2>/dev/null | tr -d "\r")
+              CT=$(A shell "run-as $PKG grep -c \"tiwari://\" \"$f\"" 2>/dev/null | tr -d "\r")
+              echo "check 10 (crash): artifact $f bytes=${AB:-?} sentinel_hits=${CS:-?} tiwari_hits=${CT:-?}" >> out/steps.txt
+              if [ "${CS:-0}" != "0" ] || [ "${CT:-0}" != "0" ]; then bad "check 10 (crash): produced crash artifact $f contains sensitive content (sentinel=${CS:-?} tiwari=${CT:-?})"
+              else ok "check 10 (crash format): real SIGSEGV crash of the verified host ($KHOST pid=$TPID) produced artifact $f (${AB:-?}B) holding zero SAMPLE sentinel and zero tiwari:// addresses (tested artifact only, not a blanket guarantee)"; fi
+            done
+          fi
+        fi
+      fi
+    fi
   fi
 fi
-[ "${EXC:-0}" != "0" ] && echo "INFO: $EXC sentinel line(s) in this run's logcat are attributable to our own uiautomator dump subprocess (AccessibilityNodeInfoDumper logs skipped a11y nodes while the harness dumps the UI); not app-origin, excluded from the check-10 count. a11y-tree exposure of secure-page text is check 7's documented NOTRUN. Raw log retained unfiltered in logcat_secure.txt" >> $R
+stend X
 # Stage L (check 8 lock prompt): device screen lock + lockPriv pref on, leave with private tabs, return -> system credential prompt, content hidden until unlocked. Last and most fragile; degrades to NOTRUN when budget is short.
 if stage_on L && need 150 "check 8 (private-tab lock prompt)"; then
+  stbegin L
   if [ "$ADB_ROOT" != 1 ]; then nr "check 8 (lock prompt): adb root unavailable, cannot set a device screen lock on this emulator"
   else
     timeout 20 adb shell locksettings set-pin 1212 > out/lockset.txt 2>&1; echo "locksettings set-pin rc=$? out=$(head -c 80 out/lockset.txt | tr "\n" " ")" >> out/steps.txt
@@ -627,6 +762,7 @@ XMLEOF
     fi
   fi
 fi
+stend L
 # Stage P (check 11): consolidated secure-transport serving qualification for every page the
 # secure Port may serve (SECURE_OK = 12 private-data + 4 sensitive + 4 tools). Per page, bound to
 # THIS navigation: a fresh port_accepted AND a doc_reply for the RESOLVED page name AND a ready for
@@ -637,6 +773,7 @@ fi
 # resolved names, counts and byte lengths - never page text. This stage qualifies the TEST-BUILD
 # transport only; production enablement and release-artifact acceptance stay separate.
 if stage_on P; then
+  stbegin P
   PSEQ="notes:notes offline:offline password-generator:passgen tabs:tabs history:history bookmarks:bookmarks read-later:read_later recently-closed:closed sessions:sessions downloads:downloads reminders:reminders site-permissions:perms blocked-sites:blocked homepage:homepage privacy:privacy browsing:browsing calculator:calc link-cleaner:linkclean qr-code:qrcode start-sites:startsites"
   PPREV=""
   for pair in $PSEQ; do
@@ -668,7 +805,9 @@ fi
 # only; note/clipboard contents are never logged (readbacks assert booleans, lengths and fixture markers). Screencaps
 # are capture facts for owner pixel inspection, never a PASS by themselves. A route that cannot be exercised is a
 # per-sample NOTRUN with its exact evidence; no synthetic substitute is silently used.
+stend P
 if stage_on F; then
+  stbegin F
   RID="${GITHUB_RUN_ID:-local}$RANDOM"
   FU="http://10.0.2.2:8000/privmark.html"
   FPRIV="$FU?f=priv-$RID"; FNORM="$FU?f=norm-$RID"
@@ -779,8 +918,23 @@ if stage_on F; then
     A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_NEW_TAB >/dev/null 2>&1; nap 3
     HR=0; R0=$(ev "msg_ok op=ready page=history"); NAVTRY=1 navtyped "tiwari://history" >/dev/null 2>&1
     waitev "msg_ok op=ready page=history" 10 $((R0+1)) && HR=1   # the history page itself must finish rendering before any absence counts
-    nap 2; dump || true
-    CNU=0; CPU=0; grep -qF "f=norm-$RID" out/ui.xml && CNU=1; grep -qF "f=priv-$RID" out/ui.xml && CPU=1
+    nap 2
+    # run 51: a single first-viewport dump is STRUCTURALLY blind here - the history page renders its controls first and
+    # the rows begin below the fold (the pre-restart readback found the same one-row page's entry only at scroll 1).
+    # Absence counts only after an identity-guarded, bounded, exhaustion-logged scroll visiting every row (both markers per viewport).
+    CNU=0; CPU=0; PRID=ok
+    for prsc in $(seq 0 7); do
+      dump || { PRID=dumpfail; break; }
+      grep -qF "f=norm-$RID" out/ui.xml && CNU=1
+      grep -qF "f=priv-$RID" out/ui.xml && CPU=1
+      [ $CNU -eq 1 ] && [ $CPU -eq 1 ] && break
+      grep -qF 'tiwari://history' out/ui.xml || { echo "stageF: post-restart scroll STOPPED at swipe $prsc: dump no longer shows the history page (never scroll an unidentified page); control/private absence NOT established" >> out/steps.txt; PRID=lostpage; break; }
+      prcur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
+      if [ "$prcur" = "${prprev:-}" ]; then echo "stageF: post-restart readback scroll EXHAUSTED at swipe $prsc (dump stable = rendered page bottom reached, all rows visited)" >> out/steps.txt; break; fi
+      prprev=$prcur
+      A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2
+    done
+    echo "stageF: post-restart UI readback: control_seen=$CNU private_seen=$CPU scroll_identity=$PRID at +$((SECONDS-START))s" >> out/steps.txt
     CN=-1; CP=-1; MISS=-1; NB=-1; FST=skipped
     if [ $FRUNAS -eq 1 ]; then
       fread files/local_history.json > out/f_post_history.json; FST=$(freadstate out/f_post_history.json); fclean out/f_post_history.json > out/f_post_history.clean.json
@@ -798,15 +952,19 @@ if stage_on F; then
       if [ -z "$PID0" ] || [ -z "$PID1" ] || [ "$PID0" = "$PID1" ]; then bad "check 12 (F3 nonpersistence): not a true cold restart (pid0=[$PID0] pid1=[$PID1])"
       elif [ $HR -eq 0 ]; then nr "check 12 (F3 nonpersistence): the history page never finished rendering post-restart (no fresh ready; absence cannot count, no verdict)"
       elif [ $CPU -eq 1 ]; then bad "check 12 (F3 nonpersistence): PRIVATE fixture URL rendered on the post-restart history page (a private visit reached user-visible history; dump captured)"
-      elif [ $CNU -eq 0 ]; then bad "check 12 (F3 nonpersistence): control URL rendered pre-restart but ABSENT post-restart (history lost across restart; dump captured)"
       elif [ "$CP" = "1" ]; then bad "check 12 (F3 nonpersistence): private fixture URL present in the post-restart store file (run-as corroboration contradicts the UI; store leak)"
       elif [ "${MISS:-0}" != "0" ] && [ "${MISS:-0}" != "-1" ]; then bad "check 12 (F3 nonpersistence): $MISS/$NB pre-existing baseline entries lost across the restart (state preservation failed)"
-      elif [ "$CN" = "1" ] && [ $CNU -eq 0 ]; then bad "check 12 (F3 nonpersistence): store file HAS the control but the rendered history page does NOT show it - a REAL user-visible history rendering gap (page_dom byte counts in steps are a diagnostic SIGNAL only, not content/visibility proof; FLAG_SECURE blocks our pixel capture by design)"
+      elif [ "$PRID" != "ok" ]; then nr "check 12 (F3 nonpersistence): post-restart UI readback could not visit the rows (scroll_identity=$PRID; UI absence unproven; store_read=$FST store_control=$CN store_private=$CP; no verdict)"
+      elif [ "$CN" = "1" ] && [ $CNU -eq 0 ]; then bad "check 12 (F3 nonpersistence): store file HAS the control but the rendered history page does NOT show it after an exhaustion-bounded scroll - a REAL user-visible history rendering gap (page_dom byte counts in steps are a diagnostic SIGNAL only, not content/visibility proof; FLAG_SECURE blocks our pixel capture by design)"
+      elif [ "$CN" = "0" ] && [ "$FST" = "ok" ] && [ $CNU -eq 0 ]; then bad "check 12 (F3 nonpersistence): control URL rendered pre-restart but ABSENT post-restart from BOTH the scrolled history page AND the store file (read=ok corroborates the loss; history lost across restart; dump captured)"
+      elif [ "$CN" = "0" ] && [ "$FST" = "ok" ] && [ $CNU -eq 1 ]; then bad "check 12 (F3 nonpersistence): contradictory evidence: the scrolled history page SHOWS the control but the store file (read=ok) LACKS it (recorded; no loss/gap attribution)"
+      elif [ $CNU -eq 0 ]; then nr "check 12 (F3 nonpersistence): control not seen on the scrolled post-restart history page AND store corroboration unavailable (read=$FST; cannot distinguish loss from readback gap, no verdict)"
       else ok "check 12 (F3 nonpersistence): history page fully rendered post-restart (fresh ready); private fixture URL absent while the EARLIER control visit renders (positive control present, absence meaningful); pid $PID0 -> $PID1 (true cold restart)$(case "$FST" in ok) echo "; store file corroborates (control in, private out, all $NB baseline entries preserved)";; absent) echo "; store file legitimately absent (empty store, baseline had 0 entries)";; FAILED) echo "; store corroboration UNKNOWN - the run-as read FAILED, stated explicitly, never counted as empty-store proof";; *) echo "; run-as blind: store corroboration skipped";; esac)"; fi
     else nr "check 12 (F3 nonpersistence): no verdict (control=$FCTRL private=$FPRIVOK; a URL that never landed cannot be asserted absent)"; fi
   fi
   # Menu-routed samples (F1/F5/F6/F2/F4/F7/F8) wait until their harness is robust; they run only under STAGES=FM.
   if stage_on FM; then
+  stbegin FM
   # F1 bookmark: save route = native page menu on a loaded web page; verify on the rebuilt in-tab page + prefs readback.
   if need 30 "check 12 (F1 bookmark)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F1): store readback blind (run-as probe failed; no verdict)"; elif ! navtyped "$FU?f=bm-$RID"; then nr "check 12 (F1): fixture page would not load (route not exercised; no verdict)"; elif ! tapt "$PKG:id/menu"; then nr "check 12 (F1): page menu would not open (route not exercised; no verdict)"; else
@@ -816,10 +974,12 @@ if stage_on F; then
       else
       nap 2
       if fbind "tiwari://bookmarks" bookmarks; then
-        nap 2; dump; fread shared_prefs/tiwari.xml > out/f_bm_prefs.xml
-        LD=0; LS=0; grep -q "f=bm-$RID" out/ui.xml && LD=1; grep -q "f=bm-$RID" out/f_bm_prefs.xml && LS=1
-        if [ $LD -eq 1 ] && [ $LS -eq 1 ]; then ok "check 12 (F1): bookmark added via the page menu, listed on the identity-bound rebuilt bookmarks page AND present in the prefs store readback"
-        else bad "check 12 (F1): listed=$LD store=$LS after the menu add (one-sided persistence)"; fi
+        nap 2; scrolfind "f=bm-$RID" 'tiwari://bookmarks'; SF1=$?; fread shared_prefs/tiwari.xml > out/f_bm_prefs.xml
+        LD=0; LS=0; [ $SF1 -eq 0 ] && LD=1; grep -q "f=bm-$RID" out/f_bm_prefs.xml && LS=1
+        if [ $SF1 -eq 127 ]; then bad "check 12 (F1): harness error - scrolfind not loaded (rc=127; helper missing; NOT an app verdict)"
+        elif [ $SF1 -gt 1 ]; then nr "check 12 (F1): bookmarks list could not be fully scanned (scrolfind rc=$SF1; store=$LS; no verdict)"
+        elif [ $LD -eq 1 ] && [ $LS -eq 1 ]; then ok "check 12 (F1): bookmark added via the page menu, listed on the identity-bound rebuilt bookmarks page AND present in the prefs store readback"
+        else bad "check 12 (F1): listed=$LD store=$LS after the menu add (one-sided persistence; list absence exhaustion-verified)"; fi
       else nr "check 12 (F1): bookmarks page identity binding failed (no verdict)"; fi
       fi
     fi
@@ -837,7 +997,10 @@ if stage_on F; then
         nap 2; shot f_offline_page; dump; LD=0; grep -q "PRIVMARK-SAMPLE" out/ui.xml && LD=1
         echo "stageF(F5): marker_files=$M0 listed=$LD" >> out/steps.txt
         if [ "${M0:-0}" -ge 1 ]; then
-          if tapact "PRIVMARK-SAMPLE" && nap 2 && tapact "Delete"; then
+          TA5=0; taexpose "PRIVMARK-SAMPLE" 'tiwari://offline' || TA5=$?
+          if [ $TA5 -eq 127 ]; then bad "check 12 (F5): harness error - taexpose not loaded (rc=127; NOT an app verdict)"
+          elif [ $TA5 -gt 1 ]; then nr "check 12 (F5): offline list could not be fully scanned (taexpose rc=$TA5; no verdict)"
+          elif [ $TA5 -eq 0 ] && tapact "PRIVMARK-SAMPLE" && nap 2 && tapact "Delete"; then
             nap 2
             M1=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
             if [ "$M1" = "$M0" ]; then
@@ -846,7 +1009,7 @@ if stage_on F; then
                 if [ "$M2" = "0" ]; then ok "check 12 (F5): offline save stored the real page text (marker in item file); delete ask removed NOTHING; ok deleted it (store readbacks $M0->$M1->$M2)"; else bad "check 12 (F5): after ok marker files=$M2 (expected 0)"; fi
               else bad "check 12 (F5): delete confirm row not found after ask"; fi
             else bad "check 12 (F5): delete ASK alone changed the store ($M0->$M1) (confirm gate failed)"; fi
-          else bad "check 12 (F5): saved entry or Delete row not reachable in the reading view (listed=$LD)"; fi
+          else bad "check 12 (F5): saved entry or Delete row not reachable in the reading view (listed=$LD; exposure scan exhaustion-verified)"; fi
         else bad "check 12 (F5): save route did not store the page text (marker_files=${M0:-?} listed=$LD)"; fi
       else nr "check 12 (F5): offline page identity binding failed (no verdict)"; fi
       fi
@@ -868,17 +1031,22 @@ if stage_on F; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F2): store readback blind (run-as probe failed; no verdict)"; elif fbind "tiwari://notes" notes; then
       nap 2; shot f_notes_page
       if tapact "Add" && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
-        nap 3; dump
-        if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml; then
+        nap 3; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SF2=$?
+        if [ $SF2 -eq 0 ]; then
           if tapact "SAMPLE-fixture-not-real-F2" && nap 2 && tapact "Delete"; then
             nap 2; dump; fread shared_prefs/tiwari.xml > out/f_n2.xml
             if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml && grep -q "SAMPLE-fixture-not-real-F2" out/f_n2.xml; then
-              if tapact "Delete this note"; then nap 3; dump; fread shared_prefs/tiwari.xml > out/f_n3.xml
-                if ! grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml && ! grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then ok "check 12 (F2): note created via the page UI; delete ask removed NOTHING (list+store unchanged); ok deleted it (list+store)"; else bad "check 12 (F2): note still present after ok (list or store)"; fi
+              if tapact "Delete this note"; then nap 3; fread shared_prefs/tiwari.xml > out/f_n3.xml; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SFD=$?
+                if [ $SFD -eq 1 ] && ! grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then ok "check 12 (F2): note created via the page UI; delete ask removed NOTHING (list+store unchanged); ok deleted it (list absence exhaustion-verified + store)"
+                elif [ $SFD -eq 0 ] || grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then bad "check 12 (F2): note still present after ok (list or store)"
+                elif [ $SFD -eq 127 ]; then bad "check 12 (F2): harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
+                else nr "check 12 (F2): post-delete list scan inconclusive (scrolfind rc=$SFD; no verdict)"; fi
               else bad "check 12 (F2): confirm row not found after ask"; fi
             else bad "check 12 (F2): delete ASK alone removed the note from the list or store (confirm gate failed)"; fi
           else bad "check 12 (F2): note row or Delete control not found"; fi
-        else bad "check 12 (F2): note not listed after Save (creation route failed)"; fi
+        elif [ $SF2 -eq 1 ]; then bad "check 12 (F2): note not listed after Save (creation route failed; list absence exhaustion-verified)"
+        elif [ $SF2 -eq 127 ]; then bad "check 12 (F2): harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
+        else nr "check 12 (F2): notes list could not be fully scanned after Save (scrolfind rc=$SF2; no verdict)"; fi
       else bad "check 12 (F2): Add field or keyboard or Save route failed (no verdict)"; fi
     else nr "check 12 (F2): notes identity binding failed (no verdict)"; fi
   fi
@@ -904,14 +1072,17 @@ if stage_on F; then
       else
         nap 2
         if fbind "tiwari://read-later" read_later; then
-          nap 2; dump
-          if tapact "Move to bookmarks"; then nap 2
+          nap 2
+          TA7=0; taexpose "Move to bookmarks" 'tiwari://read-later' || TA7=$?
+          if [ $TA7 -eq 127 ]; then bad "check 12 (F7): harness error - taexpose not loaded (rc=127; NOT an app verdict)"
+          elif [ $TA7 -gt 1 ]; then nr "check 12 (F7): read-later list could not be fully scanned (taexpose rc=$TA7; no verdict)"
+          elif [ $TA7 -eq 0 ] && tapact "Move to bookmarks"; then nap 2
             fread shared_prefs/tiwari.xml > out/f_rl_prefs.xml
             RL=$(awk '/name="readlater"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
             BM=$(awk '/name="bookmarks"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
             if [ "${RL:-1}" = "0" ] && [ "${BM:-0}" -ge 1 ]; then ok "check 12 (F7): link saved for later via the link menu, then moved to bookmarks from the read-later page (store readback: readlater empty of it, bookmarks gained it)"
             else bad "check 12 (F7): post-move readback readlater_hits=${RL:-?} bookmarks_hits=${BM:-?} (boundary not demonstrated)"; fi
-          else bad "check 12 (F7): Move to bookmarks control not found on the read-later page"; fi
+          else bad "check 12 (F7): Move to bookmarks control not found on the read-later page (exhaustion-verified whole-list scan)"; fi
         else nr "check 12 (F7): read-later page identity binding failed (no verdict)"; fi
       fi
     else bad "check 12 (F7): fixture page or link long-press failed (no verdict)"; fi
@@ -921,11 +1092,13 @@ if stage_on F; then
     if fbind "tiwari://tabs" tabs; then nap 2; shot f_tabs_page; echo "INFO: check 12 (F8): sensitive-page screencaps captured (f_notes_page/f_offline_page/f_passgen_page/f_tabs_page); the all-black verdict is the owner agent's pixel inspection after the run - capture facts only, no pixel PASS from this script" >> $R
     else nr "check 12 (F8): tabs identity binding failed (captures taken so far stand)"; fi
   fi
+  stend FM
   fi
+  stend F
 fi
 nr "check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect"
 nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests"
-nr "check 10 (actual crash): no crash was forced in this run; the crash-report FORMAT content check needs a real crash"
+[ "${X2DONE:-0}" = 1 ] || nr "check 10 (actual crash): no forced-crash artifact verdict this run (crash-format test NOTRUN - see check 10 lines above for the exact reason)"
 nr "shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only"
 summary
 [ "$(grep -c ^FAIL $R)" = 0 ]

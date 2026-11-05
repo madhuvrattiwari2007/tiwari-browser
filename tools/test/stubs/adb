@@ -1,4 +1,5 @@
 #!/bin/bash
+set -f   # stub: no host glob expansion when word-splitting simulated remote commands
 # STUB adb for tools/test-emu-secure.sh: simulates a device so the SHELL CONTROL FLOW of emu-secure.sh can be tested. Proves nothing about the app or a real emulator.
 S=$STUB; SC=${SCEN:-happy}; PKG=com.tiwari.browser.one
 cmd="$1"; shift
@@ -16,6 +17,12 @@ case "$cmd" in
   logcat) if [ "$1" = "-c" ]; then : > $S/evidence; exit 0; fi
           if [ "$1" = "-d" ]; then cat $S/evidence 2>/dev/null; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; exit 0; fi; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; sleep 2; exit 0;;
   shell)
+    CMDLINE="$*"
+    case "$CMDLINE" in
+      *\'*|*\"*) readarray -t TOKS < <(python3 -c 'import shlex,sys
+for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] && set -- "${TOKS[@]}" || set --;;
+      *) set -- $CMDLINE;;   # no quotes: plain word-split (noglob set above); && | ; stay inert tokens, never executed
+    esac
     sub="$1"; shift
     case "$sub" in
       locksettings) exit 0;;
@@ -23,18 +30,31 @@ case "$cmd" in
         case "$1" in kill) exit 0;; esac
         case "$*" in
           *tiwari.xml*) touch $S/lockon; echo 'name="lockPriv" value="true"';;
+          *test\ -d\ files*|*test\ -d\ code_cache*) echo present;;
+          *test\ -d\ cache*) [ "$SC" = x_unreadable ] && exit 1; echo present;;
+          *test\ -d\ no_backup*) echo absent;;
+          *find\ *\ -type\ f*) { [ "$SC" = x_dir_race ] && echo "RC=1"; } || echo "RC=0";;
+          *wc\ -l*) echo 17;;
+          *du\ -sk*) echo "2048 x"; echo "RC=0";;
+          *wc\ -c\ \<\ *) echo 4096; echo "RC=0";;
+          *grep\ -c*SAMPLE-fixture*) [ "$SC" = x_crash_leak ] && { echo 2; exit 0; }; echo 0; exit 1;;
+          *grep\ -c*tiwari*) echo 0; exit 1;;
+          *grep\ -rIl*SAMPLE-fixture-not-real?\ files*) case "$SC" in crash_hits|x_leak_store) echo "files/mozilla/prof/prefs.js"; exit 0;; x_leak_6hits) printf 'files/mozilla/f1\nfiles/mozilla/f2\nfiles/mozilla/f3\nfiles/mozilla/f4\nfiles/mozilla/f5\nfiles/mozilla/f6\n'; exit 0;; x_scan_gerr) exit 2;; *) exit 1;; esac;;
+          *grep\ -rIl*SAMPLE-fixture-not-real?\ cache*) case "$SC" in x_leak_cache) echo "cache/mozilla/c1.bin"; exit 0;; *) exit 1;; esac;;
+          *grep\ -rIl*) exit 1;;
+          *find\ files\ -iname*) [ -f $S/artifact ] && echo "files/mozilla/Crash Reports/pending/c1.dmp";;
           *find*|*SAMPLE*) [ "$SC" = crash_hits ] && echo "files/mozilla/x/Crash Reports/pending/a.extra";;
         esac; exit 0;;
-      ps*) [ "$(get running)" = 1 ] && { echo "1234 $PKG"; [ "$SC" = kill_gpu_first ] && echo "2003 $PKG:gpu0"; [ "$SC" = kill_notab ] || [ -f $S/killed ] || echo "2001 $PKG:tab0"; echo "2002 $PKG:crashhandler"; }; exit 0;;
-      *tiwari.xml*) case "$sub" in   # the whole remote command is one arg; after sub=...; shift, $* is empty - match $sub
-          cat*) [ -f $S/pushed ] && cat $S/pushed || echo '<?xml version="1.0" encoding="utf-8"?><map></map>';;
-          mkdir*) [ -f $S/pushed ] && grep -q 'lockPriv" value="true"' $S/pushed && touch $S/lockon;;
+      ps*) [ "$(get running)" = 1 ] && { echo "1234 $PKG"; [ "$SC" = kill_gpu_first ] && echo "2003 $PKG:gpu0"; { [ "$SC" = kill_notab ] || [ -f $S/killed ] || [ -f $S/crashed ]; } || echo "2001 $PKG:tab0"; [ "$SC" = k_recreate ] && [ -f $S/killed ] && echo "2005 $PKG:tab0"; echo "2002 $PKG:crashhandler"; }; exit 0;;
+      cat|mkdir) case "$*" in   # retokenized argv: $sub is the first word; the path lives in the tail
+          *tiwari.xml*) if [ "$sub" = cat ]; then [ -f $S/pushed ] && cat $S/pushed || echo '<?xml version="1.0" encoding="utf-8"?><map></map>'; else [ -f $S/pushed ] && grep -q 'lockPriv" value="true"' $S/pushed && touch $S/lockon; fi;;
         esac; exit 0;;
       stat*) exit 0;;
-      kill) if [ "$1" = "-9" ] && [ "$2" = 1234 ]; then echo 0 > $S/running; [ "$SC" = appkill_notext ] && touch $S/notext; [ "$SC" = appkill_noaccept ] && touch $S/noaccept   # check 5b: full app kill
-            elif [ "$2" = 2001 ]; then touch $S/killed; case "$SC" in kill_page_alive|appkill_noaccept) ;; *) touch $S/pagedead; ev port_disconnect_wiped;; esac   # check 5: tab pid dies; page death proven separately
+      kill) if [ "$1" = "-11" ]; then touch $S/crashed; [ "$SC" = x_crash_noartifact ] || touch $S/artifact; exit 0; fi
+        if [ "$1" = "-9" ] && [ "$2" = 1234 ]; then echo 0 > $S/running; [ "$SC" = appkill_notext ] && touch $S/notext; [ "$SC" = appkill_noaccept ] && touch $S/noaccept   # check 5b: full app kill
+            elif [ "$2" = 2001 ]; then [ "$SC" = k_eperm ] && exit 1; touch $S/killed; case "$SC" in kill_page_alive|appkill_noaccept) ;; *) touch $S/pagedead; ev port_disconnect_wiped;; esac   # check 5: tab pid dies; page death proven separately
             fi; exit 0;;   # only harness kills arm the simulation; forensic kill -3 must not
-      getprop) case "$1" in sys.boot_completed) [ "$SC" = bootnever ] || echo 1;; ro.build.version.sdk) echo 36;; ro.build.version.release) echo 16;; esac;;
+      getprop) case "$1" in sys.boot_completed) [ "$SC" = bootnever ] || echo 1;; ro.kernel.qemu) echo 1;; ro.build.version.sdk) echo 36;; ro.build.version.release) echo 16;; esac;;
       am) if [ "$1" = force-stop ]; then echo 0 > $S/running; exit 0; fi
           case "$*" in
             *TEST_PROBE_STALE*) ev probe_stale_attempt; case "$SC" in noprobe) ;; badaccept) ev port_accepted; ev "msg_ok op=ready page=notes";; *) ev port_refused;; esac; exit 0;;
