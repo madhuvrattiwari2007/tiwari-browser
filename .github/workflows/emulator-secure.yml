@@ -3,7 +3,7 @@ name: Secure-route runtime validation (test build)
 # Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
 on:
   push:
-    branches: [test-v338]   # the token cannot dispatch; this branch push is the single approved run. Do not push to this branch again.
+    branches: [test-v338]   # push-triggered; one bounded job per push. Every push needs fresh human approval and a fresh billing-gate read first (recovery/GATES-LEDGER.md).
   workflow_dispatch:
     inputs:
       api:
@@ -13,8 +13,23 @@ jobs:
   secure:
     runs-on: ubuntu-latest
     timeout-minutes: 25   # approved cap is 30; setup ~5 min + image provisioning <=3x300 s worst case + emulator step <=16 min + upload. Image retries share this job cap, so they cannot exceed it.
+    env:
+      # v427: FOCUSED evidence-run mode. Job-level so the guard step AND the emulator step see the SAME value.
+      # Run 39 lesson: a key under the runner action's with: is an action input, NOT an environment variable -
+      # unknown inputs are ignored, so EXT_ONLY never reached the script and the baseline replayed.
+      EXT_ONLY: '1'        # mode selector read by tools/emu-secure.sh (skips the 20-check baseline)
+      REQUIRE_FOCUSED: '1' # tripwire: script aborts at entry if EXT_ONLY did not reach its shell
     steps:
       - uses: actions/checkout@v4
+      - name: Focused-mode guard (fail fast before any build/emulator spend)
+        run: |
+          if [ "${EXT_ONLY:-}" != "1" ] || [ "${REQUIRE_FOCUSED:-}" != "1" ]; then
+            echo "FOCUSED-MODE GUARD FAILED: EXT_ONLY='${EXT_ONLY:-<unset>}' REQUIRE_FOCUSED='${REQUIRE_FOCUSED:-<unset>}' in the job environment (yml env key missing or misspelled)."
+            echo "This workflow currently runs focused EXT evidence runs only; aborting BEFORE build/emulator spend so a misplaced key cannot silently consume a baseline run (run 39)."
+            exit 1
+          fi
+          echo "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K C X L; 20-check baseline skipped by design this run"
+          echo "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"
       - name: Status file (always-created evidence of how far the run got)
         run: |
           mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt
@@ -63,7 +78,7 @@ jobs:
         id: emu
         env:
           SWWR: '1'   # TEST ISOLATION only (Gecko software WebRender via documented debug config file); not a shipping change. Functional PASSes in this run are on this test config, NOT the shipped default.
-          EMU_BUDGET: '570'   # v424 focused run: EXT_ONLY=1 skips the 20-check baseline (run-38 evidence on byte-identical app source, verified by diff). Stages R/W/K/C/X/L ~350-450 s of 570. Original caps restored.
+          EMU_BUDGET: '570'   # v427 focused run: EXT_ONLY=1 (job-level env, guard-verified) skips the 20-check baseline (run-38/39 evidence on byte-identical app source, verified by diff). Stages R/W/K/C/X/L ~350-450 s of 570. Original caps restored.
           # run 17: functional script on the SWWR test-isolation config (TIMING/CONTROL off). Not the shipped default.
         timeout-minutes: 16   # image download + boot + script (<=10 min) + teardown. Run 2 hung ~17 min AFTER the script ended (cause unproven), so the step itself is bounded.
         with:
@@ -77,7 +92,6 @@ jobs:
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true
-          EXT_ONLY: '1'       # v424: focused evidence run only (stages R/W/K/C/X/L); baseline not replayed on unchanged app bytes
           script: timeout -k 10 600 bash tools/emu-secure.sh   # v424: outer bound for EMU_BUDGET=570 + margin; the 16-min step cap still bounds boot+script+teardown
       - name: Final status (always)
         if: always()

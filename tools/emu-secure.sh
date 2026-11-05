@@ -17,6 +17,20 @@ ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOT
 fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
 nap(){ sleep "${EMU_FAST:-$1}"; }
 chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exceeded"; }
+# v427 focused-mode assertion (fail fast, before any install/launch/check spend). The workflow currently runs ONLY
+# focused EXT evidence runs: REQUIRE_FOCUSED=1 is set at job level. If EXT_ONLY failed to reach this shell
+# (run 39: it sat under the runner action's with:, which is an action input, NOT an environment variable, so the
+# baseline silently replayed), abort here with an explicit NOTRUN inventory instead of spending a baseline run.
+if [ "${REQUIRE_FOCUSED:-0}" = "1" ] && [ "${EXT_ONLY:-}" != "1" ]; then
+  fatal "FOCUSED-MODE ASSERTION FAILED: REQUIRE_FOCUSED=1 but EXT_ONLY='${EXT_ONLY:-<unset>}' in the script environment (workflow env key missing or misplaced). Aborted before install/launch so no baseline run was spent."
+fi
+if [ "${EXT_ONLY:-0}" = "1" ]; then
+  echo "MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)" >> $R
+  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock)" >> $R
+else
+  echo "MODE: baseline (EXT_ONLY not set)" >> $R
+fi
+echo "SOURCE: sha=${GITHUB_SHA:-local} ref=${GITHUB_REF:-local}" >> $R
 # A(): short adb calls only (shell, pull, logcat, dumpsys). NEVER use it for install: a 120 MB install exceeds 40 s (run 3 failure).
 A(){ timeout ${EMU_A_TIMEOUT:-40} adb "$@"; }
 # UI: 0 found, 1 not found, 2 UI could not be read (never treated as "not found")
@@ -55,6 +69,7 @@ AAPT=${AAPT:-$(ls ${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/*/aapt
 META=$("$AAPT" dump badging "$APK" 2>/dev/null); PKG=$(echo "$META" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1); ACT=$(echo "$META" | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -1)
 [ -n "$PKG" ] && [ -n "$ACT" ] || fatal "could not read package/activity from the APK"
 echo "build metadata from APK: package=$PKG activity=$ACT" >> $R
+echo "ARTIFACT: sha256=$(sha256sum "$APK" 2>/dev/null | cut -d' ' -f1) path=$APK" >> $R
 # device up
 timeout ${EMU_WAIT_BOOT:-120} adb wait-for-device || fatal "boot timeout: no device within ${EMU_WAIT_BOOT:-120} s"
 for i in $(seq 1 45); do chk; [ "$(A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && BOOTED=1 && break; nap 2; done
@@ -332,7 +347,7 @@ else nap 20
 fi
 shot r01_restart
 fi
-# EXT_ONLY=1 (focused evidence run): baseline intentionally skipped (run 38's 20 PASS on IDENTICAL app bytes stands); only infra + fixtures repeated. App source MUST be unchanged since v422/run38 - the workflow asserts the commit.
+# EXT_ONLY=1 (focused evidence run): baseline intentionally skipped (run 38's 20 PASS on IDENTICAL app bytes stands); only infra + fixtures repeated. App source MUST be unchanged since v422/run38: source/artifact identity is echoed at script entry and byte-identity is verified by pre-push diff (not by the workflow).
 if [ "${EXT_ONLY:-0}" = 1 ]; then
   A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_NOTES > /dev/null 2>&1; nap 3
   A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_BIG_NOTES > /dev/null 2>&1; nap 3
