@@ -31,3 +31,13 @@ No production enablement, no release rebuild, no vc53 bump, no shipped-default o
 
 ## Blockers
 None technical. Authorization + fresh billing gate only.
+
+## v443 amendment (stage F implemented, main-authorized 2026-11-05 ~20:46 IST)
+Corrections and final sample design, now implemented as tools/emu-secure.sh stage F (check 12) + tools/site/flink.html:
+- "Sensitive native" relabelled: SENSITIVE={notes,offline,passgen,tabs} are inside SECURE_OK and served by the SAME secure in-tab route; native screens appear only when Cfg.SECURE_PAGES is off (TEST_BUILD-gated, shipped default unchanged). Samples 1-7 all exercise the secure in-tab route; passgen is in-tab too.
+- Actual save routes (verified in source): bookmark = native page menu "Add bookmark" (MainActivity:2265, the bookmarks PAGE has no add form); offline = native page menu "Save offline" (2312, offered for any http(s) non-private page); read-later = link long-press menu "Save link for later" (677). The proposal table's "in-page" wording for samples 1/5/7 is corrected accordingly; assertions are unchanged (page listing + store readback).
+- G3 strengthened per main: normal-control visit proven in the store PRE-restart; private state MEASURED via the secure_private_refused branch (logged only when cur.priv), which is also the authorized private-history refusal assertion; cold restart verified by pid change; assertions are deltas vs a stage-start baseline (pre-existing entries must survive; only fixture URLs are asserted).
+- F6 note: the linkclean input field retains the typed original by design; the assertion targets only the cleaned output node's text.
+- Budget: per-sample need() reserves total ~420s + ~160s worst overhead; expected ~455s inside 570s with an honest NOTRUN tail (the earlier 336s was an estimate, as main flagged).
+- Local greening for new paths: bash -n clean; ev() regexes verified against run45 archived logcat (doc_reply/msg_ok/clipboard_readback formats); awk prefs extraction and history "u" extraction dry-run on synthetic files; per-sample NOTRUN paths carry exact evidence; no synthetic substitutes.
+- Still open: perm.<i> host fixture (bounded fromJson investigation continues); device run awaits push after a fresh billing gate.

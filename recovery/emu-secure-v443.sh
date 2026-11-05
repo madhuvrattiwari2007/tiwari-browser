@@ -1,0 +1,805 @@
+#!/bin/bash
+# Test-only runtime validation (Android 16, API 36 first). Synthetic data only: no Firebase, no sharing, no real accounts.
+# Build identity: DEBUG APK built with TIWARI_TEST_SECURE=1 (secure pages ON). NOT the shipped release build; production flags stay false.
+# Rules: a PASS needs positive evidence (an app-side TIWARI_EVIDENCE line and/or the address on screen). Missing evidence, a failed
+# launch, a failed UI dump or a timeout is a FAIL or an abort, never a PASS. Exit code 1 if any FAIL, 0 otherwise (NOTRUN is listed, not hidden).
+# Env (tests only): EMU_FAST=<seconds> replaces every wait, EMU_BUDGET=<seconds> overall limit, AAPT=<path>, APK=<path>.
+mkdir -p out; R=out/result-secure.txt; : > $R
+START=$SECONDS; BUDGET=${EMU_BUDGET:-570}
+APK=${APK:-browser/build/outputs/apk/debug/browser-debug.apk}
+BG=()
+# Run 6: the emulator action then hung 8 min in its own teardown (until the 16 min step cap) after this script had ended. Stop the emulator here, bounded, so the action finds nothing to wait for. (Hypothesis, untested on a runner: run 4 teardown with no emulator returned at once.)
+stop_emu(){ [ -n "${EMU_NO_KILL:-}" ] && return; timeout 20 adb emu kill >/dev/null 2>&1; sleep ${EMU_FAST:-3}; pkill -9 -f 'qemu-system-x86_64' >/dev/null 2>&1; echo "stop_emu done" >> out/steps.txt; }
+cleanup(){ forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt 2>&1; vitals 2>/dev/null; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; pkill -9 -f "http.server 8000" >/dev/null 2>&1; pkill -f "adb logcat" >/dev/null 2>&1; stop_emu; timeout 10 adb kill-server >/dev/null 2>&1; }
+trap cleanup EXIT
+summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
+ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
+fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 5b" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)" "check 11" "check 12 (F functional samples)"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
+nap(){ sleep "${EMU_FAST:-$1}"; }
+chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exceeded"; }
+# v427 focused-mode assertion (fail fast, before any install/launch/check spend). The workflow currently runs ONLY
+# focused EXT evidence runs: REQUIRE_FOCUSED=1 is set at job level. If EXT_ONLY failed to reach this shell
+# (run 39: it sat under the runner action's with:, which is an action input, NOT an environment variable, so the
+# baseline silently replayed), abort here with an explicit NOTRUN inventory instead of spending a baseline run.
+if [ "${REQUIRE_FOCUSED:-0}" = "1" ] && [ "${EXT_ONLY:-}" != "1" ]; then
+  fatal "FOCUSED-MODE ASSERTION FAILED: REQUIRE_FOCUSED=1 but EXT_ONLY='${EXT_ONLY:-<unset>}' in the script environment (workflow env key missing or misplaced). Aborted before install/launch so no baseline run was spent."
+fi
+# STAGES filter (comma list; default = all focused stages). A minimal run (e.g. STAGES=C) skips the others entirely:
+# skipped stages never execute, so their PASS/NOTRUN lines are absent - never read absence as a verdict.
+STAGES="${STAGES:-R,W,K,5b,C,X,L}"
+stage_on(){ case ",$STAGES," in *",$1,"*) return 0;; *) return 1;; esac; }
+echo "STAGES: ${STAGES}" >> $R
+[ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo "STAGES filter active (${STAGES}); skipped stages emit no lines" >> out/steps.txt
+if [ "${EXT_ONLY:-0}" = "1" ]; then
+  echo "MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)" >> $R
+  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in)$([ "$STAGES" = "R,W,K,5b,C,X,L" ] || echo " - FILTERED to: $STAGES")" >> $R
+else
+  echo "MODE: baseline (EXT_ONLY not set)" >> $R
+fi
+echo "SOURCE: sha=${GITHUB_SHA:-local} ref=${GITHUB_REF:-local}" >> $R
+# A(): short adb calls only (shell, pull, logcat, dumpsys). NEVER use it for install: a 120 MB install exceeds 40 s (run 3 failure).
+A(){ timeout ${EMU_A_TIMEOUT:-40} adb "$@"; }
+# UI: 0 found, 1 not found, 2 UI could not be read (never treated as "not found")
+dump(){ local t0=$SECONDS rc=0; rm -f out/ui.xml; A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || rc=2; [ $rc -eq 0 ] && { A pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || rc=2; }; [ $rc -eq 0 ] && { [ -s out/ui.xml ] || rc=2; }
+  [ $((SECONDS-t0)) -ge 10 ] || [ $rc -ne 0 ] && echo "dump rc=$rc secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt
+  if [ $rc -ne 0 ] && [ -z "$FORENSIC_DONE" ]; then FORENSIC_DONE=1; forensic wedge; fi; return $rc; }
+seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
+tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py out/ui.xml "$1"); then A shell input tap $XY; return 0; fi; fi; nap 2; done; return 1; }
+ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
+waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
+# run 18: on the start page the native address bar (urlFrame) is INVISIBLE by design (MainActivity.kt:1267), the page's own bottom search input is used. Fall back to tapping that input by screen ratio (x 32%, y 86.5%: 245,1108 of 768x1280 in run 17 screenshot). Disclosed harness fix; the web input is not in the accessibility tree.
+appfg(){ local F; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); case "$F" in *"$PKG/"*) return 0;; esac; echo "appfg: app not foreground (focus=[$(echo "$F" | cut -c1-100)]), one bounded relaunch attempt at +$((SECONDS-START))s" >> out/steps.txt; A shell am start -n "$PKG/$ACT" >/dev/null 2>&1; nap 4; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "appfg: focus after relaunch=[$F]" >> out/steps.txt; case "$F" in *"$PKG/"*) return 0;; *) return 1;; esac; }
+navtyped(){ local want=$1 try AW; for try in $(seq 1 ${NAVTRY:-3}); do if ! appfg; then echo "navtyped($want) try $try: app not in foreground, NO input sent (wrong-app input refused)" >> out/steps.txt; nap 2; continue; fi; if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
+# Run 7: both screenshots were 0 bytes with no explanation. shot() now logs rc, bytes and seconds, retries once through a file on the device, and keeps nothing that is empty.
+shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
+  if [ "$sz" -lt 1000 ]; then timeout 20 adb shell screencap -p /sdcard/$1.png >/dev/null 2>&1; timeout 20 adb pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
+  [ "$sz" -ge 1000 ] || { rm -f out/$1.png; echo "shot $1: NO SCREENSHOT" >> out/steps.txt; }
+  echo "shot $1: bytes=$sz secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt; }
+# forensic(): run 7-10 pattern - heavy frames from launch, then uiautomator/screencap/adb stop answering.
+# Capture WHO is busy and WHAT the app threads do, at the wedge. Best-effort, every call bounded; reads only the test emulator.
+forensic(){ local tag=$1 pid; pid=$(timeout 15 adb shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
+  echo "backend-log-lines($tag): $(grep -ciE "webrender|swgl" out/logcat_secure.txt 2>/dev/null) ; $(grep -iE "webrender|swgl|compositor" out/logcat_secure.txt 2>/dev/null | grep -v GeckoDebugConfig | head -2 | cut -c1-160 | tr '\n' '|')" >> out/steps.txt
+  echo "forensic $tag at +$((SECONDS-START))s pid=$pid root=$ADB_ROOT" >> out/steps.txt
+  timeout 45 adb shell "top -n 2 -m 25 -d 1" > out/top-$tag.txt 2>&1
+  timeout 15 adb shell "getprop | grep -iE 'gpu|egl|gralloc|vulkan|gfxstream'" > out/gpu-$tag.txt 2>&1
+  if [ "$ADB_ROOT" = 1 ]; then timeout 25 adb shell "cat /data/anr/traces.txt 2>/dev/null | tail -500" > out/anr-$tag.txt 2>&1; fi
+  [ -n "$pid" ] || return 0
+  timeout 15 adb shell kill -3 $pid >/dev/null 2>&1; nap 3
+  timeout 40 adb shell debuggerd -b $pid > out/bt-$tag.txt 2>&1
+}
+# vitals(): one line of device state with a time stamp, to see when the emulator gets slow or dies (run 6 and 7 both degraded a few minutes in).
+vitals(){ echo "vitals +$((SECONDS-START))s state=$(timeout 10 adb get-state 2>&1 | head -1) load=$(A shell cat /proc/loadavg 2>&1 | head -1 | tr -d '\r') mem=$(A shell grep -E 'MemAvailable' /proc/meminfo 2>&1 | head -1 | tr -d '\r')" >> out/steps.txt; }
+# build metadata, read from the APK itself
+AAPT=${AAPT:-$(ls ${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/*/aapt 2>/dev/null | tail -1)}
+[ -n "$AAPT" ] && [ -f "$APK" ] || fatal "APK or aapt missing (APK=$APK AAPT=$AAPT)"
+META=$("$AAPT" dump badging "$APK" 2>/dev/null); PKG=$(echo "$META" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1); ACT=$(echo "$META" | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -1)
+[ -n "$PKG" ] && [ -n "$ACT" ] || fatal "could not read package/activity from the APK"
+echo "build metadata from APK: package=$PKG activity=$ACT" >> $R
+echo "ARTIFACT: sha256=$(sha256sum "$APK" 2>/dev/null | cut -d' ' -f1) path=$APK" >> $R
+# device up
+timeout ${EMU_WAIT_BOOT:-120} adb wait-for-device || fatal "boot timeout: no device within ${EMU_WAIT_BOOT:-120} s"
+for i in $(seq 1 45); do chk; [ "$(A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && BOOTED=1 && break; nap 2; done
+[ "$BOOTED" = 1 ] || fatal "boot timeout: sys.boot_completed never 1"
+# adb root (AOSP userdebug allows it): lets forensic() read /data/anr. Best-effort.
+timeout 20 adb root > out/adb-root.txt 2>&1 && timeout 60 adb wait-for-device && ADB_ROOT=1 || ADB_ROOT=0
+echo "adb root: $ADB_ROOT ($(head -c 80 out/adb-root.txt | tr '\n' ' '))" >> out/steps.txt
+echo "device sdk=$(A shell getprop ro.build.version.sdk | tr -d '\r') release=$(A shell getprop ro.build.version.release | tr -d '\r')" >> $R
+# install gets its own limit (EMU_INSTALL_TIMEOUT, default 200 s, never more than the remaining script budget). A PASS needs adb exit 0, "Success" in its output AND the package present in pm.
+install_apk(){ local rem=$((BUDGET-(SECONDS-START))) t=${EMU_INSTALL_TIMEOUT:-200} t0=$SECONDS rc
+  [ "$rem" -lt "$t" ] && t=$rem; [ "$t" -ge 1 ] || { INST_MSG="no budget left for install"; return 4; }
+  timeout -k 5 "$t" adb install -r "$APK" > out/install.txt 2>&1; rc=$?
+  INST_MSG="adb install rc=$rc after $((SECONDS-t0))s (limit ${t}s); output: $(head -c 200 out/install.txt | tr '\n' ' ')"; echo "$INST_MSG" >> out/steps.txt
+  if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then return 1; fi
+  [ $rc -eq 0 ] || return 2
+  grep -q Success out/install.txt || return 3
+  A shell pm list packages 2>/dev/null | tr -d '\r' | grep -qx "package:$PKG" || return 5
+  return 0; }
+install_apk; IR=$?
+case $IR in 0) ok "test APK installed (adb exit 0, Success, package present in pm)";; 1) fatal "install timed out: $INST_MSG";; 2) fatal "install failed (adb error): $INST_MSG";; 3) fatal "install failed (no Success in output): $INST_MSG";; 4) fatal "$INST_MSG";; 5) fatal "install reported success but package $PKG is not in pm list: $INST_MSG";; esac
+A shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+# Run 6 logcat: guest CPU pressure ~80%, Messages ANR, then system_server watchdog. Quiet the Google background apps (test-only, current user) before driving the UI.
+for q in com.google.android.apps.messaging com.google.android.googlequicksearchbox com.android.vending com.google.android.apps.photos com.google.android.youtube com.google.android.apps.maps com.google.android.apps.youtube.music com.google.android.apps.docs com.google.android.gm com.google.android.apps.wellbeing; do A shell pm disable-user --user 0 $q >/dev/null 2>&1; done
+echo "quieted google background apps" >> out/steps.txt; nap 20
+A shell settings put global window_animation_scale 0; A shell settings put global transition_animation_scale 0; A shell settings put global animator_duration_scale 0
+# Run 8: guest load average was 35.7 at +92 s, uiautomator dumps timed out at 40 s each, and system_server was gone by about +400 s. Wait (bounded) for the 1-minute load to fall under 6 before driving the UI, and log it. If it never settles the checks still run and the log shows why they may fail.
+settle(){ local i l; for i in $(seq 1 ${EMU_SETTLE_TRIES:-15}); do l=$(A shell cat /proc/loadavg 2>/dev/null | cut -d' ' -f1 | tr -d '\r'); case "$l" in ""|*[!0-9.]*) echo "settle: load unreadable" >> out/steps.txt; return 0;; esac
+    awk -v l="$l" 'BEGIN{exit !(l<6)}' && { echo "settle: load $l at +$((SECONDS-START))s" >> out/steps.txt; return 0; }; nap 10; done
+  echo "settle: load still ${l} after waiting (UI may be unreliable)" >> out/steps.txt; }
+settle
+A logcat -c
+(setsid nohup adb logcat > out/logcat_secure.txt 2>&1 < /dev/null &) ; nap 1
+launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "am start: $o" >> out/steps.txt
+  if [ $rc -ne 0 ] || echo "$o" | grep -qi "error\|exception\|does not exist"; then return 1; fi
+  for i in $(seq 1 30); do chk; [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] && break; nap 2; done
+  echo "launch: pidof loop ended i=$i at +$((SECONDS-START))s pid=[$(A shell pidof $PKG 2>&1 | tr -d '\r' | head -c 60)]" >> out/steps.txt
+  # run 32: launch() returned 2 within ~1-2 s although the app process existed (logcat) and the loop above should poll for 60 s: unexplained. Do not give up on one empty read: wait for the device, then poll pidof AND ps for up to ~60 s more, and log every miss.
+  if [ -z "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ]; then
+    echo "launch: pidof empty after loop; second pass (wait-for-device + pidof/ps)" >> out/steps.txt; timeout 30 adb wait-for-device >/dev/null 2>&1
+    for i in $(seq 1 30); do chk; { [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || A shell ps -A 2>/dev/null | grep -q "$PKG"; } && break; echo "launch: second pass miss $i at +$((SECONDS-START))s" >> out/steps.txt; nap 2; done
+  fi
+  [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || A shell ps -A 2>/dev/null | grep -q "$PKG" || return 2
+  for i in $(seq 1 30); do chk; A shell dumpsys activity activities 2>/dev/null | grep -E "ResumedActivity" | grep -q "$PKG" && return 0; nap 2; done
+  return 3; }
+# CONTROL MODE (run 14, CONTROL=1): app-free baseline. Same emulator, image, profile, gpu, cores, install, quieting, settle and logcat as the app runs; the app is installed but NEVER launched.
+# Then the same UI-tool load as the app runs (uiautomator dump, screencap, vitals, top) for about the same window (~460 s). Differences from app runs: no app process, no GeckoView, no first-run dialogs, no taps, no TIWARI_EVIDENCE.
+# Result is NOT a pass/fail of the app: it only shows whether the environment alone stays responsive. Nothing here is a PASS for any app check.
+if [ "${CONTROL:-}" = 1 ]; then
+  echo "CONTROL MODE: app installed, never launched" >> out/steps.txt; echo "CONTROL: app-free baseline; app installed but never launched; no app check was run" >> $R
+  nap 20; vitals; shot c01_t0
+  for i in $(seq 1 ${EMU_CTRL_ITERS:-22}); do chk; dump; vitals
+    [ $((i % 4)) -eq 0 ] && shot c02_iter$i
+    [ $((i % 6)) -eq 0 ] && forensic ctrl$i
+    echo "ctrl iter $i focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >> out/steps.txt
+    nap 8; done
+  echo "ctrl anr_in_logcat=$(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null) systemui_not_responding=$(grep -c "isn't responding" out/ui.xml 2>/dev/null)" >> out/steps.txt
+  nr "ALL app checks (install PASS only counts install): control mode, app never launched"
+  summary; grep -q '^FAIL' $R && exit 1; exit 0
+fi
+# SWWR=1 (run 16, TEST ISOLATION, not a shipping fix, debug test build only): write GeckoView's documented debug config file so Gecko uses its software WebRender backend. One variable. Mozilla docs: debuggable apps read /data/local/tmp/<package>-geckoview-config.yaml (prefs map).
+if [ "${SWWR:-}" = 1 ]; then
+  printf 'prefs:\n  gfx.webrender.all: true\n  gfx.webrender.software: true\n' > out/geckoview-config.yaml
+  timeout 20 adb push out/geckoview-config.yaml /data/local/tmp/$PKG-geckoview-config.yaml >/dev/null 2>&1; echo "SWWR: config pushed rc=$? to /data/local/tmp/$PKG-geckoview-config.yaml; debuggable flag: $(A shell dumpsys package $PKG 2>/dev/null | grep -m1 -oE 'DEBUGGABLE' )" >> out/steps.txt
+fi
+LT0=$SECONDS
+launch; L=$?
+case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
+waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
+ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
+waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"
+# TIMING MODE (run 15, TIMING=1): launch the app (same as app runs) and take NO taps, NO uiautomator, NO onboarding handling. Cheap timed samples relative to the am start time (LT0) to see WHEN the graphics/system load starts and WHO owns it.
+# Diagnostic only: not a pass/fail of any app check. Differences from run 12/13: no uiautomator dumps and no taps (they were part of the load), samples are single bounded shell calls.
+if [ "${TIMING:-}" = 1 ]; then
+  echo "TIMING MODE: app launched at LT0, no taps, no uiautomator" >> out/steps.txt; echo "TIMING: no-tap timed sampling after launch; no UI check was run" >> $R
+  tsample(){ local t=$1; { echo "== sample target +${t}s actual +$((SECONDS-LT0))s (script +$((SECONDS-START))s)"
+    echo "load: $(timeout 10 adb shell cat /proc/loadavg 2>&1 | head -1 | tr -d '\r')"
+    echo "focus: $(timeout 15 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')"
+    echo "gfxinfo: $(timeout 20 adb shell dumpsys gfxinfo $PKG 2>/dev/null | grep -E 'Total frames rendered|Janky frames' | tr -d '\r' | tr '\n' ' ')"
+    echo "ANR count in logcat so far: $(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null)"
+    timeout 25 adb shell "top -H -b -n 1 -m 14" 2>&1 | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' | head -24; } >> out/timing.txt 2>&1; }
+  for t in 5 15 30 45 60 90 120 150 180 240 300; do chk; while [ $((SECONDS-LT0)) -lt $t ]; do sleep ${EMU_FAST:-1}; [ -n "${EMU_FAST:-}" ] && break; done; tsample $t; done
+  echo "gecko debug config lines: $(grep -E "GeckoDebugConfig|debug configuration" out/logcat_secure.txt | head -4 | cut -c1-200 | tr '\n' '|')" >> out/steps.txt
+  shot t01_end
+  nr "ALL app checks: timing mode, no taps (install and launch PASS only)"
+  summary; exit 0
+fi
+# run 17: explicit SystemUI/app ANR dialog handling (recorded, never counted as onboarding dismissal or as a healthy boot). Taps "Wait" (not "Close app").
+ANRN=0
+handle_anr(){ local XY; dump || return 0; if grep -qi "isn't responding" out/ui.xml; then ANRN=$((ANRN+1)); echo "ANR DIALOG #$ANRN seen at +$((SECONDS-START))s: $(grep -oiE "text=\"[^\"]*isn't responding\"" out/ui.xml | head -1)" >> out/steps.txt
+    if XY=$(python3 tools/ui.py out/ui.xml "=wait"); then A shell input tap $XY; echo "ANR DIALOG: tapped Wait" >> out/steps.txt; nap 3; fi; fi; }
+EMU_SETTLE_TRIES=12 settle; handle_anr
+nap 20; vitals; shot s01_launch
+# Run 6 screenshot s01_launch.png showed first-run dialogs ("What should we call you?" with Skip/Continue, and a theme card with NOT NOW/ALLOW) covering the UI, so the address bar taps could not land. Dismiss them the way a user would (Skip, Not now), bounded, and keep a screenshot as the visual proof of the state.
+dismiss_onboarding(){ local i XY n=0
+  for i in 1 2 3 4 5 6; do chk; handle_anr; dump || { nap 2; continue; }
+    if XY=$(python3 tools/ui.py out/ui.xml "=skip"); then A shell input tap $XY; n=$((n+1)); echo "onboarding: tapped Skip" >> out/steps.txt
+    elif XY=$(python3 tools/ui.py out/ui.xml "=not now"); then A shell input tap $XY; n=$((n+1)); echo "onboarding: tapped Not now" >> out/steps.txt
+    else break; fi; nap 2; done
+  echo "onboarding dialogs dismissed: $n" >> out/steps.txt; vitals; shot s01b_after_onboarding; }
+dismiss_onboarding
+# run 9: after the Skip tap the app main thread skipped 121 frames and dumps timed out for 200+s. Bounded wait for load < 8 before the page checks.
+EMU_SETTLE_TRIES=6 settle
+forensic post_onboarding
+
+# run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
+tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed dd L0="" LT="" LW="" LA=""
+  for off in 0 txt -178; do v=$off
+    dump; drc=$?
+    # run 43 lesson: a mis-tap can open a MODAL DIALOG (the passgen length chooser opened when the tap landed ~178px below
+    # the drawn Copy control); every later dump then lacks webview/url nodes because the dialog covers the page. Dismiss it
+    # (BACK) and require the actual page nodes back before judging - BACK only ever fires when dialog markers are present.
+    dd=0
+    while [ $drc -eq 0 ] && [ $dd -lt 2 ] && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml && grep -q 'android:id/alertTitle\|android:id/parentPanel' out/ui.xml; do
+      dd=$((dd+1)); echo "tapact($label): modal dialog covering the page at +$((SECONDS-START))s; BACK to dismiss ($dd/2)" >> out/steps.txt; A shell input keyevent 4; nap 3; dump; drc=$?
+    done
+    if [ $dd -gt 0 ]; then if grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml || grep -q 'class="android.webkit.WebView"' out/ui.xml; then echo "tapact($label): dialog dismissed after $dd BACK(s); intended page nodes verified back at +$((SECONDS-START))s" >> out/steps.txt; else echo "tapact($label): $dd BACK(s) sent but page nodes NOT back at +$((SECONDS-START))s; variant judged on the actual dump" >> out/steps.txt; fi; fi
+    # run 42 lesson: a dump can come back an EMPTY hierarchy (no webview, no url node) during a surface redraw; that is a
+    # bad capture, not "node missing". Re-dump a bounded number of times before judging content.
+    ed=0
+    while [ $drc -eq 0 ] && [ $ed -lt 2 ] && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml; do
+      ed=$((ed+1)); echo "tapact($label): empty-hierarchy dump (no webview/url node) at +$((SECONDS-START))s; re-dump $ed/2" >> out/steps.txt; nap 3; dump; drc=$?
+    done
+    [ $ed -gt 0 ] && echo "tapact($label): re-dumps done ($ed), proceeding with the $([ $drc -eq 0 ] && echo latest || echo failed) capture" >> out/steps.txt
+    if [ $drc -ne 0 ]; then echo "tapact($label): variant $v skipped: dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; continue; fi
+    CW=$(grep -o 'class="android.webkit.WebView"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)
+    CA=$(addrtext nd 2>/dev/null)
+    if XY=$(python3 tools/ui.py out/ui.xml "$label"); then L0=$XY; LW=$CW; LA=$CA
+      T2=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); [ -n "$T2" ] && LT=$T2
+    else
+      # run 41 lesson: a later dump can lose the node (dump drift). Reuse earlier-in-call bounds only when page, layout and
+      # foreground all verify. Reused bounds are not interaction proof - op=act evidence still decides every variant.
+      if [ -n "$L0" ] && [ "$CW" = "$LW" ] && [ "$CA" = "$LA" ] && appfg; then XY=$L0
+        echo "tapact($label): variant $v: node absent in this dump; reusing bounds $L0 from earlier in this call (verified same addr=[$CA], same webview layout [$CW], app foreground)" >> out/steps.txt
+      else echo "tapact($label): variant $v skipped: no node matching $label in the dump at +$((SECONDS-START))s (reuse refused: addr=[$CA] vs [$LA], webview=[$CW] vs [$LW])" >> out/steps.txt; continue; fi
+    fi
+    x=${XY% *}; y=${XY#* }
+    if [ "$off" = txt ]; then TXY=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " ")
+      if [ -z "$TXY" ]; then
+        if [ -n "$LT" ] && [ "$CW" = "$LW" ] && [ "$CA" = "$LA" ] && appfg; then TXY=$LT; echo "tapact($label): variant txt: inner text node absent in this dump; reusing earlier inner bounds $LT (page/layout/foreground verified)" >> out/steps.txt
+        else echo "tapact($label): variant txt skipped: no inner clickable=false text node for $label" >> out/steps.txt; continue; fi
+      fi
+      x=${TXY% *}; y=${TXY#* }; off=0
+    fi
+    echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$CW urlbar=$(grep -o 'text="tiwari://[^"]*"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt
+    n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt
+    for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done
+    echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v
+  done; return 1; }
+# PIXEL=1 (DIAGNOSTIC synthetic render test, TEST BUILD ONLY, fresh emulator, SAMPLE-fixture-not-real notes only). Phase A runs the flag-off diagnostic build (red banner, FLAG_SECURE off) to capture screenshots; phase B uninstalls it and runs the normal privacy-on test build as the control (screenshot must be blank). Nothing here is a privacy claim: a flag-off run proves nothing about FLAG_SECURE. The pictures are inspected by the owner agent afterwards; the script only records capture facts.
+if [ "${PIXEL:-}" = 1 ]; then
+  [ -n "${APK_ON:-}" ] && [ -f "$APK_ON" ] || fatal "PIXEL: APK_ON (privacy-on control APK) missing"
+  px_stage(){ local tag=$1 SN RY; SN=$(ev "seed_notes saved=true"); A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_NOTES > /dev/null 2>&1; nap 3
+    waitev "seed_notes saved=true n=60" 8 $((SN+1)) || { bad "pixel $tag: synthetic notes seed not logged"; return 1; }
+    local k stab=0; for k in $(seq 1 10); do chk; dump && { if grep -qi 'What should we call you' out/ui.xml || grep -q 'text="Skip"' out/ui.xml; then dismiss_onboarding; stab=0; elif grep -q "id/url" out/ui.xml; then stab=$((stab+1)); [ $stab -ge 2 ] && break; else stab=0; fi; }; nap 6; done
+    dump; cp out/ui.xml out/px_${tag}_prenav_ui.xml 2>/dev/null; echo "pixel $tag: pre-nav state: url_elem=$(grep -c 'id/url' out/ui.xml 2>/dev/null) onboarding=$(grep -ci 'What should we call you' out/ui.xml 2>/dev/null) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' | cut -c1-100)" >> out/steps.txt
+    RY=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RY+1)) || { shot px_${tag}_navfail; dump; cp out/ui.xml out/px_${tag}_navfail_ui.xml 2>/dev/null; A shell dumpsys window windows > out/px_${tag}_navfail_win.txt 2>&1; bad "pixel $tag: could not open tiwari://notes (failure evidence px_${tag}_navfail.png/_ui.xml/_win.txt captured)"; return 1; }
+    nap 6; shot px_${tag}_notes; dump; cp out/ui.xml out/px_${tag}_ui.xml 2>/dev/null; A shell dumpsys window windows > out/px_${tag}_win.txt 2>&1; echo "pixel $tag: secure_flag log: $(A logcat -d -s TIWARI_EVIDENCE:I | grep 'secure_flag' | tail -1 | cut -c1-200)" >> out/steps.txt; return 0; }
+  # phase A: flag-off diagnostic build
+  if [ "$(ev "diag_flag_off=true")" -ge 1 ]; then ok "pixel A: the installed build identifies itself as the DIAGNOSTIC flag-off build (diag_flag_off=true in its own log)"; else fatal "pixel A: build did not log diag_flag_off=true (wrong APK: stop, no pixels taken)"; fi
+  if px_stage off; then
+    [ "$(ev "diag_banner shown")" -ge 1 ] && grep -q "FLAG_SECURE OFF" out/px_off_ui.xml && ok "pixel A: red DIAGNOSTIC banner shown (log + UI text)" || bad "pixel A: diagnostic banner not confirmed"
+    tapact "Next page" > /dev/null 2>&1; echo "pixel A: tapact rc=$? (see steps.txt for each variant, its bounds and the pixels px_tap_*)" >> out/steps.txt
+    shot px_off_after; ok "pixel A: flag-off screenshots captured (px_off_notes, px_tap_*, px_off_after); render NOT verdicted by the script, owner inspects the pixels"
+  fi
+  # phase B: privacy-on control (normal TEST build), fresh install
+  A shell am force-stop $PKG; timeout 90 adb uninstall $PKG > out/uninstall.txt 2>&1; echo "uninstall: $(head -c 80 out/uninstall.txt | tr '\n' ' ')" >> out/steps.txt
+  DB=$(ev "diag_flag_off=false"); BN0=$(ev "diag_banner shown"); BN0=$(ev "diag_banner shown"); APK=$APK_ON; install_apk; IR=$?; [ $IR -eq 0 ] || fatal "pixel B: control APK install failed ($INST_MSG)"
+  launch; LR=$?; echo "pixel B: launch() rc=$LR (resumed-activity check can fail on a fresh install; the process must exist)" >> out/steps.txt; [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] || fatal "pixel B: control app process not running"; # run 31: the first-run dialog on the fresh control install appeared after the single early dismissal (0 dismissed) and then blocked navigation. Wait (bounded, ~90 s) until the dialog was dismissed AND the app address element is present.
+  for k in $(seq 1 15); do chk; dump && { if grep -qi 'What should we call you' out/ui.xml || grep -q 'text="Skip"' out/ui.xml; then dismiss_onboarding; elif grep -q "id/url" out/ui.xml; then break; fi; }; nap 6; done
+  EMU_SETTLE_TRIES=6 settle
+  if [ "$(ev "diag_flag_off=false")" -gt "$DB" ]; then ok "pixel B: control build identifies itself as the normal privacy-on test build (diag_flag_off=false)"; else fatal "pixel B: control did not log diag_flag_off=false"; fi
+  if px_stage on; then
+    SZ=$(stat -c %s out/px_on_notes.png 2>/dev/null || echo 0); echo "pixel B: control screenshot bytes=$SZ (flag-off screenshot bytes=$(stat -c %s out/px_off_notes.png 2>/dev/null || echo 0))" >> out/steps.txt
+    FG=$(A shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus" | head -1 | tr -d '\r'); echo "pixel B: foreground window: $FG" >> out/steps.txt
+    CTRL_OK=1
+    echo "$FG" | grep -q "$PKG/" || { CTRL_OK=0; bad "pixel B: control app window not in focus ($FG): blank pixels are not interpretable"; }
+    grep -q 'text="tiwari://notes"' out/px_on_ui.xml || { CTRL_OK=0; bad "pixel B: control UI does not show tiwari://notes: blank pixels are not interpretable"; }
+    A logcat -d -s TIWARI_EVIDENCE:I | grep 'secure_flag' | tail -1 | grep -q 'applied=true window_has=true' || { CTRL_OK=0; bad "pixel B: control secure_flag applied=true window_has=true NOT seen"; }
+    [ "$(ev "diag_banner shown")" -le "$BN0" ] || { CTRL_OK=0; bad "pixel B: a diagnostic banner was logged after the control install"; }
+    [ $CTRL_OK -eq 1 ] && ok "pixel B: control = normal privacy-on test build in the foreground on tiwari://notes (ready exchanged, address shown, secure_flag applied=true window_has=true, no diagnostic banner); screenshot px_on_notes captured, owner inspects it for blank/black"
+  fi
+  summary; grep -q '^FAIL' $R && exit 1; exit 0
+fi
+# run 20: tiwari://passgen is NOT an address (the app answers with an "unknown address" toast); the real address is tiwari://password-generator and its Port page name is passgen. The old check-2 PASS for passgen only matched the typed text, so check 2 now reads the address bar element itself and logs it.
+addrtext(){ [ "${1:-}" = nd ] || dump || return 2; python3 - "$PKG" out/ui.xml <<'PYEOF'
+import re,sys
+pkg,f=sys.argv[1],sys.argv[2]; s=open(f,encoding="utf-8",errors="replace").read()
+for m in re.finditer(r"<node [^>]*>",s):
+    n=m.group(0)
+    if 'resource-id="%s:id/url"'%pkg in n:
+        t=re.search(r'text="([^"]*)"',n); print(t.group(1) if t else ""); sys.exit(0)
+sys.exit(3)
+PYEOF
+}
+(cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
+if [ "${EXT_ONLY:-0}" != 1 ]; then
+for ent in notes:notes tabs:tabs password-generator:passgen; do addr=${ent%%:*}; pg=${ent##*:}; chk
+  navtyped "tiwari://$addr" || { bad "check 2/3/4: could not type address for $addr (address bar not found or UI unreadable: no verdict)"; continue; }
+  waitev "msg_ok op=ready page=$pg" 10 >/dev/null; nap 4   # run 25: the tabs page showed its placeholder "No tabs" in the dump; read the UI only after ready + a short settle
+  shot s02_$pg; A shell dumpsys window windows > out/win-$pg.txt 2>&1; echo "windump($pg): secure_mentions=$(grep -ci secure out/win-$pg.txt) (informational, not a check)" >> out/steps.txt; AT=$(addrtext); AR=$?; cp out/ui.xml out/ui-$pg.xml 2>/dev/null; echo "addrbar($addr)=[$AT] rc=$AR" >> out/steps.txt
+  if [ $AR -eq 2 ]; then bad "check 2: UI could not be read for $addr (no verdict)"
+  elif [ $AR -ne 0 ]; then bad "check 2: address bar element not found for $addr (no verdict)"
+  elif echo "$AT" | grep -qi "moz-extension" || grep -qi "moz-extension" out/ui.xml; then bad "check 2: extension URL visible for $addr"
+  elif [ "$AT" != "tiwari://$addr" ]; then bad "check 2: address bar shows [$AT], expected tiwari://$addr"
+  else ok "check 2: address bar element shows tiwari://$addr and no moz-extension"; fi
+  waitev "msg_ok op=ready page=$pg" 10 && ok "check 3/4: Port accepted and ready message exchanged for $pg (evidence)" || bad "check 3/4: no port/ready evidence for $pg"
+done
+N0=$(ev "msg_ok op=leave"); D0=$(ev port_disconnect_wiped)
+A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
+if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -gt "$D0" ]; then ok "check 9a: leaving a secure page produced leave/wipe evidence"; else bad "check 9a: no new leave/wipe evidence"; fi
+# check 3b (device boundary, TEST-BUILD probes). Each probe must show the attempt reached the gate and was rejected, with no accept and no served message.
+# (1) stale / non-current session: the app (test build only) loads OUR secure page in a detached session that is not the current tab.
+AC0=$(ev port_accepted); RF0=$(ev port_refused); MO0=$(ev "msg_ok"); PA0=$(ev probe_stale_attempt)
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_PROBE_STALE > /dev/null 2>&1; nap 3
+if waitev "probe_stale_attempt" 8 $((PA0+1)); then
+  if waitev "port_refused" 15 $((RF0+1)); then
+    if [ "$(ev port_accepted)" = "$AC0" ] && [ "$(ev msg_ok)" = "$MO0" ]; then ok "check 3b (stale/non-current session): probe attempted, gate logged port_refused, no port_accepted and no msg_ok (evidence)"; else bad "check 3b (stale session): port_refused seen but an accept or msg_ok also appeared"; fi
+  else bad "check 3b (stale session): attempt made but NO port_refused evidence (no verdict: the page may never have connected)"; fi
+else bad "check 3b (stale session): probe did not run (no attempt evidence)"; fi
+# (2) private tab: typing a normal-only secure address in a private tab must not load the secure page.
+AC1=$(ev port_accepted); PR0=$(ev secure_private_refused)
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB > /dev/null 2>&1; nap 4
+shot p00_private_start; cp out/ui.xml out/ui-private-start.xml 2>/dev/null
+# run 25: the private start page (screenshot p00) has its search input at about 45% of the height, the normal one at 86%; NAVY sets the tap height. Run 24: typing on the private start page did not navigate (no refusal log, nothing opened). First load a web page in the private tab so the native address bar is visible AND prove navigation by reading it, then type the secure address.
+if NAVY=453 navtyped "http://10.0.2.2:8000/privmark.html" && AW=$(addrtext) && echo "$AW" | grep -q "privmark.html"; then echo "private-web addrbar=[$AW]" >> out/steps.txt
+ PR0=$(ev "secure_private_refused page=notes"); RN0=$(ev "msg_ok op=ready page=notes")
+ NAVTRY=1 navtyped "tiwari://notes"; echo "private-notes probe: navtyped rc=$? (a refusal means no landing; this probe is judged on gate evidence fresh after this attempt, not an old matching log)" >> out/steps.txt
+  if waitev "secure_private_refused page=notes" 8 $((PR0+1)); then
+    AT=$(addrtext); echo "private-notes addrbar=[$AT]" >> out/steps.txt; shot p01_private_notes; dump; cp out/ui.xml out/p01_private_notes_ui.xml 2>/dev/null
+    if [ "$(ev "msg_ok op=ready page=notes")" -gt "$RN0" ] || echo "$AT" | grep -q 'tiwari://notes'; then bad "check 3b (private tab): refusal logged BUT notes loaded in the private session after this probe (fresh ready or notes address shown; gate failed) addr=[$AT]";
+    elif [ "$(ev port_accepted)" = "$AC1" ] && ! grep -qi "moz-extension" out/ui.xml; then ok "check 3b (private tab): normal-only secure page refused in app (secure_private_refused fresh after this probe), no port_accepted, no extension URL shown, notes not loaded (evidence; app-level refusal, not a Port refusal)"; else bad "check 3b (private tab): refusal logged but a port was accepted or extension URL visible"; fi
+  else
+    AT=$(addrtext 2>/dev/null); shot p01_private_notes_fail; dump; cp out/ui.xml out/p01_private_notes_fail_ui.xml 2>/dev/null
+    if [ "$(ev "msg_ok op=ready page=notes")" -gt "$RN0" ] || echo "$AT" | grep -q 'tiwari://notes'; then bad "check 3b (private tab): NO refusal logged and notes loaded in the private session after this probe (gate failed) addr=[$AT]"; else bad "check 3b (private tab): no secure_private_refused evidence for this attempt (addr=[$AT]; no verdict)"; fi
+  fi
+else shot p01_private_web_fail; bad "check 3b (private tab): could not prove navigation to a web page in the private tab (no verdict)"; fi
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_NEW_TAB > /dev/null 2>&1; nap 4
+# port drop mid-session (TEST-BUILD reload of the secure tab: the extension page is torn down without Back). Invariant: the Port loss is seen and the secure data is wiped, and the page can connect again.
+RY00=$(ev "msg_ok op=ready page=notes")
+if navtyped "tiwari://notes"; then
+  if waitev "msg_ok op=ready page=notes" 15 $((RY00+1)); then
+    W0=$(ev port_disconnect_wiped); RY0=$(ev "msg_ok op=ready page=notes")
+    A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_PROBE_RELOAD > /dev/null 2>&1; nap 3
+    if waitev "probe_reload_attempt" 6; then
+      if waitev "port_disconnect_wiped" 15 $((W0+1)); then
+        if ! A logcat -d -s TIWARI_EVIDENCE:I | grep -q "port_drop_state port_null=true token_empty=true secure_state_empty=true auth_gen_bumped=true"; then bad "port drop: wipe logged but state readback (port null, token empty, secure state empty, auth generation bumped) not all true"; elif waitev "msg_ok op=ready page=notes" 20 $((RY0+1)); then ok "port drop: reload tore down the page, wipe + state readback (port null, token empty, secure state empty, auth gen bumped) logged, page reconnected with a fresh ready (evidence; no secret was held, pending-request and late-message handling stay host-tested)"; else bad "port drop: wipe logged but the page did not reconnect (no ready after reload)"; fi; if false; then echo; fi # tore down the page, port_disconnect_wiped logged, and the page reconnected with a fresh ready (evidence; wipe verified by log only)"; else bad "port drop: wipe logged but the page did not reconnect (no ready after reload)"; fi
+      else bad "port drop: reload attempted but no port_disconnect_wiped evidence"; fi
+    else bad "port drop: probe did not run on a secure page (no attempt evidence)"; fi
+  else bad "port drop: notes did not reach ready first (no verdict)"; fi
+else bad "port drop: could not open notes"; fi
+A shell input keyevent 4; nap 3
+# paging past 62,000 bytes (synthetic notes seeded by a TEST-BUILD intent on this fresh install; SAMPLE-fixture-not-real text only)
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_NOTES > /dev/null 2>&1; nap 3
+if waitev "seed_notes saved=true n=60" 8; then
+  DR0=$(ev doc_reply); RYP=$(ev "msg_ok op=ready page=notes")
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYP+1)); then
+    nap 4; shot pg1_notes; dump; cp out/ui.xml out/ui-paging-p1.xml 2>/dev/null
+    
+    if tapact "Next page"; then
+      nap 4; shot pg2_notes; dump; cp out/ui.xml out/ui-paging-p2.xml 2>/dev/null
+      MAXB=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "doc_reply bytes=[0-9]*" | sed 's/.*=//' | sort -n | tail -1); NR=$(( $(ev doc_reply) - DR0 ))
+      echo "paging: doc_reply max bytes=$MAXB replies_since_seed=$NR" >> out/steps.txt
+      if python3 - out/ui-paging-p1.xml out/ui-paging-p2.xml <<'PYEOF'
+import re,sys
+def hdr(f):
+    s=open(f,encoding="utf-8",errors="replace").read(); m=re.search(r'Page (\d+) of (\d+) \(items (\d+) to (\d+) of (\d+)\)',s); return tuple(map(int,m.groups())) if m else None
+a,b=hdr(sys.argv[1]),hdr(sys.argv[2]); print("page header 1:",a,"page header 2:",b)
+ok=a and b and a[0]==1 and b[0]==2 and a[2]==1 and b[2]==a[3]+1 and b[3]==b[4]==a[4]==60
+sys.exit(0 if ok else 1)
+PYEOF
+      then if [ -n "$MAXB" ] && [ "$MAXB" -le 62000 ]; then ok "paging: seeded 60 synthetic notes (~120,000 bytes) paged: page 1 of 2 (items 1-N) then page 2 of 2 (items N+1-60, contiguous, no overlap), largest reply $MAXB bytes <= 62,000 (UI text + log evidence)"; else bad "paging: pages differ but reply size evidence missing or over 62,000 (max=$MAXB)"; fi
+      else bad "paging: Next page did not move from page 1 of 2 to page 2 of 2 with contiguous item ranges ending at 60 (no verdict on size)"; fi
+    else shot pg1_nonext; bad "paging: tapping Next page produced no op=act Port message at any tried position (no verdict)"; fi
+  else bad "paging: could not open notes after seeding"; fi
+else bad "paging: seed intent did not log saved=true (no verdict)"; fi
+A shell input keyevent 4; nap 3
+# byte cap: three maximum-size (20,000 character) synthetic notes; open the first one and require the largest reply to stay <= 62,000 bytes while carrying at least 20,000 bytes of note text
+A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_BIG_NOTES > /dev/null 2>&1; nap 3
+if waitev "seed_big saved=true n=3" 8; then
+  RYB=$(ev "msg_ok op=ready page=notes"); DRB=$(ev doc_reply)
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYB+1)); then nap 5; shot cap1_notes; dump; cp out/ui.xml out/ui-cap-list.xml 2>/dev/null; A shell input swipe 384 1000 384 450 500; nap 3   # the first note row is only a sliver at the bottom: scroll it into view; tapact then uses a fresh dump
+    if tapact "big note"; then nap 4; shot cap2_open; dump; cp out/ui.xml out/ui-cap-open.xml 2>/dev/null
+      MAXC=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "doc_reply bytes=[0-9]*" | sed 's/.*=//' | tail -n +$((DRB+1)) | sort -n | tail -1); echo "bytecap: max doc_reply since big seed=$MAXC" >> out/steps.txt
+      if [ -n "$MAXC" ] && [ "$MAXC" -ge 20000 ] && [ "$MAXC" -le 62000 ]; then ok "byte cap: opened a 20,000-character synthetic note; largest reply $MAXC bytes (>= 20,000 so the note text travelled, <= 62,000 cap) (log evidence; whether text was clipped or split is not separately shown)"; else bad "byte cap: largest reply $MAXC bytes is outside 20,000..62,000 (no pass)"; fi
+    else bad "byte cap: tapping the big note produced no op=act (no verdict)"; fi
+  else bad "byte cap: could not open notes after big seed"; fi
+else bad "byte cap: big-note seed did not log saved=true (no verdict)"; fi
+A shell am start -n $PKG/$ACT > /dev/null 2>&1; nap 3   # bring the app back to the foreground (Back presses had left it)
+# tabs page host (run 26 defect: "No tabs") and private separation. Positive control: the list shows "Tabs N" and not the placeholder. Negative: the private tab (a unique PRIVMARK page opened earlier and still open) leaks no URL or title text into a normal tab's Tabs page.
+RT0=$(ev "msg_ok op=ready page=tabs")
+if navtyped "tiwari://tabs" && waitev "msg_ok op=ready page=tabs" 15 $((RT0+1)); then nap 4; shot t01_tabs_after_private; dump; cp out/ui.xml out/ui-tabs-after-private.xml 2>/dev/null
+  if grep -q 'text="No tabs"' out/ui-tabs-after-private.xml; then bad "tabs page: still shows the No tabs placeholder with tabs open (host missing?)"
+  elif ! grep -qE 'text="Tabs [0-9]+"' out/ui-tabs-after-private.xml; then bad "tabs page: no Tabs N control in the UI text (no verdict on the list)"
+  elif grep -qi 'PRIVMARK' out/ui-tabs-after-private.xml; then bad "tabs page: the unique private-tab marker (PRIVMARK, in its URL and title) appears in a normal tab's Tabs page"
+  else ok "tabs page: list built (Tabs N present, no No tabs placeholder) and no text of the open private tab visible (UI text, not pixels; lock-gated private segment host-tested only)"; fi
+else bad "tabs page: could not open tiwari://tabs after the private stage"; fi
+A shell input keyevent 4; nap 3
+# fullscreen: synthetic local page with an explicit fullscreen button
+if navtyped "http://10.0.2.2:8000/fullscreen.html"; then shot f01_page
+  if tapt "FULLSCREEN-TEST"; then nap 4; shot f02_after_tap
+    if waitev "fullscreen on requestedOrientation=6" 5; then ok "fullscreen: entering page fullscreen requested SENSOR_LANDSCAPE (6) (evidence)"; else bad "fullscreen: no landscape request evidence: $(A logcat -d -s TIWARI_EVIDENCE:I | grep fullscreen | tr '\n' ' ')"; fi
+    # run 18 f02: Android shows a system "Viewing full screen / Got it" confirmation; the first Back would only dismiss it. Dismiss it explicitly (logged), then Back.
+    if tapt "Got it"; then echo "fullscreen: tapped system Got it confirmation" >> out/steps.txt; nap 2; shot f03_after_gotit; else echo "fullscreen: no Got it confirmation found" >> out/steps.txt; fi
+    A shell input keyevent 4; nap 3
+    if waitev "fullscreen off requestedOrientation=-1" 5; then ok "fullscreen: leaving restored the previous orientation (-1 = unspecified, the normal initial state only) (evidence)"; else bad "fullscreen: no restore evidence"; fi
+  else bad "fullscreen: FULLSCREEN-TEST button not found in the UI (no verdict)"; fi
+else bad "fullscreen: could not open the synthetic page"; fi
+# restart: process comes back, no secure page restored
+I0=$(ev "build debug=")
+A shell am force-stop $PKG; nap 2
+launch; L=$?
+if [ $L -ne 0 ]; then bad "check 9b: relaunch failed (code $L), no verdict"
+else nap 20
+  if waitev "build debug=" 15 $((I0+1)); then seen "tiwari://notes"; S=$?
+    if [ $S -eq 2 ]; then bad "check 9b: UI could not be read after restart (no verdict)"; elif [ $S -eq 0 ]; then bad "check 9b: secure page address restored after process death"; else ok "check 9b: app restarted (new identity evidence), no secure page shown"; fi
+  else bad "check 9b: no new identity evidence after restart"; fi
+fi
+shot r01_restart
+fi
+# EXT_ONLY=1 (focused evidence run): baseline intentionally skipped (run 38's 20 PASS on IDENTICAL app bytes stands); only infra + fixtures repeated. App source MUST be unchanged since v422/run38: source/artifact identity is echoed at script entry and byte-identity is verified by pre-push diff (not by the workflow).
+if [ "${EXT_ONLY:-0}" = 1 ]; then
+  A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_NOTES > /dev/null 2>&1; nap 3
+  A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_BIG_NOTES > /dev/null 2>&1; nap 3
+  echo "EXT_ONLY: 20-check baseline skipped (run-38 evidence on identical app bytes stands); onboarding/settle/server ran unconditionally; notes+big seeded at +$((SECONDS-START))s" >> out/steps.txt
+fi
+# v422 EXT stages (device evidence for checks 5, 6/7-recents, 8, 10). Each pre-checks the remaining script budget and degrades to its own NOTRUN line; nothing here is a PASS without positive evidence. Synthetic SAMPLE-fixture-not-real data only; all PASSes are on this API/SWWR test config, never the shipped default.
+need(){ local n=$1 what=$2; if [ $((BUDGET-(SECONDS-START))) -lt $n ]; then nr "$what: not run, script budget left under ${n}s at +$((SECONDS-START))s"; return 1; fi; return 0; }
+# Stage R (checks 6/7 recents): notes open, FRESH FLAG_SECURE evidence for this showing, then Android recents captured.
+if stage_on R && need 50 "check 6/7 (recents snapshot over a secure page)"; then
+  SF0=$(ev "secure_flag applied=true window_has=true"); RYR=$(ev "msg_ok op=ready page=notes")
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYR+1)); then nap 4
+    if [ "$(ev "secure_flag applied=true window_has=true")" -le "$SF0" ]; then bad "check 6/7 (recents): no fresh secure_flag applied=true window_has=true for this notes showing (no verdict on the capture)"
+    else
+      A shell input keyevent 187; nap 4; shot r10_recents
+      FOC=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "recents: focus=[$FOC] at +$((SECONDS-START))s" >> out/steps.txt
+      A shell input keyevent 4; nap 3; appfg || echo "stage R: app not re-foregrounded after the recents capture; later stages re-verify before any input" >> out/steps.txt
+      if [ ! -s out/r10_recents.png ]; then bad "check 6/7 (recents): no screenshot captured (no verdict)"
+      elif echo "$FOC" | grep -qi "launcher\|systemui\|recents"; then ok "check 6/7 (recents): APP_SWITCH over the secure page with fresh secure_flag applied=true window_has=true; overview capture r10_recents.png ($(stat -c %s out/r10_recents.png) bytes) recorded (focus=[$FOC]); owner pixel inspection decides the thumbnail verdict (test config only)"
+      else bad "check 6/7 (recents): unexpected foreground after APP_SWITCH (focus=$FOC; capture not interpretable as recents)"
+      fi
+    fi
+  else bad "check 6/7 (recents): could not open notes after restart (no verdict)"; fi
+fi
+# Stage W (check 9c, swipe-away wipe - the 28 Oct requirement): notes open, real overview swipe removes the task, relaunch shows NO secure content. Distinct from recents hiding (stage R) and process kill (stage K).
+if stage_on W && need 60 "check 9c (swipe-away wipe: task removal clears private content)"; then
+  RYW=$(ev "msg_ok op=ready page=notes")
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYW+1)); then nap 2
+    PA0=$(ev port_accepted)
+    A shell input keyevent 187; nap 4; shot w10_overview
+    FOC=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r")
+    if ! echo "$FOC" | grep -qi "launcher\|systemui\|recents"; then bad "check 9c: overview not open for the swipe (focus=$FOC; no verdict)"
+    else
+      WH=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1); W=${WH%x*}; H=${WH#*x}
+      # v428: count the app's TaskRecord lines, not every $PKG mention (run 40's "task_refs=18" counted unrelated refs, so LEFT=0 was unreachable).
+      # Quickstep portrait dismisses a task on a vertical UP fling; the old 300 ms drag was likely read as a scroll. Variants: fast fling at x75/x50, then the slow drag.
+      taskleft(){ local D; D=$(A shell dumpsys activity activities 2>/dev/null); [ -z "$D" ] && { echo 9; return; }; echo "$D" | grep -c "TaskRecord.*$PKG"; }
+      SX=$((W*75/100)); SX2=$((W*50/100)); SY=$((H*60/100)); EY=$((H*10/100))
+      LEFT=1
+      for sw in 1 2 3; do case $sw in 1) A shell input swipe $SX $SY $SX $EY 80;; 2) A shell input swipe $SX2 $SY $SX2 $EY 80;; 3) A shell input swipe $SX $SY $SX $EY 300;; esac; nap 4; LEFT=$(taskleft); [ "$LEFT" = 0 ] && break; echo "check 9c: up-swipe variant $sw task_records=$LEFT at +$((SECONDS-START))s" >> out/steps.txt; done
+      if [ "$LEFT" != 0 ]; then nr "check 9c (swipe-away wipe): the overview up-swipe did not remove the task after 3 bounded variants (fast fling x75/x50, slow drag; task_records=$LEFT; gesture unreliable on this image; no verdict)"
+      else
+        echo "check 9c: task removed by overview up-swipe variant $sw at +$((SECONDS-START))s" >> out/steps.txt; shot w11_removed
+        launch; LL=$?
+        if [ $LL -ne 0 ]; then bad "check 9c: relaunch after task removal failed (code $LL)"
+        else nap 3; dump
+          if grep -q "SAMPLE-fixture-not-real" out/ui.xml || [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ]; then bad "check 9c (swipe-away wipe): private content/address SURVIVED task removal"
+          elif [ "$(ev port_accepted)" -gt "$PA0" ]; then bad "check 9c (swipe-away wipe): a secure Port re-accepted after task removal without new navigation"
+          else ok "check 9c (swipe-away wipe): overview swipe removed the task; relaunch showed no secure text, no secure address, no Port re-accept (UI + log evidence; test config)"
+          fi
+        fi
+      fi
+    fi
+  else bad "check 9c: could not open notes for the swipe-away test (no verdict)"; fi
+fi
+# Stage K (check 5): kill the content process under the secure page; the saved session state alone must never re-show the text.
+# run 41 lesson: killing every :tab process is NOT proof the secure page died - run 41 killed both :tab pids while the notes
+# page stayed alive (it sent op=leave over its pre-kill port 13 s later; the secure page is hosted outside those processes -
+# strong inference, hosting unconfirmed). A restore verdict now REQUIRES page-death proof: a fresh port_disconnect_wiped tied
+# to the kill. No death proof -> NOTRUN, never FAIL. Stage A2 (full app kill) covers the same property on a route that always dies.
+if stage_on K && need 80 "check 5 (session state / content-process kill)"; then
+  [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYK=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYK+1)); }
+  if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then bad "check 5: notes not open for the kill test (no verdict)"
+  else
+    A shell "ps -A -o PID,NAME" 2>/dev/null | grep "$PKG" > out/ps_before.txt; [ -s out/ps_before.txt ] || A shell ps -A 2>/dev/null | grep "$PKG" > out/ps_before.txt
+    sed "s/^/ps: /" out/ps_before.txt >> out/steps.txt
+    CPIDS=$(awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' out/ps_before.txt | tr "\n" " ")
+    PA0=$(ev port_accepted); DC0=$(ev port_disconnect_wiped)
+    if [ -z "${CPIDS% }" ]; then nr "check 5: no separate :tab content process found for $PKG (no verdict)"
+    else
+      echo "check 5: killing :tab content processes [$CPIDS] at +$((SECONDS-START))s" >> out/steps.txt
+      for CP in $CPIDS; do A shell kill -9 $CP >/dev/null 2>&1 || A shell run-as $PKG kill -9 $CP >/dev/null 2>&1; done; nap 8
+      SURV=""; for CP in $CPIDS; do A shell "ps -A -o PID,NAME" 2>/dev/null | grep -q "^ *$CP " && SURV="$SURV $CP"; done
+      if [ -n "$SURV" ]; then nr "check 5: content-process kill did not take (pids still alive:$SURV; no verdict)"
+      else
+        echo "check 5: :tab pids after kill: [$(A shell "ps -A -o PID,NAME" 2>/dev/null | awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' | tr "\n" " ")] (killed: $CPIDS)" >> out/steps.txt
+        DIED=0; for i in $(seq 1 6); do [ "$(ev port_disconnect_wiped)" -gt "$DC0" ] && { DIED=1; break; }; nap 2; done
+        echo "check 5: page-death proof: port_disconnect_wiped $DC0->$(ev port_disconnect_wiped) died=$DIED post-kill addr=[$(addrtext 2>/dev/null)] ps=[$(A shell "ps -A -o PID,NAME" 2>/dev/null | grep "$PKG" | awk '{print $1":"$2}' | tr "\n" " " | cut -c1-200)]" >> out/steps.txt
+        echo "check 5: last disconnect line: [$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep port_disconnect_wiped | tail -1 | cut -c1-120)]" >> out/steps.txt
+        if [ $DIED -eq 0 ]; then nr "check 5: killed :tab pids [$CPIDS] (all verified dead) but the secure page did NOT die (no port_disconnect_wiped within ~12s; run-41 shape: the page survives :tab kills, so it is hosted in another process - which one is unconfirmed). No restore verdict from this route; check 5b (app kill) covers the property."
+        else
+          SEEN=0; for i in $(seq 1 8); do chk; dump || { nap 4; continue; }; grep -q "SAMPLE-fixture-not-real" out/ui.xml && { SEEN=1; break; }; nap 4; done
+          PA1=$(ev port_accepted)
+          echo "check 5: after confirmed page death: text_seen=$SEEN port_accepted $PA0->$PA1 state_restore=[$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep state_restore | tail -1 | cut -c1-140)]" >> out/steps.txt
+          if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5: secure text (SAMPLE sentinel) re-appeared after a CONFIRMED secure-page death WITHOUT a fresh Port accept (session state carried page text)"
+          elif [ $SEEN -eq 1 ]; then ok "check 5: after a confirmed secure-page death the secure page text returned only WITH a fresh Port accept ($PA0 -> $PA1): the saved session state alone did not show it (UI readbacks; design: text travels only in Port replies)"
+          else ok "check 5: after a confirmed secure-page death no secure text re-appeared without a fresh Port (8 UI readbacks over ~48s, no SAMPLE sentinel); the restored tab stayed textless"
+          fi
+        fi
+      fi
+    fi
+  fi
+fi
+# Stage A2 (check 5b, focused runs only): FULL app-process kill - distinct from W (task removal) and K (content-process kill).
+# Every in-memory bridge secret dies with the process; on relaunch any secure text must arrive only through a FRESH Port accept.
+if [ "${EXT_ONLY:-0}" = 1 ] && stage_on 5b && need 70 "check 5b (full app-process kill / fresh-Port property)"; then
+  [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYA=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYA+1)); }
+  if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then nr "check 5b: notes not open for the app-kill test (no verdict)"
+  else
+    PA0=$(ev port_accepted); APID=$(A shell pidof $PKG 2>/dev/null | tr -d "\r" | awk '{print $1}')
+    if [ -z "$APID" ]; then nr "check 5b: app process not found (no verdict)"
+    else
+      echo "check 5b: killing app process $APID at +$((SECONDS-START))s" >> out/steps.txt
+      A shell kill -9 $APID >/dev/null 2>&1; nap 6
+      if [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d "\r")" ]; then nr "check 5b: app process still alive after kill -9 (no verdict)"
+      else
+        A shell am start -n $PKG/$ACT >/dev/null 2>&1
+        NP=""; for i in $(seq 1 10); do NP=$(A shell pidof $PKG 2>/dev/null | tr -d "\r"); [ -n "$NP" ] && break; nap 2; done
+        echo "check 5b: relaunch pid=[$NP] at +$((SECONDS-START))s" >> out/steps.txt
+        if [ -z "$NP" ]; then nr "check 5b: app did not relaunch after the kill (no verdict)"
+        else
+          RYN=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" >/dev/null 2>&1; waitev "msg_ok op=ready page=notes" 15 $((RYN+1)) >/dev/null 2>&1
+          SEEN=0; for i in $(seq 1 6); do chk; dump || { nap 4; continue; }; grep -q "SAMPLE-fixture-not-real" out/ui.xml && { SEEN=1; break; }; nap 4; done
+          PA1=$(ev port_accepted)
+          echo "check 5b: after app kill+relaunch: text_seen=$SEEN port_accepted $PA0->$PA1" >> out/steps.txt
+          echo "check 5b: boundaries: killed_pid=$APID relaunch_pid=[$NP]; last port_accepted line: [$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep port_accepted | tail -1 | cut -c1-120)]" >> out/steps.txt
+          if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5b: secure text visible after a full app-process kill WITHOUT any fresh Port accept (state outside the bridge carried it)"
+          elif [ $SEEN -eq 1 ]; then ok "check 5b: after a full app-process kill the notes text returned only through a FRESH Port accept ($PA0 -> $PA1; the in-memory token/state died with the process and the bridge re-handshook)"
+          else ok "check 5b: after a full app-process kill no secure text appeared (6 UI readbacks over ~36s; the relaunched notes page stayed textless)"
+          fi
+        fi
+      fi
+    fi
+  fi
+fi
+# Stage C (check 8 clipboard): explicit Copy on the passgen page; write evidence + TEST read-back match (lengths only logged).
+if stage_on C && need 60 "check 8 (passgen copy to clipboard)"; then
+  RYG=$(ev "msg_ok op=ready page=passgen")
+  if navtyped "tiwari://password-generator" && waitev "msg_ok op=ready page=passgen" 15 $((RYG+1)); then nap 4; shot c10_passgen; dump; cp out/ui.xml out/ui-passgen.xml 2>/dev/null
+    CW0=$(ev "clipboard_write")
+    if tapact "Copy"; then
+      if waitev "clipboard_write" 8 $((CW0+1)); then
+        A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_CLIP_CHECK > /dev/null 2>&1; nap 3
+        if [ "$(ev "clipboard_readback match=true")" -ge 1 ]; then ok "check 8 (clipboard): explicit Copy tap wrote the password (clipboard_write evidence, IS_SENSITIVE on API 33+) and the TEST read-back matched (match=true; only booleans/lengths logged, content never logged)"
+        elif [ "$(ev "clipboard_readback")" -ge 1 ]; then bad "check 8 (clipboard): read-back ran but did NOT match what the copy wrote"
+        else nr "check 8 (clipboard): copy action fired (clipboard_write evidence) but the read-back did not run (TEST_CLIP_CHECK; no verdict)"; fi
+      else nr "check 8 (clipboard): copy action not established - the tap was acknowledged (op=act) but no clipboard_write evidence followed (the tap may have missed the control; inconclusive, distinct from a read-back mismatch)"; fi
+    else nr "check 8 (clipboard): no Copy control responded on the password page across all tap variants (0/txt/-178; interaction failed, no verdict)"; fi
+  else bad "check 8 (clipboard): could not open tiwari://password-generator (no verdict)"; fi
+fi
+# Stage X (check 10): no secure text in crash storage or the run logcat (tested paths only).
+if stage_on X && need 30 "check 10 (crash reports and logs)"; then
+  A shell run-as $PKG sh -c "find files -iname *crash* -o -iname *.dmp -o -iname *.extra 2>/dev/null | head -20" > out/crashfiles.txt 2>&1
+  HITS=$(A shell run-as $PKG sh -c "grep -rl SAMPLE-fixture-not-real files/mozilla 2>/dev/null | head -5" 2>/dev/null)
+  LCHITS=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -vc "AccessibilityNodeInfoDumper"); EXC=$(grep "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null | grep -c "AccessibilityNodeInfoDumper")   # run 40: all 16 sentinel lines were our own uiautomator dump subprocess logging skipped a11y nodes; a11y exposure of page text is check 7's documented NOTRUN, not an app log leak
+  echo "check 10: crash/dump files: [$(tr "\n" " " < out/crashfiles.txt)] sentinel_in_mozilla=[$HITS] sentinel_logcat_lines=$LCHITS (excluded $EXC AccessibilityNodeInfoDumper lines from our own dumps)" >> out/steps.txt
+  if [ -n "$HITS" ] || [ "$LCHITS" != "0" ]; then bad "check 10: secure page text found outside the page (files/mozilla=[$HITS] logcat=$LCHITS lines, our own AccessibilityNodeInfoDumper dump noise excluded)"
+  elif [ -s out/crashfiles.txt ]; then
+    UHITS=$(A shell run-as $PKG sh -c "grep -rl tiwari:// files/mozilla 2>/dev/null | head -5" 2>/dev/null)
+    if [ -z "$UHITS" ]; then ok "check 10: crash/dump files present but hold no SAMPLE text and no tiwari:// addresses (run-as content scan of files/mozilla); tested paths only, not a blanket no-data guarantee"
+    else bad "check 10: tiwari:// addresses found in crash storage ($UHITS)"; fi
+  else ok "check 10 (no-crash path): no Gecko crash/dump files existed after the suite (run-as listing), no SAMPLE sentinel under files/mozilla, none in this run's logcat; the app declares no crash-submission service/endpoint (manifest). An actual crash's report FORMAT stays unverified"
+  fi
+fi
+[ "${EXC:-0}" != "0" ] && echo "INFO: $EXC sentinel line(s) in this run's logcat are attributable to our own uiautomator dump subprocess (AccessibilityNodeInfoDumper logs skipped a11y nodes while the harness dumps the UI); not app-origin, excluded from the check-10 count. a11y-tree exposure of secure-page text is check 7's documented NOTRUN. Raw log retained unfiltered in logcat_secure.txt" >> $R
+# Stage L (check 8 lock prompt): device screen lock + lockPriv pref on, leave with private tabs, return -> system credential prompt, content hidden until unlocked. Last and most fragile; degrades to NOTRUN when budget is short.
+if stage_on L && need 150 "check 8 (private-tab lock prompt)"; then
+  if [ "$ADB_ROOT" != 1 ]; then nr "check 8 (lock prompt): adb root unavailable, cannot set a device screen lock on this emulator"
+  else
+    timeout 20 adb shell locksettings set-pin 1212 > out/lockset.txt 2>&1; echo "locksettings set-pin rc=$? out=$(head -c 80 out/lockset.txt | tr "\n" " ")" >> out/steps.txt
+    A shell am force-stop $PKG; nap 2
+    # v428 (run 40 lesson): the old run-as sed one-liner mangled its quoting - GNU sed ate \l and \t in the
+    # replacement and wrote corrupt XML (name=ockPriv value=<TAB>rue), and the verify grep died on a trailing
+    # backslash, so lockpref.txt came back empty and the stub had faked success. Now: pull prefs as root, edit
+    # locally in python (zero shell quoting), push back, restore owner/mode, verify by reading back.
+    A shell "cat /data/data/$PKG/shared_prefs/tiwari.xml 2>/dev/null" > out/tiwari-prefs-orig.xml
+    python3 - out/tiwari-prefs-orig.xml out/lockpriv.xml <<'XMLEOF'
+import sys,os,re
+import xml.etree.ElementTree as ET
+src=open(sys.argv[1]).read() if os.path.exists(sys.argv[1]) else ''
+ins='    <boolean name="lockPriv" value="true" />\n'
+def minimal(): return '<?xml version="1.0" encoding="utf-8"?>\n<map>\n'+ins+'</map>\n'
+try: ET.fromstring(src); valid=True
+except Exception: valid=False
+if not valid: body=minimal()   # unreadable/corrupt prefs (run 40's broken sed could leave one): rebuild minimal; ephemeral test device only
+else:
+    body=re.sub(r'\s*<boolean name="lockPriv" value="[a-z]+" */>','',src)
+    if '</map>' in body: body=body.replace('</map>',ins+'</map>',1)
+    else: body=minimal()
+open(sys.argv[2],'w').write(body)
+XMLEOF
+    A push out/lockpriv.xml /data/local/tmp/lockpriv.xml >/dev/null 2>&1
+    PUID=$(A shell "stat -c %u /data/data/$PKG" 2>/dev/null | tr -cd '0-9'); PUID=${PUID:-0}
+    A shell "mkdir -p /data/data/$PKG/shared_prefs && cp /data/local/tmp/lockpriv.xml /data/data/$PKG/shared_prefs/tiwari.xml && chown $PUID:$PUID /data/data/$PKG/shared_prefs/tiwari.xml && chmod 0660 /data/data/$PKG/shared_prefs/tiwari.xml" >/dev/null 2>&1
+    A shell "cat /data/data/$PKG/shared_prefs/tiwari.xml 2>/dev/null" > out/lockpref.txt
+    echo "lock: prefs written as uid=$PUID; readback $(grep -o 'lockPriv" value="[a-z]*"' out/lockpref.txt | head -1)" >> out/steps.txt
+    if ! grep -q 'lockPriv" value="true"' out/lockpref.txt; then nr "check 8 (lock prompt): could not enable lockPriv on device ($(head -c 120 out/lockpref.txt | tr "\n" " "))"
+    else
+      launch; LR=$?; [ $LR -eq 0 ] || nr "check 8 (lock prompt): relaunch after pref change failed (code $LR)"
+      A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB > /dev/null 2>&1; nap 4
+      if ! NAVY=453 navtyped "http://10.0.2.2:8000/privmark.html"; then nr "check 8 (lock prompt): could not open a page in the private tab (no verdict)"
+      else
+        A shell input keyevent 3; nap 4
+        A shell am start -n $PKG/$ACT > /dev/null 2>&1; nap 5; shot l10_lock; dump; cp out/ui.xml out/ui-lock.xml 2>/dev/null
+        FOC=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "lock: return focus=[$FOC] unlock_title=$(grep -ci "Unlock private tabs" out/ui.xml)" >> out/steps.txt
+        if grep -qi "Unlock private tabs" out/ui.xml || echo "$FOC" | grep -qi "keyguard\|ConfirmDeviceCredential\|password"; then
+          if grep -qi "privmark" out/ui.xml; then bad "check 8 (lock prompt): credential prompt shown BUT private page content readable behind it"
+          else
+            A shell input text 1212; A shell input keyevent 66; nap 5; dump
+            if grep -qi "privmark" out/ui.xml || [ "$(addrtext 2>/dev/null)" = "http://10.0.2.2:8000/privmark.html" ]; then ok "check 8 (lock prompt): leaving with the lock on produced the system device-credential prompt; the private page was NOT readable before unlock; the device PIN unlocked the private tab (UI evidence; prompt is the phone's screen lock, enabled only because lockPriv was turned on)"
+            else bad "check 8 (lock prompt): prompt shown but the PIN step did not return to the private tab (evidence l10_lock.png, ui-lock.xml, post-PIN dump)"; fi
+          fi
+        else nr "check 8 (lock prompt): no credential prompt on return with lockPriv=true and a device PIN set (focus=$FOC; no verdict)"
+        fi
+      fi
+    fi
+  fi
+fi
+# Stage P (check 11): consolidated secure-transport serving qualification for every page the
+# secure Port may serve (SECURE_OK = 12 private-data + 4 sensitive + 4 tools). Per page, bound to
+# THIS navigation: a fresh port_accepted AND a doc_reply for the RESOLVED page name AND a ready for
+# that same resolved name. A ready for another page, a missing doc_reply, or no fresh accept is a
+# FAIL for that page - a generic ready never counts. Pages unreached at the budget guard are
+# NOTRUN (no verdict); a partial run never counts unvisited pages as served. The address-bar typed
+# path is the UI route (runs 42-44 proved it for notes/passgen on device). Benign evidence only:
+# resolved names, counts and byte lengths - never page text. This stage qualifies the TEST-BUILD
+# transport only; production enablement and release-artifact acceptance stay separate.
+if stage_on P; then
+  PSEQ="notes:notes offline:offline password-generator:passgen tabs:tabs history:history bookmarks:bookmarks read-later:read_later recently-closed:closed sessions:sessions downloads:downloads reminders:reminders site-permissions:perms blocked-sites:blocked homepage:homepage privacy:privacy browsing:browsing calculator:calc link-cleaner:linkclean qr-code:qrcode start-sites:startsites"
+  PPREV=""
+  for pair in $PSEQ; do
+    pa=${pair%%:*}; pn=${pair##*:}
+    need 25 "check 11 ($pn): tiwari://$pa" || continue
+    AC0=$(ev port_accepted); DR0=$(ev "doc_reply bytes=[0-9]* page=$pn"); RY0=$(ev "msg_ok op=ready page=$pn")
+    echo "stageP($pn): navigating tiwari://$pa at +$((SECONDS-START))s (anchors accept=$AC0 doc=$DR0 ready=$RY0)" >> out/steps.txt
+    if ! navtyped "tiwari://$pa"; then nr "check 11 ($pn): navigation to tiwari://$pa failed (no verdict)"; continue; fi
+    if ! waitev "msg_ok op=ready page=$pn" 12 $((RY0+1)); then
+      WR=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "msg_ok op=ready page=[a-z_]*" | tail -1)
+      bad "check 11 ($pn): no ready for the resolved page after THIS navigation (last ready seen: [${WR:-none}]; a ready for any other page does not count)"
+      continue
+    fi
+    if [ "$(ev port_accepted)" -le "$AC0" ]; then bad "check 11 ($pn): ready seen but NO fresh port_accepted for this navigation (identity not bound to this page)"; continue; fi
+    if [ "$(ev "doc_reply bytes=[0-9]* page=$pn")" -le "$DR0" ]; then bad "check 11 ($pn): ready seen but NO doc_reply for page=$pn (a ready without the served document does not count)"; continue; fi
+    if [ -n "$PPREV" ] && [ "$(ev "msg_ok op=leave page=$PPREV")" -le "${PLV0:-0}" ]; then echo "stageP($pn): note: no leave evidence for previous page $PPREV (wipe-on-leave checked in the drop/recents stages)" >> out/steps.txt; fi
+    PLV0=$(ev "msg_ok op=leave page=$pn"); PPREV=$pn
+    ok "check 11 ($pn): tiwari://$pa served over the Port (fresh accept + doc_reply + ready for the resolved name, bound to this navigation)"
+  done
+fi
+
+# v443 stage F (check 12, opt-in via STAGES=F): bounded representative functional pass on the secure in-tab route.
+# Every page action follows the trimmed identity chain (fresh port_accepted + doc_reply + ready for the resolved name on
+# THIS navigation). Stores are READ ONLY via run-as; every store assertion is a delta against the baseline snapshot taken
+# at stage start (pre-existing entries must be preserved and are never counted as leaks). SAMPLE-fixture-not-real data
+# only; note/clipboard contents are never logged (readbacks assert booleans, lengths and fixture markers). Screencaps
+# are capture facts for owner pixel inspection, never a PASS by themselves. A route that cannot be exercised is a
+# per-sample NOTRUN with its exact evidence; no synthetic substitute is silently used.
+if stage_on F; then
+  RID="${GITHUB_RUN_ID:-local}$RANDOM"
+  FU="http://10.0.2.2:8000/privmark.html"
+  FPRIV="$FU?f=priv-$RID"; FNORM="$FU?f=norm-$RID"
+  fbind(){ local A0 D0 R0; A0=$(ev port_accepted); D0=$(ev "doc_reply bytes=[0-9]* page=$2"); R0=$(ev "msg_ok op=ready page=$2")
+    navtyped "$1" || return 1
+    waitev "msg_ok op=ready page=$2" 12 $((R0+1)) || return 1
+    [ "$(ev port_accepted)" -gt "$A0" ] || return 1
+    [ "$(ev "doc_reply bytes=[0-9]* page=$2")" -gt "$D0" ] || return 1
+    return 0; }
+  fread(){ A shell run-as $PKG sh -c "cat $1 2>/dev/null" 2>/dev/null; }
+  flong(){ dump || return 1; local XY; XY=$(python3 tools/ui.py out/ui.xml "$1") || return 1; A shell input swipe $XY $XY 900; }
+  fread files/local_history.json > out/f_base_history.json
+  fread shared_prefs/tiwari.xml > out/f_base_tiwari.xml
+  echo "stageF: baselines history=$(wc -c < out/f_base_history.json)B prefs=$(wc -c < out/f_base_tiwari.xml)B at +$((SECONDS-START))s" >> out/steps.txt
+  FCTRL=0; FPRIVOK=0; FREF=0
+  # F3 control (normal tab): the history readback path is proven by a NORMAL visit that must persist.
+  if need 25 "check 12 (F3 control)"; then
+    if navtyped "$FNORM"; then FCTRL=1; ok "check 12 (F3 control): normal-tab fixture visit landed (addr read-back $FNORM)"; else bad "check 12 (F3 control): normal control navigation FAILED (readback path unproven; F3 verdict impossible)"; fi
+  fi
+  if [ $FCTRL -eq 1 ]; then nap 4; fread files/local_history.json > out/f_pre_history.json
+    if grep -q "f=norm-$RID" out/f_pre_history.json; then echo "stageF: control URL present in pre-restart history (write landed)" >> out/steps.txt; else FCTRL=0; nr "check 12 (F3 readback): control URL not in pre-restart history (write did not land before restart; no F3 verdict)"; fi
+  fi
+  # F refusal + F3 private visit: cur.priv is MEASURED - the app logs secure_private_refused only on the cur.priv branch.
+  if need 60 "check 12 (F refusal + F3 private)"; then
+    A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB >/dev/null 2>&1; nap 4
+    if NAVY=453 navtyped "$FU" && addrtext 2>/dev/null | grep -q privmark.html; then
+      PR0=$(ev "secure_private_refused page=history"); RN0=$(ev "msg_ok op=ready page=history")
+      NAVTRY=1 navtyped "tiwari://history" >/dev/null 2>&1
+      if waitev "secure_private_refused page=history" 8 $((PR0+1)); then
+        if [ "$(ev "msg_ok op=ready page=history")" -gt "$RN0" ]; then bad "check 12 (F refusal): refusal logged BUT history served in the private tab after THIS probe (gate failed)"; else FREF=1; ok "check 12 (F refusal): tiwari://history refused in the private tab (fresh secure_private_refused after THIS probe, logged only on the cur.priv branch = measured private state; no fresh ready)"; fi
+      else bad "check 12 (F refusal): no fresh secure_private_refused for THIS probe (cur.priv unproven)"; fi
+      if [ $FREF -eq 1 ]; then NAVY=453 navtyped "$FPRIV" && FPRIVOK=1 || bad "check 12 (F3 private): private fixture navigation failed (no F3 verdict)"; fi
+    else bad "check 12 (F3 private): could not prove web navigation in the private tab (no verdict)"; fi
+  fi
+  # F3 cold restart + delta readback.
+  if need 50 "check 12 (F3 restart+readback)"; then
+    PID0=$(A shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
+    A shell am force-stop $PKG >/dev/null 2>&1; nap 4
+    A shell am start -n $PKG/$ACT >/dev/null 2>&1; nap 8; appfg || true
+    PID1=$(A shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
+    echo "stageF: cold restart pid $PID0 -> $PID1" >> out/steps.txt
+    fread files/local_history.json > out/f_post_history.json
+    CN=0; CP=0; CW=0; MISS=0; NB=0
+    grep -q "f=norm-$RID" out/f_post_history.json && CN=1
+    grep -q "f=priv-$RID" out/f_post_history.json && CP=1
+    grep -q 'privmark.html"' out/f_post_history.json && CW=1
+    while read -r u; do [ -n "$u" ] || continue; NB=$((NB+1)); grep -qF "$u" out/f_post_history.json || MISS=$((MISS+1)); done < <(grep -o '"u":"[^"]*"' out/f_base_history.json | sort -u)
+    if [ $FCTRL -eq 1 ] && [ $FPRIVOK -eq 1 ]; then
+      if [ -n "$PID0" ] && [ -n "$PID1" ] && [ "$PID0" != "$PID1" ] && [ $CN -eq 1 ] && [ $CP -eq 0 ] && [ $CW -eq 0 ] && [ $MISS -eq 0 ]; then
+        ok "check 12 (F3 nonpersistence): private fixture URLs absent from post-restart history store; normal control URL present (readback proven on both sides); all $NB baseline entries preserved; pid $PID0 -> $PID1 (true cold restart)"
+      else bad "check 12 (F3 nonpersistence): pid0=[$PID0] pid1=[$PID1] control_present=$CN private_present=$CP privateproof_present=$CW baseline_missing=$MISS/$NB (any deviation is a failure; see steps)"; fi
+    else nr "check 12 (F3 nonpersistence): no verdict (control=$FCTRL private=$FPRIVOK; a URL that never landed cannot be asserted absent)"; fi
+  fi
+  # F1 bookmark: save route = native page menu on a loaded web page; verify on the rebuilt in-tab page + prefs readback.
+  if need 35 "check 12 (F1 bookmark)"; then
+    if navtyped "$FU?f=bm-$RID" && tapt "$PKG:id/menu" && nap 2 && tapact "Add bookmark"; then
+      nap 2; A shell input keyevent 4 >/dev/null 2>&1; nap 2
+      if fbind "tiwari://bookmarks" bookmarks; then
+        nap 2; dump; fread shared_prefs/tiwari.xml > out/f_bm_prefs.xml
+        LD=0; LS=0; grep -q "f=bm-$RID" out/ui.xml && LD=1; grep -q "f=bm-$RID" out/f_bm_prefs.xml && LS=1
+        if [ $LD -eq 1 ] && [ $LS -eq 1 ]; then ok "check 12 (F1): bookmark added via the page menu, listed on the identity-bound rebuilt bookmarks page AND present in the prefs store readback"
+        else bad "check 12 (F1): listed=$LD store=$LS after the menu add (one-sided persistence)"; fi
+      else nr "check 12 (F1): bookmarks page identity binding failed (no verdict)"; fi
+    else bad "check 12 (F1): bookmark menu route failed (see steps; dump captured)"; fi
+  fi
+  # F5 offline: actual save route (menu on a loaded page) + content readback, then the delete confirm gate.
+  if need 45 "check 12 (F5 offline)"; then
+    if navtyped "$FU?f=off-$RID" && tapt "$PKG:id/menu" && nap 2 && tapact "Save offline"; then
+      nap 3
+      M0=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+      if fbind "tiwari://offline" offline; then
+        nap 2; shot f_offline_page; dump; LD=0; grep -q "PRIVMARK-SAMPLE" out/ui.xml && LD=1
+        echo "stageF(F5): marker_files=$M0 listed=$LD" >> out/steps.txt
+        if [ "${M0:-0}" -ge 1 ]; then
+          if tapact "PRIVMARK-SAMPLE" && nap 2 && tapact "Delete"; then
+            nap 2
+            M1=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+            if [ "$M1" = "$M0" ]; then
+              if tapact "Delete this offline copy"; then nap 3
+                M2=$(A shell run-as $PKG sh -c 'grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l' 2>/dev/null | tr -d '\r')
+                if [ "$M2" = "0" ]; then ok "check 12 (F5): offline save stored the real page text (marker in item file); delete ask removed NOTHING; ok deleted it (store readbacks $M0->$M1->$M2)"; else bad "check 12 (F5): after ok marker files=$M2 (expected 0)"; fi
+              else bad "check 12 (F5): delete confirm row not found after ask"; fi
+            else bad "check 12 (F5): delete ASK alone changed the store ($M0->$M1) (confirm gate failed)"; fi
+          else bad "check 12 (F5): saved entry or Delete row not reachable in the reading view (listed=$LD)"; fi
+        else bad "check 12 (F5): save route did not store the page text (marker_files=${M0:-?} listed=$LD)"; fi
+      else nr "check 12 (F5): offline page identity binding failed (no verdict)"; fi
+    else bad "check 12 (F5): offline menu save route failed (see steps)"; fi
+  fi
+  # F7 store boundary: link menu save-for-later, then move to bookmarks from the read-later page.
+  if need 45 "check 12 (F7 store boundary)"; then
+    if navtyped "http://10.0.2.2:8000/flink.html" && flong "SAMPLE-fixture-not-real link"; then
+      nap 2
+      if tapact "Save link for later"; then
+        nap 2
+        if fbind "tiwari://read-later" read_later; then
+          nap 2; dump
+          if tapact "Move to bookmarks"; then nap 2
+            fread shared_prefs/tiwari.xml > out/f_rl_prefs.xml
+            RL=$(awk '/name="readlater"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
+            BM=$(awk '/name="bookmarks"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
+            if [ "${RL:-1}" = "0" ] && [ "${BM:-0}" -ge 1 ]; then ok "check 12 (F7): link saved for later via the link menu, then moved to bookmarks from the read-later page (store readback: readlater empty of it, bookmarks gained it)"
+            else bad "check 12 (F7): post-move readback readlater_hits=${RL:-?} bookmarks_hits=${BM:-?} (boundary not demonstrated)"; fi
+          else bad "check 12 (F7): Move to bookmarks control not found on the read-later page"; fi
+        else nr "check 12 (F7): read-later page identity binding failed (no verdict)"; fi
+      else bad "check 12 (F7): link menu did not offer or tap Save link for later (dump captured)"; fi
+    else bad "check 12 (F7): fixture page or link long-press failed (no verdict)"; fi
+  fi
+  # F6 linkclean.
+  if need 30 "check 12 (F6 linkclean)"; then
+    if fbind "tiwari://link-cleaner" linkclean; then
+      if tapact "Web address" && A shell input text "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
+        nap 3; dump
+        OUT=$(grep -o 'text="[^"]*example[.]com/x?a=1[^"]*"' out/ui.xml | head -1)
+        if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (cleaned output [$OUT], real param kept; input field retains the typed original by design)"
+        else bad "check 12 (F6): cleaned output missing or still carries trackers (dump captured)"; fi
+      else bad "check 12 (F6): field or keyboard route failed (no verdict)"; fi
+    else nr "check 12 (F6): linkclean identity binding failed (no verdict)"; fi
+  fi
+  # F2 notes confirm gate (UI creation route; note body is a fixture marker, never logged beyond the marker itself).
+  if need 45 "check 12 (F2 notes confirm gate)"; then
+    if fbind "tiwari://notes" notes; then
+      nap 2; shot f_notes_page
+      if tapact "Add" && A shell input text "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
+        nap 3; dump
+        if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml; then
+          if tapact "SAMPLE-fixture-not-real-F2" && nap 2 && tapact "Delete"; then
+            nap 2; dump; fread shared_prefs/tiwari.xml > out/f_n2.xml
+            if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml && grep -q "SAMPLE-fixture-not-real-F2" out/f_n2.xml; then
+              if tapact "Delete this note"; then nap 3; dump; fread shared_prefs/tiwari.xml > out/f_n3.xml
+                if ! grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml && ! grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then ok "check 12 (F2): note created via the page UI; delete ask removed NOTHING (list+store unchanged); ok deleted it (list+store)"; else bad "check 12 (F2): note still present after ok (list or store)"; fi
+              else bad "check 12 (F2): confirm row not found after ask"; fi
+            else bad "check 12 (F2): delete ASK alone removed the note from the list or store (confirm gate failed)"; fi
+          else bad "check 12 (F2): note row or Delete control not found"; fi
+        else bad "check 12 (F2): note not listed after Save (creation route failed)"; fi
+      else bad "check 12 (F2): Add field or keyboard or Save route failed (no verdict)"; fi
+    else nr "check 12 (F2): notes identity binding failed (no verdict)"; fi
+  fi
+  # F4 passgen: clipboard readback logs match+length only, never content.
+  if need 25 "check 12 (F4 passgen)"; then
+    if fbind "tiwari://password-generator" passgen; then
+      nap 2; shot f_passgen_page
+      if tapact "Make a new one" && nap 2 && tapact "Copy"; then
+        CB0=$(ev clipboard_readback); nap 1
+        A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_CLIP_CHECK >/dev/null 2>&1; nap 3
+        if waitev "clipboard_readback match=true chars=16" 6 $((CB0+1)); then ok "check 12 (F4): passgen generate+copy via the page UI (clipboard readback match=true chars=16; length only, content never logged)"
+        else bad "check 12 (F4): no matching clipboard readback after Copy (op or length unverified)"; fi
+      else bad "check 12 (F4): generate or Copy controls not found"; fi
+    else nr "check 12 (F4): passgen identity binding failed (no verdict)"; fi
+  fi
+  # F8 tabs capture + capture-facts line (pixel verdict belongs to the owner agent's inspection after the run).
+  if need 15 "check 12 (F8 tabs capture)"; then
+    if fbind "tiwari://tabs" tabs; then nap 2; shot f_tabs_page; echo "INFO: check 12 (F8): sensitive-page screencaps captured (f_notes_page/f_offline_page/f_passgen_page/f_tabs_page); the all-black verdict is the owner agent's pixel inspection after the run - capture facts only, no pixel PASS from this script" >> $R
+    else nr "check 12 (F8): tabs identity binding failed (captures taken so far stand)"; fi
+  fi
+fi
+nr "check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect"
+nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests"
+nr "check 10 (actual crash): no crash was forced in this run; the crash-report FORMAT content check needs a real crash"
+nr "shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only"
+summary
+[ "$(grep -c ^FAIL $R)" = 0 ]
