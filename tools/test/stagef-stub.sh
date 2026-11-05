@@ -81,7 +81,24 @@ tapact(){ local l=$1
     "Delete this offline copy") rm -f "$ST/files/offline/"*;;
     "Delete this note") NOTETXT=""; emit_prefs; DUMPTEXT="";;
     "Save link for later") RLURLS+=("http://10.0.2.2:8000/privmark.html?f=rlt-fixture"); emit_prefs;;
-    "Move to bookmarks") BMURLS+=("${RLURLS[@]:-}"); RLURLS=(); emit_prefs;;
+    "Move to bookmarks") case "${F7MODE:-}" in
+        nomove|latemove) : ;;   # latemove: prefs still show readlater at readback1; the rb2 swap models the late commit
+        loss) RLURLS=(); emit_prefs;;
+        dup) BMURLS+=("${RLURLS[@]:-}"); emit_prefs;;
+        *) BMURLS+=("${RLURLS[@]:-}"); RLURLS=(); emit_prefs;;
+      esac
+      case "${F7MODE:-}" in
+        nocls) emit TIWARI_EVIDENCE "msg_ok op=act page=read_later";;   # pre-v469 build shape: no cls field at all
+        wrongcls) emit TIWARI_EVIDENCE "msg_ok op=act page=read_later cls=act.rl.rm";;   # REAL emitted wrong family (index stripped, as BridgeGate emits it)
+        malcls) emit TIWARI_EVIDENCE "msg_ok op=act page=read_later cls=act.other";;   # malformed/unlisted family bucket
+        idxcls) emit TIWARI_EVIDENCE "msg_ok op=act page=read_later cls=act.rl.rm.0";;   # indexed class that should have been stripped
+        *) emit TIWARI_EVIDENCE "msg_ok op=act page=read_later cls=act.rl.move";;   # real TEST_BUILD shape for the Move control family
+      esac
+      case "${F7MODE:-}" in
+        badxml) printf 'GARBAGE-NOT-XML\n' > "$ST/shared_prefs/tiwari.xml";;
+        nofile) rm -f "$ST/shared_prefs/tiwari.xml";;
+      esac
+      [ -n "${RB2MODE:-}" ] && touch "$ST/f7rb.armed";;
     "Web address") : ;;
     "Clean") if [ "${CLEANBAD:-}" = 1 ]; then DUMPTEXT="$TYPED"; else DUMPTEXT=$(printf '%s' "$TYPED" | python3 -c 'import sys; u=sys.stdin.read(); h,_,q=u.partition("?"); ks=[p for p in q.split("&") if p and not p.split("=")[0].startswith("utm_") and p.split("=")[0]!="gclid"]; print(h+("?"+"&".join(ks) if ks else ""))'); fi;;
     "Add") : ;;
@@ -154,6 +171,14 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
     run-as) [ "${RUNAS_FAIL:-}" = 1 ] && return 1
       local cmd; if [ "${3:-}" = "sh" ] && [ "${4:-}" = "-c" ]; then cmd="${5:-}"; else cmd="${*:3}"; fi
       cmd="${cmd//files\//$ST/files/}"; cmd="${cmd//shared_prefs\//$ST/shared_prefs/}"
+      if [ -n "${RB2MODE:-}" ] && [ -f "$ST/f7rb.armed" ]; then case "$cmd" in *shared_prefs/tiwari.xml*)
+        local rbct; rbct=$(( $(cat $ST/rbct 2>/dev/null || echo 0) + 1 )); echo $rbct > $ST/rbct
+        if [ "$rbct" -eq 2 ]; then case "$RB2MODE" in   # second armed readback: the state a later sample would see
+            loss) RLURLS=(); BMURLS=(); emit_prefs;;
+            dup) RLURLS=("http://10.0.2.2:8000/privmark.html?f=rlt-fixture"); BMURLS=("http://10.0.2.2:8000/privmark.html?f=rlt-fixture"); emit_prefs;;
+            fit) RLURLS=(); BMURLS=("http://10.0.2.2:8000/privmark.html?f=rlt-fixture"); emit_prefs;;
+          esac; fi;;
+      esac; fi
       eval "$cmd" </dev/null; return 0;;
   esac; return 0; }
 # scenario flags
@@ -173,6 +198,19 @@ case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) S
     REAL_PS1='11-05 17:59:36.945  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line (GH 42078268683, pid 2554)
     REAL_PS2='11-05 17:59:37.438  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line
     [ "$SC" = replaystale ] && { echo "$REAL_PS1" >> $EVF; echo "$REAL_PS2" >> $EVF; };;   # old lines from EARLIER activity, present before the intent
+  f7move) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1;;
+  f7wrongcls) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=wrongcls;;
+  f7nocls) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=nocls;;
+  f7malcls) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=malcls;;
+  f7idxcls) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=idxcls;;
+  f7still) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=nomove;;
+  f7loss) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=loss;;
+  f7dup) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=dup;;
+  f7loss2) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; RB2MODE=loss;;
+  f7dup2) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; RB2MODE=dup;;
+  f7late) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=latemove; RB2MODE=fit;;
+  f7badxml) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=badxml;;
+  f7nofile) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=nofile;;
   webnomark) WEBNOMARK=1;; oldstyle) OLDSTYLE=1;;
   prscroll) PR_MODE=chrome1;; prgap) PR_MODE=chrome;; prlost) PR_LOSE=1;;   # run-51 post-restart readback models
   *) echo "unknown scenario $SC"; exit 2;; esac

@@ -29,6 +29,25 @@ object BridgeGate {
         val b = o.opt("b"); if (b != null && b !is JSONObject) return Msg.Bad
         return Msg.Ok(k, op, (b as? JSONObject) ?: JSONObject())
     }
+    /** TEST_BUILD diagnostics only: maps an internal-page act to a fixed action CLASS. The allowlist is
+     *  explicit and fixed at build time; the raw key, its row index, every value, URL and any user text are
+     *  NEVER logged - an unlisted or malformed key reports as "other". */
+    private val ACT_CLASSES = setOf(
+        "rl.move", "rl.rm", "rl.open", "rl.tab", "rl.copy", "rl.sort", "rl.all.ask", "rl.all.ok",
+        "lc.in", "lc.clear", "lc.copy", "lc.open",
+        "pg.gen", "pg.copy", "pg.len",
+        "note.new", "note.orig.copy",
+        "off.read", "off.del", "off.all", "off.back", "off.left", "off.orig", "off.recover", "off.reset", "off.search",
+        "bm.ad", "bm.rm", "bm.mv", "bm.open", "bm.cp", "bm.rn", "bm.pin", "bm.pt", "bm.nt", "bm.sh", "bm.more", "bm.dup", "bm.fd", "bm.fo", "bm.fr", "bm.hall", "bm.hdel", "bm.all", "bm.export", "bm.import", "bm.paste", "bm.q", "bm.copyall", "bm.copyfound", "bm.delfound",
+        "tabs.new", "tabs.q", "tabs.hist", "tabs.reopen", "tabs.restore", "tabs.select", "tabs.settings", "tabs.closeall", "tabs.bmall", "tabs.dupes", "tabs.gcur", "tabs.gsite", "tabs.cm",
+        "hist.q", "hist.copyfound", "hist.export", "aa.open", "aa.refresh", "blocked.add", "blocked.rm", "autofill.svc")
+    fun actClass(op: String, body: org.json.JSONObject): String {
+        if (op != "act") return op
+        val q = body.optString("q")
+        if (!Regex("[a-z.]{1,32}(\\.[0-9]{1,6})?").matches(q)) return "act.other"
+        val fam = if (q.substringAfterLast('.').all { it.isDigit() } && q.contains('.')) q.substringBeforeLast('.') else q
+        return "act." + (if (fam in ACT_CLASSES) fam else "other")
+    }
     /** Last check on every reply before it leaves for the page: a reply over the paging budget is never sent (and never cut): the page gets a plain error instead. PortPaging keeps documents under the budget; this only catches what it did not. */
     fun overBudget(r: JSONObject): Boolean = r.toString().toByteArray(Charsets.UTF_8).size > PortPaging.REPLY_MAX
     fun guardReply(r: JSONObject): JSONObject = if (overBudget(r)) JSONObject().put("c", "err") else r

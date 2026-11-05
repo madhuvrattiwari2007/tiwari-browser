@@ -10,7 +10,7 @@ chk sfexhaust '^PASS: check 12 \(F2\): note created.*exhaustion-verified' '^stub
 chk sfdumpfail '^NOTRUN: check 12 \(F1\): bookmarks list could not be fully scanned \(scrolfind rc=2' '^NOTRUN: check 12 \(F2\): notes list could not be fully scanned after Save \(scrolfind rc=2' -x '^PASS: check 12 \(F1\)' -x 'harness error'
 chk sfidlose '^NOTRUN: check 12 \(F1\):.*\(scrolfind rc=3' '^NOTRUN: check 12 \(F2\):.*\(scrolfind rc=3' '^NOTRUN: check 12 \(F7\): read-later list could not be fully scanned \(taexpose rc=3' '^stub-state: swct=[1-9].*rlrows=1' -x '^PASS: check 12 \(F7\)' -x 'harness error'
 chk sfbound '^NOTRUN: check 12 \(F1\):.*\(scrolfind rc=3' '^NOTRUN: check 12 \(F2\):.*\(scrolfind rc=3' '^NOTRUN: check 12 \(F7\): read-later list could not be fully scanned \(taexpose rc=3' '^NOTRUN: check 12 \(F5\): offline list could not be fully scanned \(taexpose rc=3' 'swipe bound reached WITHOUT exhaustion' -x '^PASS: check 12 \(F1\)' -x '^FAIL: check 12 \(F7\)' -x '^FAIL: check 12 \(F5\)' -x 'harness error'
-chk sfuntop '^NOTRUN: check 12 \(F2\): post-delete list scan inconclusive \(scrolfind rc=3' 'coverage NOT established' -x '^FAIL: check 12 \(F2\)' -x 'scrolfind(\(SAMPLE-fixture-not-real-F2\): scroll EXHAUSTED' -x 'harness error'
+chk sfuntop '^NOTRUN: check 12 \(F2\): post-delete list scan inconclusive \(scrolfind rc=3' 'coverage NOT established' -x '^FAIL: check 12 \(F2\)' -x 'scrolfind\(SAMPLE-fixture-not-real-F2\): scroll EXHAUSTED' -x 'harness error'
 chk sfdestructive '^NOTRUN: check 12 \(F7\): read-later list could not be fully scanned \(taexpose rc=3' '^stub-state: .*rlrows=1' '^stub-state: .*notetxt=set' -x '^PASS: check 12 \(F7\)' -x '^FAIL: check 12 \(F2\): note still present' -x 'harness error'
 # LISTMODE controls: the FM scenarios now exercise real scroll paths - full PASS where the model supports it
 chk cleanbad '^PASS: check 12 \(F1\): bookmark added' '^PASS: check 12 \(F2\): note created' '^PASS: check 12 \(F5\): offline save stored' '^PASS: check 12 \(F7\): link saved for later' '^FAIL: check 12 \(F6\): cleaned output missing' -x 'harness error'
@@ -19,4 +19,19 @@ chk restoreprivate '^PASS: check 12 \(F5\): offline save stored' -x 'harness err
 chk tsstuck '^FAIL: check 12 \(F1\): Add bookmark row ABSENT' -x 'harness error'
 chk tsnoop '^NOTRUN: check 12 \(F5\): menu row tap not confirmed' -x 'harness error'
 chk runasfail '^NOTRUN: check 12 \(F1\): store readback blind' -x 'harness error'
+# F7 dispatched-action-class + two-sample readback verdicts (v470): the Move PASS requires the observed
+# cls=act.rl.move AND both timed store readbacks fitting; loss/duplication at EITHER sample can never become PASS.
+chk f7move '^PASS: check 12 \(F7\): link saved for later.*cls=act.rl.move confirmed' -x 'harness error'
+chk f7wrongcls '^FAIL: check 12 \(F7\): store state fits a move but the dispatched act cls=\[act.rl.rm\] is NOT act.rl.move' -x '^PASS: check 12 \(F7\)' -x 'harness error'
+chk f7nocls '^FAIL: check 12 \(F7\): store state fits a move but the dispatched act cls=\[none\] is NOT act.rl.move' -x '^PASS: check 12 \(F7\)' -x 'harness error'
+chk f7malcls '^FAIL: check 12 \(F7\): store state fits a move but the dispatched act cls=\[act.other\] is NOT act.rl.move' -x '^PASS: check 12 \(F7\)' -x 'harness error'
+chk f7idxcls '^FAIL: check 12 \(F7\): store state fits a move but the dispatched act cls=\[act.rl.rm.0\] is NOT act.rl.move' -x '^PASS: check 12 \(F7\)' -x 'harness error'
+chk f7still '^NOTRUN: check 12 \(F7\): entry still in read-later' -x '^PASS: check 12 \(F7\)' -x '^FAIL: check 12 \(F7\)' -x 'harness error'
+chk f7loss '^FAIL: check 12 \(F7\): entry LOST from BOTH stores \(sample1=loss sample2=loss' -x '^PASS: check 12 \(F7\)' -x 'harness error'
+chk f7dup '^FAIL: check 12 \(F7\): entry present in BOTH stores \(sample1=dup sample2=dup' -x '^PASS: check 12 \(F7\)' -x 'harness error'
+chk f7loss2 '^FAIL: check 12 \(F7\): entry LOST from BOTH stores \(sample1=fit sample2=loss' -x '^PASS: check 12 \(F7\)' -x 'harness error'
+chk f7dup2 '^FAIL: check 12 \(F7\): entry present in BOTH stores \(sample1=fit sample2=dup' -x '^PASS: check 12 \(F7\)' -x 'harness error'
+chk f7late '^NOTRUN: check 12 \(F7\): readbacks DISAGREE \(sample1=still sample2=fit' -x '^PASS: check 12 \(F7\)' -x '^FAIL: check 12 \(F7\)' -x 'harness error'
+chk f7badxml '^NOTRUN: check 12 \(F7\): store readback evidence UNQUALIFIED' -x '^PASS: check 12 \(F7\)' -x '^FAIL: check 12 \(F7\)' -x 'harness error'
+chk f7nofile '^NOTRUN: check 12 \(F7\): store readback evidence UNQUALIFIED' -x '^PASS: check 12 \(F7\)' -x 'harness error'
 echo "scroll-fixture failures: $FAILS"; [ $FAILS = 0 ]

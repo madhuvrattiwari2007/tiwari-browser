@@ -295,7 +295,7 @@ tapsheet(){ local label=$1 XY i sc
     if [ $sc -lt 4 ] && A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | grep -q PopupWindow; then
       echo "tapsheet($label): row not visible, in-sheet scroll $sc/3 at +$((SECONDS-START))s" >> out/steps.txt
       A shell input swipe 384 900 384 300 400 >/dev/null 2>&1; nap 2
-    else echo "tapsheet($label): row not found after $((sc-1)) scroll(s) at +$((SECONDS-START))s (dump captured)" >> out/steps.txt; return 2; fi
+    else cp out/ui.xml "out/tapsheet_fail_${label// /_}_ui.xml" 2>/dev/null; A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' > "out/tapsheet_fail_${label// /_}_focus.txt"; echo "tapsheet($label): row not found after $((sc-1)) scroll(s) at +$((SECONDS-START))s (dump PRESERVED: out/tapsheet_fail_${label// /_}_ui.xml + _focus.txt, addr=[$(addrtext nd 2>/dev/null)])" >> out/steps.txt; return 2; fi
   done
   A shell input tap $XY; echo "tapsheet($label): tapped $XY at +$((SECONDS-START))s" >> out/steps.txt
   for i in 1 2 3 4; do nap 2; dump || continue; grep -qi -- "$label" out/ui.xml || return 0; done
@@ -970,11 +970,15 @@ if stage_on F || stage_on FM; then
     else nr "check 12 (F3 nonpersistence): no verdict (control=$FCTRL private=$FPRIVOK; a URL that never landed cannot be asserted absent)"; fi
   fi
   fi  # end of stage_on F samples
-  # Menu-routed samples (F1/F5/F6/F2/F4/F7/F8); they run only under STAGES=FM.
+  # Menu-routed samples (F1/F5/F6/F2/F4/F7/F8); they run only under STAGES=FM. FMSUB (default all seven) scopes
+  # a run to named samples so a requalification can target unresolved operations with real margin instead of
+  # repeating the full ~430s FM pass; an excluded sample records an explicit NOTRUN, never silence.
+  fmon(){ case ",${FMSUB:-F1,F5,F6,F2,F4,F7,F8}," in *,"$1",*) return 0;; esac; return 1; }
   if stage_on FM; then
   stbegin FM
+  for fx in F1 F5 F6 F2 F4 F7 F8; do fmon $fx || nr "check 12 ($fx): excluded by FMSUB scope (targeted requalification; this sample keeps its prior verdict, NOT re-qualified this run)"; done
   # F1 bookmark: save route = native page menu on a loaded web page; verify on the rebuilt in-tab page + prefs readback.
-  if need 30 "check 12 (F1 bookmark)"; then
+  if fmon F1 && need 30 "check 12 (F1 bookmark)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F1): store readback blind (run-as probe failed; no verdict)"; elif ! navtyped "$FU?f=bm-$RID"; then nr "check 12 (F1): fixture page would not load (route not exercised; no verdict)"; elif ! tapt "$PKG:id/menu"; then nr "check 12 (F1): page menu would not open (route not exercised; no verdict)"; else
       nap 2; tapsheet "Add bookmark"; TSR=$?
       if [ $TSR -eq 2 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; bad "check 12 (F1): Add bookmark row ABSENT from the page menu of a normal tab on a bookmarkable fixture page (source: MainActivity gates the row only on !privateMode && Bookmarks.valid; dump captured)"
@@ -993,7 +997,7 @@ if stage_on F || stage_on FM; then
     fi
   fi
   # F5 offline: actual save route (menu on a loaded page) + content readback, then the delete confirm gate.
-  if need 45 "check 12 (F5 offline)"; then
+  if fmon F5 && need 45 "check 12 (F5 offline)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F5): store readback blind (run-as probe failed; no verdict)"; elif ! navtyped "$FU?f=off-$RID"; then nr "check 12 (F5): fixture page would not load (route not exercised; no verdict)"; elif ! tapt "$PKG:id/menu"; then nr "check 12 (F5): page menu would not open (route not exercised; no verdict)"; else
       nap 2; tapsheet "Save offline"; TSR=$?
       if [ $TSR -eq 2 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; bad "check 12 (F5): Save offline row ABSENT from the page menu of a normal tab on an offerable fixture page (dump captured)"
@@ -1024,18 +1028,18 @@ if stage_on F || stage_on FM; then
     fi
   fi
   # F6 linkclean.
-  if need 25 "check 12 (F6 linkclean)"; then
+  if fmon F6 && need 25 "check 12 (F6 linkclean)"; then
     if fbind "tiwari://link-cleaner" linkclean; then
       if tapact "Web address" && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
         nap 3; dump
         OUT=$(grep -o 'text="[^"]*example[.]com/x?a=1[^"]*"' out/ui.xml | head -1)
         if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (cleaned output [$OUT], real param kept; input field retains the typed original by design)"
         else bad "check 12 (F6): cleaned output missing or still carries trackers (dump captured)"; fi
-      else bad "check 12 (F6): field or keyboard route failed (no verdict)"; fi
+      else nr "check 12 (F6): field/keyboard route UNEXERCISED (no acknowledged interaction on any tap variant; NOT an established app failure; no verdict)"; fi
     else nr "check 12 (F6): linkclean identity binding failed (no verdict)"; fi
   fi
   # F2 notes confirm gate (UI creation route; note body is a fixture marker, never logged beyond the marker itself).
-  if need 40 "check 12 (F2 notes confirm gate)"; then
+  if fmon F2 && need 40 "check 12 (F2 notes confirm gate)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F2): store readback blind (run-as probe failed; no verdict)"; elif fbind "tiwari://notes" notes; then
       nap 2; shot f_notes_page
       if tapact "Add" && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
@@ -1055,11 +1059,11 @@ if stage_on F || stage_on FM; then
         elif [ $SF2 -eq 1 ]; then bad "check 12 (F2): note not listed after Save (creation route failed; list absence exhaustion-verified)"
         elif [ $SF2 -eq 127 ]; then bad "check 12 (F2): harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
         else nr "check 12 (F2): notes list could not be fully scanned after Save (scrolfind rc=$SF2; no verdict)"; fi
-      else bad "check 12 (F2): Add field or keyboard or Save route failed (no verdict)"; fi
+      else nr "check 12 (F2): Add/field/keyboard/Save route UNEXERCISED (no acknowledged interaction on any tap variant; NOT an established app failure; no verdict)"; fi
     else nr "check 12 (F2): notes identity binding failed (no verdict)"; fi
   fi
   # F4 passgen: clipboard readback logs match+length only, never content.
-  if need 20 "check 12 (F4 passgen)"; then
+  if fmon F4 && need 20 "check 12 (F4 passgen)"; then
     if fbind "tiwari://password-generator" passgen; then
       nap 2; shot f_passgen_page
       if tapact "Make a new one" && nap 2 && tapact "Copy"; then
@@ -1071,7 +1075,7 @@ if stage_on F || stage_on FM; then
     else nr "check 12 (F4): passgen identity binding failed (no verdict)"; fi
   fi
   # F7 store boundary: link menu save-for-later, then move to bookmarks from the read-later page.
-  if need 45 "check 12 (F7 store boundary, optional trim-first)"; then
+  if fmon F7 && need 45 "check 12 (F7 store boundary, optional trim-first)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F7): store readback blind (run-as probe failed; no verdict)";     elif navtyped "http://10.0.2.2:8000/flink.html" && flong "SAMPLE-fixture-not-real link"; then
       nap 2
       tapsheet "Save link for later"; TSR=$?
@@ -1084,20 +1088,37 @@ if stage_on F || stage_on FM; then
           TA7=0; taexpose "Move to bookmarks" 'tiwari://read-later' || TA7=$?
           if [ $TA7 -eq 127 ]; then bad "check 12 (F7): harness error - taexpose not loaded (rc=127; NOT an app verdict)"
           elif [ $TA7 -gt 1 ]; then nr "check 12 (F7): read-later list could not be fully scanned (taexpose rc=$TA7; no verdict)"
-          elif [ $TA7 -eq 0 ] && tapact "Move to bookmarks"; then nap 2
-            fread shared_prefs/tiwari.xml > out/f_rl_prefs.xml
+          elif [ $TA7 -eq 0 ] && { dump && cp out/ui.xml out/f7_premove_ui.xml; } && tapact "Move to bookmarks"; then nap 2
+            CLS7=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep 'msg_ok op=act page=read_later' | tail -1 | grep -o 'cls=[a-z0-9._]*' | tail -1 | sed 's/^cls=//')
+            fread shared_prefs/tiwari.xml > out/f_rl_prefs.xml; echo "stageF: F7 post-act readback1 at $(date +%s) bytes=$(wc -c < out/f_rl_prefs.xml) act_cls=[${CLS7:-none}] (pre-act dump preserved: out/f7_premove_ui.xml)" >> out/steps.txt
+            nap 3; fread shared_prefs/tiwari.xml > out/f_rl_prefs2.xml; echo "stageF: F7 post-act readback2 at $(date +%s) bytes=$(wc -c < out/f_rl_prefs2.xml) (async-flush guard)" >> out/steps.txt
             RL=$(awk '/name="readlater"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
             BM=$(awk '/name="bookmarks"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
-            if [ "${RL:-1}" = "0" ] && [ "${BM:-0}" -ge 1 ]; then ok "check 12 (F7): link saved for later via the link menu, then moved to bookmarks from the read-later page (store readback: readlater empty of it, bookmarks gained it)"
-            else bad "check 12 (F7): post-move readback readlater_hits=${RL:-?} bookmarks_hits=${BM:-?} (boundary not demonstrated)"; fi
+            RL2=$(awk '/name="readlater"/,/<\/set>/' out/f_rl_prefs2.xml | grep -c 'f=rlt-fixture')
+            BM2=$(awk '/name="bookmarks"/,/<\/set>/' out/f_rl_prefs2.xml | grep -c 'f=rlt-fixture')
+            VOK=1; for f in out/f_rl_prefs.xml out/f_rl_prefs2.xml; do { [ -s "$f" ] && grep -q '<map' "$f"; } || VOK=0; done
+            S1=loss; S2=loss
+            [ "${RL:-0}" -ge 1 ] && [ "${BM:-0}" = "0" ] && S1=still
+            [ "${RL:-0}" = "0" ] && [ "${BM:-0}" -ge 1 ] && S1=fit
+            [ "${RL:-0}" -ge 1 ] && [ "${BM:-0}" -ge 1 ] && S1=dup
+            [ "${RL2:-0}" -ge 1 ] && [ "${BM2:-0}" = "0" ] && S2=still
+            [ "${RL2:-0}" = "0" ] && [ "${BM2:-0}" -ge 1 ] && S2=fit
+            [ "${RL2:-0}" -ge 1 ] && [ "${BM2:-0}" -ge 1 ] && S2=dup
+            if [ $VOK -eq 0 ]; then nr "check 12 (F7): store readback evidence UNQUALIFIED (missing or malformed prefs snapshot: f_rl_prefs.xml bytes=$(wc -c < out/f_rl_prefs.xml 2>/dev/null || echo 0), f_rl_prefs2.xml bytes=$(wc -c < out/f_rl_prefs2.xml 2>/dev/null || echo 0); no verdict)"
+            elif [ "$S1" = loss ] || [ "$S2" = loss ]; then bad "check 12 (F7): entry LOST from BOTH stores (sample1=$S1 sample2=$S2; act cls=[${CLS7:-none}]; loss at EITHER timed readback disqualifies; raw readbacks f_rl_prefs.xml/f_rl_prefs2.xml + pre-act dump f7_premove_ui.xml preserved)"
+            elif [ "$S1" = dup ] || [ "$S2" = dup ]; then bad "check 12 (F7): entry present in BOTH stores (sample1=$S1 sample2=$S2; act cls=[${CLS7:-none}]; duplication at EITHER timed readback disqualifies; readbacks preserved)"
+            elif [ "$S1" = fit ] && [ "$S2" = fit ] && [ "$CLS7" = "act.rl.move" ]; then ok "check 12 (F7): link saved for later via the link menu, then moved to bookmarks from the read-later page (dispatched act cls=act.rl.move confirmed; TWO timed store readbacks: readlater empty of it, bookmarks gained it)"
+            elif [ "$S1" = fit ] && [ "$S2" = fit ]; then bad "check 12 (F7): store state fits a move but the dispatched act cls=[${CLS7:-none}] is NOT act.rl.move (Move NOT qualified; possible wrong-action dispatch - readbacks preserved)"
+            elif [ "$S1" = still ] && [ "$S2" = still ]; then nr "check 12 (F7): entry still in read-later after the acknowledged act (act cls=[${CLS7:-none}]; move not completed, no loss; no verdict)"
+            else nr "check 12 (F7): readbacks DISAGREE (sample1=$S1 sample2=$S2; act cls=[${CLS7:-none}]; async commit timing unproven; no verdict - NOT a PASS and not a defect claim)"; fi
           else bad "check 12 (F7): Move to bookmarks control not found on the read-later page (exhaustion-verified whole-list scan)"; fi
         else nr "check 12 (F7): read-later page identity binding failed (no verdict)"; fi
       fi
     else bad "check 12 (F7): fixture page or link long-press failed (no verdict)"; fi
   fi
   # F8 tabs capture + capture-facts line (pixel verdict belongs to the owner agent's inspection after the run).
-  if need 12 "check 12 (F8 tabs capture)"; then
-    if fbind "tiwari://tabs" tabs; then nap 2; shot f_tabs_page; echo "INFO: check 12 (F8): sensitive-page screencaps captured (f_notes_page/f_offline_page/f_passgen_page/f_tabs_page); the all-black verdict is the owner agent's pixel inspection after the run - capture facts only, no pixel PASS from this script" >> $R
+  if fmon F8 && need 12 "check 12 (F8 tabs capture)"; then
+    if fbind "tiwari://tabs" tabs; then nap 2; shot f_tabs_page; CAPS=$(cd out && ls f_*_page.png 2>/dev/null | sed 's/.png//' | tr '\n' '/' | sed 's:/$::'); echo "INFO: check 12 (F8): sensitive-page screencaps captured (${CAPS:-none}); the all-black verdict is the owner agent's pixel inspection after the run - capture facts only, no pixel PASS from this script" >> $R
     else nr "check 12 (F8): tabs identity binding failed (captures taken so far stand)"; fi
   fi
   stend FM

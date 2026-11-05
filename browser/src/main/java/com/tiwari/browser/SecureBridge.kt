@@ -61,7 +61,7 @@ class SecureBridge(private val currentSession: () -> GeckoSession?, private val 
                                     if (q !== port) return
                                     val m = BridgeGate.parse(message, token)
                                     if (m !is BridgeGate.Msg.Ok) TestEvidence.log("msg_refused")
-                                    if (m is BridgeGate.Msg.Ok) TestEvidence.log("msg_ok op=" + m.op + " page=" + m.body.optString("p").take(16))
+                                    if (m is BridgeGate.Msg.Ok) TestEvidence.log("msg_ok op=" + m.op + " page=" + m.body.optString("p").take(16) + " cls=" + BridgeGate.actClass(m.op, m.body))
                                     if (m is BridgeGate.Msg.Ok) onMsg(m) { r -> try { val over = BridgeGate.overBudget(r.put("tok", token)); if (over) TestEvidence.log("reply_over_budget_refused"); val rr = BridgeGate.guardReply(r).put("tok", token); TestEvidence.log("doc_reply bytes=" + rr.toString().toByteArray(Charsets.UTF_8).size + " page=" + m.body.optString("p").take(16)); q.postMessage(rr) } catch (e: Exception) { } }
                                 }
                                 override fun onDisconnect(q: WebExtension.Port) { if (q === port) { val g0 = InternalDocs.authGen(); port = null; token = ""; InternalDocs.wipeSecure(); TestEvidence.log("port_disconnect_wiped"); TestEvidence.log("port_drop_state port_null=" + (port == null) + " token_empty=" + token.isEmpty() + " secure_state_empty=" + InternalDocs.secureStateEmpty() + " auth_gen_bumped=" + (InternalDocs.authGen() != g0)) } }
