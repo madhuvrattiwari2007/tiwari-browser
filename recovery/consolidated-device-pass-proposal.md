@@ -55,3 +55,34 @@ Corrections and final sample design, now implemented as tools/emu-secure.sh stag
 
 ## v445 amendment (run 46 outcome + fixes)
 Run 46 (42054777040, d51040c, bytes v432b unchanged): pass=6 fail=2 notrun=11 in 573s. Both FAILs are harness design gaps, not app defects: (a) tapact waits for msg_ok op=act, which only secure in-page controls emit - native menu rows can never satisfy it (fixed: tapsheet verifies by row disappearance, verdict deferred to store readback); (b) "Save offline" sits below the menu sheet's fold and uiautomator only captures visible nodes (fixed: bounded in-sheet scroll while a PopupWindow holds focus). Cascade lesson: a left-open sheet blocked every later navtyped (correct fail-closed refusals); samples now close the sheet on the failure path. F3's guard worked as designed: the control write never landed within ~12s, so NO nonpersistence verdict was emitted. Post-restart the restored current tab can be the private one (its menu lacks the normal-only rows): the harness now opens a fresh normal tab via SHORTCUT_NEW_TAB before menu-routed samples. New: run-as probe gates every readback-dependent sample; reserves 337s + measured overhead ~210s = ~547s worst (<570). Stub qualification: 5/5 scenarios green (happy / failed control write / wrong private state / unchanged pid / wrong output node). OPEN question for the next authorized run: whether the F3 control write lands with polling (up to 24s) - if not, history recording itself is the investigation, not the sample.
+
+## v446 amendment (run 46 readback-blindness root cause + SMALL DECISIVE SCOPE)
+Archive analysis of run 46: f_base_tiwari.xml AND f_base_history.json are BOTH 0 bytes at +206s - a launched app
+writes prefs, so the run-as readback path was blind for the whole run (fread swallows stderr with 2>/dev/null, which is
+why the archive cannot by itself prove it). The "control write never landed" NOTRUN is therefore indistinguishable from
+blind readback. Second live hypothesis from source: the control URL passes add()'s scheme gate, but FailGuard.allowAdd
+suppresses a URL the engine reported as failed within 15s (FailGuard.kt:14-17; the addr read-back PASS only proves the
+urlBox text, not a successful load). site.log was never archived (now it is: cleanup copies it into out/). Bookmark
+persistence is UNRESOLVABLE from the run-46 archive: no post-F1 prefs capture exists; only the sheet dismissal is
+evidence the tap landed.
+
+v446 changes (all stub-qualified):
+- History readback is UI-PRIMARY: the history page renders full entry URLs (InternalDocs.kt:499 secondary text), so the
+  harness opens tiwari://history in a normal tab and greps the dump for the fixture marker. run-as fread is now
+  corroboration-only and its probe records a real read (prefs byte count), not just an echo.
+- Post-restart: SHORTCUT_NEW_TAB (fresh normal tab) BEFORE any readback, then the history page. Verdict: private fixture
+  rendered => FAIL (leak); control rendered pre-restart but absent post => FAIL (persistence loss); store file
+  corroboration + baseline-entry diff when run-as works; explicit note when skipped.
+- Menu-routed samples (F1/F5/F6/F2/F4/F7/F8) now run ONLY under STAGES=FM. tapsheet returns 2 (row absent after bounded
+  scrolls => candidate defect FAIL) vs 1 (tap unconfirmed => route not exercised NOTRUN); F2 gained the FRUNAS gate its
+  confirm-gate readbacks need (a blind fread previously produced a FALSE FAIL - found by the new runasfail scenario).
+- Stub requalification, 10/10 scenarios with the exact expected verdict matrix: happy, control-write-never-lands,
+  refusal-missing, pid-unchanged, wrong-clean-output, run-as-unavailable, native-tap-unconfirmed, offscreen-row,
+  row-absent, restored-private-tab.
+
+PROPOSED NEXT RUN SCOPE (STAGES=F only, no FM): control visit 30s + F3 UI readback 35s + refusal+private 50s +
+restart+readback 60s = 175s reserves + measured overhead ~206s = ~381s worst, ~189s margin under the 570s budget.
+Decisive questions it answers: (1) does the normal-history control write land and render (UI proof, run-as corroborated
+when available); (2) is the private visit absent while the earlier control renders; (3) does a true cold restart
+preserve normal history and baseline entries. If (1) fails again WITH a working UI readback and corroborating probe,
+history recording itself becomes the investigation (FailGuard suppression vs async write vs store path).
