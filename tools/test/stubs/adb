@@ -10,12 +10,21 @@ case "$cmd" in
   install) case "$SC" in installfail) echo "Failure [INSTALL_FAILED]"; exit 1;; install_slow) sleep 3;; install_timeout) sleep 100;; install_offline) echo "adb: device offline"; exit 1;; install_nosuccess) exit 0;; esac
            echo "Performing Streamed Install"; echo Success;;
   pull) [ "$SC" = pullfail ] && exit 1; cp $S/ui.xml "$2" 2>/dev/null || exit 1;;
-  exec-out) echo PNGSTUB;;
+  exec-out) head -c 2000 /dev/zero | tr "\0" "P";;
   logcat) if [ "$1" = "-c" ]; then : > $S/evidence; exit 0; fi
           if [ "$1" = "-d" ]; then cat $S/evidence 2>/dev/null; exit 0; fi; sleep 2; exit 0;;
   shell)
     sub="$1"; shift
     case "$sub" in
+      locksettings) exit 0;;
+      run-as) shift; [ "$1" = "$PKG" ] && shift
+        case "$1" in kill) exit 0;; esac
+        case "$*" in
+          *tiwari.xml*) touch $S/lockon; echo 'name="lockPriv" value="true"';;
+          *find*|*SAMPLE*) [ "$SC" = crash_hits ] && echo "files/mozilla/x/Crash Reports/pending/a.extra";;
+        esac; exit 0;;
+      ps) [ "$(get running)" = 1 ] && { echo "1234 $PKG"; echo "2001 $PKG:tab0"; echo "2002 $PKG:crashhandler"; }; exit 0;;
+      kill) [ "$2" = 2001 ] && touch $S/killed; exit 0;;   # only the harness content-process kill (pid 2001); forensic kill -3 must not arm the simulation
       getprop) case "$1" in sys.boot_completed) [ "$SC" = bootnever ] || echo 1;; ro.build.version.sdk) echo 36;; ro.build.version.release) echo 16;; esac;;
       am) if [ "$1" = force-stop ]; then echo 0 > $S/running; exit 0; fi
           case "$*" in
@@ -23,6 +32,7 @@ case "$cmd" in
             *TEST_PROBE_RELOAD*) ev probe_reload_attempt; [ "$SC" = nodrop ] || { ev port_disconnect_wiped; ev "port_drop_state port_null=true token_empty=true secure_state_empty=true auth_gen_bumped=true"; ev port_accepted; ev "msg_ok op=ready page=notes"; }; exit 0;;
             *TEST_SEED_BIG_NOTES*) echo 1 > $S/big; echo 0 > $S/seeded; ev "seed_big saved=true n=3 bytes=60000"; exit 0;;
             *TEST_SEED_NOTES*) echo 1 > $S/seeded; echo 0 > $S/pgn; ev "seed_notes saved=true n=60 bytes=120000"; exit 0;;
+            *TEST_CLIP_CHECK*) case "$SC" in clip_nowrite) ;; clip_mismatch) ev "clipboard_readback match=false chars=16";; *) ev "clipboard_readback match=true chars=16";; esac; exit 0;;
             *SHORTCUT_PRIVATE_TAB*) echo 1 > $S/priv; exit 0;;
             *SHORTCUT_NEW_TAB*) echo 0 > $S/priv; exit 0;;
           esac
@@ -30,35 +40,49 @@ case "$cmd" in
           echo "Starting: Intent { cmp=$2 }"
           [ "$SC" = launchfail ] && exit 0
           echo 1 > $S/running; echo start > $S/addr; echo 0 > $S/fs
+          [ "$SC" != lock_noprompt ] && [ -f $S/away ] && [ -f $S/lockon ] && touch $S/lockshow
           ev "build debug=true vc=52 secure_pages=true in_tab_input=false session_permissions=false"; ev ext_installed;;
       pm) [ "$SC" = install_nopkg ] || echo "package:$PKG"; echo "package:com.other.app";;
       pidof) [ "$(get running)" = 1 ] && echo 1234;;
-      dumpsys) [ "$(get running)" = 1 ] && [ "$SC" != background ] && echo "  mResumedActivity: ActivityRecord{abc u0 $PKG/com.tiwari.browser.MainActivity t5}";;
+      dumpsys) [ "$(get running)" = 1 ] && [ "$SC" != background ] && echo "  mResumedActivity: ActivityRecord{abc u0 $PKG/com.tiwari.browser.MainActivity t5}"
+          if [ -f $S/recents ] && [ "$SC" != recents_nofocus ]; then echo "  mCurrentFocus=Window{abc u0 com.android.systemui/com.android.systemui.recents.RecentsActivity}"; else echo "  mCurrentFocus=Window{abc u0 $PKG/com.tiwari.browser.MainActivity}"; fi;;
       uiautomator)
         [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
         a=$(get addr); { echo "<hierarchy>"
+          if [ -f $S/lockshow ]; then echo "<node text=\"Unlock private tabs\" resource-id=\"\" content-desc=\"\" bounds=\"[10,400][400,440]\"/>"; [ "$SC" = lock_leak ] && echo "<node text=\"http://10.0.2.2:8000/privmark.html\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"; else
           case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || echo "<node text=\"Skip\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][100,340]\"/>";; esac
           ut=""; case "$a" in tiwari://*|http://10.0.2.2*) ut="$a";; esac; echo "<node text=\"$ut\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"
           [ "$a" != start ] && [ -n "$a" ] && echo "<node text=\"$a\" resource-id=\"\" content-desc=\"\" bounds=\"[10,100][300,140]\"/>"
           [ "$SC" = mozvisible ] && echo "<node text=\"moz-extension://abc/page.html\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"
           if [ "$a" = tiwari://tabs ]; then if [ "$SC" = notabs ]; then echo "<node text=\"No tabs\" resource-id=\"\" content-desc=\"\" bounds=\"[10,200][300,240]\"/>"; else echo "<node text=\"Tabs 2\" resource-id=\"\" content-desc=\"\" bounds=\"[10,200][300,240]\"/>"; [ "$SC" = tabsleak ] && echo "<node text=\"PRIVMARK-SAMPLE-fixture-not-real\" resource-id=\"\" content-desc=\"\" bounds=\"[10,250][300,290]\"/>"; fi; fi
-          if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ]; then echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi
+          if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ]; then
+            if [ -f $S/killed ]; then rm -f $S/killed
+              if [ "$SC" = kill_notext ]; then touch $S/notext;
+              elif [ "$SC" = kill_statetext ]; then echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>";
+              else ev port_accepted; ev "msg_ok op=ready page=notes"; ev "state_restore secure=true used_state=true"; echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi
+            else [ ! -f $S/notext ] && echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi; fi
           if [ "$a" = tiwari://notes ] && [ "$(get seeded)" = 1 ]; then pn=$(get pgn); echo "<node text=\"Page $((pn+1)) of 2 (items $([ "$pn" = 1 ] && echo 39 || echo 1) to $([ "$pn" = 1 ] && echo 60 || echo 38) of 60)\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"; for k in 1 2 3; do n=$((60 - pn*20 - k)); echo "<node text=\"SAMPLE-fixture-not-real note $n lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,$((200+k*60))][300,$((240+k*60))]\"/>"; done; [ "$SC" = nonext ] || [ "$pn" = 1 ] || echo "<node text=\"Next page\" resource-id=\"\" content-desc=\"\" bounds=\"[100,500][300,540]\"/>"; fi
           case "$a" in *fullscreen.html) echo "<node text=\"FULLSCREEN-TEST\" resource-id=\"\" content-desc=\"\" bounds=\"[100,400][300,460]\"/>";; esac
-          echo "</hierarchy>"; } > $S/ui.xml;;
+          [ "$a" = tiwari://password-generator ] && echo "<node text=\"Copy\" resource-id=\"\" content-desc=\"\" bounds=\"[100,600][300,640]\"/>"
+          fi; echo "</hierarchy>"; } > $S/ui.xml;;
       input) case "$1" in
           text) echo "$2" > $S/typed;;
           keyevent) case "$2" in
-              66) t=$(get typed); case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || t="blocked-by-dialog";; esac
+              187) touch $S/recents;;
+              3) [ -f $S/lockon ] && touch $S/away;;
+              66) t=$(get typed)
+                  if [ -f $S/lockshow ]; then if [ "$t" = 1212 ]; then rm -f $S/lockshow $S/away; echo "http://10.0.2.2:8000/privmark.html" > $S/addr; fi; exit 0; fi
+                  case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || t="blocked-by-dialog";; esac
                   if [ "$(get priv)" = 1 ] && [ "$t" = tiwari://notes ]; then [ "$SC" = noprivlog ] || ev "secure_private_refused page=notes"; exit 0; fi
                   echo "$t" > $S/addr
-                  case "$t" in tiwari://*) p=${t#tiwari://}; [ "$p" = password-generator ] && p=passgen; [ "$SC" = noport ] || { ev port_accepted; ev "msg_ok op=ready page=$p"; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=$p"; };; esac;;
-              4) if [ "$(get fs)" = 1 ]; then echo 0 > $S/fs; [ "$SC" = norestore ] || ev "fullscreen off requestedOrientation=-1"
+                  case "$t" in tiwari://*) p=${t#tiwari://}; [ "$p" = password-generator ] && p=passgen; [ "$SC" = noport ] || { ev port_accepted; ev "msg_ok op=ready page=$p"; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=$p"; [ "$SC" = recents_noflag ] || ev "secure_flag applied=true window_has=true"; };; esac;;
+              4) rm -f $S/recents; if [ "$(get fs)" = 1 ]; then echo 0 > $S/fs; [ "$SC" = norestore ] || ev "fullscreen off requestedOrientation=-1"
                  else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=${a#tiwari://}"; echo start > $S/addr;; esac; fi;;
             esac;;
           tap) [ "$SC" = onboarding ] && [ "$2" = 55 ] && [ "$3" = 320 ] && touch $S/ob
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ] && [ "$2" = 155 ] && [ "$3" = 320 ]; then ev "msg_ok op=act page=notes"; ev "doc_reply bytes=$([ "$SC" = capover ] && echo 70000 || echo 45000) page=notes"; fi
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$2" = 200 ] && [ "$3" = 520 ]; then ev "msg_ok op=act page=notes"; echo 1 > $S/pgn; [ "$SC" = samepage ] && echo 0 > $S/pgn; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=notes"; fi
+               if [ "$a" = tiwari://password-generator ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
                case "$a" in *fullscreen.html) if [ "$2" = 200 ] && [ "$3" = 430 ]; then echo 1 > $S/fs; [ "$SC" = nofs ] || ev "fullscreen on requestedOrientation=6"; fi;; esac;;
         esac;;
     esac;;

@@ -2,15 +2,17 @@
 # Local regression scenarios for tools/emu-secure.sh using a STUB adb. These test the script's shell control flow only
 # (no vacuous PASS, aborts, timeouts, exit codes). They prove NOTHING about the app, the secure route or a real emulator.
 cd "$(dirname "$0")/.."; ROOT=$PWD; FAILS=0
-run(){ # scenario expected_exit  must_match... ; -x pattern means must NOT match
-  local sc=$1 want=$2; shift 2; local W=$(mktemp -d); mkdir -p $W/stub $W/apk; ln -s $ROOT/tools $W/tools; touch $W/apk/a.apk
+run(){ # scenario expected_exit [budget] must_match... ; -x pattern means must NOT match
+  local sc=$1 want=$2; shift 2
+  case "${1:-}" in ''|*[!0-9]*) ;; *) local BUDGET=$1; shift;; esac
+  local W=$(mktemp -d); mkdir -p $W/stub $W/apk; ln -s $ROOT/tools $W/tools; touch $W/apk/a.apk
   ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EMU_WAIT_BOOT=2 EMU_A_TIMEOUT=${ATO:-40} EMU_INSTALL_TIMEOUT=${ITO:-200} timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
   local rc=$(cat $W/rc) res=$W/out/result-secure.txt; local okk=1
   [ "$rc" = "$want" ] || { echo "  exit $rc, wanted $want"; okk=0; }
   while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
   if [ $okk = 1 ]; then echo "ok   $sc"; else echo "FAIL $sc"; sed 's/^/    | /' $res | head -20; FAILS=$((FAILS+1)); fi; rm -rf $W
 }
-run happy 0 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
+run happy 0 400 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "^PASS: check 6/7 \\(recents\\)" "^PASS: check 5: after a content-process kill the secure page text returned only WITH a fresh Port" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" "^NOTRUN: check 7 \\(accessibility/autofill\\)" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
 run happy_3b 0 "^PASS: check 3b \\(stale/non-current session\\)" "^PASS: check 3b \\(private tab\\)" "^NOTRUN: check 3b: hostile"
 run noprobe 1 "^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
 run badaccept 1 "^FAIL: check 3b \\(stale session\\): port_refused seen|^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
@@ -49,6 +51,15 @@ run noport 1 "^FAIL: check 3/4: no port/ready evidence" -x "^PASS: check 3/4"
 run noleave 1 "^FAIL: check 9a: no new leave/wipe evidence" -x "^PASS: check 9a"
 run nofs 1 "^FAIL: fullscreen: no landscape request evidence" -x "^PASS: fullscreen: entering"
 run norestore 1 "^FAIL: fullscreen: no restore evidence" -x "^PASS: fullscreen: leaving"
+run recents_noflag 1 400 "^FAIL: check 6/7 \\(recents\\): no fresh secure_flag" -x "^PASS: check 6/7"
+run recents_nofocus 1 400 "^FAIL: check 6/7 \\(recents\\): recents screen not in focus" -x "^PASS: check 6/7"
+run kill_statetext 1 400 "^FAIL: check 5: secure text \\(SAMPLE sentinel\\) re-appeared after a content-process kill WITHOUT a fresh Port" -x "^PASS: check 5"
+run kill_notext 0 400 "^PASS: check 5: after a content-process kill no secure text re-appeared without a fresh Port" -x "^FAIL: check 5"
+run clip_nowrite 1 400 "^FAIL: check 8 \\(clipboard\\): Copy tap produced no clipboard_write" -x "^PASS: check 8 \\(clipboard\\)"
+run clip_mismatch 1 400 "^FAIL: check 8 \\(clipboard\\): read-back ran but did NOT match" -x "^PASS: check 8 \\(clipboard\\)"
+run crash_hits 1 400 "^FAIL: check 10: secure page text found outside the page" -x "^PASS: check 10"
+run lock_noprompt 0 400 "^NOTRUN: check 8 \\(lock prompt\\): no credential prompt" -x "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL: check 8 \\(lock prompt\\)"
+run lock_leak 1 400 "^FAIL: check 8 \\(lock prompt\\): credential prompt shown BUT private page content readable" -x "^PASS: check 8 \\(lock prompt\\)"
 CONTROL=1 EMU_CTRL_ITERS=5 run control 0 "^CONTROL: app-free" "^PASS: test APK installed" -x "^PASS: app launched" -x "^PASS: check" -x "^FAIL"
 TIMING=1 run timing 0 "^TIMING: no-tap" "^PASS: app launched" "^PASS: build identity" -x "^PASS: check 2" -x "^FAIL"
 SWWR=1 TIMING=1 run timing_swwr 0 "^TIMING: no-tap" "^PASS: app launched" -x "^FAIL"

@@ -911,7 +911,7 @@ class MainActivity : AppCompatActivity() {
         }
         sess.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onSecurityChange(s: GeckoSession, info: GeckoSession.ProgressDelegate.SecurityInformation) { tab.secOk = info.isSecure; tab.sec = try { CertInfo.from(info) } catch (_: Throwable) { null } }
-            override fun onSessionStateChange(s: GeckoSession, st: GeckoSession.SessionState) { if (!tab.priv) tab.state = st }   // kept in memory only, used to restore a tab after a content-process kill
+            override fun onSessionStateChange(s: GeckoSession, st: GeckoSession.SessionState) { if (!tab.priv) { tab.state = st; if (isSecureUrl(tab.url, secureBridge.pageUrl)) TestEvidence.log("state_saved secure=true") } }   // kept in memory only, used to restore a tab after a content-process kill; TEST-BUILD evidence for secure pages only
             override fun onPageStart(s: GeckoSession, url: String) { tab.secOk = null; tab.sec = null; locWin.onPageStart(tab); if (readTab === tab) stopReading(); tab.blocks.onPageStart() }
             override fun onPageStop(s: GeckoSession, success: Boolean) { android.util.Log.i("TIWARI", "pagestop success=" + success + " priv=" + tab.priv); runOnUiThread { findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.srl)?.isRefreshing = false }
                 if (success && !tab.priv) { val h = android.net.Uri.parse(tab.url).host; if (AccountInfo.isSignOutPage(h, android.net.Uri.parse(tab.url).path)) invalidateAccount(); if (h == "accounts.google.com" || h == "myaccount.google.com" || h == "www.google.com" || h == "google.com" || isStartPageUrl(tab.url)) requestAccountCheck() } }
@@ -1038,7 +1038,7 @@ class MainActivity : AppCompatActivity() {
         t.session.open(runtime!!)
         val st = t.state
         // the documented recovery: restore the tab's session state (history, scroll, form data); fall back to its address
-        if (!loop) { if (st != null) t.session.restoreState(st) else if (t.url.isNotEmpty()) t.session.loadUri(restoredUrl(t)) }
+        if (!loop) { if (st != null) t.session.restoreState(st) else if (t.url.isNotEmpty()) t.session.loadUri(restoredUrl(t)); if (isSecureUrl(t.url, secureBridge.pageUrl)) TestEvidence.log("state_restore secure=true used_state=" + (st != null)) }
         else {
             // crash loop: no instant reload (that spins the kill-reopen loop), but never leave the visible tab blank.
             // Queue one delayed retry; if he switches away first, the lazy reload on switchTo handles it instead.
@@ -1069,6 +1069,7 @@ class MainActivity : AppCompatActivity() {
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_SEED_BIG_NOTES") { seedBigNotes(); return }   // test build only: three maximum-size synthetic notes for the byte-cap check
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_SEED_NOTES") { seedSyntheticNotes(); return }   // test build only: synthetic notes for the paging check
         if (Cfg.TEST_BUILD && i?.action == "com.tiwari.browser.TEST_PROBE_STALE") { probeStaleSecure(); return }   // test build only: never in a release
+        if (i?.action == "com.tiwari.browser.TEST_CLIP_CHECK") { clipCheck(); return }   // test build only: clipboard read-back, boolean and lengths only
         if (i?.action == "com.tiwari.browser.SHORTCUT_NEW_TAB") { newTab(false); return }
         if (i?.action == "com.tiwari.browser.SHORTCUT_PRIVATE_TAB") { newTab(true); return }
         if (i?.action == SearchWidget.ACTION) {   // home-screen search bar: an empty search, never the text of a page that was open
@@ -3333,7 +3334,7 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
         InternalDocs.bmImportFile = { try { bmImport.launch(arrayOf("text/html", "text/plain", "*/*")) } catch (e: Exception) { Toast.makeText(this, L.t(R.string.s_bm_file_failed), Toast.LENGTH_SHORT).show() } }
         InternalDocs.bmExportFile = { try { bmExport.launch("tiwari-bookmarks.html") } catch (e: Exception) { Toast.makeText(this, L.t(R.string.s_bm_file_failed), Toast.LENGTH_SHORT).show() } }
         InternalDocs.bmPaste = { pasteBookmarkLinks() }
-        InternalDocs.copySecret = { x -> val clip = android.content.ClipData.newPlainText("", x); if (android.os.Build.VERSION.SDK_INT >= 33) clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }; (getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(clip); Toast.makeText(this, L.t(R.string.s_pg_copied), Toast.LENGTH_SHORT).show() }
+        InternalDocs.copySecret = { x -> val clip = android.content.ClipData.newPlainText("", x); if (android.os.Build.VERSION.SDK_INT >= 33) clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }; (getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(clip); SecureTestHooks.onCopy(Cfg.TEST_BUILD, x, android.os.Build.VERSION.SDK_INT >= 33)?.let { TestEvidence.log(it) }; Toast.makeText(this, L.t(R.string.s_pg_copied), Toast.LENGTH_SHORT).show() }
         InternalDocs.tabsHost = object : InternalDocs.TabsHost {
             private fun find(h: Int) = tabs.firstOrNull { System.identityHashCode(it) == h }
             override fun tabs() = this@MainActivity.tabs.map { t -> InternalDocs.TabsHost.T(System.identityHashCode(t), t.title, t.url, if (t.priv) "" else (android.net.Uri.parse(t.url).host ?: L.t(R.string.s_start_page)), t === cur, t.pinned, t.priv,
@@ -3477,6 +3478,13 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
         val now = System.currentTimeMillis()
         val l = (1..60).map { n -> Notes.Note(now + n, ("SAMPLE-fixture-not-real note %02d ".format(n) + "lorem ipsum ".repeat(170)).take(2000), now + n) }
         TestEvidence.log("seed_notes saved=" + Notes.save(this, l) + " n=" + l.size + " bytes=" + l.sumOf { it.text.toByteArray().size })
+    }
+
+    /** TEST BUILD ONLY. Reads its own clipboard and compares it with the last passgen copy held by SecureTestHooks; logs only a match boolean and lengths, never the text. Inert in every release build (Cfg.TEST_BUILD false, host-asserted). */
+    private fun clipCheck() {
+        if (!Cfg.TEST_BUILD) return
+        val txt = try { val c = (getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip; if (c != null && c.itemCount > 0) c.getItemAt(0).coerceToText(this)?.toString() else null } catch (e: Exception) { null }
+        SecureTestHooks.readback(true, txt)?.let { TestEvidence.log(it) }
     }
 
     /** TEST BUILD ONLY. Loads our secure page in a detached session that is not the current tab, so the extension page really tries to connect from a non-current session. Expected: the gate logs port_refused and nothing is served (no msg_ok, no hello). */

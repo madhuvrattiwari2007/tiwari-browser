@@ -329,8 +329,108 @@ else nap 20
   else bad "check 9b: no new identity evidence after restart"; fi
 fi
 shot r01_restart
-nr "check 5 (session state holds no page text), 6 (FLAG_SECURE), 7 (recents/accessibility/autofill), 8 (lock prompt, clipboard), 10 (crash reports): need manual or deeper instrumentation"
+# v422 EXT stages (device evidence for checks 5, 6/7-recents, 8, 10). Each pre-checks the remaining script budget and degrades to its own NOTRUN line; nothing here is a PASS without positive evidence. Synthetic SAMPLE-fixture-not-real data only; all PASSes are on this API/SWWR test config, never the shipped default.
+need(){ local n=$1 what=$2; if [ $((BUDGET-(SECONDS-START))) -lt $n ]; then nr "$what: not run, script budget left under ${n}s at +$((SECONDS-START))s"; return 1; fi; return 0; }
+# Stage R (checks 6/7 recents): notes open, FRESH FLAG_SECURE evidence for this showing, then Android recents captured.
+if need 50 "check 6/7 (recents snapshot over a secure page)"; then
+  SF0=$(ev "secure_flag applied=true window_has=true"); RYR=$(ev "msg_ok op=ready page=notes")
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYR+1)); then nap 4
+    if [ "$(ev "secure_flag applied=true window_has=true")" -le "$SF0" ]; then bad "check 6/7 (recents): no fresh secure_flag applied=true window_has=true for this notes showing (no verdict on the capture)"
+    else
+      A shell input keyevent 187; nap 4; shot r10_recents
+      FOC=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "recents: focus=[$FOC] at +$((SECONDS-START))s" >> out/steps.txt
+      A shell input keyevent 4; nap 3
+      if [ ! -s out/r10_recents.png ]; then bad "check 6/7 (recents): no screenshot captured (no verdict)"
+      elif ! echo "$FOC" | grep -qi "systemui\|recents"; then bad "check 6/7 (recents): recents screen not in focus after APP_SWITCH (focus=$FOC; capture not interpretable)"
+      else ok "check 6/7 (recents): APP_SWITCH opened the recents screen over the secure page with fresh secure_flag applied=true window_has=true; capture r10_recents.png ($(stat -c %s out/r10_recents.png) bytes) recorded, owner inspects the pixels for a blank thumbnail (test config only)"
+      fi
+    fi
+  else bad "check 6/7 (recents): could not open notes after restart (no verdict)"; fi
+fi
+# Stage K (check 5): kill the content process under the secure page; the saved session state alone must never re-show the text.
+if need 70 "check 5 (session state / content-process kill)"; then
+  [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYK=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYK+1)); }
+  if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then bad "check 5: notes not open for the kill test (no verdict)"
+  else
+    A shell "ps -A -o PID,NAME" 2>/dev/null | grep "$PKG" > out/ps_before.txt; [ -s out/ps_before.txt ] || A shell ps -A 2>/dev/null | grep "$PKG" > out/ps_before.txt
+    sed "s/^/ps: /" out/ps_before.txt >> out/steps.txt
+    CPID=$(grep "$PKG:" out/ps_before.txt | grep -vi crash | awk "{print \$1}" | head -1)
+    PA0=$(ev port_accepted)
+    if [ -z "$CPID" ]; then bad "check 5: no separate content process found for $PKG (no verdict)"
+    else
+      A shell kill -9 $CPID >/dev/null 2>&1 || A shell run-as $PKG kill -9 $CPID >/dev/null 2>&1
+      echo "check 5: killed content process $CPID at +$((SECONDS-START))s" >> out/steps.txt; nap 8
+      SEEN=0; for i in $(seq 1 8); do chk; dump || { nap 4; continue; }; grep -q "SAMPLE-fixture-not-real" out/ui.xml && { SEEN=1; break; }; nap 4; done
+      PA1=$(ev port_accepted)
+      echo "check 5: after kill: text_seen=$SEEN port_accepted $PA0->$PA1 state_restore=[$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep state_restore | tail -1 | cut -c1-140)]" >> out/steps.txt
+      if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5: secure text (SAMPLE sentinel) re-appeared after a content-process kill WITHOUT a fresh Port accept (session state carried page text)"
+      elif [ $SEEN -eq 1 ]; then ok "check 5: after a content-process kill the secure page text returned only WITH a fresh Port accept ($PA0 -> $PA1): the saved session state alone did not show it (UI readbacks; design: text travels only in Port replies)"
+      else ok "check 5: after a content-process kill no secure text re-appeared without a fresh Port (8 UI readbacks over ~48s, no SAMPLE sentinel); the restored tab stayed textless"
+      fi
+    fi
+  fi
+fi
+# Stage C (check 8 clipboard): explicit Copy on the passgen page; write evidence + TEST read-back match (lengths only logged).
+if need 60 "check 8 (passgen copy to clipboard)"; then
+  RYG=$(ev "msg_ok op=ready page=passgen")
+  if navtyped "tiwari://password-generator" && waitev "msg_ok op=ready page=passgen" 15 $((RYG+1)); then nap 4; shot c10_passgen; dump; cp out/ui.xml out/ui-passgen.xml 2>/dev/null
+    CW0=$(ev "clipboard_write")
+    if tapact "Copy"; then
+      if waitev "clipboard_write" 8 $((CW0+1)); then
+        A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_CLIP_CHECK > /dev/null 2>&1; nap 3
+        if [ "$(ev "clipboard_readback match=true")" -ge 1 ]; then ok "check 8 (clipboard): explicit Copy tap wrote the password (clipboard_write evidence, IS_SENSITIVE on API 33+) and the TEST read-back matched (match=true; only booleans/lengths logged, content never logged)"
+        elif [ "$(ev "clipboard_readback")" -ge 1 ]; then bad "check 8 (clipboard): read-back ran but did NOT match what the copy wrote"
+        else bad "check 8 (clipboard): no read-back evidence (TEST_CLIP_CHECK did not run)"; fi
+      else bad "check 8 (clipboard): Copy tap produced no clipboard_write evidence (no verdict)"; fi
+    else bad "check 8 (clipboard): no Copy control responded on the password page (no verdict)"; fi
+  else bad "check 8 (clipboard): could not open tiwari://password-generator (no verdict)"; fi
+fi
+# Stage X (check 10): no secure text in crash storage or the run logcat (tested paths only).
+if need 30 "check 10 (crash reports and logs)"; then
+  A shell run-as $PKG sh -c "find files -iname *crash* -o -iname *.dmp -o -iname *.extra 2>/dev/null | head -20" > out/crashfiles.txt 2>&1
+  HITS=$(A shell run-as $PKG sh -c "grep -rl SAMPLE-fixture-not-real files/mozilla 2>/dev/null | head -5" 2>/dev/null)
+  LCHITS=$(grep -c "SAMPLE-fixture-not-real" out/logcat_secure.txt 2>/dev/null)
+  echo "check 10: crash/dump files: [$(tr "\n" " " < out/crashfiles.txt)] sentinel_in_mozilla=[$HITS] sentinel_logcat_lines=$LCHITS" >> out/steps.txt
+  if [ -n "$HITS" ] || [ "$LCHITS" != "0" ]; then bad "check 10: secure page text found outside the page (files/mozilla=[$HITS] logcat=$LCHITS lines)"
+  elif [ -s out/crashfiles.txt ]; then
+    UHITS=$(A shell run-as $PKG sh -c "grep -rl tiwari:// files/mozilla 2>/dev/null | head -5" 2>/dev/null)
+    if [ -z "$UHITS" ]; then ok "check 10: crash/dump files present but hold no SAMPLE text and no tiwari:// addresses (run-as content scan of files/mozilla); tested paths only, not a blanket no-data guarantee"
+    else bad "check 10: tiwari:// addresses found in crash storage ($UHITS)"; fi
+  else ok "check 10 (no-crash path): no Gecko crash/dump files existed after the suite (run-as listing), no SAMPLE sentinel under files/mozilla, none in this run's logcat; the app declares no crash-submission service/endpoint (manifest). An actual crash's report FORMAT stays unverified"
+  fi
+fi
+# Stage L (check 8 lock prompt): device screen lock + lockPriv pref on, leave with private tabs, return -> system credential prompt, content hidden until unlocked. Last and most fragile; degrades to NOTRUN when budget is short.
+if need 150 "check 8 (private-tab lock prompt)"; then
+  if [ "$ADB_ROOT" != 1 ]; then nr "check 8 (lock prompt): adb root unavailable, cannot set a device screen lock on this emulator"
+  else
+    timeout 20 adb shell locksettings set-pin 1212 > out/lockset.txt 2>&1; echo "locksettings set-pin rc=$? out=$(head -c 80 out/lockset.txt | tr "\n" " ")" >> out/steps.txt
+    A shell am force-stop $PKG; nap 2
+    A shell run-as $PKG sh -c "F=shared_prefs/tiwari.xml; if grep -q lockPriv \$F; then sed -i 's/name=\\"lockPriv\\" value=\\"[a-z]*\\"/name=\\"lockPriv\\" value=\\"true\\"/' \$F; else sed -i 's|</map>|<boolean name=\\"lockPriv\\" value=\\"true\\" /></map>|' \$F; fi; grep -o 'name=\\"lockPriv\\" value=\\"[a-z]*\\"' \$F" > out/lockpref.txt 2>&1
+    if ! grep -q 'value="true"' out/lockpref.txt; then nr "check 8 (lock prompt): could not enable lockPriv on device ($(head -c 120 out/lockpref.txt | tr "\n" " "))"
+    else
+      launch; LR=$?; [ $LR -eq 0 ] || nr "check 8 (lock prompt): relaunch after pref change failed (code $LR)"
+      A shell am start -n $PKG/$ACT -a com.tiwari.browser.SHORTCUT_PRIVATE_TAB > /dev/null 2>&1; nap 4
+      if ! NAVY=453 navtyped "http://10.0.2.2:8000/privmark.html"; then nr "check 8 (lock prompt): could not open a page in the private tab (no verdict)"
+      else
+        A shell input keyevent 3; nap 4
+        A shell am start -n $PKG/$ACT > /dev/null 2>&1; nap 5; shot l10_lock; dump; cp out/ui.xml out/ui-lock.xml 2>/dev/null
+        FOC=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "lock: return focus=[$FOC] unlock_title=$(grep -ci "Unlock private tabs" out/ui.xml)" >> out/steps.txt
+        if grep -qi "Unlock private tabs" out/ui.xml || echo "$FOC" | grep -qi "keyguard\|ConfirmDeviceCredential\|password"; then
+          if grep -qi "privmark" out/ui.xml; then bad "check 8 (lock prompt): credential prompt shown BUT private page content readable behind it"
+          else
+            A shell input text 1212; A shell input keyevent 66; nap 5; dump
+            if grep -qi "privmark" out/ui.xml || [ "$(addrtext 2>/dev/null)" = "http://10.0.2.2:8000/privmark.html" ]; then ok "check 8 (lock prompt): leaving with the lock on produced the system device-credential prompt; the private page was NOT readable before unlock; the device PIN unlocked the private tab (UI evidence; prompt is the phone's screen lock, enabled only because lockPriv was turned on)"
+            else bad "check 8 (lock prompt): prompt shown but the PIN step did not return to the private tab (evidence l10_lock.png, ui-lock.xml, post-PIN dump)"; fi
+          fi
+        else nr "check 8 (lock prompt): no credential prompt on return with lockPriv=true and a device PIN set (focus=$FOC; no verdict)"
+        fi
+      fi
+    fi
+  fi
+fi
+nr "check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect"
 nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests"
+nr "check 10 (actual crash): no crash was forced in this run; the crash-report FORMAT content check needs a real crash"
 nr "shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only"
 summary
 [ "$(grep -c ^FAIL $R)" = 0 ]
