@@ -18,7 +18,7 @@ jobs:
       # Run 39 lesson: a key under the runner action's with: is an action input, NOT an environment variable -
       # unknown inputs are ignored, so EXT_ONLY never reached the script and the baseline replayed.
       EXT_ONLY: '1'        # mode selector read by tools/emu-secure.sh (skips the 20-check baseline)
-      STAGES: 'FM'         # THIS PUSH ONLY: one bounded menu-routed functional pass (check 12 FM samples), authorized by main 2026-11-06 02:39 IST (one run, conditional gate met); remove after the run
+      STAGES: 'FM'         # THIS PUSH ONLY: one bounded menu-routed functional pass (check 12 FM samples), authorized by main 2026-11-06 03:07 IST (ONE corrected FM-only run; run52 consumed the prior 02:39 authorization without exercising FM); remove after the run
       REQUIRE_FOCUSED: '1' # tripwire: script aborts at entry if EXT_ONLY did not reach its shell
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +31,8 @@ jobs:
           fi
           echo "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run"
           echo "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"
+      - name: Validate STAGES selection (fail fast, free)
+        run: bash tools/check-stages.sh
       - name: Status file (always-created evidence of how far the run got)
         run: |
           mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt

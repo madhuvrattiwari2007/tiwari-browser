@@ -27,6 +27,12 @@ fi
 # STAGES filter (comma list; default = all focused stages). A minimal run (e.g. STAGES=C) skips the others entirely:
 # skipped stages never execute, so their PASS/NOTRUN lines are absent - never read absence as a verdict.
 STAGES="${STAGES:-R,W,K,5b,C,X,L}"
+BADTOK=""; for t in $(echo "$STAGES" | tr ',' ' '); do case ",R,W,K,5b,C,X,L,P,F,FM," in *",$t,"*) ;; *) BADTOK="$BADTOK $t";; esac; done
+if [ -n "$BADTOK" ]; then
+  echo "FAIL: ABORT: unknown STAGES token(s):$BADTOK (supported: R W K 5b C X L P F FM) - refusing a misspecified stage selection" >> out/result-secure.txt || true
+  echo "ABORT: unknown STAGES token(s):$BADTOK"
+  exit 1
+fi
 stage_on(){ case ",$STAGES," in *",$1,"*) return 0;; *) return 1;; esac; }
 stbegin(){ local v=STG0_$1; printf -v $v %s $SECONDS; echo "stage $1: begin +$((SECONDS-START))s" >> out/steps.txt; }
 stend(){ local v=STG0_$1; [ -n "${!v:-}" ] || return 0; echo "stage $1: done in $((SECONDS-${!v}))s (total +$((SECONDS-START))s)" >> out/steps.txt; }
@@ -806,7 +812,7 @@ fi
 # are capture facts for owner pixel inspection, never a PASS by themselves. A route that cannot be exercised is a
 # per-sample NOTRUN with its exact evidence; no synthetic substitute is silently used.
 stend P
-if stage_on F; then
+if stage_on F || stage_on FM; then
   stbegin F
   RID="${GITHUB_RUN_ID:-local}$RANDOM"
   FU="http://10.0.2.2:8000/privmark.html"
@@ -846,6 +852,7 @@ if stage_on F; then
     fread files/local_history.json > out/f_base_history.json; fread shared_prefs/tiwari.xml > out/f_base_tiwari.xml
     echo "stageF: baselines history=$(wc -c < out/f_base_history.json)B prefs=$(wc -c < out/f_base_tiwari.xml)B at +$((SECONDS-START))s" >> out/steps.txt
   else echo "stageF: baselines SKIPPED (run-as blind); the baseline-diff corroboration is unavailable this run" >> out/steps.txt; fi
+  if stage_on F; then
   FCTRL=0; FPRIVOK=0; FREF=0
   # F3 control (normal tab): the history readback path is proven by a NORMAL visit that must persist.
   if need 30 "check 12 (F3 control)"; then
@@ -962,7 +969,8 @@ if stage_on F; then
       else ok "check 12 (F3 nonpersistence): history page fully rendered post-restart (fresh ready); private fixture URL absent while the EARLIER control visit renders (positive control present, absence meaningful); pid $PID0 -> $PID1 (true cold restart)$(case "$FST" in ok) echo "; store file corroborates (control in, private out, all $NB baseline entries preserved)";; absent) echo "; store file legitimately absent (empty store, baseline had 0 entries)";; FAILED) echo "; store corroboration UNKNOWN - the run-as read FAILED, stated explicitly, never counted as empty-store proof";; *) echo "; run-as blind: store corroboration skipped";; esac)"; fi
     else nr "check 12 (F3 nonpersistence): no verdict (control=$FCTRL private=$FPRIVOK; a URL that never landed cannot be asserted absent)"; fi
   fi
-  # Menu-routed samples (F1/F5/F6/F2/F4/F7/F8) wait until their harness is robust; they run only under STAGES=FM.
+  fi  # end of stage_on F samples
+  # Menu-routed samples (F1/F5/F6/F2/F4/F7/F8); they run only under STAGES=FM.
   if stage_on FM; then
   stbegin FM
   # F1 bookmark: save route = native page menu on a loaded web page; verify on the rebuilt in-tab page + prefs readback.
@@ -1096,6 +1104,7 @@ if stage_on F; then
   fi
   stend F
 fi
+for s in $(echo "$STAGES" | tr ',' ' '); do grep -q "^stage $s: begin" out/steps.txt || nr "requested stage $s produced NO begin/end lines this run (if no budget-skip NOTRUN for its checks appears above, this is a nesting/ENV-propagation defect; every check in stage $s is NOTRUN)"; done
 nr "check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect"
 nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests"
 [ "${X2DONE:-0}" = 1 ] || nr "check 10 (actual crash): no forced-crash artifact verdict this run (crash-format test NOTRUN - see check 10 lines above for the exact reason)"
