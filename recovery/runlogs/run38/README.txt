@@ -1,0 +1,1 @@
+run 38 (41994653120): v422 4d04c67, conclusion=failure, 20/3/0, elapsed 775s (ABORT at 770 budget). All 3 fails harness-caused: recents focus-heuristic false negative (pixels show black FLAG_SECURE thumbnail), kill-stage sequencing after APP_SWITCH typed into wrong app, EXT C/X/L never ran. Details in result-secure.txt/steps.txt.
