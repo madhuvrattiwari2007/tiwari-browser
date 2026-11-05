@@ -1,0 +1,37 @@
+STAGES filter active (C); skipped stages emit no lines
+adb root: 1 ()
+adb install rc=0 after 23s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.15 at +97s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +101s pid=[2586]
+settle: load 5.44 at +118s
+vitals +142s state=device load=3.93 3.60 1.55 1/1815 3075 mem=MemAvailable:    2092104 kB
+shot s01_launch: bytes=96968 secs=1 at +143s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +159s state=device load=3.13 3.44 1.53 2/1814 3189 mem=MemAvailable:    2153460 kB
+shot s01b_after_onboarding: bytes=98654 secs=0 at +160s
+settle: load 3.13 at +160s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +160s pid=2586 root=1
+EXT_ONLY: 20-check baseline skipped (run-38 evidence on identical app bytes stands); onboarding/settle/server ran unconditionally; notes+big seeded at +173s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(tiwari://password-generator) try 1: wm=768x1280 focus=  mCurrentFocus=Window{85fd7ee u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://password-generator]
+shot c10_passgen: bytes=8377 secs=1 at +211s
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 384,768 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793883029
+tapact(Copy): no op=act within ~12s for off=0
+tapact(Copy): tap-time dump nodes: [32,717][736,819] clickable=true centre=384,768;[64,750][136,788] clickable=false centre=100,769; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Copy): tapped 100,769 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793883044
+tapact(Copy): no op=act within ~12s for off=0
+tapact(Copy): empty-hierarchy dump (no webview/url node) at +244s; re-dump 1/2
+tapact(Copy): empty-hierarchy dump (no webview/url node) at +249s; re-dump 2/2
+tapact(Copy): re-dumps done (2), proceeding with the latest capture
+tapact(Copy): variant -178 skipped: no node matching Copy in the dump at +254s (reuse refused: addr=[] vs [tiwari://password-generator], webview=[] vs [bounds="[0,356][768,1280]"])
+backend-log-lines(exit): 1 ; 
+forensic exit at +254s pid=2586 root=1
+vitals +259s state=device load=1.04 2.67 1.45 1/1764 3565 mem=MemAvailable:    2291928 kB
+stop_emu done
