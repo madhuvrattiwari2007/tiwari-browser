@@ -28,7 +28,7 @@ jobs:
             echo "This workflow currently runs focused EXT evidence runs only; aborting BEFORE build/emulator spend so a misplaced key cannot silently consume a baseline run (run 39)."
             exit 1
           fi
-          echo "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K C X L; 20-check baseline skipped by design this run"
+          echo "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run"
           echo "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"
       - name: Status file (always-created evidence of how far the run got)
         run: |

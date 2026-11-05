@@ -14,7 +14,7 @@ cleanup(){ forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt
 trap cleanup EXIT
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
-fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
+fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 5b" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
 nap(){ sleep "${EMU_FAST:-$1}"; }
 chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exceeded"; }
 # v427 focused-mode assertion (fail fast, before any install/launch/check spend). The workflow currently runs ONLY
@@ -26,7 +26,7 @@ if [ "${REQUIRE_FOCUSED:-0}" = "1" ] && [ "${EXT_ONLY:-}" != "1" ]; then
 fi
 if [ "${EXT_ONLY:-0}" = "1" ]; then
   echo "MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)" >> $R
-  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock)" >> $R
+  echo "EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock)" >> $R
 else
   echo "MODE: baseline (EXT_ONLY not set)" >> $R
 fi
@@ -175,7 +175,34 @@ EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
 
 # run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
-tapact(){ local label=$1 off v XY x y n0 w; for off in 0 txt -178; do v=$off; dump; local drc=$?; if [ $drc -ne 0 ]; then echo "tapact($label): variant $v skipped: dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; continue; fi; if ! XY=$(python3 tools/ui.py out/ui.xml "$label"); then echo "tapact($label): variant $v skipped: no node matching $label in the dump at +$((SECONDS-START))s" >> out/steps.txt; continue; fi; x=${XY% *}; y=${XY#* }; if [ "$off" = txt ]; then TXY=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); if [ -z "$TXY" ]; then echo "tapact($label): variant txt skipped: no inner clickable=false text node for $label" >> out/steps.txt; continue; fi; x=${TXY% *}; y=${TXY#* }; off=0; fi; echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$(grep -o 'class=\"android.webkit.WebView\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1) urlbar=$(grep -o 'text=\"tiwari://[^\"]*\"[^>]*bounds=\"[^\"]*\"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt; n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt; for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done; echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; done; return 1; }
+tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 L0="" LT="" LW="" LA=""
+  for off in 0 txt -178; do v=$off
+    dump; drc=$?
+    if [ $drc -ne 0 ]; then echo "tapact($label): variant $v skipped: dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; continue; fi
+    CW=$(grep -o 'class="android.webkit.WebView"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)
+    CA=$(addrtext nd 2>/dev/null)
+    if XY=$(python3 tools/ui.py out/ui.xml "$label"); then L0=$XY; LW=$CW; LA=$CA
+      T2=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); [ -n "$T2" ] && LT=$T2
+    else
+      # run 41 lesson: a later dump can lose the node (dump drift). Reuse earlier-in-call bounds only when page, layout and
+      # foreground all verify. Reused bounds are not interaction proof - op=act evidence still decides every variant.
+      if [ -n "$L0" ] && [ "$CW" = "$LW" ] && [ "$CA" = "$LA" ] && appfg; then XY=$L0
+        echo "tapact($label): variant $v: node absent in this dump; reusing bounds $L0 from earlier in this call (verified same addr=[$CA], same webview layout [$CW], app foreground)" >> out/steps.txt
+      else echo "tapact($label): variant $v skipped: no node matching $label in the dump at +$((SECONDS-START))s (reuse refused: addr=[$CA] vs [$LA], webview=[$CW] vs [$LW])" >> out/steps.txt; continue; fi
+    fi
+    x=${XY% *}; y=${XY#* }
+    if [ "$off" = txt ]; then TXY=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " ")
+      if [ -z "$TXY" ]; then
+        if [ -n "$LT" ] && [ "$CW" = "$LW" ] && [ "$CA" = "$LA" ] && appfg; then TXY=$LT; echo "tapact($label): variant txt: inner text node absent in this dump; reusing earlier inner bounds $LT (page/layout/foreground verified)" >> out/steps.txt
+        else echo "tapact($label): variant txt skipped: no inner clickable=false text node for $label" >> out/steps.txt; continue; fi
+      fi
+      x=${TXY% *}; y=${TXY#* }; off=0
+    fi
+    echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$CW urlbar=$(grep -o 'text="tiwari://[^"]*"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt
+    n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt
+    for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done
+    echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v
+  done; return 1; }
 # PIXEL=1 (DIAGNOSTIC synthetic render test, TEST BUILD ONLY, fresh emulator, SAMPLE-fixture-not-real notes only). Phase A runs the flag-off diagnostic build (red banner, FLAG_SECURE off) to capture screenshots; phase B uninstalls it and runs the normal privacy-on test build as the control (screenshot must be blank). Nothing here is a privacy claim: a flag-off run proves nothing about FLAG_SECURE. The pictures are inspected by the owner agent afterwards; the script only records capture facts.
 if [ "${PIXEL:-}" = 1 ]; then
   [ -n "${APK_ON:-}" ] && [ -f "$APK_ON" ] || fatal "PIXEL: APK_ON (privacy-on control APK) missing"
@@ -403,30 +430,71 @@ if need 60 "check 9c (swipe-away wipe: task removal clears private content)"; th
   else bad "check 9c: could not open notes for the swipe-away test (no verdict)"; fi
 fi
 # Stage K (check 5): kill the content process under the secure page; the saved session state alone must never re-show the text.
-if need 70 "check 5 (session state / content-process kill)"; then
+# run 41 lesson: killing every :tab process is NOT proof the secure page died - run 41 killed both :tab pids while the notes
+# page stayed alive (it sent op=leave over its pre-kill port 13 s later; the secure page is hosted outside those processes -
+# strong inference, hosting unconfirmed). A restore verdict now REQUIRES page-death proof: a fresh port_disconnect_wiped tied
+# to the kill. No death proof -> NOTRUN, never FAIL. Stage A2 (full app kill) covers the same property on a route that always dies.
+if need 80 "check 5 (session state / content-process kill)"; then
   [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYK=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYK+1)); }
   if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then bad "check 5: notes not open for the kill test (no verdict)"
   else
     A shell "ps -A -o PID,NAME" 2>/dev/null | grep "$PKG" > out/ps_before.txt; [ -s out/ps_before.txt ] || A shell ps -A 2>/dev/null | grep "$PKG" > out/ps_before.txt
     sed "s/^/ps: /" out/ps_before.txt >> out/steps.txt
     CPIDS=$(awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' out/ps_before.txt | tr "\n" " ")
-    PA0=$(ev port_accepted)
+    PA0=$(ev port_accepted); DC0=$(ev port_disconnect_wiped)
     if [ -z "${CPIDS% }" ]; then nr "check 5: no separate :tab content process found for $PKG (no verdict)"
     else
-      # run 40 lesson: the old first-non-crash $PKG: match killed the GPU process (pid 2651) - content never died and the FAIL was void. Match $PKG:tab* only, kill ALL of them, then verify death before judging.
       echo "check 5: killing :tab content processes [$CPIDS] at +$((SECONDS-START))s" >> out/steps.txt
       for CP in $CPIDS; do A shell kill -9 $CP >/dev/null 2>&1 || A shell run-as $PKG kill -9 $CP >/dev/null 2>&1; done; nap 8
       SURV=""; for CP in $CPIDS; do A shell "ps -A -o PID,NAME" 2>/dev/null | grep -q "^ *$CP " && SURV="$SURV $CP"; done
       if [ -n "$SURV" ]; then nr "check 5: content-process kill did not take (pids still alive:$SURV; no verdict)"
       else
-      echo "check 5: :tab pids after kill: [$(A shell "ps -A -o PID,NAME" 2>/dev/null | awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' | tr "\n" " ")] (killed: $CPIDS)" >> out/steps.txt
-      SEEN=0; for i in $(seq 1 8); do chk; dump || { nap 4; continue; }; grep -q "SAMPLE-fixture-not-real" out/ui.xml && { SEEN=1; break; }; nap 4; done
-      PA1=$(ev port_accepted)
-      echo "check 5: after kill: text_seen=$SEEN port_accepted $PA0->$PA1 state_restore=[$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep state_restore | tail -1 | cut -c1-140)]" >> out/steps.txt
-      if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5: secure text (SAMPLE sentinel) re-appeared after a content-process kill WITHOUT a fresh Port accept (session state carried page text)"
-      elif [ $SEEN -eq 1 ]; then ok "check 5: after a content-process kill the secure page text returned only WITH a fresh Port accept ($PA0 -> $PA1): the saved session state alone did not show it (UI readbacks; design: text travels only in Port replies)"
-      else ok "check 5: after a content-process kill no secure text re-appeared without a fresh Port (8 UI readbacks over ~48s, no SAMPLE sentinel); the restored tab stayed textless"
+        echo "check 5: :tab pids after kill: [$(A shell "ps -A -o PID,NAME" 2>/dev/null | awk -v p="$PKG:tab" 'index($2,p)==1{print $1}' | tr "\n" " ")] (killed: $CPIDS)" >> out/steps.txt
+        DIED=0; for i in $(seq 1 6); do [ "$(ev port_disconnect_wiped)" -gt "$DC0" ] && { DIED=1; break; }; nap 2; done
+        echo "check 5: page-death proof: port_disconnect_wiped $DC0->$(ev port_disconnect_wiped) died=$DIED post-kill addr=[$(addrtext 2>/dev/null)] ps=[$(A shell "ps -A -o PID,NAME" 2>/dev/null | grep "$PKG" | awk '{print $1":"$2}' | tr "\n" " " | cut -c1-200)]" >> out/steps.txt
+        echo "check 5: last disconnect line: [$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep port_disconnect_wiped | tail -1 | cut -c1-120)]" >> out/steps.txt
+        if [ $DIED -eq 0 ]; then nr "check 5: killed :tab pids [$CPIDS] (all verified dead) but the secure page did NOT die (no port_disconnect_wiped within ~12s; run-41 shape: the page survives :tab kills, so it is hosted in another process - which one is unconfirmed). No restore verdict from this route; check 5b (app kill) covers the property."
+        else
+          SEEN=0; for i in $(seq 1 8); do chk; dump || { nap 4; continue; }; grep -q "SAMPLE-fixture-not-real" out/ui.xml && { SEEN=1; break; }; nap 4; done
+          PA1=$(ev port_accepted)
+          echo "check 5: after confirmed page death: text_seen=$SEEN port_accepted $PA0->$PA1 state_restore=[$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep state_restore | tail -1 | cut -c1-140)]" >> out/steps.txt
+          if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5: secure text (SAMPLE sentinel) re-appeared after a CONFIRMED secure-page death WITHOUT a fresh Port accept (session state carried page text)"
+          elif [ $SEEN -eq 1 ]; then ok "check 5: after a confirmed secure-page death the secure page text returned only WITH a fresh Port accept ($PA0 -> $PA1): the saved session state alone did not show it (UI readbacks; design: text travels only in Port replies)"
+          else ok "check 5: after a confirmed secure-page death no secure text re-appeared without a fresh Port (8 UI readbacks over ~48s, no SAMPLE sentinel); the restored tab stayed textless"
+          fi
+        fi
       fi
+    fi
+  fi
+fi
+# Stage A2 (check 5b, focused runs only): FULL app-process kill - distinct from W (task removal) and K (content-process kill).
+# Every in-memory bridge secret dies with the process; on relaunch any secure text must arrive only through a FRESH Port accept.
+if [ "${EXT_ONLY:-0}" = 1 ] && need 70 "check 5b (full app-process kill / fresh-Port property)"; then
+  [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ] || { RYA=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYA+1)); }
+  if [ "$(addrtext 2>/dev/null)" != "tiwari://notes" ]; then nr "check 5b: notes not open for the app-kill test (no verdict)"
+  else
+    PA0=$(ev port_accepted); APID=$(A shell pidof $PKG 2>/dev/null | tr -d "\r" | awk '{print $1}')
+    if [ -z "$APID" ]; then nr "check 5b: app process not found (no verdict)"
+    else
+      echo "check 5b: killing app process $APID at +$((SECONDS-START))s" >> out/steps.txt
+      A shell kill -9 $APID >/dev/null 2>&1; nap 6
+      if [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d "\r")" ]; then nr "check 5b: app process still alive after kill -9 (no verdict)"
+      else
+        A shell am start -n $PKG/$ACT >/dev/null 2>&1
+        NP=""; for i in $(seq 1 10); do NP=$(A shell pidof $PKG 2>/dev/null | tr -d "\r"); [ -n "$NP" ] && break; nap 2; done
+        echo "check 5b: relaunch pid=[$NP] at +$((SECONDS-START))s" >> out/steps.txt
+        if [ -z "$NP" ]; then nr "check 5b: app did not relaunch after the kill (no verdict)"
+        else
+          RYN=$(ev "msg_ok op=ready page=notes"); navtyped "tiwari://notes" >/dev/null 2>&1; waitev "msg_ok op=ready page=notes" 15 $((RYN+1)) >/dev/null 2>&1
+          SEEN=0; for i in $(seq 1 6); do chk; dump || { nap 4; continue; }; grep -q "SAMPLE-fixture-not-real" out/ui.xml && { SEEN=1; break; }; nap 4; done
+          PA1=$(ev port_accepted)
+          echo "check 5b: after app kill+relaunch: text_seen=$SEEN port_accepted $PA0->$PA1" >> out/steps.txt
+          echo "check 5b: boundaries: killed_pid=$APID relaunch_pid=[$NP]; last port_accepted line: [$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep port_accepted | tail -1 | cut -c1-120)]" >> out/steps.txt
+          if [ $SEEN -eq 1 ] && [ "$PA1" -le "$PA0" ]; then bad "check 5b: secure text visible after a full app-process kill WITHOUT any fresh Port accept (state outside the bridge carried it)"
+          elif [ $SEEN -eq 1 ]; then ok "check 5b: after a full app-process kill the notes text returned only through a FRESH Port accept ($PA0 -> $PA1; the in-memory token/state died with the process and the bridge re-handshook)"
+          else ok "check 5b: after a full app-process kill no secure text appeared (6 UI readbacks over ~36s; the relaunched notes page stayed textless)"
+          fi
+        fi
       fi
     fi
   fi

@@ -12,7 +12,7 @@ run(){ # scenario expected_exit [budget] must_match... ; -x pattern means must N
   while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; elif [ "${1#STEPS:}" != "$1" ]; then grep -Eq -- "${1#STEPS:}" $W/out/steps.txt || { echo "  steps missing: ${1#STEPS:}"; okk=0; }; shift; elif [ "${1#STEPS-NOT:}" != "$1" ]; then grep -Eq -- "${1#STEPS-NOT:}" $W/out/steps.txt && { echo "  steps must NOT match: ${1#STEPS-NOT:}"; okk=0; }; shift; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
   if [ $okk = 1 ]; then echo "ok   $sc"; else echo "FAIL $sc"; sed 's/^/    | /' $res | head -20; FAILS=$((FAILS+1)); fi; rm -rf $W
 }
-run happy 0 400 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "^PASS: check 6/7 \\(recents\\)" "^PASS: check 5: after a content-process kill the secure page text returned only WITH a fresh Port" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" "^NOTRUN: check 7 \\(accessibility/autofill\\)" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
+run happy 0 400 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "^PASS: check 6/7 \\(recents\\)" "^PASS: check 5: after a confirmed secure-page death the secure page text returned only WITH a fresh Port" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" "^NOTRUN: check 7 \\(accessibility/autofill\\)" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
 run happy_3b 0 "^PASS: check 3b \\(stale/non-current session\\)" "^PASS: check 3b \\(private tab\\)" "^NOTRUN: check 3b: hostile"
 run noprobe 1 "^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
 run badaccept 1 "^FAIL: check 3b \\(stale session\\): port_refused seen|^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
@@ -65,13 +65,13 @@ REQ=1 run req_missing_ext 1 -x "PASS: test APK installed" -x "PASS: app launched
 REQ=1 EXT=1 run req_focused_ok 0 400 "^MODE: EXT_ONLY=1 focused evidence run" "^EXPECTED EXT STAGES: R recents" "^SOURCE: sha=" "^ARTIFACT: sha256=" "^PASS: check 6/7 \\(recents\\)" "^PASS: check 9c" "^PASS: check 5:" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10" "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL" -x "^PASS: check 2:"
 REQ=0 EXT=1 run req0_focused 0 400 "^MODE: EXT_ONLY=1" "^PASS: check 5:" -x "^FAIL" -x "FOCUSED-MODE ASSERTION"
 run baseline_mode_line 0 400 "^MODE: baseline .EXT_ONLY not set." "^SOURCE: sha=" -x "FOCUSED-MODE ASSERTION"
-EXT=1 run ext_only 0 400 "^PASS: check 6/7 \\(recents\\)" "^PASS: check 9c \\(swipe-away wipe\\)" "^PASS: check 5: after a content-process kill" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL" -x "^PASS: check 2:" -x "^PASS: check 9b"
+EXT=1 run ext_only 0 400 "^PASS: check 6/7 \\(recents\\)" "^PASS: check 9c \\(swipe-away wipe\\)" "^PASS: check 5: after a confirmed secure-page death" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL" -x "^PASS: check 2:" -x "^PASS: check 9b"
 EXT=1 run recents_noopen 1 400 "^FAIL: check 6/7 \\(recents\\): unexpected foreground after APP_SWITCH" -x "^PASS: check 6/7" -x "^PASS: check 2:"
 EXT=1 run refocus_fail 1 400 "^FAIL: check 5: notes not open for the kill test" -x "^PASS: check 5" "STEPS:app not in foreground, NO input sent"
 EXT=1 run budget_abort 0 3 "^NOTRUN: check 6/7 .*not run, script budget" "^NOTRUN: check 8 .private-tab lock prompt" "^PASS: test APK installed" -x "^FAIL"
-run kill_statetext 1 400 "^FAIL: check 5: secure text \\(SAMPLE sentinel\\) re-appeared after a content-process kill WITHOUT a fresh Port" -x "^PASS: check 5"
-run kill_notext 0 400 "^PASS: check 5: after a content-process kill no secure text re-appeared without a fresh Port" -x "^FAIL: check 5"
-run kill_gpu_first 0 400 "^PASS: check 5: after a content-process kill the secure page text returned only WITH" "STEPS:killing :tab content processes .2001"
+run kill_statetext 1 400 "^FAIL: check 5: secure text \\(SAMPLE sentinel\\) re-appeared after a CONFIRMED secure-page death WITHOUT a fresh Port" -x "^PASS: check 5"
+run kill_notext 0 400 "^PASS: check 5: after a confirmed secure-page death no secure text re-appeared without a fresh Port" -x "^FAIL: check 5"
+run kill_gpu_first 0 400 "^PASS: check 5: after a confirmed secure-page death the secure page text returned only WITH" "STEPS:killing :tab content processes .2001"
 run kill_notab 0 400 "^NOTRUN: check 5: no separate :tab content process" -x "^PASS: check 5" -x "^FAIL: check 5"
 run clip_notap 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy control responded" -x "^FAIL"
 run clip_noreadback 0 400 "^NOTRUN: check 8 \\(clipboard\\): copy action fired .* read-back did not run" -x "^FAIL"
@@ -87,4 +87,12 @@ TIMING=1 run timing 0 "^TIMING: no-tap" "^PASS: app launched" "^PASS: build iden
 SWWR=1 TIMING=1 run timing_swwr 0 "^TIMING: no-tap" "^PASS: app launched" -x "^FAIL"
 SWWR=1 run swwr_happy 0 "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9b" -x "^FAIL"
 BUDGET=1 EMU_FAST=0.6 run happy 1 "^FAIL: ABORT: script budget" 
+
+# v429: page-death proof for check 5 + full-app-kill check 5b + tapact verified bounds reuse (run-41 lessons)
+EXT=1 run kill_page_alive 0 400 "^NOTRUN: check 5: killed :tab pids .* but the secure page did NOT die" "^PASS: check 5b" "STEPS:page-death proof: port_disconnect_wiped [0-9]+->[0-9]+ died=0" -x "^FAIL: check 5" -x "^PASS: check 5:"
+EXT=1 run appkill_noaccept 1 400 "^FAIL: check 5b: secure text visible after a full app-process kill WITHOUT any fresh Port accept" "^NOTRUN: check 5: killed :tab pids" -x "^PASS: check 5b"
+EXT=1 run appkill_notext 0 400 "^PASS: check 5b: after a full app-process kill no secure text appeared" "^PASS: check 5: after a confirmed secure-page death" -x "^FAIL"
+EXT=1 run clip_drift 0 400 "^PASS: check 8 \\(clipboard\\)" "STEPS:variant -178: node absent in this dump; reusing bounds 200 620" "STEPS:verified same addr=\\[tiwari://password-generator\\]" -x "^FAIL" -x "^NOTRUN: check 8 \\(clipboard\\)"
+EXT=1 run clip_drift_changed 0 400 "^NOTRUN: check 8 \\(clipboard\\): no Copy control responded" "STEPS:reuse refused: addr=\\[tiwari://other-page\\]" -x "^FAIL"
+
 echo "scenario failures: $FAILS"; [ $FAILS = 0 ]
