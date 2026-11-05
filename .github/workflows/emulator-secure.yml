@@ -63,7 +63,7 @@ jobs:
         id: emu
         env:
           SWWR: '1'   # TEST ISOLATION only (Gecko software WebRender via documented debug config file); not a shipping change. Functional PASSes in this run are on this test config, NOT the shipped default.
-          EMU_BUDGET: '770'   # v422: full suite (539 s actual, run 37) + EXT stages R/K/C/X (<=210 s, need()-margined; lock stage L degrades to NOTRUN above ~770). Outer timeout 810 s; step cap 16 min and job cap 25 min unchanged.
+          EMU_BUDGET: '570'   # v424 focused run: EXT_ONLY=1 skips the 20-check baseline (run-38 evidence on byte-identical app source, verified by diff). Stages R/W/K/C/X/L ~350-450 s of 570. Original caps restored.
           # run 17: functional script on the SWWR test-isolation config (TIMING/CONTROL off). Not the shipped default.
         timeout-minutes: 16   # image download + boot + script (<=10 min) + teardown. Run 2 hung ~17 min AFTER the script ended (cause unproven), so the step itself is bounded.
         with:
@@ -77,7 +77,8 @@ jobs:
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true
-          script: timeout -k 10 810 bash tools/emu-secure.sh   # v422: outer bound for EMU_BUDGET=770 + margin; the 16-min step cap still bounds boot+script+teardown
+          EXT_ONLY: '1'       # v424: focused evidence run only (stages R/W/K/C/X/L); baseline not replayed on unchanged app bytes
+          script: timeout -k 10 600 bash tools/emu-secure.sh   # v424: outer bound for EMU_BUDGET=570 + margin; the 16-min step cap still bounds boot+script+teardown
       - name: Final status (always)
         if: always()
         run: |

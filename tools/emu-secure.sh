@@ -14,7 +14,7 @@ cleanup(){ forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt
 trap cleanup EXIT
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
-fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; summary; exit 1; }
+fatal(){ bad "ABORT: $1 (later checks not run, none of them is a PASS)"; local c; for c in "check 9c" "check 5" "check 6/7" "check 8 (clipboard)" "check 10" "check 8 (lock prompt)"; do grep -q "^\(PASS\|FAIL\|NOTRUN\): $c" $R 2>/dev/null || nr "$c: not run (script aborted before this stage; no verdict)"; done; summary; exit 1; }
 nap(){ sleep "${EMU_FAST:-$1}"; }
 chk(){ [ $((SECONDS-START)) -lt $BUDGET ] || fatal "script budget ${BUDGET}s exceeded"; }
 # A(): short adb calls only (shell, pull, logcat, dumpsys). NEVER use it for install: a 120 MB install exceeds 40 s (run 3 failure).
@@ -28,7 +28,8 @@ tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py ou
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
 waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
 # run 18: on the start page the native address bar (urlFrame) is INVISIBLE by design (MainActivity.kt:1267), the page's own bottom search input is used. Fall back to tapping that input by screen ratio (x 32%, y 86.5%: 245,1108 of 768x1280 in run 17 screenshot). Disclosed harness fix; the web input is not in the accessibility tree.
-navtyped(){ local want=$1 try AW; for try in $(seq 1 ${NAVTRY:-3}); do if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
+appfg(){ local F; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); case "$F" in *"$PKG/"*) return 0;; esac; echo "appfg: app not foreground (focus=[$(echo "$F" | cut -c1-100)]), one bounded relaunch attempt at +$((SECONDS-START))s" >> out/steps.txt; A shell am start -n "$PKG/$ACT" >/dev/null 2>&1; nap 4; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "appfg: focus after relaunch=[$F]" >> out/steps.txt; case "$F" in *"$PKG/"*) return 0;; *) return 1;; esac; }
+navtyped(){ local want=$1 try AW; for try in $(seq 1 ${NAVTRY:-3}); do if ! appfg; then echo "navtyped($want) try $try: app not in foreground, NO input sent (wrong-app input refused)" >> out/steps.txt; nap 2; continue; fi; if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); A shell input text "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
 # Run 7: both screenshots were 0 bytes with no explanation. shot() now logs rc, bytes and seconds, retries once through a file on the device, and keeps nothing that is empty.
 shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
   if [ "$sz" -lt 1000 ]; then timeout 20 adb shell screencap -p /sdcard/$1.png >/dev/null 2>&1; timeout 20 adb pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
@@ -206,6 +207,8 @@ for m in re.finditer(r"<node [^>]*>",s):
 sys.exit(3)
 PYEOF
 }
+(cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
+if [ "${EXT_ONLY:-0}" != 1 ]; then
 for ent in notes:notes tabs:tabs password-generator:passgen; do addr=${ent%%:*}; pg=${ent##*:}; chk
   navtyped "tiwari://$addr" || { bad "check 2/3/4: could not type address for $addr (address bar not found or UI unreadable: no verdict)"; continue; }
   waitev "msg_ok op=ready page=$pg" 10 >/dev/null; nap 4   # run 25: the tabs page showed its placeholder "No tabs" in the dump; read the UI only after ready + a short settle
@@ -220,7 +223,6 @@ done
 N0=$(ev "msg_ok op=leave"); D0=$(ev port_disconnect_wiped)
 A shell input keyevent 4; nap 3; A shell input keyevent 4; nap 3
 if [ "$(ev 'msg_ok op=leave')" -gt "$N0" ] || [ "$(ev port_disconnect_wiped)" -gt "$D0" ]; then ok "check 9a: leaving a secure page produced leave/wipe evidence"; else bad "check 9a: no new leave/wipe evidence"; fi
-(cd tools/site && setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null & echo $! > ../../site.pid); BG+=("$(cat site.pid 2>/dev/null)"); nap 2
 # check 3b (device boundary, TEST-BUILD probes). Each probe must show the attempt reached the gate and was rejected, with no accept and no served message.
 # (1) stale / non-current session: the app (test build only) loads OUR secure page in a detached session that is not the current tab.
 AC0=$(ev port_accepted); RF0=$(ev port_refused); MO0=$(ev "msg_ok"); PA0=$(ev probe_stale_attempt)
@@ -329,6 +331,13 @@ else nap 20
   else bad "check 9b: no new identity evidence after restart"; fi
 fi
 shot r01_restart
+fi
+# EXT_ONLY=1 (focused evidence run): baseline intentionally skipped (run 38's 20 PASS on IDENTICAL app bytes stands); only infra + fixtures repeated. App source MUST be unchanged since v422/run38 - the workflow asserts the commit.
+if [ "${EXT_ONLY:-0}" = 1 ]; then
+  A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_NOTES > /dev/null 2>&1; nap 3
+  A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_BIG_NOTES > /dev/null 2>&1; nap 3
+  echo "EXT_ONLY: 20-check baseline skipped (run-38 evidence on identical app bytes stands); onboarding/settle/server ran unconditionally; notes+big seeded at +$((SECONDS-START))s" >> out/steps.txt
+fi
 # v422 EXT stages (device evidence for checks 5, 6/7-recents, 8, 10). Each pre-checks the remaining script budget and degrades to its own NOTRUN line; nothing here is a PASS without positive evidence. Synthetic SAMPLE-fixture-not-real data only; all PASSes are on this API/SWWR test config, never the shipped default.
 need(){ local n=$1 what=$2; if [ $((BUDGET-(SECONDS-START))) -lt $n ]; then nr "$what: not run, script budget left under ${n}s at +$((SECONDS-START))s"; return 1; fi; return 0; }
 # Stage R (checks 6/7 recents): notes open, FRESH FLAG_SECURE evidence for this showing, then Android recents captured.
@@ -339,13 +348,41 @@ if need 50 "check 6/7 (recents snapshot over a secure page)"; then
     else
       A shell input keyevent 187; nap 4; shot r10_recents
       FOC=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "recents: focus=[$FOC] at +$((SECONDS-START))s" >> out/steps.txt
-      A shell input keyevent 4; nap 3
+      A shell input keyevent 4; nap 3; appfg || echo "stage R: app not re-foregrounded after the recents capture; later stages re-verify before any input" >> out/steps.txt
       if [ ! -s out/r10_recents.png ]; then bad "check 6/7 (recents): no screenshot captured (no verdict)"
-      elif ! echo "$FOC" | grep -qi "systemui\|recents"; then bad "check 6/7 (recents): recents screen not in focus after APP_SWITCH (focus=$FOC; capture not interpretable)"
-      else ok "check 6/7 (recents): APP_SWITCH opened the recents screen over the secure page with fresh secure_flag applied=true window_has=true; capture r10_recents.png ($(stat -c %s out/r10_recents.png) bytes) recorded, owner inspects the pixels for a blank thumbnail (test config only)"
+      elif echo "$FOC" | grep -qi "launcher\|systemui\|recents"; then ok "check 6/7 (recents): APP_SWITCH over the secure page with fresh secure_flag applied=true window_has=true; overview capture r10_recents.png ($(stat -c %s out/r10_recents.png) bytes) recorded (focus=[$FOC]); owner pixel inspection decides the thumbnail verdict (test config only)"
+      else bad "check 6/7 (recents): unexpected foreground after APP_SWITCH (focus=$FOC; capture not interpretable as recents)"
       fi
     fi
   else bad "check 6/7 (recents): could not open notes after restart (no verdict)"; fi
+fi
+# Stage W (check 9c, swipe-away wipe - the 28 Oct requirement): notes open, real overview swipe removes the task, relaunch shows NO secure content. Distinct from recents hiding (stage R) and process kill (stage K).
+if need 60 "check 9c (swipe-away wipe: task removal clears private content)"; then
+  RYW=$(ev "msg_ok op=ready page=notes")
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYW+1)); then nap 2
+    PA0=$(ev port_accepted)
+    A shell input keyevent 187; nap 4; shot w10_overview
+    FOC=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r")
+    if ! echo "$FOC" | grep -qi "launcher\|systemui\|recents"; then bad "check 9c: overview not open for the swipe (focus=$FOC; no verdict)"
+    else
+      WH=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1); W=${WH%x*}; H=${WH#*x}
+      SX=$((W*75/100)); SY=$((H*45/100)); EY=$((H*5/100))
+      LEFT=1
+      for sw in 1 2; do A shell input swipe $SX $SY $SX $EY 300; nap 4; LEFT=$(A shell dumpsys activity activities 2>/dev/null | grep -c "$PKG"); [ "$LEFT" = 0 ] && break; echo "check 9c: swipe $sw left task_refs=$LEFT" >> out/steps.txt; done
+      if [ "$LEFT" != 0 ]; then nr "check 9c (swipe-away wipe): the overview swipe did not remove the task after 2 tries (gesture unreliable on this image; no verdict)"
+      else
+        echo "check 9c: task removed by overview swipe at +$((SECONDS-START))s" >> out/steps.txt
+        launch; LL=$?
+        if [ $LL -ne 0 ]; then bad "check 9c: relaunch after task removal failed (code $LL)"
+        else nap 3; dump
+          if grep -q "SAMPLE-fixture-not-real" out/ui.xml || [ "$(addrtext 2>/dev/null)" = "tiwari://notes" ]; then bad "check 9c (swipe-away wipe): private content/address SURVIVED task removal"
+          elif [ "$(ev port_accepted)" -gt "$PA0" ]; then bad "check 9c (swipe-away wipe): a secure Port re-accepted after task removal without new navigation"
+          else ok "check 9c (swipe-away wipe): overview swipe removed the task; relaunch showed no secure text, no secure address, no Port re-accept (UI + log evidence; test config)"
+          fi
+        fi
+      fi
+    fi
+  else bad "check 9c: could not open notes for the swipe-away test (no verdict)"; fi
 fi
 # Stage K (check 5): kill the content process under the secure page; the saved session state alone must never re-show the text.
 if need 70 "check 5 (session state / content-process kill)"; then

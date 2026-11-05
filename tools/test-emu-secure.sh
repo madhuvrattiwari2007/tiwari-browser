@@ -6,10 +6,10 @@ run(){ # scenario expected_exit [budget] must_match... ; -x pattern means must N
   local sc=$1 want=$2; shift 2
   case "${1:-}" in ''|*[!0-9]*) ;; *) local BUDGET=$1; shift;; esac
   local W=$(mktemp -d); mkdir -p $W/stub $W/apk; ln -s $ROOT/tools $W/tools; touch $W/apk/a.apk
-  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EMU_WAIT_BOOT=2 EMU_A_TIMEOUT=${ATO:-40} EMU_INSTALL_TIMEOUT=${ITO:-200} timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
+  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EXT_ONLY=${EXT:-0} EMU_WAIT_BOOT=2 EMU_A_TIMEOUT=${ATO:-40} EMU_INSTALL_TIMEOUT=${ITO:-200} timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
   local rc=$(cat $W/rc) res=$W/out/result-secure.txt; local okk=1
   [ "$rc" = "$want" ] || { echo "  exit $rc, wanted $want"; okk=0; }
-  while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
+  while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; elif [ "${1#STEPS:}" != "$1" ]; then grep -Eq -- "${1#STEPS:}" $W/out/steps.txt || { echo "  steps missing: ${1#STEPS:}"; okk=0; }; shift; elif [ "${1#STEPS-NOT:}" != "$1" ]; then grep -Eq -- "${1#STEPS-NOT:}" $W/out/steps.txt && { echo "  steps must NOT match: ${1#STEPS-NOT:}"; okk=0; }; shift; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
   if [ $okk = 1 ]; then echo "ok   $sc"; else echo "FAIL $sc"; sed 's/^/    | /' $res | head -20; FAILS=$((FAILS+1)); fi; rm -rf $W
 }
 run happy 0 400 "^PASS: app launched" "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9a" "^PASS: fullscreen: entering" "^PASS: fullscreen: leaving" "^PASS: check 9b" "^PASS: check 6/7 \\(recents\\)" "^PASS: check 5: after a content-process kill the secure page text returned only WITH a fresh Port" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" "^NOTRUN: check 7 \\(accessibility/autofill\\)" "SUMMARY pass=[0-9]+ fail=0" -x "^FAIL"
@@ -52,7 +52,16 @@ run noleave 1 "^FAIL: check 9a: no new leave/wipe evidence" -x "^PASS: check 9a"
 run nofs 1 "^FAIL: fullscreen: no landscape request evidence" -x "^PASS: fullscreen: entering"
 run norestore 1 "^FAIL: fullscreen: no restore evidence" -x "^PASS: fullscreen: leaving"
 run recents_noflag 1 400 "^FAIL: check 6/7 \\(recents\\): no fresh secure_flag" -x "^PASS: check 6/7"
-run recents_nofocus 1 400 "^FAIL: check 6/7 \\(recents\\): recents screen not in focus" -x "^PASS: check 6/7"
+run recents_noopen 1 400 "^FAIL: check 6/7 \\(recents\\): unexpected foreground after APP_SWITCH" -x "^PASS: check 6/7"
+run refocus_fail 1 400 "^FAIL: check 5: notes not open for the kill test" -x "^PASS: check 5" -x "^PASS: check 8 \\(clipboard\\)" "STEPS:app not in foreground, NO input sent" "STEPS-NOT:native url hidden, tapped start-page search input"
+run budget_abort 1 3 "^FAIL: ABORT: script budget" -x "^PASS: check 5" "^PASS: test APK installed"
+run wipe_clean_happy 0 400 "^PASS: check 9c \\(swipe-away wipe\\)" -x "^FAIL"
+run wipe_leak 1 400 "^FAIL: check 9c \\(swipe-away wipe\\): private content/address SURVIVED" -x "^PASS: check 9c"
+run swipe_miss 0 400 "^NOTRUN: check 9c \\(swipe-away wipe\\): the overview swipe did not remove the task" -x "^PASS: check 9c"
+EXT=1 run ext_only 0 400 "^PASS: check 6/7 \\(recents\\)" "^PASS: check 9c \\(swipe-away wipe\\)" "^PASS: check 5: after a content-process kill" "^PASS: check 8 \\(clipboard\\)" "^PASS: check 10 \\(no-crash path\\)" "^PASS: check 8 \\(lock prompt\\)" -x "^FAIL" -x "^PASS: check 2:" -x "^PASS: check 9b"
+EXT=1 run recents_noopen 1 400 "^FAIL: check 6/7 \\(recents\\): unexpected foreground after APP_SWITCH" -x "^PASS: check 6/7" -x "^PASS: check 2:"
+EXT=1 run refocus_fail 1 400 "^FAIL: check 5: notes not open for the kill test" -x "^PASS: check 5" "STEPS:app not in foreground, NO input sent"
+EXT=1 run budget_abort 0 3 "^NOTRUN: check 6/7 .*not run, script budget" "^NOTRUN: check 8 .private-tab lock prompt" "^PASS: test APK installed" -x "^FAIL"
 run kill_statetext 1 400 "^FAIL: check 5: secure text \\(SAMPLE sentinel\\) re-appeared after a content-process kill WITHOUT a fresh Port" -x "^PASS: check 5"
 run kill_notext 0 400 "^PASS: check 5: after a content-process kill no secure text re-appeared without a fresh Port" -x "^FAIL: check 5"
 run clip_nowrite 1 400 "^FAIL: check 8 \\(clipboard\\): Copy tap produced no clipboard_write" -x "^PASS: check 8 \\(clipboard\\)"
