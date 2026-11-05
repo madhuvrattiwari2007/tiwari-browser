@@ -1,0 +1,6 @@
+replay-selfcheck: priv=true pagestops: evp=1 ev=0 raw_evf_lines=15
+=== replayconcurrent verdicts ===
+PASS: check 12 (F3 control): normal-tab fixture visit landed AND the fixture body rendered (PRIVMARK-SAMPLE marker in the page content, not just urlBox); tab identity normal (no private indicator); site.log GET evidence preserved
+PASS: check 12 (F3 readback): control URL rendered on the history page (found by the identity-guarded scrolling readback; the row is exposed after scrolling into the viewport)
+FAIL: check 12 (F refusal): no fresh secure_private_refused for THIS probe (cur.priv unproven)
+NOTRUN: check 12 (F3 nonpersistence): no verdict (control=1 private=0; a URL that never landed cannot be asserted absent)

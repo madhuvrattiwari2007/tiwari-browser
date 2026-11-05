@@ -1,0 +1,7 @@
+ok   replayfresh
+ok   replaystale
+ok   replaydelayed
+ok   replaywrongtag
+ok   replaymissing
+ok   replayconcurrent
+replay scenario failures: 0
