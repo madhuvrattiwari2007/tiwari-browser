@@ -117,12 +117,11 @@ class MiscActionsTest {
     }
 
     @Test fun customBangsClearAsksFirstThenClears() {
-        InternalDocs.userInputInTab = true
-        try {
-            pr.edit().putString(CustomBangs.PREF, CustomBangs.encode(listOf(CustomBangs.Entry("zz9", "Zed", "https://zz9.example/?q=%s")))).apply()
-            assertTrue("bangs clear-ask present on the in-tab browsing page", actP(InternalPages.Page.BROWSING, "browse.bangs.ask")); assertNotNull(pr.getString(CustomBangs.PREF, null))
-            assertTrue(actP(InternalPages.Page.BROWSING, "browse.bangs.ok")); assertNull(pr.getString(CustomBangs.PREF, null))
-        } finally { InternalDocs.userInputInTab = Cfg.IN_TAB_USER_INPUT }
+        // Probe-verified: the secure browsing doc serves the same bangs controls as the in-tab
+        // builder, so qualify through actSecure. Seed key must not collide with built-in bangs.
+        pr.edit().putString(CustomBangs.PREF, CustomBangs.encode(listOf(CustomBangs.Entry("zz9", "Zed", "https://zz9.example/?q=%s")))).apply()
+        assertTrue(actS(InternalPages.Page.BROWSING, "browse.bangs.ask")); assertNotNull(pr.getString(CustomBangs.PREF, null))
+        assertTrue(actS(InternalPages.Page.BROWSING, "browse.bangs.ok")); assertNull(pr.getString(CustomBangs.PREF, null))
     }
 
     @Test fun linkCleanerOpenHandsTheCleanedUrl() {
