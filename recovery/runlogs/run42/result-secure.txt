@@ -1,0 +1,23 @@
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped; run-38/39 evidence on byte-identical app source stands)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock)
+SOURCE: sha=6f37a213d1b8048d9c906fbf51a144a4a4a84a5f ref=refs/heads/test-v338
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=b01f86702201dab5ea5fb3fb3a6444283505443d6a97eb74280c42bc0466aabc path=browser/build/outputs/apk/debug/browser-debug.apk
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+PASS: check 6/7 (recents): APP_SWITCH over the secure page with fresh secure_flag applied=true window_has=true; overview capture r10_recents.png (23242 bytes) recorded (focus=[  mCurrentFocus=Window{f485262 u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}]); owner pixel inspection decides the thumbnail verdict (test config only)
+PASS: check 9c (swipe-away wipe): overview swipe removed the task; relaunch showed no secure text, no secure address, no Port re-accept (UI + log evidence; test config)
+NOTRUN: check 5: killed :tab pids [3648 3804 ] (all verified dead) but the secure page did NOT die (no port_disconnect_wiped within ~12s; run-41 shape: the page survives :tab kills, so it is hosted in another process - which one is unconfirmed). No restore verdict from this route; check 5b (app kill) covers the property.
+PASS: check 5b: after a full app-process kill the notes text returned only through a FRESH Port accept (3 -> 4; the in-memory token/state died with the process and the bridge re-handshook)
+NOTRUN: check 8 (clipboard): no Copy control responded on the password page across all tap variants (0/txt/-178; interaction failed, no verdict)
+PASS: check 10: crash/dump files present but hold no SAMPLE text and no tiwari:// addresses (run-as content scan of files/mozilla); tested paths only, not a blanket no-data guarantee
+INFO: 20 sentinel line(s) in this run's logcat are attributable to our own uiautomator dump subprocess (AccessibilityNodeInfoDumper logs skipped a11y nodes while the harness dumps the UI); not app-origin, excluded from the check-10 count. a11y-tree exposure of secure-page text is check 7's documented NOTRUN. Raw log retained unfiltered in logcat_secure.txt
+PASS: check 8 (lock prompt): leaving with the lock on produced the system device-credential prompt; the private page was NOT readable before unlock; the device PIN unlocked the private tab (UI evidence; prompt is the phone's screen lock, enabled only because lockPriv was turned on)
+NOTRUN: check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect
+NOTRUN: check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests
+NOTRUN: check 10 (actual crash): no crash was forced in this run; the crash-report FORMAT content check needs a real crash
+NOTRUN: shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only
+SUMMARY pass=9 fail=0 notrun=6 elapsed=463s
