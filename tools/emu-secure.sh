@@ -347,6 +347,35 @@ dismiss_onboarding
 # run 9: after the Skip tap the app main thread skipped 121 frames and dumps timed out for 200+s. Bounded wait for load < 8 before the page checks.
 EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
+# LAUNCH_IDLE MODE (v502, R2 discriminator): the launched-release MINIMAL workload. Identical launch, release-tier
+# probes, ANR handling and onboarding dismissal as the app runs; then ZERO harness input - no fixture server, no
+# navigation, no taps - while the tool load stays comparable to the app runs (dumps, screencaps, vitals, forensic)
+# for about the same window. The app renders its default start page (asset home.html, default hardware WebRender;
+# the APK and rendering config are untouched) and does whatever it does by default; app-internal loads are part of
+# the measured workload and are REPORTED, not suppressed. Diagnostic only: no app check is run and nothing here is
+# an app PASS/FAIL. Outcome reading: a wedge here means launch+default-render load alone saturates this emulator
+# (fixture navigation not required); clean survival means the wedge needs the navigation workload. Neither outcome
+# isolates hardware-WR specifically nor says anything about real hardware.
+if [ "${LAUNCH_IDLE:-}" = 1 ]; then
+  echo "LAUNCH_IDLE MODE: app launched + onboarding dismissed exactly as app runs; ZERO harness input afterwards (no fixture server, no navigation, no taps)" >> out/steps.txt
+  echo "LAUNCH_IDLE: launched-release minimal workload (launch + default start page only, APK/rendering untouched); comparable tool load; no app check was run" >> $R
+  PS0=$(evp "pagestop")
+  echo "launch_idle: pagestop baseline after onboarding = $PS0; zero harness input from here" >> out/steps.txt
+  for i in $(seq 1 ${EMU_IDLE_ITERS:-22}); do chk; dump; vitals
+    [ $((i % 4)) -eq 0 ] && shot i02_iter$i
+    [ $((i % 6)) -eq 0 ] && forensic idle$i
+    echo "idle iter $i focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >> out/steps.txt
+    nap 8; done
+  PS1=$(evp "pagestop")
+  echo "launch_idle anr_in_logcat=$(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null) pagestop_before=$PS0 pagestop_after=$PS1" >> out/steps.txt
+  if [ "${PS1:-0}" -gt "${PS0:-0}" ]; then
+    echo "LAUNCH_IDLE-INTEGRITY: $((PS1-PS0)) app-internal page load(s) during the idle window; no harness navigation existed to cause them (zero input; pagestop carries no URL, so attribution is theme/look-schedule reload vs unexpected self-navigation - reported, not invalidated)" >> $R
+  else
+    echo "LAUNCH_IDLE-INTEGRITY: no new pagestop during the idle window; app rendered its start page and held it; zero harness input throughout" >> $R
+  fi
+  nr "ALL app checks (install/launch PASS count only themselves): launch-idle mode, no navigation"
+  summary; grep -q '^FAIL' $R && exit 1; exit 0
+fi
 
 # run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
 # tapact: activate an in-page WEB control by label. CUR2 run 42159372491 lesson: substring first-hit
