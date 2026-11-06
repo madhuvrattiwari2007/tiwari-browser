@@ -160,12 +160,31 @@ echo "diagnostic tier from APK badging: DIAG=$DIAG (1=debuggable build, evidence
 echo "build metadata from APK: package=$PKG activity=$ACT" >> $R
 echo "ARTIFACT: sha256=$(sha256sum "$APK" 2>/dev/null | cut -d' ' -f1) path=$APK" >> $R
 # device up
+# READY GATE (v495): explicit ready-state requirement before install/launch - CUR8 (run 42184145387)
+# aborted at install with "adb: device offline" after boot_completed had read 1 once; a single positive
+# read is not a stable ready state. ALL of: get-state=device, boot_completed=1 (fresh), sdk prop
+# non-empty, pm round-trip answers. Bounded polls, every poll logged; on timeout the evidence is
+# preserved (out/ready_gate_<label>.txt) and the caller aborts through the normal NOTRUN cascade.
+ready_gate(){ local label=$1 max=${EMU_READY_TIMEOUT:-90} i st bc sdk pm
+  for i in $(seq 1 $((max/3>0?max/3:1))); do chk
+    st=$(adb get-state 2>/dev/null | tr -d '\r')
+    bc=$(A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+    sdk=$(A shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')
+    pm=$(timeout 15 adb shell pm list packages android 2>/dev/null | tr -d '\r' | head -1)
+    echo "ready_gate($label) poll $i at +$((SECONDS-START))s: state=[$st] boot_completed=[$bc] sdk=[$sdk] pm_first=[${pm:0:40}]" >> out/steps.txt
+    if [ "$st" = device ] && [ "$bc" = 1 ] && [ -n "$sdk" ] && [ -n "$pm" ]; then echo "ready_gate($label): device READY at poll $i (state+boot_completed+sdk+pm all freshly positive)" >> out/steps.txt; return 0; fi
+    nap 3
+  done
+  { echo "ready_gate($label) TIMEOUT at +$((SECONDS-START))s"; adb get-state 2>&1; A shell getprop sys.boot_completed 2>&1; A shell getprop ro.build.version.sdk 2>&1; } > out/ready_gate_$label.txt 2>&1
+  echo "ready_gate($label): NOT READY within ${max}s - evidence preserved in out/ready_gate_$label.txt" >> out/steps.txt
+  return 1; }
 timeout ${EMU_WAIT_BOOT:-120} adb wait-for-device || fatal "boot timeout: no device within ${EMU_WAIT_BOOT:-120} s"
 for i in $(seq 1 45); do chk; [ "$(A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && BOOTED=1 && break; nap 2; done
 [ "$BOOTED" = 1 ] || fatal "boot timeout: sys.boot_completed never 1"
 # adb root (AOSP userdebug allows it): lets forensic() read /data/anr. Best-effort.
 timeout 20 adb root > out/adb-root.txt 2>&1 && timeout 60 adb wait-for-device && ADB_ROOT=1 || ADB_ROOT=0
 echo "adb root: $ADB_ROOT ($(head -c 80 out/adb-root.txt | tr '\n' ' '))" >> out/steps.txt
+ready_gate preinstall || fatal "device not in an explicit ready state before install (ready_gate_preinstall: get-state/boot_completed/sdk/pm; see out/ready_gate_preinstall.txt and the poll log)"
 echo "device sdk=$(A shell getprop ro.build.version.sdk | tr -d '\r') release=$(A shell getprop ro.build.version.release | tr -d '\r')" >> $R
 # install gets its own limit (EMU_INSTALL_TIMEOUT, default 200 s, never more than the remaining script budget). A PASS needs adb exit 0, "Success" in its output AND the package present in pm.
 install_apk(){ local rem=$((BUDGET-(SECONDS-START))) t=${EMU_INSTALL_TIMEOUT:-200} t0=$SECONDS rc
@@ -178,7 +197,11 @@ install_apk(){ local rem=$((BUDGET-(SECONDS-START))) t=${EMU_INSTALL_TIMEOUT:-20
   A shell pm list packages 2>/dev/null | tr -d '\r' | grep -qx "package:$PKG" || return 5
   return 0; }
 install_apk; IR=$?
-case $IR in 0) ok "test APK installed (adb exit 0, Success, package present in pm)";; 1) fatal "install timed out: $INST_MSG";; 2) fatal "install failed (adb error): $INST_MSG";; 3) fatal "install failed (no Success in output): $INST_MSG";; 4) fatal "$INST_MSG";; 5) fatal "install reported success but package $PKG is not in pm list: $INST_MSG";; esac
+if [ $IR -eq 2 ] && grep -qiE 'device (offline|not found)|: closed' out/install.txt; then
+  echo "install: transient adb/offline failure observed - re-running the ready gate and retrying install ONCE (bounded; a second failure aborts normally)" >> out/steps.txt
+  if ready_gate install-retry; then install_apk; IR=$?; else IR=6; fi
+fi
+case $IR in 0) ok "test APK installed (adb exit 0, Success, package present in pm)";; 1) fatal "install timed out: $INST_MSG";; 2) fatal "install failed (adb error): $INST_MSG";; 6) fatal "install not retried: device never reached an explicit ready state after the transient failure (ready_gate_install-retry evidence preserved)";; 3) fatal "install failed (no Success in output): $INST_MSG";; 4) fatal "$INST_MSG";; 5) fatal "install reported success but package $PKG is not in pm list: $INST_MSG";; esac
 A shell pm grant $PKG android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 # Run 6 logcat: guest CPU pressure ~80%, Messages ANR, then system_server watchdog. Quiet the Google background apps (test-only, current user) before driving the UI.
 for q in com.google.android.apps.messaging com.google.android.googlequicksearchbox com.android.vending com.google.android.apps.photos com.google.android.youtube com.google.android.apps.maps com.google.android.apps.youtube.music com.google.android.apps.docs com.google.android.gm com.google.android.apps.wellbeing; do A shell pm disable-user --user 0 $q >/dev/null 2>&1; done

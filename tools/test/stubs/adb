@@ -10,7 +10,8 @@ case "$cmd" in
   emu) echo "$*" >> $S/emu_calls; exit 0;;
   push) cp "$1" $S/pushed 2>/dev/null; exit 0;;
   wait-for-device) [ "$SC" = boot_hang ] && sleep 1000; exit 0;;
-  install) case "$SC" in installfail) echo "Failure [INSTALL_FAILED]"; exit 1;; install_slow) sleep 3;; install_timeout) sleep 100;; install_offline) echo "adb: device offline"; exit 1;; install_nosuccess) exit 0;; esac
+  get-state) case "$SC" in readygate_never) echo offline;; readygate_flap) N=$(cat $S/gsn 2>/dev/null || echo 0); N=$((N+1)); echo $N > $S/gsn; [ $N -le 2 ] && echo offline || echo device;; *) echo device;; esac; exit 0;;
+  install) case "$SC" in installfail) echo "Failure [INSTALL_FAILED]"; exit 1;; install_slow) sleep 3;; install_timeout) sleep 100;; install_offline) echo "adb: device offline"; exit 1;; install_offline_once) [ -f $S/io ] || { touch $S/io; echo "adb: device offline"; exit 1; };; install_nosuccess) exit 0;; esac
            echo "Performing Streamed Install"; echo Success;;
   pull) [ "$SC" = pullfail ] && exit 1; cp $S/ui.xml "$2" 2>/dev/null || exit 1;;
   exec-out) head -c 2000 /dev/zero | tr "\0" "P";;
