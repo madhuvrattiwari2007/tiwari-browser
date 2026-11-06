@@ -1,0 +1,138 @@
+#!/bin/bash
+set -f   # stub: no host glob expansion when word-splitting simulated remote commands
+# STUB adb for tools/test-emu-secure.sh: simulates a device so the SHELL CONTROL FLOW of emu-secure.sh can be tested. Proves nothing about the app or a real emulator.
+S=$STUB; SC=${SCEN:-happy}; PKG=com.tiwari.browser.one
+cmd="$1"; shift
+get(){ cat $S/$1 2>/dev/null; }
+pmap(){ case "$1" in password-generator) echo passgen;; read-later) echo read_later;; recently-closed) echo closed;; site-permissions) echo perms;; blocked-sites) echo blocked;; calculator) echo calc;; link-cleaner) echo linkclean;; qr-code) echo qrcode;; start-sites) echo startsites;; *) echo "$1";; esac; }
+ev(){ [ "$SC" = noevidence ] || echo "01-01 00:00:00.000 I TIWARI_EVIDENCE: $1" >> $S/evidence; }
+case "$cmd" in
+  emu) echo "$*" >> $S/emu_calls; exit 0;;
+  push) cp "$1" $S/pushed 2>/dev/null; exit 0;;
+  wait-for-device) [ "$SC" = boot_hang ] && sleep 1000; exit 0;;
+  get-state) case "$SC" in readygate_never) echo offline;; readygate_flap) N=$(cat $S/gsn 2>/dev/null || echo 0); N=$((N+1)); echo $N > $S/gsn; [ $N -le 2 ] && echo offline || echo device;; *) echo device;; esac; exit 0;;
+  install) case "$SC" in installfail) echo "Failure [INSTALL_FAILED]"; exit 1;; install_slow) sleep 3;; install_timeout) sleep 100;; install_offline) echo "adb: device offline"; exit 1;; install_offline_once) [ -f $S/io ] || { touch $S/io; echo "adb: device offline"; exit 1; };; install_nosuccess) exit 0;; esac
+           echo "Performing Streamed Install"; echo Success;;
+  pull) [ "$SC" = pullfail ] && exit 1; cp $S/ui.xml "$2" 2>/dev/null || exit 1;;
+  exec-out) head -c 2000 /dev/zero | tr "\0" "P";;
+  logcat) if [ "$1" = "-c" ]; then : > $S/evidence; exit 0; fi
+          if [ "$1" = "-d" ]; then cat $S/evidence 2>/dev/null; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; exit 0; fi; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; sleep 2; exit 0;;
+  shell)
+    CMDLINE="$*"
+    case "$CMDLINE" in
+      *\'*|*\"*) readarray -t TOKS < <(python3 -c 'import shlex,sys
+for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] && set -- "${TOKS[@]}" || set --;;
+      *) set -- $CMDLINE;;   # no quotes: plain word-split (noglob set above); && | ; stay inert tokens, never executed
+    esac
+    sub="$1"; shift
+    case "$sub" in
+      locksettings) exit 0;;
+      wm) case "$1" in density) echo "Physical density: ${STUB_WMD:-320}";; *) echo "Physical size: ${STUB_WM:-768x1280}";; esac; exit 0;;
+      run-as) shift; [ "$1" = "$PKG" ] && shift
+        case "$1" in kill) exit 0;; esac
+        case "$*" in
+          *tiwari.xml*) touch $S/lockon; echo 'name="lockPriv" value="true"';;
+          *test\ -d\ files*|*test\ -d\ code_cache*) echo present;;
+          *test\ -d\ cache*) [ "$SC" = x_unreadable ] && exit 1; echo present;;
+          *test\ -d\ no_backup*) echo absent;;
+          *find\ *\ -type\ f*) { [ "$SC" = x_dir_race ] && echo "RC=1"; } || echo "RC=0";;
+          *wc\ -l*) echo 17;;
+          *du\ -sk*) echo "2048 x"; echo "RC=0";;
+          *wc\ -c\ \<\ *) echo 4096; echo "RC=0";;
+          *grep\ -c*SAMPLE-fixture*) [ "$SC" = x_crash_leak ] && { echo 2; exit 0; }; echo 0; exit 1;;
+          *grep\ -c*tiwari*) echo 0; exit 1;;
+          *grep\ -rIl*SAMPLE-fixture-not-real?\ files*) case "$SC" in crash_hits|x_leak_store) echo "files/mozilla/prof/prefs.js"; exit 0;; x_leak_6hits) printf 'files/mozilla/f1\nfiles/mozilla/f2\nfiles/mozilla/f3\nfiles/mozilla/f4\nfiles/mozilla/f5\nfiles/mozilla/f6\n'; exit 0;; x_scan_gerr) exit 2;; *) exit 1;; esac;;
+          *grep\ -rIl*SAMPLE-fixture-not-real?\ cache*) case "$SC" in x_leak_cache) echo "cache/mozilla/c1.bin"; exit 0;; *) exit 1;; esac;;
+          *grep\ -rIl*) exit 1;;
+          *find\ files\ -iname*) [ -f $S/artifact ] && echo "files/mozilla/Crash Reports/pending/c1.dmp";;
+          *find*|*SAMPLE*) [ "$SC" = crash_hits ] && echo "files/mozilla/x/Crash Reports/pending/a.extra";;
+        esac; exit 0;;
+      ps*) [ "$(get running)" = 1 ] && { echo "1234 $PKG"; [ "$SC" = kill_gpu_first ] && echo "2003 $PKG:gpu0"; { [ "$SC" = kill_notab ] || [ -f $S/killed ] || [ -f $S/crashed ]; } || echo "2001 $PKG:tab0"; [ "$SC" = k_recreate ] && [ -f $S/killed ] && echo "2005 $PKG:tab0"; echo "2002 $PKG:crashhandler"; }; exit 0;;
+      cat|mkdir) case "$*" in   # retokenized argv: $sub is the first word; the path lives in the tail
+          *tiwari.xml*) if [ "$sub" = cat ]; then [ -f $S/pushed ] && cat $S/pushed || echo '<?xml version="1.0" encoding="utf-8"?><map></map>'; else [ -f $S/pushed ] && grep -q 'lockPriv" value="true"' $S/pushed && touch $S/lockon; fi;;
+        esac; exit 0;;
+      stat*) exit 0;;
+      kill) if [ "$1" = "-11" ]; then touch $S/crashed; [ "$SC" = x_crash_noartifact ] || touch $S/artifact; exit 0; fi
+        if [ "$1" = "-9" ] && [ "$2" = 1234 ]; then echo 0 > $S/running; [ "$SC" = appkill_notext ] && touch $S/notext; [ "$SC" = appkill_noaccept ] && touch $S/noaccept   # check 5b: full app kill
+            elif [ "$2" = 2001 ]; then [ "$SC" = k_eperm ] && exit 1; touch $S/killed; case "$SC" in kill_page_alive|appkill_noaccept) ;; *) touch $S/pagedead; ev port_disconnect_wiped;; esac   # check 5: tab pid dies; page death proven separately
+            fi; exit 0;;   # only harness kills arm the simulation; forensic kill -3 must not
+      getprop) case "$1" in sys.boot_completed) [ "$SC" = bootnever ] || echo 1;; ro.kernel.qemu) echo 1;; ro.build.version.sdk) echo 36;; ro.build.version.release) echo 16;; esac;;
+      am) if [ "$1" = force-stop ]; then echo 0 > $S/running; exit 0; fi
+          case "$*" in
+            *TEST_PROBE_STALE*) ev probe_stale_attempt; case "$SC" in noprobe) ;; badaccept) ev port_accepted; ev "msg_ok op=ready page=notes";; *) ev port_refused;; esac; exit 0;;
+            *TEST_PROBE_RELOAD*) ev probe_reload_attempt; [ "$SC" = nodrop ] || { ev port_disconnect_wiped; ev "port_drop_state port_null=true token_empty=true secure_state_empty=true auth_gen_bumped=true"; ev port_accepted; ev "msg_ok op=ready page=notes"; }; exit 0;;
+            *TEST_SEED_BIG_NOTES*) echo 1 > $S/big; echo 0 > $S/seeded; ev "seed_big saved=true n=3 bytes=60000"; exit 0;;
+            *TEST_SEED_NOTES*) echo 1 > $S/seeded; echo 0 > $S/pgn; ev "seed_notes saved=true n=60 bytes=120000"; exit 0;;
+            *TEST_CLIP_CHECK*) case "$SC" in clip_nowrite|clip_noreadback) ;; clip_mismatch) ev "clipboard_readback match=false chars=16";; *) ev "clipboard_readback match=true chars=16";; esac; exit 0;;
+            *SHORTCUT_PRIVATE_TAB*) echo 1 > $S/priv; exit 0;;
+            *SHORTCUT_NEW_TAB*) echo 0 > $S/priv; exit 0;;
+          esac
+          if [ "$SC" = noapp ]; then echo "Starting: Intent { cmp=$2 }"; echo "Error type 3"; echo "Error: Activity class {$2} does not exist."; exit 0; fi
+          echo "Starting: Intent { cmp=$2 }"
+          [ "$SC" = launchfail ] && exit 0
+          echo 1 > $S/running; [ "$SC" = wipe_leak ] || echo start > $S/addr; echo 0 > $S/fs
+          if [ "$SC" = refocus_fail ] && [ "$(get fg)" = home ]; then :; else echo app > $S/fg; fi
+          [ "$SC" != lock_noprompt ] && [ -f $S/away ] && [ -f $S/lockon ] && touch $S/lockshow
+          ev "build debug=true vc=52 secure_pages=true in_tab_input=false session_permissions=false"; ev ext_installed;;
+      stack) echo "0 taskId=5";;
+      task) if [ "$SC" != wipe_leak ]; then echo start > $S/addr; echo 0 > $S/priv; fi; echo 0 > $S/running; rm -f $S/recents; echo home > $S/fg;;
+      pm) [ "$SC" = install_nopkg ] || echo "package:$PKG"; echo "package:com.other.app";;
+      pidof) case "$SC" in control_unknown) echo "error: device offline"; exit 1;; control_slowpid) sleep 100;; esac; { [ "$(get running)" = 1 ] || [ "$SC" = control_dirty ]; } && echo 1234;;
+      dumpsys) { [ "$(get running)" = 1 ] || [ -f $S/recents ]; } && echo "  * TaskRecord{9d0f2e0 #5 A=$PKG U=0 Stack=1}"
+          [ "$(get running)" = 1 ] && [ "$SC" != background ] && echo "  mResumedActivity: ActivityRecord{abc u0 $PKG/com.tiwari.browser.MainActivity t5}"
+          fg=$(get fg); case "${fg:-app}" in recents|home) echo "  mCurrentFocus=Window{abc u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}";; *) echo "  mCurrentFocus=Window{abc u0 $PKG/com.tiwari.browser.MainActivity}";; esac;;
+      uiautomator) [ "$SC" = launch_idle_reload ] && echo "01-01 00:00:00.000 I TIWARI: pagestop success=true priv=false" >> $S/evidence
+        [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
+        [ "$SC" = uihang ] && sleep 100
+        [ "$SC" = uifail_once ] && { N=$(cat $S/uif1 2>/dev/null || echo 0); N=$((N+1)); echo $N > $S/uif1; [ $N -le 2 ] && { echo "ERROR: could not get idle state."; exit 1; }; }
+        if [ "$SC" = clip_dialog ] && [ -f $S/dialog ]; then echo "<hierarchy rotation=\"0\"><node class=\"android.widget.FrameLayout\" resource-id=\"android:id/parentPanel\" bounds=\"[0,300][768,900]\"><node resource-id=\"android:id/alertTitle\" text=\"Choose\" bounds=\"[40,320][400,380]\"/><node resource-id=\"android:id/button2\" text=\"CANCEL\" bounds=\"[500,800][700,880]\"/></node></hierarchy>" > $S/ui.xml; exit 0; fi
+        if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump ] && [ "$(($(get pgc)+1))" = 5 ]; then echo 5 > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
+        if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump_stuck ] && [ "$(($(get pgc)+1))" -ge 5 ]; then echo $(( $(get pgc) + 1 )) > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
+        [ -n "$(get fg)" ] && [ "$(get fg)" != app ] && { echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; }
+        a=$(get addr); { echo "<hierarchy>"
+          if [ -f $S/lockshow ]; then echo "<node text=\"Unlock private tabs\" resource-id=\"\" content-desc=\"\" bounds=\"[10,400][400,440]\"/>"; [ "$SC" = lock_leak ] && echo "<node text=\"http://10.0.2.2:8000/privmark.html\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"; else
+          case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || echo "<node text=\"Skip\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][100,340]\"/>";; esac
+          ut=""; case "$a" in tiwari://*|http://10.0.2.2*) ut="$a";; esac
+          pcp=$(( $(get pgc) + 1 )); [ "$SC" = clip_drift_changed ] && [ "$a" = tiwari://password-generator ] && [ $pcp -ge 5 ] && ut="tiwari://other-page"
+          echo "<node text=\"$ut\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"
+          echo "<node class=\"android.view.ViewGroup\" resource-id=\"$PKG:id/srl\" clickable=\"false\" bounds=\"[0,178][768,1184]\"><node class=\"android.webkit.WebView\" clickable=\"false\" bounds=\"[0,200][768,1184]\">"
+          [ "$a" != start ] && [ -n "$a" ] && echo "<node text=\"$a\" resource-id=\"\" content-desc=\"\" bounds=\"[10,100][300,140]\"/>"
+          [ "$SC" = mozvisible ] && echo "<node text=\"moz-extension://abc/page.html\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"
+          if [ "$a" = tiwari://tabs ]; then if [ "$SC" = notabs ]; then echo "<node text=\"No tabs\" resource-id=\"\" content-desc=\"\" bounds=\"[10,200][300,240]\"/>"; else echo "<node text=\"Tabs 2\" resource-id=\"\" content-desc=\"\" bounds=\"[10,200][300,240]\"/>"; [ "$SC" = tabsleak ] && echo "<node text=\"PRIVMARK-SAMPLE-fixture-not-real\" resource-id=\"\" content-desc=\"\" bounds=\"[10,250][300,290]\"/>"; fi; fi
+          if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ]; then
+            if [ -f $S/killed ] && [ -f $S/pagedead ]; then rm -f $S/killed $S/pagedead
+              if [ "$SC" = kill_notext ]; then touch $S/notext;
+              elif [ "$SC" = kill_statetext ]; then echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>";
+              else ev port_accepted; ev "msg_ok op=ready page=notes"; ev "state_restore secure=true used_state=true"; echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi
+            else [ ! -f $S/notext ] && echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi; fi
+          if [ "$a" = tiwari://notes ] && [ "$(get seeded)" = 1 ]; then pn=$(get pgn); echo "<node text=\"Page $((pn+1)) of 2 (items $([ "$pn" = 1 ] && echo 39 || echo 1) to $([ "$pn" = 1 ] && echo 60 || echo 38) of 60)\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"; for k in 1 2 3; do n=$((60 - pn*20 - k)); echo "<node text=\"SAMPLE-fixture-not-real note $n lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,$((200+k*60))][300,$((240+k*60))]\"/>"; done; [ "$SC" = nonext ] || [ "$pn" = 1 ] || echo "<node text=\"Next page\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[100,500][300,540]\"/>"; fi
+          case "$a" in *fullscreen.html) echo "<node text=\"FULLSCREEN-TEST\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[100,400][300,460]\"/>";; esac
+          if [ "$a" = tiwari://password-generator ]; then pc=$(get pgc); pc=${pc:-0}; pc=$((pc+1)); echo $pc > $S/pgc
+            case "$SC" in clip_drift|clip_drift_changed) [ $pc -lt 5 ] && echo "<node text=\"Copy\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[100,600][300,640]\"/>";; *) echo "<node text=\"Copy\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[100,600][300,640]\"/>";; esac; fi
+          fi; echo "</node></node></hierarchy>"; } > $S/ui.xml;;
+      input) case "$1" in
+          text) echo "$2" > $S/typed;;
+          keyevent) case "$2" in
+              187) [ "$SC" = recents_noopen ] || { touch $S/recents; echo recents > $S/fg; };;
+              3) echo home > $S/fg; [ -f $S/lockon ] && touch $S/away;;
+              66) [ "$(get fg)" != app ] && [ -n "$(get fg)" ] && exit 0; t=$(get typed)
+                  if [ -f $S/lockshow ]; then if [ "$t" = 1212 ]; then rm -f $S/lockshow $S/away; echo "http://10.0.2.2:8000/privmark.html" > $S/addr; fi; exit 0; fi
+                  case "$SC" in onboarding|onboarding_stuck) [ -f $S/ob ] || t="blocked-by-dialog";; esac
+                  if [ "$(get priv)" = 1 ] && [ "$t" = tiwari://notes ]; then [ "$SC" = noprivlog ] || ev "secure_private_refused page=notes"; exit 0; fi
+                  echo "$t" > $S/addr
+                  case "$t" in tiwari://*) p=$(pmap "${t#tiwari://}"); case "$SC" in pages_wrongname) [ "$t" = tiwari://history ] && p=notes;; esac; { [ "$SC" = noport ] || [ -f $S/noaccept ]; } || { ev port_accepted; ev "msg_ok op=ready page=$p"; { [ "$SC" = pages_nodoc ] && [ "$t" = tiwari://downloads ]; } || ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=$p"; [ "$SC" = recents_noflag ] || ev "secure_flag applied=true window_has=true"; };; esac;;
+              4) if [ -f $S/dialog ]; then rm -f $S/dialog; else if [ -f $S/recents ]; then rm -f $S/recents; echo home > $S/fg; fi; if [ "$(get fs)" = 1 ]; then echo 0 > $S/fs; [ "$SC" = norestore ] || ev "fullscreen off requestedOrientation=-1"
+                 else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=$(pmap "${a#tiwari://}")"; echo start > $S/addr;; esac; fi; fi;;
+            esac;;
+          swipe) if [ -f $S/recents ] && [ "$SC" != swipe_miss ]; then rm -f $S/recents; [ "$SC" = wipe_leak ] || { echo start > $S/addr; echo 0 > $S/priv; }; echo 0 > $S/running; echo home > $S/fg; fi;;
+          tap) [ "$SC" = onboarding ] && [ "$2" = 55 ] && [ "$3" = 320 ] && touch $S/ob
+               a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ] && [ "$2" = 155 ] && [ "$3" = 320 ]; then ev "msg_ok op=act page=notes"; ev "doc_reply bytes=$([ "$SC" = capover ] && echo 70000 || echo 45000) page=notes"; fi
+               a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$2" = 200 ] && [ "$3" = 520 ]; then ev "msg_ok op=act page=notes"; echo 1 > $S/pgn; [ "$SC" = samepage ] && echo 0 > $S/pgn; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=notes"; fi
+               if [ "$a" = tiwari://password-generator ] && [ "$SC" != clip_notap ] && [ "$SC" != clip_drift ] && [ "$SC" != clip_drift_changed ] && [ "$SC" != clip_emptydump ] && [ "$SC" != clip_emptydump_stuck ] && [ "$SC" != clip_dialog ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && { [ "$SC" = clip_drift ] || [ "$SC" = clip_emptydump ] || [ "$SC" = clip_dialog ]; } && [ "$2" = 200 ] && [ "$3" = 442 ]; then ev "msg_ok op=act page=passgen"; ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && [ "$SC" = clip_dialog ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then touch $S/dialog; fi
+               case "$a" in *fullscreen.html) if [ "$2" = 200 ] && [ "$3" = 430 ]; then echo 1 > $S/fs; [ "$SC" = nofs ] || ev "fullscreen on requestedOrientation=6"; fi;; esac;;
+        esac;;
+    esac;;
+esac
+exit 0
