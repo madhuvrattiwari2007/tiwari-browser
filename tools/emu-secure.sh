@@ -6,12 +6,26 @@
 # Env (tests only): EMU_FAST=<seconds> replaces every wait, EMU_BUDGET=<seconds> overall limit, AAPT=<path>, APK=<path>.
 mkdir -p out; R=out/result-secure.txt; : > $R
 START=$SECONDS; BUDGET=${EMU_BUDGET:-570}
+# Whole-lifetime supervisor: verdict work, retries and diagnostic probes share one work window.
+# Default: work<=510s (+2s hard-kill grace), cleanup<=45s (+2s grace), total<=559s plus
+# local bookkeeping. An independent total-lifetime backstop at 565s (+2s grace) leaves
+# 3s inside the 570s budget. The workflow's 600s timeout is emergency-only.
+# EMU_LIFETIME_ENABLE=1 enables scaled local qualification; production >=300s enables it automatically.
+if [ "${EMU_LIFETIME_CHILD:-}" != 1 ] && { [ "$BUDGET" -ge 300 ] || [ "${EMU_LIFETIME_ENABLE:-}" = 1 ]; }; then
+  export EMU_LIFETIME_CHILD=1
+  timeout --signal=TERM --kill-after=2 "$((BUDGET-5))" bash tools/emu-lifetime.sh "$BUDGET"
+  exit $?
+fi
 APK=${APK:-browser/build/outputs/apk/debug/browser-debug.apk}
 BG=()
 # Run 6: the emulator action then hung 8 min in its own teardown (until the 16 min step cap) after this script had ended. Stop the emulator here, bounded, so the action finds nothing to wait for. (Hypothesis, untested on a runner: run 4 teardown with no emulator returned at once.)
 stop_emu(){ [ -n "${EMU_NO_KILL:-}" ] && return; timeout 20 adb emu kill >/dev/null 2>&1; sleep ${EMU_FAST:-3}; pkill -9 -f 'qemu-system-x86_64' >/dev/null 2>&1; echo "stop_emu done" >> out/steps.txt; }
-cleanup(){ cp site.log out/site.log 2>/dev/null; forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt 2>&1; vitals 2>/dev/null; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; pkill -9 -f "http.server 8000" >/dev/null 2>&1; pkill -f "adb logcat" >/dev/null 2>&1; stop_emu; timeout 10 adb kill-server >/dev/null 2>&1; }
-trap cleanup EXIT
+cleanup(){ cp site.log out/site.log 2>/dev/null; touch out/.logcat-stop; forensic exit; timeout 30 adb logcat -d -t 4000 > out/logcat_tail.txt 2>&1; vitals 2>/dev/null; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done; pkill -9 -f "http.server 8000" >/dev/null 2>&1; :; # managed BG pids already stopped; never kill another harness stream
+ stop_emu; timeout 10 adb kill-server >/dev/null 2>&1; }
+if [ "${EMU_LIFETIME_CHILD:-}" = 1 ]; then
+  # Expensive cleanup belongs to the supervisor, outside the work timeout but inside the lifetime cap.
+  trap 'touch out/.logcat-stop; for p in "${BG[@]}"; do kill "$p" 2>/dev/null; done' EXIT
+else trap cleanup EXIT; fi
 summary(){ echo "SUMMARY pass=$(grep -c ^PASS $R) fail=$(grep -c ^FAIL $R) notrun=$(grep -c ^NOTRUN $R) elapsed=$((SECONDS-START))s" >> $R; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
 # v497: tier-aware verdict for evidence-line checks. On release bytes (DIAG=0) TIWARI_EVIDENCE is silent BY
@@ -61,9 +75,14 @@ type_in(){ local q; q=$(printf %s "$1" | sed "s/'/'\\\\''/g"); A shell "input te
 # second failure triggers ONE state-preserving recovery probe (capture_recovery: kills only stale uiautomator dump
 # CLIENTS - never the app/system/adbd, so the acceptance-chain subject survives untouched); if the probe's test dump
 # still fails, fail-fast abort: remaining checks NOTRUN, no capture = no verdict.
-dump(){ local t0=$SECONDS rc=0; rm -f out/ui.xml; timeout ${EMU_DUMP_TIMEOUT:-15} adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || rc=2; [ $rc -eq 0 ] && { timeout ${EMU_DUMP_TIMEOUT:-15} adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || rc=2; }; [ $rc -eq 0 ] && { [ -s out/ui.xml ] || rc=2; }
-  [ $((SECONDS-t0)) -ge 10 ] || [ $rc -ne 0 ] && echo "dump rc=$rc secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt
+dump(){ local t0=$SECONDS rc=0 raw=0; rm -f out/ui.xml; timeout ${EMU_DUMP_TIMEOUT:-15} adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>out/dump-err.txt || { raw=$?; rc=2; }; [ $rc -eq 0 ] && { timeout ${EMU_DUMP_TIMEOUT:-15} adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>>out/dump-err.txt || { raw=$?; rc=2; }; }; [ $rc -eq 0 ] && { [ -s out/ui.xml ] || rc=2; }
+  if [ $rc -ne 0 ]; then echo "dump rc=$rc raw=$raw secs=$((SECONDS-t0)) at +$((SECONDS-START))s (raw 124/137 = timeout kill, anything else = the command's own exit; stderr preserved in out/dump-err.txt)" >> out/steps.txt
+  elif [ $((SECONDS-t0)) -ge 10 ]; then echo "dump rc=$rc secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt; fi
   if [ $rc -ne 0 ]; then
+    if [ -z "${CAPTURE_DIAG_DONE:-}" ]; then CAPTURE_DIAG_DONE=1
+    cp out/dump-err.txt out/dump-first-failure-err.txt
+    if [ $((BUDGET-(SECONDS-START))) -gt ${DIAG_BUDGET:-130} ]; then capture_diag dumpfail; else echo "capture_diag SKIPPED at +$((SECONDS-START))s: $((BUDGET-(SECONDS-START)))s of ${BUDGET}s budget left, needs ${DIAG_BUDGET:-130}s worst case" >> out/steps.txt; fi
+    fi
     if [ -z "$FORENSIC_DONE" ]; then FORENSIC_DONE=1; forensic wedge
     elif [ -z "$CAPTURE_TRIED" ]; then CAPTURE_TRIED=1; capture_recovery && { rc=0; CAPTURE_RECOVERED=1; echo "dump: capture channel RECOVERED by the state-preserving probe (fresh dumps only from here; chain subject untouched)" >> out/steps.txt; } || fatal "capture channel unrecoverable: uiautomator dump still failing after ONE state-preserving recovery probe (app process, system_server and adbd untouched by the probe). No capture = no verdict; all remaining checks NOTRUN."
     else fatal "capture channel wedged AGAIN after the one permitted recovery probe - chronically unstable, failing fast. No capture = no verdict; all remaining checks NOTRUN."
@@ -76,6 +95,21 @@ capture_recovery(){ echo "capture_recovery: ONE probe at +$((SECONDS-START))s - 
   timeout 10 adb shell "pkill -f uiautomator" >/dev/null 2>&1; nap 2
   rm -f out/ui.xml; timeout ${EMU_DUMP_TIMEOUT:-15} adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && timeout ${EMU_DUMP_TIMEOUT:-15} adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 && [ -s out/ui.xml ] && return 0
   echo "capture_recovery: probe dump STILL failing - capture channel dead" >> out/steps.txt; return 1; }
+# capture_diag: ONE bounded evidence grab at the FIRST capture failure, BEFORE any recovery probe mutates uiautomator
+# client state. Every probe is independent and fail-closed: own short timeout (a hang costs only its own limit),
+# partial output preserved per probe, no retries. ANR filenames come from the device's own ls - no /data/anr name is
+# assumed (modern builds write per-event anr_* files; traces.txt may not exist). Worst case = DIAG_BUDGET (default
+# 130s: 20 logcat + 10 ls + 3x15 pulls + 3x15 dumpsys); the caller skips it when the remaining shared budget is
+# smaller. Success-path cost is exactly 0: never called, and the dump/shot stderr redirections are free.
+capture_diag(){ local tag=$1 n=0 f svc o
+  echo "capture_diag($tag) at +$((SECONDS-START))s: bounded probes (independent, fail-closed, partial preserved)" >> out/steps.txt
+  timeout ${DIAG_TO_LOGCAT:-20} adb logcat -d -t 1500 > out/diag-$tag-logcat.txt 2>&1; echo "capture_diag($tag): logcat -d snapshot rc=$? bytes=$(stat -c %s out/diag-$tag-logcat.txt 2>/dev/null || echo 0)" >> out/steps.txt
+  timeout 10 adb shell "ls /data/anr/ 2>/dev/null" > out/diag-$tag-anr-ls.txt 2>&1; echo "capture_diag($tag): anr dir ls rc=$?" >> out/steps.txt
+  for f in $(grep -oE '^(anr_[A-Za-z0-9_.-]+|traces[A-Za-z0-9_.-]*\.txt)$' out/diag-$tag-anr-ls.txt 2>/dev/null | head -3); do
+    timeout ${DIAG_TO:-15} adb pull "/data/anr/$f" "out/diag-$tag-$f" >> out/diag-$tag-anr-ls.txt 2>&1 && n=$((n+1)); done
+  echo "capture_diag($tag): anr artifacts pulled=$n (device-reported names only, max 3)" >> out/steps.txt
+  for svc in window "activity activities" SurfaceFlinger; do o=out/diag-$tag-dumpsys-$(echo $svc | tr ' ' '_').txt
+    timeout ${DIAG_TO:-15} adb shell "dumpsys $svc" > $o 2>&1; echo "capture_diag($tag): dumpsys $svc rc=$? bytes=$(stat -c %s $o 2>/dev/null || echo 0)" >> out/steps.txt; done; }
 seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
 tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py out/ui.xml "$1"); then A shell input tap $XY; return 0; fi; fi; nap 2; done; return 1; }
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
@@ -165,8 +199,8 @@ navtyped(){ local want=$1 try AW=""; for try in $(seq 1 ${NAVTRY:-3}); do if ! a
         if SPXY=$(python3 tools/ui.py out/ui.xml "search or type address" hint 2>/dev/null); then A shell input tap $SPXY; echo "navtyped($want) try $try: url bar hidden (urlFrame INVISIBLE on the start page by design, updateChrome), start page POSITIVELY identified by its search control (Search or type address) in a FRESH dump - tapped its dump bounds $SPXY (no blind coordinates anywhere)" >> out/steps.txt; nap 2
         else echo "navtyped($want) try $try: url bar absent, no tray marker, no start-page search control in a FRESH dump - screen UNIDENTIFIED, NO tap sent (fail-closed; CUR7/CUR9 blind-tap class removed)" >> out/steps.txt; nap 2; continue; fi; fi; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); type_in "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
 # Run 7: both screenshots were 0 bytes with no explanation. shot() now logs rc, bytes and seconds, retries once through a file on the device, and keeps nothing that is empty.
-shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
-  if [ "$sz" -lt 1000 ]; then timeout 20 adb shell screencap -p /sdcard/$1.png >/dev/null 2>&1; timeout 20 adb pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
+shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>out/shot-err-$1.txt; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
+  if [ "$sz" -lt 1000 ]; then timeout 20 adb shell screencap -p /sdcard/$1.png >/dev/null 2>>out/shot-err-$1.txt; timeout 20 adb pull /sdcard/$1.png out/$1.png >/dev/null 2>>out/shot-err-$1.txt; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz (stderr in out/shot-err-$1.txt)" >> out/steps.txt; fi
   [ "$sz" -ge 1000 ] || { rm -f out/$1.png; echo "shot $1: NO SCREENSHOT" >> out/steps.txt; }
   echo "shot $1: bytes=$sz secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt; }
 # forensic(): run 7-10 pattern - heavy frames from launch, then uiautomator/screencap/adb stop answering.
@@ -268,7 +302,9 @@ settle(){ local i l; for i in $(seq 1 ${EMU_SETTLE_TRIES:-15}); do l=$(A shell c
   echo "settle: load still ${l} after waiting (UI may be unreliable)" >> out/steps.txt; }
 settle
 A logcat -c
-(setsid nohup adb logcat > out/logcat_secure.txt 2>&1 < /dev/null &) ; nap 1
+# One managed stream. Immediate failure snapshots below may reconnect to read available logs;
+# no recurring diagnostics and no claim of guest recovery.
+adb logcat > out/logcat_secure.txt 2>&1 < /dev/null & BG+=("$!"); nap 1
 launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "am start: $o" >> out/steps.txt
   if [ $rc -ne 0 ] || echo "$o" | grep -qi "error\|exception\|does not exist"; then return 1; fi
   for i in $(seq 1 30); do chk; [ -n "$(A shell pidof $PKG 2>/dev/null | tr -d '\r')" ] && break; nap 2; done

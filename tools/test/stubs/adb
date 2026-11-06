@@ -13,10 +13,11 @@ case "$cmd" in
   get-state) case "$SC" in readygate_never) echo offline;; readygate_flap) N=$(cat $S/gsn 2>/dev/null || echo 0); N=$((N+1)); echo $N > $S/gsn; [ $N -le 2 ] && echo offline || echo device;; *) echo device;; esac; exit 0;;
   install) case "$SC" in installfail) echo "Failure [INSTALL_FAILED]"; exit 1;; install_slow) sleep 3;; install_timeout) sleep 100;; install_offline) echo "adb: device offline"; exit 1;; install_offline_once) [ -f $S/io ] || { touch $S/io; echo "adb: device offline"; exit 1; };; install_nosuccess) exit 0;; esac
            echo "Performing Streamed Install"; echo Success;;
-  pull) [ "$SC" = pullfail ] && exit 1; cp $S/ui.xml "$2" 2>/dev/null || exit 1;;
+  pull) case "$1" in /data/anr/*) echo "SAMPLE-fixture-not-real anr stack for $1" > "$2"; exit 0;; esac
+        [ "$SC" = pullfail ] && exit 1; cp $S/ui.xml "$2" 2>/dev/null || exit 1;;
   exec-out) head -c 2000 /dev/zero | tr "\0" "P";;
   logcat) if [ "$1" = "-c" ]; then : > $S/evidence; exit 0; fi
-          if [ "$1" = "-d" ]; then cat $S/evidence 2>/dev/null; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; exit 0; fi; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; sleep 2; exit 0;;
+          if [ "$1" = "-d" ]; then cat $S/evidence 2>/dev/null; [ "$SC" = crash_dumper_noise ] && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; exit 0; fi; [ "$SC" = crash_dumper_noise ] && [ ! -f $S/lcnoise ] && touch $S/lcnoise && echo '11-05 10:27:12.471 3369 3369 I AccessibilityNodeInfoDumper: Skipping invisible child: contentDescription: SAMPLE-fixture-not-real big note 1 lorem'; sleep 2; exit 0;;
   shell)
     CMDLINE="$*"
     case "$CMDLINE" in
@@ -27,6 +28,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
     sub="$1"; shift
     case "$sub" in
       locksettings) exit 0;;
+      ls) case "$SC" in diag_anr) echo "anr_2026-11-06-14-48-10-2606"; echo "traces.txt"; exit 0;; diag_anr_empty) exit 0;; *) exit 1;; esac;;
       wm) case "$1" in density) [ -n "$2" ] && echo "$2" > $S/wmd; echo "Physical density: $(cat $S/wmd 2>/dev/null || echo ${STUB_WMD:-320})";; size) [ -n "$2" ] && echo "$2" > $S/wmsize; echo "Physical size: $(cat $S/wmsize 2>/dev/null || echo ${STUB_WM:-768x1280})";; *) echo "Physical size: $(cat $S/wmsize 2>/dev/null || echo ${STUB_WM:-768x1280})";; esac; exit 0;;
       run-as) shift; [ "$1" = "$PKG" ] && shift
         case "$1" in kill) exit 0;; esac
@@ -78,10 +80,12 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
       task) if [ "$SC" != wipe_leak ]; then echo start > $S/addr; echo 0 > $S/priv; fi; echo 0 > $S/running; rm -f $S/recents; echo home > $S/fg;;
       pm) [ "$SC" = install_nopkg ] || echo "package:$PKG"; echo "package:com.other.app";;
       pidof) case "$SC" in control_unknown) echo "error: device offline"; exit 1;; control_slowpid) sleep 100;; esac; { [ "$(get running)" = 1 ] || [ "$SC" = control_dirty ]; } && echo 1234;;
-      dumpsys) { [ "$(get running)" = 1 ] || [ -f $S/recents ]; } && echo "  * TaskRecord{9d0f2e0 #5 A=$PKG U=0 Stack=1}"
+      dumpsys) [ "${STUB_SF_HANG:-}" = 1 ] && [[ "$*" = *SurfaceFlinger* ]] && { echo "partial-SF-header SAMPLE-fixture-not-real"; sleep 100; }
+          { [ "$(get running)" = 1 ] || [ -f $S/recents ]; } && echo "  * TaskRecord{9d0f2e0 #5 A=$PKG U=0 Stack=1}"
           [ "$(get running)" = 1 ] && [ "$SC" != background ] && echo "  mResumedActivity: ActivityRecord{abc u0 $PKG/com.tiwari.browser.MainActivity t5}"
           fg=$(get fg); case "${fg:-app}" in recents|home) echo "  mCurrentFocus=Window{abc u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}";; *) echo "  mCurrentFocus=Window{abc u0 $PKG/com.tiwari.browser.MainActivity}";; esac;;
-      uiautomator) [ "$SC" = launch_idle_reload ] && echo "01-01 00:00:00.000 I TIWARI: pagestop success=true priv=false" >> $S/evidence
+      uiautomator) [ "${STUB_UIHANG:-}" = 1 ] && sleep 100
+        [ "$SC" = launch_idle_reload ] && echo "01-01 00:00:00.000 I TIWARI: pagestop success=true priv=false" >> $S/evidence
         [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
         [ "$SC" = uihang ] && sleep 100
         [ "$SC" = uifail_once ] && { N=$(cat $S/uif1 2>/dev/null || echo 0); N=$((N+1)); echo $N > $S/uif1; [ $N -le 2 ] && { echo "ERROR: could not get idle state."; exit 1; }; }
