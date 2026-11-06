@@ -82,6 +82,8 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
           fg=$(get fg); case "${fg:-app}" in recents|home) echo "  mCurrentFocus=Window{abc u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}";; *) echo "  mCurrentFocus=Window{abc u0 $PKG/com.tiwari.browser.MainActivity}";; esac;;
       uiautomator)
         [ "$SC" = uifail ] && { echo "ERROR: could not get idle state."; exit 1; }
+        [ "$SC" = uihang ] && sleep 100
+        [ "$SC" = uifail_once ] && { N=$(cat $S/uif1 2>/dev/null || echo 0); N=$((N+1)); echo $N > $S/uif1; [ $N -le 2 ] && { echo "ERROR: could not get idle state."; exit 1; }; }
         if [ "$SC" = clip_dialog ] && [ -f $S/dialog ]; then echo "<hierarchy rotation=\"0\"><node class=\"android.widget.FrameLayout\" resource-id=\"android:id/parentPanel\" bounds=\"[0,300][768,900]\"><node resource-id=\"android:id/alertTitle\" text=\"Choose\" bounds=\"[40,320][400,380]\"/><node resource-id=\"android:id/button2\" text=\"CANCEL\" bounds=\"[500,800][700,880]\"/></node></hierarchy>" > $S/ui.xml; exit 0; fi
         if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump ] && [ "$(($(get pgc)+1))" = 5 ]; then echo 5 > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
         if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump_stuck ] && [ "$(($(get pgc)+1))" -ge 5 ]; then echo $(( $(get pgc) + 1 )) > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi

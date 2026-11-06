@@ -6,7 +6,7 @@ run(){ # scenario expected_exit [budget] must_match... ; -x pattern means must N
   local sc=$1 want=$2; shift 2
   case "${1:-}" in ''|*[!0-9]*) ;; *) local BUDGET=$1; shift;; esac
   local W=$(mktemp -d); mkdir -p $W/stub $W/apk; ln -s $ROOT/tools $W/tools; touch $W/apk/a.apk
-  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EXT_ONLY=${EXT:-0} REQUIRE_FOCUSED=${REQ:-0} STAGES=${STG:-${STAGES:-R,W,K,5b,C,X,L}} EMU_WAIT_BOOT=2 EMU_A_TIMEOUT=${ATO:-40} EMU_INSTALL_TIMEOUT=${ITO:-200} timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
+  ( cd $W; PATH=$ROOT/tools/test/stubs:$PATH STUB=$W/stub SCEN=$sc AAPT=$ROOT/tools/test/stubs/aapt APK=$W/apk/a.apk EMU_FAST=0.05 EMU_BUDGET=${BUDGET:-60} EXT_ONLY=${EXT:-0} REQUIRE_FOCUSED=${REQ:-0} STAGES=${STG:-${STAGES:-R,W,K,5b,C,X,L}} EMU_WAIT_BOOT=2 EMU_A_TIMEOUT=${ATO:-40} EMU_DUMP_TIMEOUT=${DTO:-15} EMU_INSTALL_TIMEOUT=${ITO:-200} timeout 120 bash tools/emu-secure.sh > run.out 2>&1; echo $? > rc )
   local rc=$(cat $W/rc) res=$W/out/result-secure.txt; local okk=1
   [ "$rc" = "$want" ] || { echo "  exit $rc, wanted $want"; okk=0; }
   while [ $# -gt 0 ]; do if [ "$1" = -x ]; then grep -Eq -- "$2" $res && { echo "  must NOT match: $2"; okk=0; }; shift 2; elif [ "${1#STEPS:}" != "$1" ]; then grep -Eq -- "${1#STEPS:}" $W/out/steps.txt || { echo "  steps missing: ${1#STEPS:}"; okk=0; }; shift; elif [ "${1#STEPS-NOT:}" != "$1" ]; then grep -Eq -- "${1#STEPS-NOT:}" $W/out/steps.txt && { echo "  steps must NOT match: ${1#STEPS-NOT:}"; okk=0; }; shift; else grep -Eq -- "$1" $res || { echo "  missing: $1"; okk=0; }; shift; fi; done
@@ -18,6 +18,10 @@ run noprobe 1 "^FAIL: check 3b \\(stale session\\): attempt made but NO port_ref
 run badaccept 1 "^FAIL: check 3b \\(stale session\\): port_refused seen|^FAIL: check 3b \\(stale session\\): attempt made but NO port_refused" -x "^PASS: check 3b \\(stale"
 run noprivlog 1 "^FAIL: check 3b \\(private tab\\): no secure_private_refused" -x "^PASS: check 3b \\(private"
 run happy_drop 0 "^PASS: port drop"
+run uifail 1 "FAIL: ABORT: capture channel unrecoverable" "NOTRUN: check 12" "STEPS:forensic wedge" "STEPS:capture_recovery: ONE probe" "STEPS:probe dump STILL failing" "STEPS-NOT:wedged AGAIN" "STEPS-NOT:RECOVERED" -x "^PASS: check 6/7" -x "SUMMARY pass=[0-9]+ fail=0"
+DTO=2 run uihang 1 "FAIL: ABORT: capture channel unrecoverable" "STEPS:capture_recovery: ONE probe" "STEPS-NOT:wedged AGAIN"
+run uifail_once 0 400 "SUMMARY pass=[0-9]+ fail=0" "STEPS:forensic wedge" "STEPS:capture channel RECOVERED" "STEPS-NOT:wedged AGAIN" "^PASS: check 6/7 \\(recents\\)" -x "^FAIL"
+
 run nodrop 1 "^FAIL: port drop: reload attempted but no port_disconnect_wiped" -x "^PASS: port drop"
 run happy_paging 0 "^PASS: paging: seeded 60"
 run nonext 1 "^FAIL: paging: tapping Next page produced no op=act" -x "^PASS: paging"
@@ -44,8 +48,7 @@ ATO=1 ITO=2 run install_slow 1 "^FAIL: ABORT: install timed out" -x "^PASS: test
 run onboarding 0 "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: app launched" -x "^FAIL"
 run onboarding_stuck 1 "^FAIL: check 2/3/4: could not type address for notes" -x "^PASS: check 2"
 run noevidence 1 "^FAIL: ABORT: no build-identity evidence" -x "^PASS: check" -x "^PASS: build identity"
-run uifail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" "^FAIL: fullscreen" -x "^PASS: check 2" -x "^PASS: check 3/4" -x "^PASS: fullscreen"
-run pullfail 1 "^FAIL: check 2/3/4: could not type address .*UI unreadable" -x "^PASS: check 2" -x "^PASS: check 3/4"
+run pullfail 1 "FAIL: ABORT: capture channel unrecoverable" "STEPS:probe dump STILL failing" -x "^PASS: check 2" -x "SUMMARY pass=[0-9]+ fail=0"
 run mozvisible 1 "^FAIL: check 2: extension URL visible" -x "^PASS: check 2"
 run noport 1 "^FAIL: check 3/4: no port/ready evidence" -x "^PASS: check 3/4"
 run noleave 1 "^FAIL: check 9a: no new leave/wipe evidence" -x "^PASS: check 9a"

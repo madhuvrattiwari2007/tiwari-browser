@@ -56,9 +56,26 @@ A(){ timeout ${EMU_A_TIMEOUT:-40} adb "$@"; }
 # (run 46/47 fread lesson). Single-quote the payload for the REMOTE shell, escaping embedded quotes.
 type_in(){ local q; q=$(printf %s "$1" | sed "s/'/'\\\\''/g"); A shell "input text '$q'"; }
 # UI: 0 found, 1 not found, 2 UI could not be read (never treated as "not found")
-dump(){ local t0=$SECONDS rc=0; rm -f out/ui.xml; A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || rc=2; [ $rc -eq 0 ] && { A pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || rc=2; }; [ $rc -eq 0 ] && { [ -s out/ui.xml ] || rc=2; }
+# v499 (run 42197579022 lesson): a wedged capture channel burned 7x40s of the 570s budget AFTER the wedge was
+# already forensic-captured. dump is now bounded to EMU_DUMP_TIMEOUT (default 15s; a healthy dump is 2-5s), and a
+# second failure triggers ONE state-preserving recovery probe (capture_recovery: kills only stale uiautomator dump
+# CLIENTS - never the app/system/adbd, so the acceptance-chain subject survives untouched); if the probe's test dump
+# still fails, fail-fast abort: remaining checks NOTRUN, no capture = no verdict.
+dump(){ local t0=$SECONDS rc=0; rm -f out/ui.xml; timeout ${EMU_DUMP_TIMEOUT:-15} adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || rc=2; [ $rc -eq 0 ] && { timeout ${EMU_DUMP_TIMEOUT:-15} adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 || rc=2; }; [ $rc -eq 0 ] && { [ -s out/ui.xml ] || rc=2; }
   [ $((SECONDS-t0)) -ge 10 ] || [ $rc -ne 0 ] && echo "dump rc=$rc secs=$((SECONDS-t0)) at +$((SECONDS-START))s" >> out/steps.txt
-  if [ $rc -ne 0 ] && [ -z "$FORENSIC_DONE" ]; then FORENSIC_DONE=1; forensic wedge; fi; return $rc; }
+  if [ $rc -ne 0 ]; then
+    if [ -z "$FORENSIC_DONE" ]; then FORENSIC_DONE=1; forensic wedge
+    elif [ -z "$CAPTURE_TRIED" ]; then CAPTURE_TRIED=1; capture_recovery && { rc=0; CAPTURE_RECOVERED=1; echo "dump: capture channel RECOVERED by the state-preserving probe (fresh dumps only from here; chain subject untouched)" >> out/steps.txt; } || fatal "capture channel unrecoverable: uiautomator dump still failing after ONE state-preserving recovery probe (app process, system_server and adbd untouched by the probe). No capture = no verdict; all remaining checks NOTRUN."
+    else fatal "capture channel wedged AGAIN after the one permitted recovery probe - chronically unstable, failing fast. No capture = no verdict; all remaining checks NOTRUN."
+    fi
+  fi; return $rc; }
+# capture_recovery: ONE bounded probe. pkill matches only the harness's own uiautomator dump clients; a stuck dump
+# can hold the UiAutomation connection and make every later dump hang. App, system_server and adbd are NOT touched,
+# so a successful probe does not reset or invalidate any app-state acceptance chain.
+capture_recovery(){ echo "capture_recovery: ONE probe at +$((SECONDS-START))s - killing stale uiautomator dump clients only (app subject untouched)" >> out/steps.txt
+  timeout 10 adb shell "pkill -f uiautomator" >/dev/null 2>&1; nap 2
+  rm -f out/ui.xml; timeout ${EMU_DUMP_TIMEOUT:-15} adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && timeout ${EMU_DUMP_TIMEOUT:-15} adb pull /sdcard/ui.xml out/ui.xml >/dev/null 2>&1 && [ -s out/ui.xml ] && return 0
+  echo "capture_recovery: probe dump STILL failing - capture channel dead" >> out/steps.txt; return 1; }
 seen(){ dump || return 2; grep -qi -- "$1" out/ui.xml && return 0 || return 1; }
 tapt(){ for i in 1 2 3 4 5; do chk; if dump; then if XY=$(python3 tools/ui.py out/ui.xml "$1"); then A shell input tap $XY; return 0; fi; fi; nap 2; done; return 1; }
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }
@@ -149,6 +166,11 @@ shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.p
 forensic(){ local tag=$1 pid; pid=$(timeout 15 adb shell pidof $PKG 2>/dev/null | tr -d '\r' | cut -d' ' -f1)
   echo "backend-log-lines($tag): $(grep -ciE "webrender|swgl" out/logcat_secure.txt 2>/dev/null) ; $(grep -iE "webrender|swgl|compositor" out/logcat_secure.txt 2>/dev/null | grep -v GeckoDebugConfig | head -2 | cut -c1-160 | tr '\n' '|')" >> out/steps.txt
   echo "forensic $tag at +$((SECONDS-START))s pid=$pid root=$ADB_ROOT" >> out/steps.txt
+  # v499: R1b's wedge had screencap+dump+top+getprop all dead - GPU-path vs CPU-starvation vs lock-wedge stayed
+  # UNSEPARATED. PSI + loadavg + get-state discriminate next time: cpu pressure avg10 high => starvation;
+  # low pressure with dead services => lock/deadlock. All bounded, read-only.
+  timeout 10 adb shell "cat /proc/loadavg; echo ---; cat /proc/pressure/cpu 2>/dev/null; echo ---; cat /proc/pressure/io 2>/dev/null; echo ---; cat /proc/pressure/memory 2>/dev/null" > out/psi-$tag.txt 2>&1
+  timeout 10 adb get-state >> out/psi-$tag.txt 2>&1
   timeout 45 adb shell "top -n 2 -m 25 -d 1" > out/top-$tag.txt 2>&1
   timeout 15 adb shell "getprop | grep -iE 'gpu|egl|gralloc|vulkan|gfxstream'" > out/gpu-$tag.txt 2>&1
   if [ "$ADB_ROOT" = 1 ]; then timeout 25 adb shell "cat /data/anr/traces.txt 2>/dev/null | tail -500" > out/anr-$tag.txt 2>&1; fi
