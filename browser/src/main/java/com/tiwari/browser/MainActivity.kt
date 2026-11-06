@@ -2314,7 +2314,7 @@ class MainActivity : AppCompatActivity() {
                     .setNegativeButton(L.t(R.string.s_cancel), null).show() })) }
             if (Flags.on(this, Flags.READER) && ReaderTool.offer(cur.priv, cur.url) == ReaderTool.Offer.OFFER) r(sheetRow("@ic_reader", L.t(R.string.s_reader_view), L.t(R.string.s_reader_view_sub), { sheet?.dismiss(); openReader() }))
             if (ReaderTool.offer(cur.priv, cur.url) == ReaderTool.Offer.OFFER) r(sheetRow("@ic_copy", L.t(R.string.s_copy_page_text), null, { sheet?.dismiss(); copyPageText() }))
-            if (ReaderTool.offer(cur.priv, cur.url) == ReaderTool.Offer.OFFER) r(sheetRow("@ic_bookmark", L.t(R.string.s_off_save), null, { sheet?.dismiss(); saveOffline(false) }))
+            if (ReaderTool.offer(cur.priv, cur.url) == ReaderTool.Offer.OFFER) r(sheetRow("@ic_bookmark", L.t(R.string.s_off_save), null, { sheet?.dismiss(); TestEvidence.log("menu_offline_save"); saveOffline(false) }))
             if (SpeedTool.isWebUrl(cur.url)) { r(sheetRow("@ic_up", L.t(R.string.s_go_top), null, { sheet?.dismiss(); try { cur.session.panZoomController.scrollToTop() } catch (_: Throwable) { } }))
                 r(sheetRow("@ic_down", L.t(R.string.s_go_bottom), null, { sheet?.dismiss(); try { cur.session.panZoomController.scrollToBottom() } catch (_: Throwable) { } })) }
             if (Flags.on(this, Flags.SPEED) && !cur.priv && SpeedTool.isWebUrl(cur.url) && speedExt != null) r(sheetRow("@ic_speed", L.t(R.string.s_video_speed), L.t(R.string.s_video_speed_sub), { sheet?.dismiss(); pickVideoSpeed() }))

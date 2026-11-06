@@ -260,7 +260,9 @@ tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed dd L0="" LT="" LW
     if [ $drc -ne 0 ]; then echo "tapact($label): variant $v skipped: dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; continue; fi
     CW=$(grep -o 'class="android.webkit.WebView"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)
     CA=$(addrtext nd 2>/dev/null)
-    if XY=$(python3 tools/ui.py out/ui.xml "$label"); then L0=$XY; LW=$CW; LA=$CA
+    XY=$(python3 tools/ui.py out/ui.xml "$label"); urc=$?
+    if [ $urc -eq 2 ]; then echo "tapact($label): UNSAFE dump geometry (fail-closed: no aiming, no stale-bounds reuse, no variant retry) at +$((SECONDS-START))s" >> out/steps.txt; return 3; fi
+    if [ $urc -eq 0 ]; then L0=$XY; LW=$CW; LA=$CA
       T2=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); [ -n "$T2" ] && LT=$T2
     else
       # run 41 lesson: a later dump can lose the node (dump drift). Reuse earlier-in-call bounds only when page, layout and
@@ -289,7 +291,9 @@ tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed dd L0="" LT="" LW
 # EditText node matching the label/aria-label, then verify an EditText actually holds focus.
 tapfield(){ local label=$1 XY
   dump || return 1
-  XY=$(python3 tools/ui.py out/ui.xml "$label" field) || { echo "tapfield($label): no field node matching at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
+  XY=$(python3 tools/ui.py out/ui.xml "$label" field); urc=$?
+  [ $urc -eq 2 ] && { echo "tapfield($label): UNSAFE dump geometry (fail-closed; no aiming) at +$((SECONDS-START))s" >> out/steps.txt; return 3; }
+  [ $urc -ne 0 ] && { echo "tapfield($label): no field node matching at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
   A shell input tap $XY; echo "tapfield($label): tapped field at $XY at +$((SECONDS-START))s" >> out/steps.txt
   nap 2; dump || return 2
   grep -q 'class="android.widget.EditText"[^>]*focused="true"\|focused="true"[^>]*class="android.widget.EditText"' out/ui.xml && return 0
@@ -303,7 +307,9 @@ tapfield(){ local label=$1 XY
 tapsheet(){ local label=$1 XY i sc
   for sc in 1 2 3 4; do
     dump || return 1
-    if XY=$(python3 tools/ui.py out/ui.xml "$label"); then break; fi
+    XY=$(python3 tools/ui.py out/ui.xml "$label"); urc=$?
+    [ $urc -eq 2 ] && { echo "tapsheet($label): UNSAFE dump geometry (fail-closed; no aiming) at +$((SECONDS-START))s" >> out/steps.txt; return 3; }
+    [ $urc -eq 0 ] && break
     if [ $sc -lt 4 ] && A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | grep -q PopupWindow; then
       echo "tapsheet($label): row not visible, in-sheet scroll $sc/3 at +$((SECONDS-START))s" >> out/steps.txt
       A shell input swipe 384 900 384 300 400 >/dev/null 2>&1; nap 2
@@ -1011,6 +1017,7 @@ if stage_on F || stage_on FM; then
   # F5 offline: actual save route (menu on a loaded page) + content readback, then the delete confirm gate.
   if fmon F5 && need 45 "check 12 (F5 offline)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F5): store readback blind (run-as probe failed; no verdict)"; elif ! navtyped "$FU?f=off-$RID"; then nr "check 12 (F5): fixture page would not load (route not exercised; no verdict)"; elif ! tapt "$PKG:id/menu"; then nr "check 12 (F5): page menu would not open (route not exercised; no verdict)"; else
+      N05=$(ev "menu_offline_save")
       nap 2; tapsheet "More"; TSM=$?
       if [ $TSM -ne 0 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; nr "check 12 (F5): More submenu route failed (tapsheet rc=$TSM; route not exercised; no verdict)"
       else
@@ -1020,7 +1027,9 @@ if stage_on F || stage_on FM; then
       else
       nap 3
       M0=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
-      if fbind "tiwari://offline" offline; then
+      ACT5=$(ev "menu_offline_save"); echo "stageF(F5): menu_offline_save evidence ${N05:-0}->${ACT5:-0} marker_files=${M0:-?}" >> out/steps.txt
+      if [ "${ACT5:-0}" -le "${N05:-0}" ]; then nr "check 12 (F5): Save offline activation UNCONFIRMED (no menu_offline_save evidence after the row tap; sheet dismissal can come from a misdirected tap; store readback marker_files=${M0:-?} collected; no verdict - NOT an established app failure)"
+      elif fbind "tiwari://offline" offline; then
         nap 2; shot f_offline_page; dump; LD=0; grep -q "PRIVMARK-SAMPLE" out/ui.xml && LD=1
         echo "stageF(F5): marker_files=$M0 listed=$LD" >> out/steps.txt
         if [ "${M0:-0}" -ge 1 ]; then
@@ -1046,7 +1055,9 @@ if stage_on F || stage_on FM; then
   # F6 linkclean.
   if fmon F6 && need 25 "check 12 (F6 linkclean)"; then
     if fbind "tiwari://link-cleaner" linkclean; then
-      if tapfield "Web address" && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
+      tapfield "Web address"; TFR=$?
+      if [ $TFR -eq 3 ]; then nr "check 12 (F6): field route UNQUALIFIED (dump geometry unsafe; fail-closed; route not exercised; no verdict)"
+      elif [ $TFR -eq 0 ] && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
         nap 3; dump
         OUT=$(grep -o 'text="[^"]*example[.]com/x?a=1[^"]*"' out/ui.xml | head -1)
         if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (cleaned output [$OUT], real param kept; input field retains the typed original by design)"
@@ -1058,7 +1069,9 @@ if stage_on F || stage_on FM; then
   if fmon F2 && need 40 "check 12 (F2 notes confirm gate)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F2): store readback blind (run-as probe failed; no verdict)"; elif fbind "tiwari://notes" notes; then
       nap 2; shot f_notes_page
-      if tapfield "Add" && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
+      tapfield "Add"; TFR=$?
+      if [ $TFR -eq 3 ]; then nr "check 12 (F2): field route UNQUALIFIED (dump geometry unsafe; fail-closed; route not exercised; no verdict)"
+      elif [ $TFR -eq 0 ] && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
         nap 3; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SF2=$?
         if [ $SF2 -eq 0 ]; then
           if tapact "SAMPLE-fixture-not-real-F2" && nap 2 && tapact "Delete"; then
@@ -1104,9 +1117,12 @@ if stage_on F || stage_on FM; then
           TA7=0; taexpose "Move to bookmarks" 'tiwari://read-later' || TA7=$?
           if [ $TA7 -eq 127 ]; then bad "check 12 (F7): harness error - taexpose not loaded (rc=127; NOT an app verdict)"
           elif [ $TA7 -gt 1 ]; then nr "check 12 (F7): read-later list could not be fully scanned (taexpose rc=$TA7; no verdict)"
-          elif [ $TA7 -eq 0 ] && { dump && cp out/ui.xml out/f7_premove_ui.xml; } && ( TAPSHOT=f7_move; tapact "Move to bookmarks" ); then nap 2
+          elif [ $TA7 -eq 0 ]; then { dump && cp out/ui.xml out/f7_premove_ui.xml; } && ( TAPSHOT=f7_move; tapact "Move to bookmarks" ); TARC=$?
+          if [ $TARC -eq 3 ]; then nr "check 12 (F7): Move route UNQUALIFIED (dump geometry unsafe/unsupported; fail-closed; route not exercised; no verdict)"
+          elif [ $TARC -ne 0 ]; then bad "check 12 (F7): Move to bookmarks control not found on the read-later page (exhaustion-verified whole-list scan)"
+          else nap 2
             CLS7=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep 'msg_ok op=act page=read_later' | tail -1 | grep -o 'cls=[a-z0-9._]*' | tail -1 | sed 's/^cls=//')
-            GEO7=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep 'msg_ok op=act page=read_later' | tail -1 | grep -o 'geo=[0-9,]* ev=[0-9,]* vp=[0-9,]*' | tail -1)
+            GEO7=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep 'msg_ok op=act page=read_later' | tail -1 | grep -o 'geo=[0-9,-]* ev=[0-9,-]* vp=[0-9,]* sr=[01]' | tail -1)
             GEOV=$(python3 tools/geohit.py out/steps.txt "$GEO7" 2>/dev/null) || GEOV=""
             echo "INFO: check 12 (F7): dispatch-geometry ${GEOV:-unavailable (pre-geo build or evidence missing; cls/store evidence stands alone)}" >> $R
             echo "stageF: F7 dispatch-geometry ${GEOV:-unavailable}" >> out/steps.txt
@@ -1131,7 +1147,8 @@ if stage_on F || stage_on FM; then
             elif [ "$S1" = fit ] && [ "$S2" = fit ]; then bad "check 12 (F7): store state fits a move but the dispatched act cls=[${CLS7:-none}] is NOT act.rl.move (Move NOT qualified; possible wrong-action dispatch - readbacks preserved)"
             elif [ "$S1" = still ] && [ "$S2" = still ]; then nr "check 12 (F7): entry still in read-later after the acknowledged act (act cls=[${CLS7:-none}]; move not completed, no loss; no verdict)"
             else nr "check 12 (F7): readbacks DISAGREE (sample1=$S1 sample2=$S2; act cls=[${CLS7:-none}]; async commit timing unproven; no verdict - NOT a PASS and not a defect claim)"; fi
-          else bad "check 12 (F7): Move to bookmarks control not found on the read-later page (exhaustion-verified whole-list scan)"; fi
+          fi
+          fi
         else nr "check 12 (F7): read-later page identity binding failed (no verdict)"; fi
       fi
     else bad "check 12 (F7): fixture page or link long-press failed (no verdict)"; fi

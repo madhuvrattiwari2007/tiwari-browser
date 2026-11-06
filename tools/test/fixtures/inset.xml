@@ -1,0 +1,6 @@
+<hierarchy><node class="android.widget.FrameLayout" resource-id="android:id/content" bounds="[0,0][768,1280]">
+<node class="com.tiwari.browser.GestureRefreshLayout" resource-id="com.tiwari.browser.one:id/srl" bounds="[0,178][768,1184]">
+<node class="android.widget.FrameLayout" bounds="[0,178][768,1184]">
+<node class="android.webkit.WebView" bounds="[0,190][768,1160]">
+<node class="android.view.View" text="Move to bookmarks" clickable="true" bounds="[32,712][736,814]"/>
+</node></node></node></node></hierarchy>

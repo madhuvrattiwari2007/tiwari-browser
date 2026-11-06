@@ -1,0 +1,37 @@
+#!/bin/bash
+# ui.py coordinate-integrity tests: corrected web rows, unchanged native rows, zero-inset, fail-closed
+# invalid/ambiguous geometry, stub-isolated fallback, geohit commanded-vs-event rejection (run55 real data).
+cd "$(dirname "$0")/.." || exit 1
+F=test/fixtures; R55=$F/f7_premove_ui.xml; fails=0
+chk(){ if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 - want [$3] got [$2]"; fails=$((fails+1)); fi; }
+# corrected web rows from the REAL run55 dump (displaced web a11y: origin double-counted)
+chk 'run55 web Move corrected' "$(python3 ui.py $R55 'Move to bookmarks')" '384 763'
+chk 'run55 web Delete corrected' "$(python3 ui.py $R55 'Delete')" '384 865'
+# native rows in the same dump stay UNCORRECTED (url bar EditText + top-level container)
+chk 'run55 native url unchanged' "$(python3 ui.py $R55 'tiwari://read-later')" '310 110'
+# valid zero-inset: aligned WebView inside srl -> no correction
+chk 'zero-inset web row uncorrected' "$(python3 ui.py $F/zeroinset.xml 'Move to bookmarks')" '384 763'
+chk 'zero-inset Delete uncorrected' "$(python3 ui.py $F/zeroinset.xml 'Delete')" '384 865'
+# legitimate inset (wv strictly inside container) -> NOT corrected
+chk 'legit inset NOT corrected' "$(python3 ui.py $F/inset.xml 'Move to bookmarks')" '384 763'
+# fail-closed: invalid XML, no coordinates, rc=2 (device default)
+out=$(python3 ui.py /tmp/uimap-invalid.xml 'x' 2>/dev/null); rc=$?
+[ -n "$out" ] && rc=99
+echo 'not xml at all' > /tmp/uimap-invalid.xml
+out=$(python3 ui.py /tmp/uimap-invalid.xml 'PRIVMARK' 2>/dev/null); rc=$?
+chk 'invalid XML fails closed (no output, rc=2)' "$rc|$out" '2|'
+# stub-isolated fallback: explicit env enables legacy flat matching on non-XML
+chk 'stub fallback explicit only' "$(TIWARI_UI_STUB=1 python3 ui.py /tmp/uimap-invalid.xml 'PRIVMARK' 2>/dev/null; echo rc=$?)" 'rc=1'
+printf '<node text="PRIVMARK" bounds="[1,2][3,4]"/>' > /tmp/uimap-flat.txt
+chk 'stub fallback flat match works' "$(TIWARI_UI_STUB=1 python3 ui.py /tmp/uimap-flat.txt 'PRIVMARK'; echo rc=$?)" '2 3
+rc=0'
+# ambiguous geometry: web content outside the verified srl container -> fail closed
+out=$(python3 ui.py $F/ambiguous.xml 'Move to bookmarks' 2>/dev/null); rc=$?
+chk 'ambiguous parent fails closed' "$rc|$out" '2|'
+# no match stays rc=1 (ordinary absence)
+python3 ui.py $R55 'No such row' >/dev/null 2>&1; chk 'absent row rc=1' "$?" '1'
+# geohit commanded-vs-event integrity rejection on REAL run55 data
+g=$(python3 geohit.py ~/tb/recovery/runlogs/run55/evidence/steps.txt 'geo=16,318,368,369 ev=192,369 vp=384,503,0 sr=1')
+case "$g" in *'same-space event-in-fired-row=yes'*'device-mapped tap-in-fired-row=no'*'delta=153px'*) echo "ok   geohit run55 rejection shape";; *) echo "FAIL geohit run55 rejection shape - $g"; fails=$((fails+1));; esac
+echo "ui-map failures: $fails"
+[ $fails -eq 0 ]

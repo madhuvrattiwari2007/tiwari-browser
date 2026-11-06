@@ -3,7 +3,7 @@
 # adb/UI world, and checks the emitted verdicts. Scenarios: happy, nowrite, norefuse, samepid, cleanbad.
 # This validates the new F decision logic (including negative branches) without a device. It is a test of the
 # HARNESS, not of the app; no app claims come from it.
-set -u; SC=${1:?scenario}; cd "$(dirname "$0")/../.."
+set -u; SC=${1:?scenario}; cd "$(dirname "$0")/../.."; export TIWARI_UI_STUB=1   # explicit: flat ui.py fallback exists ONLY under this stub
 ST=$(mktemp -d); trap 'rm -rf "$ST"' EXIT
 mkdir -p out "$ST/files/offline" "$ST/shared_prefs"; R=out/result-stub-$SC.txt; : > $R; : > out/steps.txt
 START=$SECONDS; BUDGET=570; PKG=com.tiwari.browser.one; ACT=.MainActivity; STAGES=${STAGELIST:-F}
@@ -80,7 +80,7 @@ tapact(){ local l=$1
   case "$l" in
     "More") : ;;
     "Add bookmark") [ "${NOMENU:-}" = 1 ] && return 1; BMURLS+=("$LASTWEB"); emit_prefs;;
-    "Save offline") echo "PRIVMARK-SAMPLE-fixture-not-real body" > "$ST/files/offline/1-1.txt";;
+    "Save offline") [ "${F5NOACT:-}" = 1 ] || { emit TIWARI_EVIDENCE "menu_offline_save"; echo "PRIVMARK-SAMPLE-fixture-not-real body" > "$ST/files/offline/1-1.txt"; };;
     "PRIVMARK-SAMPLE") : ;;
     "Delete") : ;;
     "Delete this offline copy") rm -f "$ST/files/offline/"*;;
@@ -188,7 +188,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
   esac; return 0; }
 # scenario flags
 case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) SAMEPID=1;;
-  cleanbad) STAGELIST="F,FM"; CLEANBAD=1; LISTMODE=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1; LISTMODE=1;;
+  cleanbad) STAGELIST="F,FM"; CLEANBAD=1; LISTMODE=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1; LISTMODE=1;; f5noact) STAGELIST="F,FM"; F5NOACT=1; LISTMODE=1;;
   tsnoop) STAGELIST="F,FM"; TS_NOOP=1; LISTMODE=1;; tsoffscreen) STAGELIST="F,FM"; TS_OFFSCREEN=1; LISTMODE=1;; tsstuck) STAGELIST="F,FM"; TS_STUCK=1; LISTMODE=1;;
   restoreprivate) STAGELIST="F,FM"; RESTORE_PRIVATE=1; LISTMODE=1;;
   sfbelow) STAGELIST="F,FM"; LISTMODE=1; FILLER=3;;        # target below the fold: real scrolling must expose it

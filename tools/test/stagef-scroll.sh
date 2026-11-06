@@ -18,6 +18,7 @@ chk tsoffscreen '^PASS: check 12 \(F5\): offline save stored' -x 'harness error'
 chk restoreprivate '^PASS: check 12 \(F5\): offline save stored' -x 'harness error'
 chk tsstuck '^FAIL: check 12 \(F1\): Add bookmark row ABSENT' -x 'harness error'
 chk tsnoop '^NOTRUN: check 12 \(F5\): More submenu route failed' -x 'harness error'
+chk f5noact '^NOTRUN: check 12 \(F5\): Save offline activation UNCONFIRMED' -x '^FAIL: check 12 \(F5\)' -x 'harness error'
 chk runasfail '^NOTRUN: check 12 \(F1\): store readback blind' -x 'harness error'
 # F7 dispatched-action-class + two-sample readback verdicts (v470): the Move PASS requires the observed
 # cls=act.rl.move AND both timed store readbacks fitting; loss/duplication at EITHER sample can never become PASS.
