@@ -40,7 +40,7 @@ jobs:
               echo "RELEASE-TIER SCOPE GUARD FAILED: effective scope STAGES='${STAGES:-<unset>}' FMSUB='${FMSUB:-<unset>}' EMU_BUDGET='${EMU_BUDGET:-<unset>}'; the authorized release-tier scope is STAGES=F, FMSUB absent, EMU_BUDGET=570, EXT_ONLY=1. Aborting BEFORE any spend."
               exit 1
             fi
-            echo "GUARD OK: RELEASE TIER - pinned signed APK asset ${RELEASE_ASSET_ID:-<unset>}, sha256 ${RELEASE_APK_SHA256:-<unset>}; scope STAGES=F EXT_ONLY=1 FMSUB absent EMU_BUDGET=570; NO debug build this run"
+            echo "GUARD OK: RELEASE TIER - pinned signed APK via Git LFS (object oid == pin; draft asset ${RELEASE_ASSET_ID:-<unset>} equivalent), sha256 ${RELEASE_APK_SHA256:-<unset>}; scope STAGES=F EXT_ONLY=1 FMSUB absent EMU_BUDGET=570; NO debug build this run"
           fi
           echo "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run"
           echo "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"
@@ -69,22 +69,22 @@ jobs:
           EMU_HOST: 10.0.2.2
         id: build
         run: gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace
-      - name: Fetch pinned signed release APK (release tier; sha256-verified, fail closed)
+      - name: Fetch pinned signed release APK via Git LFS (release tier; single object; sha256-verified downloaded bytes, fail closed)
         if: env.RELEASE_TIER == '1'
         id: relapk
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl -sfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream"             "https://api.github.com/repos/${{ github.repository }}/releases/assets/${RELEASE_ASSET_ID}" -o out/release.apk
-          ACT=$(sha256sum out/release.apk | cut -d' ' -f1)
+          LP=recovery/artifact/tiwari-vc53-release.apk
+          # single-object pull; every checkout in this job is default lfs:false so nothing else downloads LFS bytes
+          git lfs pull --include="$LP" --exclude=""
+          ACT=$(sha256sum "$LP" | cut -d' ' -f1)
           if [ "$ACT" != "$RELEASE_APK_SHA256" ]; then
             echo "RELEASE APK SHA256 MISMATCH: got $ACT want $RELEASE_APK_SHA256 - NOT installing, aborting BEFORE emulator spend"
             echo "apk sha256 mismatch: got $ACT" >> out/status.txt
             exit 1
           fi
-          echo "APK=$PWD/out/release.apk" >> "$GITHUB_ENV"
-          echo "release APK verified: sha256=$ACT bytes=$(stat -c%s out/release.apk) asset=$RELEASE_ASSET_ID (the device will install THESE exact bytes)" >> out/status.txt
+          echo "APK=$PWD/$LP" >> "$GITHUB_ENV"
+          echo "release APK verified: sha256=$ACT bytes=$(stat -c%s "$LP") source=git-lfs object oid==pin (the device will install THESE exact downloaded bytes; APK kept out of out/ so run artifacts never carry it)" >> out/status.txt
       - name: Provision API system image (bounded, verified retries, no cache)
         id: image
         run: |
