@@ -1,0 +1,7 @@
+ok   clip_nowrite
+ok   clip_mismatch
+ok   crash_hits
+ok   lock_noprompt
+ok   lock_leak
+ok   control
+CHUNK-DONE fails=0

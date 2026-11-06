@@ -1,0 +1,7 @@
+ok   capover
+ok   noapp
+ok   launchfail
+ok   background
+ok   boot_hang
+ok   bootnever
+CHUNK-DONE fails=0

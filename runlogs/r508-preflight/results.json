@@ -1,0 +1,34 @@
+[
+  {
+    "mode": "healthy",
+    "rc": 0,
+    "seconds": 3.771,
+    "cap": 24,
+    "within": true,
+    "expected": true
+  },
+  {
+    "mode": "allhang",
+    "rc": 1,
+    "seconds": 4.073,
+    "cap": 24,
+    "within": true,
+    "expected": true
+  },
+  {
+    "mode": "wedge",
+    "rc": 1,
+    "seconds": 14.04,
+    "cap": 24,
+    "within": true,
+    "expected": true
+  },
+  {
+    "mode": "termignore",
+    "rc": 1,
+    "seconds": 16.042,
+    "cap": 24,
+    "within": true,
+    "expected": true
+  }
+]

@@ -1,0 +1,4 @@
+ok   x_scan_gerr
+ok   x_leak_6hits
+ok   x_dir_race
+CHUNK-DONE fails=0

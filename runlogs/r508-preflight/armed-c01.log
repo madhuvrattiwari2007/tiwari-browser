@@ -1,0 +1,29 @@
+ok   uifail
+ok   uihang
+ok   uifail_once
+ok   nodrop
+  exit 1, wanted 0
+FAIL happy_paging
+  log preserved: /tmp/tb/out/failed-scenarios/happy_paging-20261106-212758
+    | STAGES: R,W,K,5b,C,X,L
+    | MODE: baseline (EXT_ONLY not set)
+    | SOURCE: sha=local ref=local
+    | diagnostic tier from APK badging: DIAG=1 (1=debuggable build, evidence lines expected; 0=release bytes, diagnostics unavailable by build design)
+    | build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+    | ARTIFACT: sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 path=/tmp/tmp.6WSn3HYBuR/apk/a.apk
+    | device sdk=36 release=16
+    | PASS: test APK installed (adb exit 0, Success, package present in pm)
+    | PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+    | PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+    | PASS: check 1: built-in extension installed (evidence ext_installed)
+    | PASS: check 2: address bar element shows tiwari://notes and no moz-extension
+    | PASS: check 3/4: Port accepted and ready message exchanged for notes (evidence)
+    | PASS: check 2: address bar element shows tiwari://tabs and no moz-extension
+    | PASS: check 3/4: Port accepted and ready message exchanged for tabs (evidence)
+    | PASS: check 2: address bar element shows tiwari://password-generator and no moz-extension
+    | PASS: check 3/4: Port accepted and ready message exchanged for passgen (evidence)
+    | FAIL: check 9a: no new leave/wipe evidence
+    | PASS: check 3b (stale/non-current session): probe attempted, gate logged port_refused, no port_accepted and no msg_ok (evidence)
+    | PASS: check 3b (private tab): normal-only secure page refused in app (secure_private_refused fresh after this probe), no port_accepted, no extension URL shown, notes not loaded (evidence; app-level refusal, not a Port refusal)
+ok   nonext
+CHUNK-DONE fails=1

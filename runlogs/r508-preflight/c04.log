@@ -1,0 +1,7 @@
+ok   nometa
+ok   installfail
+ok   install_slow
+ok   install_timeout
+ok   install_offline
+ok   install_nosuccess
+CHUNK-DONE fails=0

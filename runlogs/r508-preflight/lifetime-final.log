@@ -1,0 +1,8 @@
+{'mode': 'healthy', 'rc': 0, 'seconds': 3.771, 'cap': 24, 'within': True, 'expected': True}
+['cleanup: logcat rc=0', 'cleanup: emu kill rc=0', 'cleanup: adb kill-server rc=0', 'lifetime: cleanup_rc=0 verdict_rc=0 total_elapsed=3s budget=24s']
+{'mode': 'allhang', 'rc': 1, 'seconds': 4.073, 'cap': 24, 'within': True, 'expected': True}
+['cleanup: logcat rc=124', 'cleanup: emu kill rc=124', 'cleanup: adb kill-server rc=124', 'lifetime: cleanup_rc=0 verdict_rc=1 total_elapsed=4s budget=24s']
+{'mode': 'wedge', 'rc': 1, 'seconds': 14.04, 'cap': 24, 'within': True, 'expected': True}
+['cleanup: logcat rc=124', 'cleanup: emu kill rc=124', 'cleanup: adb kill-server rc=124', 'lifetime: cleanup_rc=0 verdict_rc=1 total_elapsed=14s budget=24s']
+{'mode': 'termignore', 'rc': 1, 'seconds': 16.042, 'cap': 24, 'within': True, 'expected': True}
+['lifetime: total=24s work=11s cleanup_cap=5s reserve=13s', 'cleanup: logcat rc=137', 'cleanup: emu kill rc=137', 'lifetime: cleanup_rc=124 verdict_rc=1 total_elapsed=16s budget=24s']

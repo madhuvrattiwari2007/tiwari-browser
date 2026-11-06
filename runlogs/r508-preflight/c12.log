@@ -1,0 +1,7 @@
+ok   control_dirty
+ok   control_unknown
+ok   launch_idle
+ok   launch_idle_reload
+ok   control_slowpid
+ok   timing
+CHUNK-DONE fails=0

@@ -1,0 +1,7 @@
+ok   recents_noopen
+ok   refocus_fail
+ok   budget_abort
+ok   wipe_clean_happy
+ok   wipe_leak
+ok   swipe_miss
+CHUNK-DONE fails=0

@@ -1,0 +1,7 @@
+ok   mozvisible
+ok   noport
+ok   noleave
+ok   nofs
+ok   norestore
+ok   recents_noflag
+CHUNK-DONE fails=0

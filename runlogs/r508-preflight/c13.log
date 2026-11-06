@@ -1,0 +1,7 @@
+ok   timing_swwr
+ok   swwr_happy
+ok   happy
+ok   kill_page_alive
+ok   appkill_noaccept
+ok   appkill_notext
+CHUNK-DONE fails=0

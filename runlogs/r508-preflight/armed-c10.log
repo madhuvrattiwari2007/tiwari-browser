@@ -1,0 +1,7 @@
+ok   kill_gpu_first
+ok   kill_notab
+ok   clip_notap
+ok   clip_noreadback
+ok   crash_dumper_noise
+ok   lock_happy
+CHUNK-DONE fails=0

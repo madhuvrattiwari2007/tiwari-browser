@@ -1,0 +1,6 @@
+ok   happy
+ok   diag_anr
+ok   happy
+ok   diag_anr_empty
+ok   diag_anr
+FAILS=0

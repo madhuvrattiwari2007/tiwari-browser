@@ -1,0 +1,7 @@
+ok   install_nopkg
+ok   install_slow
+ok   onboarding
+ok   onboarding_stuck
+ok   noevidence
+ok   pullfail
+CHUNK-DONE fails=0

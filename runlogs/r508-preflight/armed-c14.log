@@ -1,0 +1,7 @@
+ok   clip_drift
+ok   clip_drift_changed
+ok   clip_emptydump
+ok   clip_emptydump_stuck
+ok   only_clip
+ok   pages_all
+CHUNK-DONE fails=0

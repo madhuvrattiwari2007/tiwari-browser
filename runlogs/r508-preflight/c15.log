@@ -1,0 +1,7 @@
+ok   pages_wrongname
+ok   pages_nodoc
+ok   clip_dialog
+ok   clip_wrongack
+ok   k_recreate
+ok   k_eperm
+CHUNK-DONE fails=0
