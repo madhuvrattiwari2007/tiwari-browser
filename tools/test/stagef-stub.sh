@@ -25,15 +25,18 @@ listrows(){ local pn; pn=$(pagename "${ADDR:-}"); local i
     bookmarks) local u; for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && echo "$u"; done;;
     notes) [ -n "$NOTETXT" ] && echo "$NOTETXT";;
     read_later) local u; for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && echo "$u"; done; [ ${#RLURLS[@]} -gt 0 ] && echo "Move to bookmarks";;
-    offline) ls "$ST/files/offline/"* >/dev/null 2>&1 && echo "PRIVMARK-SAMPLE-fixture-not-real";;
+    offline) if [ "${RV:-}" = 1 ]; then echo "Back"; echo "PRIVMARK-SAMPLE-fixture-not-real body"; echo "FILLER-SAMPLE rv 1"; echo "FILLER-SAMPLE rv 2"; [ "${NODELETE:-}" = 1 ] || echo "Delete"; else ls "$ST/files/offline/"* >/dev/null 2>&1 && echo "PRIVMARK-SAMPLE-fixture-not-real"; fi;;   # RV=1 models the REAL reading view (InternalDocs: Back + article, THEN Delete below the fold) - Back/marker are WINDOWED rows now: legitimate scrolling hides them (they are corroboration, never identity)
   esac; }
 fieldnode(){ case "$(pagename "${ADDR:-}")" in
-    notes) printf '<node text="%s" content-desc="Add" bounds="[10,60][300,100]" />\n' "$(esc "${TYPED:-}")";;
-    linkclean) printf '<node text="%s" content-desc="Web address" bounds="[10,60][300,100]" />\n' "$(esc "${TYPED:-}")";; esac; }
-    # the in-page input is its own node on a real dump: aria-label as content-desc, typed text as text (run56 a11y shape)
+    notes) printf '<node text="Add" content-desc="" clickable="false" focusable="false" bounds="[64,631][121,669]" />\n<node text="%s" content-desc="" hint="Add" clickable="true" focusable="true" bounds="[64,681][704,1108]" />\n' "$(esc "${TYPED:-}")";;
+    linkclean) printf '<node text="Web address" content-desc="" clickable="false" focusable="false" bounds="[64,671][249,709]" />\n<node text="%s" content-desc="" hint="Web address" clickable="true" focusable="true" bounds="[32,738][736,852]" />\n' "$(esc "${TYPED:-}")";; esac; }
+    # REAL CUR run 42154142076 a11y shape: a NON-clickable label node (android.view.View, text only), and BELOW
+    # it the clickable/focusable input with EMPTY text/cd and the label in hint= (android.widget.EditText on
+    # notes; typed text lands in text=). The old FIELD selection missed it because hits are text/cd-based.
 listchrome(){ case "$(pagename "${ADDR:-}")" in
     bookmarks) echo "tiwari://bookmarks Bookmarks";; notes) echo "tiwari://notes Notes Add${TYPED:+ $TYPED} Save";;
-    read_later) echo "tiwari://read-later Read later";; offline) echo "tiwari://offline Offline reading";; *) echo "";; esac; }
+    read_later) echo "tiwari://read-later Read later";; offline) if [ "${RV:-}" = 1 ]; then echo "tiwari://offline Offline reading PRIVMARK-SAMPLE-fixture-not-real"; else echo "tiwari://offline Offline reading"; fi;; *) echo "";; esac; }
+rvnode(){ [ "$(pagename "${ADDR:-}")" = offline ] && [ "${RV:-}" = 1 ] && printf '<node text="Back" content-desc="" clickable="true" focusable="true" bounds="[64,360][200,400]" />\n'; }
     # notes input field + Save button live ABOVE the scrolling rows on the real page (controls first):
     # model them in the always-rendered chrome line, not the windowed rows (window math must not shift).
 dumplist(){ local chrome; chrome=$(listchrome)
@@ -60,7 +63,7 @@ evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # stub: EVF is
 BMURLS=(); RLURLS=(); NOTETXT=""; PRIVATE=0; PIDCUR=1000; OLDPID=; TYPED=; DUMPTEXT=; ADDR=; LASTWEB=
 emit_prefs(){ local bl rl; bl=$(for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && printf '{&quot;t&quot;:&quot;%s&quot;,&quot;u&quot;:&quot;%s&quot;},' "$u" "$u"; done); rl=$(for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && printf '{&quot;t&quot;:&quot;%s&quot;,&quot;u&quot;:&quot;%s&quot;},' "$u" "$u"; done); { echo '<map>'; echo "<string name=\"bookmarks\">[${bl%,}]</string>"; echo "<string name=\"readlater\">[${rl%,}]</string>"; [ -n "$NOTETXT" ] && echo "<string name=\"notes\">$NOTETXT</string>"; echo '</map>'; } > "$ST/shared_prefs/tiwari.xml"; }   # REAL Android layout (run56): one-line string prefs, no <set>; the old <set> model is what let the awk-range counting bug hide
 pagename(){ case "$1" in *bookmarks) echo bookmarks;; *offline) echo offline;; *read-later) echo read_later;; *link-cleaner) echo linkclean;; *notes) echo notes;; *password-generator) echo passgen;; *tabs) echo tabs;; *history) echo history;; *) echo unknown;; esac; }
-navtyped(){ local u=$1 pn; ADDR="$u"; rm -f "$ST/off" "$ST/swidlose"   # a fresh page load starts at the top
+navtyped(){ local u=$1 pn; ADDR="$u"; RV=; rm -f "$ST/off" "$ST/swidlose"   # a fresh page load starts at the top (and leaves any reading view)
   case "$u" in
     tiwari://history) if [ "$PRIVATE" = 1 ]; then [ "${NOREFUSE:-}" = 1 ] || emit TIWARI_EVIDENCE "secure_private_refused page=history"; DUMPTEXT="Private tab"; else emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=900 page=history"; emit TIWARI_EVIDENCE "msg_ok op=ready page=history"; emit TIWARI "pagestop success=true priv=false"; DUMPTEXT="tiwari://history History Search history Export $(cat "$ST/files/local_history.json" 2>/dev/null)"; [ "${RESTARTED:-}" = 1 ] && [ -n "${PR_MODE:-}" ] && DUMPMODE="$PR_MODE"; fi; return 0;;
     tiwari://*) pn=$(pagename "$u"); [ "${NOBIND:-}" = 1 ] && return 1
@@ -89,7 +92,7 @@ tapact(){ local l=$1
     "More") : ;;
     "Add bookmark") [ "${NOMENU:-}" = 1 ] && return 1; BMURLS+=("$LASTWEB"); emit_prefs;;
     "Save offline") if [ "${F5NOACT:-}" = 1 ]; then :; elif [ "${F5NOREAD:-}" = 1 ]; then emit TIWARI_EVIDENCE "menu_offline_save"; emit TIWARI_EVIDENCE "offline_save_none"; else emit TIWARI_EVIDENCE "menu_offline_save"; emit TIWARI_EVIDENCE "offline_save_stored"; echo "PRIVMARK-SAMPLE-fixture-not-real body" > "$ST/files/offline/1-1.txt"; fi;;
-    "PRIVMARK-SAMPLE") : ;;
+    "PRIVMARK-SAMPLE") [ "$(pagename "${ADDR:-}")" = offline ] && { RV=1; emit TIWARI_EVIDENCE "doc_reply bytes=1313 page=offline"; emit TIWARI_EVIDENCE "msg_ok op=ready page=offline"; };;   # tapping the saved entry opens the reading view (CUR: the app serves a FRESH doc for the entry - 763B list doc -> 1313B reading-view doc)
     "Delete") : ;;
     "Delete this offline copy") rm -f "$ST/files/offline/"*;;
     "Delete this note") NOTETXT=""; emit_prefs; DUMPTEXT="";;
@@ -205,7 +208,9 @@ case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) S
   sfidlose) STAGELIST="F,FM"; LISTMODE=1; FILLER=2; LOSEID=1;;   # identity chrome vanishes after a swipe: stop, rc=3
   sfbound) STAGELIST="F,FM"; LISTMODE=1; FILLER=2; NEVERSTABLE=1;;   # never-stable feed: swipe bound WITHOUT exhaustion, rc=3
   sfdestructive) STAGELIST="F,FM"; LISTMODE=1; FILLER=3; LOSEID=1;;   # identity lost after scroll: destructive Move/Delete taps must not run
-  sfuntop) STAGELIST="F,FM"; LISTMODE=1; FILLER=4; UNTOP=1;;   # top region never stabilizes: finding stays valid, post-delete absence must be inconclusive
+  sfuntop) STAGELIST="F,FM"; LISTMODE=1; FILLER=4; UNTOP=1;;
+  sf5unstable) STAGELIST="F,FM"; LISTMODE=1; NEVERSTABLE=1;;   # reading view never stabilizes: swipe budget without stability = unqualified, NOT absence
+  sf5absent) STAGELIST="F,FM"; LISTMODE=1; NODELETE=1;;        # reading view genuinely lacks Delete: stability reached = exhaustion-verified absence   # top region never stabilizes: finding stays valid, post-delete absence must be inconclusive
   stalepriv) STALEPRIV=1;; delayedpriv) DELAYEDPRIV=1;;
   replay*) REPLAY=1; : > "$ST/sched"; : > "$ST/calls"
     REAL_PS1='11-05 17:59:36.945  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line (GH 42078268683, pid 2554)

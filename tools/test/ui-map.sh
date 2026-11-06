@@ -33,5 +33,33 @@ python3 ui.py $R55 'No such row' >/dev/null 2>&1; chk 'absent row rc=1' "$?" '1'
 # geohit commanded-vs-event integrity rejection on REAL run55 data
 g=$(python3 geohit.py ~/tb/recovery/runlogs/run55/evidence/steps.txt 'geo=16,318,368,369 ev=192,369 vp=384,503,0 sr=1')
 case "$g" in *'same-space event-in-fired-row=yes'*'device-mapped tap-in-fired-row=no'*'delta=153px'*) echo "ok   geohit run55 rejection shape";; *) echo "FAIL geohit run55 rejection shape - $g"; fails=$((fails+1));; esac
+
+# FIELD-mode label-anchored input binding on the REAL CUR run 42154142076 dumps (the defect CUR exposed:
+# selection fell to the label/description text node because Gecko web inputs are android.view.View with
+# empty text, never EditText). Fixtures are the run's preserved tapfield pre-dumps.
+chk 'CUR linkclean field binds the input, not the description' "$(python3 ui.py $F/cur_linkclean_field.xml 'Web address' field)" '384 595'
+chk 'CUR notes field binds the input, not the label' "$(python3 ui.py $F/cur_notes_field.xml 'Add' field)" '384 716'
+# fieldread binds the SAME input node: typed value confirms (derived fixtures: the real dump with the
+# typed value injected into the bound input node only - derivation documented, node located by bounds)
+chk 'fieldread typed value confirms on the bound input' "$(python3 ui.py $F/cur_notes_field_typed.xml '=Add' fieldread 'SAMPLE-fixture-not-real-F2'; echo rc=$?)" 'fieldread: marker present on the bound input node (text length 26; value never logged)
+rc=0'
+chk 'fieldread linkclean typed value confirms' "$(python3 ui.py $F/cur_linkclean_typed.xml '=Web address' fieldread 'example.com/x?utm_source'; echo rc=$?)" 'fieldread: marker present on the bound input node (text length 50; value never logged)
+rc=0'
+# seed/demo content can never satisfy the readback: the marker exists only in a list row, not the bound input
+out=$(python3 ui.py $F/cur_notes_field_typed.xml '=Add' fieldread 'big note 3' 2>/dev/null); rc=$?
+chk 'fieldread refuses seed-note content (rc=1, no output)' "$rc|$out" '1|'
+# untyped dump readback refuses (no value on the input)
+out=$(python3 ui.py $F/cur_notes_field.xml '=Add' fieldread 'SAMPLE-fixture-not-real-F2' 2>/dev/null); rc=$?
+chk 'fieldread untyped input refuses' "$rc|$out" '1|'
+# ambiguous binding (two candidate inputs at the same top edge) fails closed rc=2
+out=$(python3 ui.py $F/cur_notes_field_ambig.xml 'Add' field 2>/dev/null); rc=$?
+chk 'ambiguous field binding fails closed' "$rc|$out" '2|'
+echo "ui-map failures: $fails"
+[ $fails -eq 0 ]
+
+chk 'offscreen input never bound (rc=1)' "$(python3 ui.py $F/cur_notes_field_offscreen.xml 'Add' field 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'zero-size input never bound (rc=1)' "$(python3 ui.py $F/cur_notes_field_zerosize.xml 'Add' field 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'duplicate exact label anchors fail closed (rc=2)' "$(python3 ui.py $F/cur_notes_field_duplabel.xml 'Add' field 2>/dev/null; echo rc=$?)" 'rc=2'
+chk 'two plausible inputs in the 48px band fail closed (rc=2)' "$(python3 ui.py $F/cur_notes_field_twoinputs.xml 'Add' field 2>/dev/null; echo rc=$?)" 'rc=2'
 echo "ui-map failures: $fails"
 [ $fails -eq 0 ]

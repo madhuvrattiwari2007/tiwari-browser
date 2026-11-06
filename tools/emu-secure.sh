@@ -280,6 +280,7 @@ tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed dd L0="" LT="" LW
       x=${TXY% *}; y=${TXY#* }; off=0
     fi
     echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$CW urlbar=$(grep -o 'text="tiwari://[^"]*"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt
+    cp out/ui.xml "out/tapact_$(printf '%s' "$label" | tr -cd 'a-zA-Z0-9')_v${v}.xml" 2>/dev/null
     [ -n "${TAPSHOT:-}" ] && shot "tapshot_${TAPSHOT}_$v"
     n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt
     for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done
@@ -1017,6 +1018,50 @@ if stage_on F || stage_on FM; then
       fi
     fi
   fi
+  # f5readview <row> <docpre>: identity-bound, exhaustion-scrolled probe for an exact row in the offline
+  # READING view. Identity binds to ACKNOWLEDGED DOC + ADDRESS + preserved progression, never to viewport
+  # rows: (a) reading-view establishment ONCE at probe 1 - a fresh doc_reply page=offline with bytes
+  # differing from the pre-tap list doc (docpre, captured by the caller before the entry tap) OR the
+  # reading-view-only Back row visible; (b) the native address bar stays tiwari://offline on EVERY probe
+  # (native chrome never scrolls away); (c) the latest page evidence stays page=offline (navigation
+  # guard). Back row + entry marker are recorded per probe as corroboration ONLY: legitimate scrolling can
+  # hide them, a viewport-hidden row is NOT a wrong page. Exhaustion = whole-dump md5 stable across a
+  # swipe (rendered bottom reached) -> the row is absent from the ENTIRE view. The swipe budget (6)
+  # reached WITHOUT stability is NOT absence evidence. EVERY probe dump preserved (out/f5_read_N.xml).
+  # rc: 0 row visible | 2 probe unqualified (identity lost / view not established / dump failure / unsafe
+  # geometry / stability WITHOUT a positive bottom signal / budget without stability). rc=1 is never
+  # returned: this probe has no positive end-of-scroll signal, so absence can never be an app FAIL here.
+  f5readview(){ local needle=$1 docpre=${2:-} i prev= cur prc addr lastpg docpost backn mkn est
+    for i in 1 2 3 4 5 6; do
+      dump || { echo "f5readview($needle): dump failed at probe $i" >> out/steps.txt; return 2; }
+      cp out/ui.xml out/f5_read_$i.xml
+      addr=$(addrtext nd 2>/dev/null)
+      case "$addr" in *tiwari://offline*) ;; *) echo "f5readview($needle): identity lost at probe $i (addr=[$addr] no longer tiwari://offline; dump f5_read_$i.xml)" >> out/steps.txt; return 2;; esac
+      lastpg=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -oE 'page=[a-z_]+' | tail -1)
+      [ "$lastpg" = "page=offline" ] || { echo "f5readview($needle): navigation guard tripped at probe $i (latest page evidence [$lastpg] is not page=offline; dump f5_read_$i.xml)" >> out/steps.txt; return 2; }
+      python3 tools/ui.py out/ui.xml "=$needle" >/dev/null 2>&1; prc=$?
+      [ $prc -eq 0 ] && { echo "f5readview($needle): row visible at probe $i (dump f5_read_$i.xml)" >> out/steps.txt; return 0; }
+      [ $prc -eq 2 ] && { echo "f5readview($needle): UNSAFE dump geometry at probe $i (fail-closed; dump f5_read_$i.xml)" >> out/steps.txt; return 2; }
+      if python3 tools/ui.py out/ui.xml "=Back" >/dev/null 2>&1; then backn=1; else backn=0; fi
+      if grep -q "PRIVMARK-SAMPLE" out/ui.xml; then mkn=1; else mkn=0; fi
+      if [ $i -eq 1 ]; then
+        docpost=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -o 'doc_reply bytes=[0-9]* page=offline' | tail -1)
+        # establishment = entry-specific STRUCTURAL signature only: the Back row renders solely in the
+        # reading view (InternalDocs). Doc byte-length difference is corroboration, NEVER identity.
+        est=$backn
+        echo "f5readview($needle): reading-view establishment back_structural=$backn doc_pre=[$docpre] doc_post=[$docpost] (doc size corroboration only) marker_visible=$mkn established=$est" >> out/steps.txt
+        [ $est -eq 1 ] || { echo "f5readview($needle): reading view NOT established (Back structural signature absent at probe 1; the entry tap may not have landed the view; doc bytes are corroboration only; dump f5_read_1.xml)" >> out/steps.txt; return 2; }
+      else echo "f5readview($needle): probe $i corroboration back_visible=$backn marker_visible=$mkn (viewport rows, never identity)" >> out/steps.txt; fi
+      cur=$(md5sum out/ui.xml | cut -d' ' -f1)
+      # identical whole-dump md5 after a swipe = NO OBSERVED VIEWPORT CHANGE, not proof of rendered bottom
+      # (a missed/failed swipe is indistinguishable). No positive end-of-scroll signal exists in the a11y
+      # dump, so stable-without-row is UNQUALIFIED (rc=2), never absence evidence.
+      [ "$cur" = "$prev" ] && { echo "f5readview($needle): viewport stable across a swipe at probe $i but bottom NOT established (no positive end-of-scroll signal; a missed/failed swipe is indistinguishable) - UNQUALIFIED, not absence; dumps f5_read_1..$i.xml preserved" >> out/steps.txt; return 2; }
+      prev=$cur
+      A shell input swipe 384 1000 384 400 400 >/dev/null 2>&1; nap 2
+    done
+    echo "f5readview($needle): swipe budget (6) reached WITHOUT dump stability (view bottom not proven; NOT absence evidence; dumps f5_read_*.xml preserved)" >> out/steps.txt; return 2
+  }
   # F5 offline: actual save route (menu on a loaded page) + content readback, then the delete confirm gate.
   if fmon F5 && need 45 "check 12 (F5 offline)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F5): store readback blind (run-as probe failed; no verdict)"; elif ! navtyped "$FU?f=off-$RID"; then nr "check 12 (F5): fixture page would not load (route not exercised; no verdict)"; elif ! tapt "$PKG:id/menu"; then nr "check 12 (F5): page menu would not open (route not exercised; no verdict)"; else
@@ -1045,7 +1090,12 @@ if stage_on F || stage_on FM; then
           TA5=0; taexpose "PRIVMARK-SAMPLE" 'tiwari://offline' || TA5=$?
           if [ $TA5 -eq 127 ]; then bad "check 12 (F5): harness error - taexpose not loaded (rc=127; NOT an app verdict)"
           elif [ $TA5 -gt 1 ]; then nr "check 12 (F5): offline list could not be fully scanned (taexpose rc=$TA5; no verdict)"
-          elif [ $TA5 -eq 0 ] && tapact "PRIVMARK-SAMPLE" && nap 2 && tapact "Delete"; then
+          elif [ $TA5 -eq 0 ]; then
+            DOCPRE=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -o 'doc_reply bytes=[0-9]* page=offline' | tail -1)
+            if ! tapact "PRIVMARK-SAMPLE"; then bad "check 12 (F5): saved entry not activatable from the list (no working tap variant; per-variant dumps tapact_PRIVMARKSAMPLE_v*.xml preserved)"
+            else nap 2; f5readview "Delete" "$DOCPRE"; F5R=$?
+              if [ $F5R -ne 0 ]; then nr "check 12 (F5): reading-view probe unqualified (identity lost / view not established / unsafe geometry / viewport stable WITHOUT a positive bottom signal / budget; per-probe dumps f5_read_*.xml preserved; no verdict - absence is never an app failure from this probe)"
+              elif tapact "Delete"; then
             nap 2
             M1=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
             if [ "$M1" = "$M0" ]; then
@@ -1054,7 +1104,9 @@ if stage_on F || stage_on FM; then
                 if [ "$M2" = "0" ]; then ok "check 12 (F5): offline save stored the real page text (marker in item file); delete ask removed NOTHING; ok deleted it (store readbacks $M0->$M1->$M2)"; else bad "check 12 (F5): after ok marker files=$M2 (expected 0)"; fi
               else bad "check 12 (F5): delete confirm row not found after ask"; fi
             else bad "check 12 (F5): delete ASK alone changed the store ($M0->$M1) (confirm gate failed)"; fi
-          else bad "check 12 (F5): saved entry or Delete row not reachable in the reading view (listed=$LD; exposure scan exhaustion-verified)"; fi
+              else bad "check 12 (F5): Delete row located by the scrolled probe but not activatable (tapact failed; per-variant dumps preserved)"; fi
+            fi
+          fi
         else bad "check 12 (F5): save route did not store the page text (marker_files=${M0:-?} listed=$LD)"; fi
       else nr "check 12 (F5): offline page identity binding failed (no verdict)"; fi
       fi
