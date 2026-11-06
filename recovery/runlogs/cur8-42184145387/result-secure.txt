@@ -1,0 +1,19 @@
+STAGES: F
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped this run; the run-38/39 baseline evidence predates the later TEST_BUILD-only markers, so the bytes differ - the markers no-op on release; the final consolidated qualification re-runs ALL stages on the final bytes)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in) - FILTERED to: F
+SOURCE: sha=b8b1efefd7378d4a762ce295340c278a8a5bf7e8 ref=refs/heads/test-v338
+diagnostic tier from APK badging: DIAG=1 (1=debuggable build, evidence lines expected; 0=release bytes, diagnostics unavailable by build design)
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=8f47b1a0aeea7de057c09886f966627576d672eac2adb9632bbdfe261910a6eb path=browser/build/outputs/apk/debug/browser-debug.apk
+device sdk= release=
+FAIL: ABORT: install failed (adb error): adb install rc=1 after 0s (limit 200s); output: adb: device offline  (later checks not run, none of them is a PASS)
+NOTRUN: check 9c: not run (script aborted before this stage; no verdict)
+NOTRUN: check 5: not run (script aborted before this stage; no verdict)
+NOTRUN: check 5b: not run (script aborted before this stage; no verdict)
+NOTRUN: check 6/7: not run (script aborted before this stage; no verdict)
+NOTRUN: check 8 (clipboard): not run (script aborted before this stage; no verdict)
+NOTRUN: check 10: not run (script aborted before this stage; no verdict)
+NOTRUN: check 8 (lock prompt): not run (script aborted before this stage; no verdict)
+NOTRUN: check 11: not run (script aborted before this stage; no verdict)
+NOTRUN: check 12 (F functional samples): not run (script aborted before this stage; no verdict)
+SUMMARY pass=0 fail=1 notrun=9 elapsed=2s

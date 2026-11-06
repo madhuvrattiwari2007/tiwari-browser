@@ -1,0 +1,7 @@
+STAGES filter active (F); skipped stages emit no lines
+adb root: 0 (adb: unable to connect for root: closed )
+adb install rc=1 after 0s (limit 200s); output: adb: device offline 
+backend-log-lines(exit):  ; 
+forensic exit at +2s pid= root=0
+vitals +4s state=device load=7.16 1.85 0.62 33/1098 1688 mem=MemAvailable:    3036072 kB
+stop_emu done
