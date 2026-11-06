@@ -404,11 +404,41 @@ class MainActivity : AppCompatActivity() {
     }
     private fun privHomeUrl() = "resource://android/assets/home_private.html#t=" + pageText()
 
+    /** The internal page a restored/reloaded tab address belongs to, from a saved tiwari:// address or a live secure-extension URL (base-independent: the base is unknown before the extension installs). */
+    private fun pageOfRestored(t: Tab): InternalPages.Page? =
+        if (t.url.startsWith("tiwari://") || t.url.startsWith("chrome://")) InternalPages.resolve(t.url) ?: (ChromeAddresses.resolve(t.url) as? ChromeAddresses.Result.Open)?.page
+        else securePageOf(t.url)
+
+    /** Reload of a tab after a content-process death or the first show of a lazy restored tab. Secure pages go through the secure transport with a bounded readiness wait; no session-state/address-hash/native fallback for them. */
+    private fun loadRestored(t: Tab, st: GeckoSession.SessionState?) {
+        val pg = pageOfRestored(t)
+        if (pg != null && Cfg.SECURE_PAGES && InternalDocs.secureServes(pg) && (!t.priv || pg == InternalPages.Page.PASSGEN)) { secureRestoreWhenReady(t, pg, st, 8); return }
+        if (st != null) t.session.restoreState(st) else if (t.url.isNotEmpty()) t.session.loadUri(restoredUrl(t))
+    }
+    private fun secureRestoreWhenReady(t: Tab, pg: InternalPages.Page, st: GeckoSession.SessionState?, left: Int) {
+        if (t !in tabs) return
+        val u = secureUrlFor(secureBridge.pageUrl, pg)
+        if (u != null) { t.lazy = null; if (st != null) t.session.restoreState(st) else t.session.loadUri(u); return }
+        if (left <= 0) {
+            if (t === cur) { t.lazy = null; secureOpenFailed(pg) }   // visible tab: explicit failure with retry
+            else t.lazy = InternalDocs.addrOf(pg)   // background tab: stay unloaded; selecting it tries again (no blank, no silent native)
+            return
+        }
+        urlBox.postDelayed({ secureRestoreWhenReady(t, pg, st, left - 1) }, 250)
+    }
+
     /** On restore, an open start page comes back in the CURRENT style (with fresh top sites), not the URL frozen when it was saved. */
     private fun restoredUrl(t: Tab): String = when {
         isStartPageUrl(t.url) -> homeUrl(t.desktop)
         isPrivStartUrl(t.url) -> privHomeUrl()
-        t.url.startsWith("tiwari://") || t.url.startsWith("chrome://") -> (InternalPages.resolve(t.url) ?: (ChromeAddresses.resolve(t.url) as? ChromeAddresses.Result.Open)?.page)?.let { pg -> InternalDocs.build(this, pg, t.url)?.let { InternalDoc.url(it) } } ?: homeUrl(t.desktop)
+        t.url.startsWith("tiwari://") || t.url.startsWith("chrome://") -> {
+            val pg = InternalPages.resolve(t.url) ?: (ChromeAddresses.resolve(t.url) as? ChromeAddresses.Result.Open)?.page
+            when {
+                pg != null && Cfg.SECURE_PAGES && InternalDocs.secureServes(pg) -> if (t.priv && pg != InternalPages.Page.PASSGEN) privHomeUrl() else t.url   // secure pages load through the secure transport (loadRestored), never the address-hash doc page; a private tab never holds one (pass generator excepted)
+                pg != null -> InternalDocs.build(this, pg, t.url)?.let { InternalDoc.url(it) } ?: homeUrl(t.desktop)
+                else -> homeUrl(t.desktop)
+            }
+        }
         else -> t.url
     }
     private fun homeUrl(dk: Boolean = ::cur.isInitialized && cur.desktop): String {
@@ -1040,7 +1070,7 @@ class MainActivity : AppCompatActivity() {
         t.session.open(runtime!!)
         val st = t.state
         // the documented recovery: restore the tab's session state (history, scroll, form data); fall back to its address
-        if (!loop) { if (st != null) t.session.restoreState(st) else if (t.url.isNotEmpty()) t.session.loadUri(restoredUrl(t)); if (isSecureUrl(t.url, secureBridge.pageUrl)) TestEvidence.log("state_restore secure=true used_state=" + (st != null)) }
+        if (!loop) { loadRestored(t, st); if (isSecureUrl(t.url, secureBridge.pageUrl) || securePageOf(t.url) != null) TestEvidence.log("state_restore secure=true used_state=" + (st != null)) }
         else {
             // crash loop: no instant reload (that spins the kill-reopen loop), but never leave the visible tab blank.
             // Queue one delayed retry; if he switches away first, the lazy reload on switchTo handles it instead.
@@ -1048,7 +1078,7 @@ class MainActivity : AppCompatActivity() {
             findViewById<GeckoView>(R.id.gecko).postDelayed({
                 if (::cur.isInitialized && cur === t && t.lazy != null) {
                     t.lazy = null
-                    t.session.loadUri(if (t.url.isNotEmpty()) restoredUrl(t) else if (t.priv) privHomeUrl() else homeUrl(t.desktop))
+                    if (t.url.isNotEmpty()) loadRestored(t, null) else t.session.loadUri(if (t.priv) privHomeUrl() else homeUrl(t.desktop))
                 }
             }, 5000)
         }
@@ -1109,7 +1139,7 @@ class MainActivity : AppCompatActivity() {
         if (restoring) return
         val normal = tabs.filter { !it.priv }
         val a = org.json.JSONArray()
-        normal.forEach { a.put(if (it.url.startsWith("http://") || it.url.startsWith("https://")) it.url else (InternalDoc.addressOf(it.url)?.takeIf { x -> x.startsWith("tiwari://") && !x.startsWith("tiwari://license") || x.startsWith("chrome://") } ?: "")) }
+        normal.forEach { a.put(if (it.url.startsWith("http://") || it.url.startsWith("https://")) it.url else ((InternalDoc.addressOf(it.url) ?: secureAddressOf(it.url, secureBridge.pageUrl))?.takeIf { x -> x.startsWith("tiwari://") && !x.startsWith("tiwari://license") || x.startsWith("chrome://") } ?: "")) }
         val gi = org.json.JSONArray(); normal.forEach { gi.put(it.group ?: "") }
         val pn = org.json.JSONArray(); normal.forEach { pn.put(it.pinned) }
         val used = normal.mapNotNull { it.group }.toSet()
@@ -1195,7 +1225,7 @@ class MainActivity : AppCompatActivity() {
         if (fullscreenOn && ::cur.isInitialized && cur !== t) { try { cur.session.exitFullScreen() } catch (e: Exception) { }; setFullscreenUi(false) }
         cur = t
         applySecureFlag()   // before the (possibly private) session is activated/attached below: the window must already be protected when its first frame can appear
-        t.lazy?.let { u -> t.lazy = null; t.session.open(runtime!!); if (u.isNotEmpty()) t.session.loadUri(restoredUrl(t)) else t.session.loadUri(if (t.priv) privHomeUrl() else homeUrl(t.desktop)) }
+        t.lazy?.let { u -> t.lazy = null; if (!t.session.isOpen) t.session.open(runtime!!); if (u.isNotEmpty()) loadRestored(t, null) else t.session.loadUri(if (t.priv) privHomeUrl() else homeUrl(t.desktop)) }
         if (t.priv) MediaCtl.endAll(applicationContext)   // private tab in front: drop any media notification from a normal tab
         t.session.setActive(true)
         saveTabs()
@@ -3010,8 +3040,8 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
         Reader.metadata(t0.session) { meta ->
             runOnUiThread {
                 val kind = if (meta == null) null else ReaderTool.fromMetadata(meta.readerable, meta.gated, meta.wordCount)
-                if (kind == null) { say(R.string.s_reader_failed); return@runOnUiThread }
-                if (kind == ReaderTool.Meta.NOT_READABLE) { say(R.string.s_reader_none); return@runOnUiThread }
+                if (kind == null) { TestEvidence.log("offline_save_failed"); say(R.string.s_reader_failed); return@runOnUiThread }
+                if (kind == ReaderTool.Meta.NOT_READABLE) { TestEvidence.log("offline_save_none"); say(R.string.s_reader_none); return@runOnUiThread }
                 Reader.extract(t0.session) { raw ->
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
@@ -3024,12 +3054,12 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
     /** The save step after the async extract. Refuses when the user moved to another tab or page meanwhile, or the tab is private. */
     internal fun commitOffline(t0: Tab, url0: String, title0: String?, gated: Boolean, raw: String?, replace: Boolean, store: OfflineStore): OfflineStore.Result? {
         fun say(id: Int) { if (!isFinishing && !isDestroyed) Toast.makeText(this, L.t(id), Toast.LENGTH_LONG).show() }
-        if (!::cur.isInitialized || cur !== t0 || cur.priv || t0.url != url0) { say(R.string.s_off_stale); return null }
+        if (!::cur.isInitialized || cur !== t0 || cur.priv || t0.url != url0) { TestEvidence.log("offline_save_stale"); say(R.string.s_off_stale); return null }
         val text = if (raw == null) "" else ReaderTool.clean(raw)
-        if (text.isBlank()) { say(R.string.s_reader_failed); return null }
+        if (text.isBlank()) { TestEvidence.log("offline_save_failed"); say(R.string.s_reader_failed); return null }
         val r = store.save(url0, ReaderTool.pickTitle(title0, url0), text, gated, replace, System.currentTimeMillis())
         when (r) {
-            OfflineStore.Result.SAVED -> Toast.makeText(this, L.t(R.string.s_off_saved), Toast.LENGTH_LONG).show()
+            OfflineStore.Result.SAVED -> { TestEvidence.log("offline_save_stored"); Toast.makeText(this, L.t(R.string.s_off_saved), Toast.LENGTH_LONG).show() }
             OfflineStore.Result.EXISTS -> say(R.string.s_off_stale)
             OfflineStore.Result.TOO_BIG -> say(R.string.s_off_too_big)
             OfflineStore.Result.FULL_ITEMS, OfflineStore.Result.FULL_TOTAL -> say(R.string.s_off_full)
@@ -3293,10 +3323,13 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
     /** The downloads page redraws every 2 s only while a download is running, the page is the current tab's page and the app is in the foreground. It stops by itself otherwise. */
     private val dlRefresh = Runnable { downloadsTick() }
     internal fun downloadsTick() {
-        if (!::cur.isInitialized || InternalDoc.pageOf(cur.url) != InternalDocs.nameOf(InternalPages.Page.DOWNLOADS) || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
+        if (!::cur.isInitialized || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
+        val onDoc = InternalDoc.pageOf(cur.url) == InternalDocs.nameOf(InternalPages.Page.DOWNLOADS)
+        val onSecure = securePageOf(cur.url) == InternalPages.Page.DOWNLOADS   // the downloads page lives on the secure transport now
+        if (!onDoc && !onSecure) return
         val st = InternalDocs.dlStates?.invoke(DownloadLog.decode(prefs.getString("dl_log", null))) ?: return
         if (st.none { it.status == android.app.DownloadManager.STATUS_RUNNING || it.status == android.app.DownloadManager.STATUS_PENDING }) return
-        showDocPage(InternalPages.Page.DOWNLOADS, InternalDocs.addrOf(InternalPages.Page.DOWNLOADS), true)
+        if (onSecure) InternalDocs.redraw?.invoke() else showDocPage(InternalPages.Page.DOWNLOADS, InternalDocs.addrOf(InternalPages.Page.DOWNLOADS), true)
     }
     private fun scheduleDownloadsRefresh() { urlBox.removeCallbacks(dlRefresh); urlBox.postDelayed(dlRefresh, 2000) }
     /** The callbacks the internal-page builders use (tabs list, copy, share, downloads, permissions...). Installed for the in-tab pages AND for the secure Port route, which builds the same pages: without them a secure page such as Tabs finds no host and shows "No tabs". */
@@ -3501,10 +3534,28 @@ android.app.AlertDialog.Builder(this).setTitle(e.title.ifBlank { e.url })
         } catch (e: Exception) { TestEvidence.log("probe_stale_failed") }
     }
 
+    /** The secure extension installs asynchronously at startup. An internal page requested before it is ready waits briefly, then says so with an explicit retry - never a silent native screen, never a blank tab. */
+    private fun openSecureWhenReady(pg: InternalPages.Page, tab: Tab, left: Int = 8) {
+        if (tab !in tabs) return
+        if (secureUrlFor(secureBridge.pageUrl, pg) != null) { if (tab === cur) openInternal(pg); return }
+        if (left <= 0) { if (tab === cur) secureOpenFailed(pg); return }
+        urlBox.postDelayed({ openSecureWhenReady(pg, tab, left - 1) }, 250)
+    }
+    private fun secureOpenFailed(pg: InternalPages.Page) {
+        val label = InternalPages.listed.firstOrNull { it.second == pg }?.first ?: InternalDocs.nameOf(pg)
+        AlertDialog.Builder(this).setTitle(label).setMessage(L.t(R.string.s_secure_page_unavailable))
+            .setPositiveButton(L.t(R.string.s_try_again)) { _, _ -> openInternal(pg) }
+            .setNegativeButton(L.t(R.string.s_cancel), null).show()
+    }
+
     private fun openInternal(pg: InternalPages.Page, addr: String = InternalDocs.addrOf(pg)) {
         InternalDocs.clearDraft()
-        if (Cfg.SECURE_PAGES && cur.priv && pg != InternalPages.Page.PASSGEN && InternalDocs.secureServes(pg)) TestEvidence.log("secure_private_refused page=" + InternalDocs.nameOf(pg))
-        if (Cfg.SECURE_PAGES && (!cur.priv || pg == InternalPages.Page.PASSGEN)) secureUrlFor(secureBridge.pageUrl, pg)?.let { installDocHosts(); InternalDocs.redraw = { InternalDocs.pushRefresh?.invoke() }; cur.session.loadUri(it); return }
+        when (val a = secureOpenOf(secureBridge.pageUrl, pg, cur.priv, Cfg.SECURE_PAGES)) {
+            is SecureOpen.Load -> { installDocHosts(); InternalDocs.redraw = { InternalDocs.pushRefresh?.invoke() }; cur.session.loadUri(a.url); return }
+            SecureOpen.Wait -> { openSecureWhenReady(pg, cur); return }
+            SecureOpen.PrivateRefused -> TestEvidence.log("secure_private_refused page=" + InternalDocs.nameOf(pg))
+            SecureOpen.NotSecure -> { }
+        }
         if (showDocPage(pg, addr)) return
         fun settingsPage(p: String, dlg: String? = null) = settingsLauncher.launch(android.content.Intent(this, SettingsActivity::class.java).putExtra("page", p).putExtra("dlg", dlg))
         when (pg) {

@@ -23,6 +23,6 @@ class SecureTestHooksTest {
     }
     @Test fun testBuildFlagDefaultsOff() {
         assertFalse("release/default builds are never a test build", Cfg.TEST_BUILD)
-        assertFalse(Cfg.SECURE_PAGES); assertFalse(Cfg.DIAG_FLAG_OFF)
+        assertTrue("secure in-tab serving is shipped, independent of the test build", Cfg.SECURE_PAGES); assertFalse(Cfg.DIAG_FLAG_OFF)
     }
 }

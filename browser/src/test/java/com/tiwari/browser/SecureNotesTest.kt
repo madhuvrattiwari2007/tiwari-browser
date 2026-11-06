@@ -68,8 +68,8 @@ class SecureNotesTest {
         r = SecureDocs.handle(c, m("ready")); assertNotEquals(copied, pw(r))   // wiped on leave: a new one is made
         assertTrue(isSecureUrl("moz-extension://x/page.html?p=passgen", "moz-extension://x/page.html")); assertFalse(isSecureUrl("https://e.com/", "moz-extension://x/page.html")); assertFalse(isSecureUrl("moz-extension://x/page.htmlz", "moz-extension://x/page.html")); assertFalse(isSecureUrl("a", null))
     }
-    @Test fun secureRouteIsOffAndBuildsOnlyFixedNamesForKnownBase() {
-        assertFalse(Cfg.SECURE_PAGES)
+    @Test fun secureRouteIsOnAndBuildsOnlyFixedNamesForKnownBase() {
+        assertTrue(Cfg.SECURE_PAGES)   // in-tab secure serving is the shipped behavior; only the address shape is pinned here
         assertEquals("moz-extension://x/page.html?p=notes", secureUrlFor("moz-extension://x/page.html", InternalPages.Page.NOTES))
         assertEquals("moz-extension://x/page.html?p=passgen", secureUrlFor("moz-extension://x/page.html", InternalPages.Page.PASSGEN))
         assertNull(secureUrlFor(null, InternalPages.Page.NOTES)); assertNull(secureUrlFor("https://e.com/", InternalPages.Page.NOTES)); assertNull(secureUrlFor("moz-extension://x/page.html", InternalPages.Page.ABOUT))

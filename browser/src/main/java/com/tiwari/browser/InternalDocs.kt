@@ -18,7 +18,7 @@ object InternalDocs {
     /** Pages that type or list the user's own text/addresses (history, bookmarks, read-later, recently closed, saved sessions, download names, reminders, site permission origins, blocked sites, homepage address). While userInputInTab is false they are NOT built in a tab at all: the address opens the phone screen instead, so none of that text enters a page address hash. (CALC, LINKCLEAN, QRCODE and STARTSITES have no phone screen: they build the explanation page, see userInputInTab.) */
     private val PRIVATE_DATA = setOf(Page.HISTORY, Page.BOOKMARKS, Page.READ_LATER, Page.CLOSED, Page.SESSIONS, Page.DOWNLOADS, Page.REMINDERS, Page.PERMS, Page.BLOCKED, Page.HOMEPAGE, Page.PRIVACY, Page.BROWSING)
     private fun gatedOff(p: Page) = p in PRIVATE_DATA && !userInputInTab
-    /** Pages the secure Port may serve: their text goes only over the Port (memory), never in an address. Used only when Cfg.SECURE_PAGES is on, which stays off until the engine checks pass on a phone. */
+    /** Pages the secure Port may serve: their text goes only over the Port (memory), never in an address. Cfg.SECURE_PAGES ships this transport in every build; engine-side behavior is verified on a phone, not from source. */
     private val SECURE_OK = SENSITIVE + PRIVATE_DATA + setOf(Page.CALC, Page.LINKCLEAN, Page.QRCODE, Page.STARTSITES)
     fun secureServes(p: Page): Boolean = p in SECURE_OK
     fun has(p: Page): Boolean = (p in DONE && !gatedOff(p)) || (sensitiveInTab && p in SENSITIVE)

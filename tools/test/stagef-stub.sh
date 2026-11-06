@@ -15,9 +15,10 @@ dump(){ case "${DUMPMODE:-}" in
     chrome1) if [ -f "$ST/swiped" ]; then printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; else printf '<node text="tiwari://history History Search history Export Clear - Everything" bounds="[0,0][10,10]" />\n' > out/ui.xml; fi;;   # run-51 model: page chrome renders, rows start BELOW the fold
     chrome) printf '<node text="tiwari://history History Search history Export Clear - Everything" bounds="[0,0][10,10]" />\n' > out/ui.xml;;   # rows never render (store-present + UI-absent model)
     *) [ "${DUMPFAIL:-}" = 1 ] && { rm -f out/ui.xml; return 2; }
-       if [ "${LISTMODE:-}" = 1 ]; then dumplist; else printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; fi;; esac; return 0; }
+       if [ "${LISTMODE:-}" = 1 ]; then dumplist; else printf '<node text="%s" bounds="[0,0][10,10]" />\n' "$(esc "${DUMPTEXT:-}")" > out/ui.xml; fi;; esac; return 0; }
 # v461 evolving-view model: a list page renders identity chrome + filler + content rows through a swipe-advanced
 # window (2 rows/screen). Real pages render controls first and rows below the fold even with ONE entry (run-51 lesson).
+esc(){ printf '%s' "$1" | sed 's/&/\&amp;/g; s/"/\&quot;/g; s/</\&lt;/g'; }
 listrows(){ local pn; pn=$(pagename "${ADDR:-}"); local i
   for i in $(seq 1 ${FILLER:-0}); do echo "FILLER-SAMPLE row $i"; done
   case "$pn" in
@@ -26,17 +27,24 @@ listrows(){ local pn; pn=$(pagename "${ADDR:-}"); local i
     read_later) local u; for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && echo "$u"; done; [ ${#RLURLS[@]} -gt 0 ] && echo "Move to bookmarks";;
     offline) ls "$ST/files/offline/"* >/dev/null 2>&1 && echo "PRIVMARK-SAMPLE-fixture-not-real";;
   esac; }
+fieldnode(){ case "$(pagename "${ADDR:-}")" in
+    notes) printf '<node text="%s" content-desc="Add" bounds="[10,60][300,100]" />\n' "$(esc "${TYPED:-}")";;
+    linkclean) printf '<node text="%s" content-desc="Web address" bounds="[10,60][300,100]" />\n' "$(esc "${TYPED:-}")";; esac; }
+    # the in-page input is its own node on a real dump: aria-label as content-desc, typed text as text (run56 a11y shape)
 listchrome(){ case "$(pagename "${ADDR:-}")" in
-    bookmarks) echo "tiwari://bookmarks Bookmarks";; notes) echo "tiwari://notes Notes";;
+    bookmarks) echo "tiwari://bookmarks Bookmarks";; notes) echo "tiwari://notes Notes Add${TYPED:+ $TYPED} Save";;
     read_later) echo "tiwari://read-later Read later";; offline) echo "tiwari://offline Offline reading";; *) echo "";; esac; }
+    # notes input field + Save button live ABOVE the scrolling rows on the real page (controls first):
+    # model them in the always-rendered chrome line, not the windowed rows (window math must not shift).
 dumplist(){ local chrome; chrome=$(listchrome)
-  [ -z "$chrome" ] && { printf '<node text="%s" bounds="[0,0][10,10]" />\n' "${DUMPTEXT:-}" > out/ui.xml; return 0; }
+  [ -z "$chrome" ] && { local fn; fn=$(fieldnode); if [ -n "$fn" ]; then { echo '<hierarchy>'; printf '<node text="%s" bounds="[0,0][10,10]" />\n' "$(esc "${DUMPTEXT:-}")"; printf '%s' "$fn"; echo '</hierarchy>'; } > out/ui.xml; else printf '<node text="%s" bounds="[0,0][10,10]" />\n' "$(esc "${DUMPTEXT:-}")" > out/ui.xml; fi; return 0; }
   local off=0 n max i y; [ -f $ST/off ] && off=$(cat $ST/off)
   { echo '<hierarchy>'
     if { [ "${LOSEID:-}" != 1 ] || [ ! -f $ST/swidlose ]; }; then printf '<node text="%s" bounds="[10,10][400,50]" />\n' "$chrome"; fi
+    fieldnode
     y=100; i=0
     while IFS= read -r row; do i=$((i+1)); [ $i -le $off ] && continue; [ $i -gt $((off+2)) ] && break
-      printf '<node text="%s" bounds="[10,%d][300,%d]" />\n' "$row" $y $((y+40)); y=$((y+60))
+      printf '<node text="%s" bounds="[10,%d][300,%d]" />\n' "$(esc "$row")" $y $((y+40)); y=$((y+60))
     done < <(listrows)
     if [ "${NEVERSTABLE:-}" = 1 ] || { [ "${UNTOP:-}" = 1 ] && [ "$off" -eq 0 ]; }; then local dc; dc=$(( $(cat $ST/dc 2>/dev/null || echo 0) + 1 )); echo $dc > $ST/dc; printf '<node text="tick %d" bounds="[10,600][300,640]" />\n' $dc; fi   # UNTOP: top region unstable, lower rows stable
     echo '</hierarchy>'; } > out/ui.xml; }
@@ -50,7 +58,7 @@ waitev(){ local i; for i in $(seq 1 ${2:-30}); do [ "$(ev "$1")" -ge "${3:-1}" ]
 evlast(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -- "$1" | tail -1; }   # harness-exact (emu-secure.sh); replay mode routes it through the real tag filter
 evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # stub: EVF is tag-agnostic; same callsite shape as the harness
 BMURLS=(); RLURLS=(); NOTETXT=""; PRIVATE=0; PIDCUR=1000; OLDPID=; TYPED=; DUMPTEXT=; ADDR=; LASTWEB=
-emit_prefs(){ { echo '<map>'; echo '<set name="bookmarks">'; for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && echo "<string>$u</string>"; done; echo '</set>'; echo '<set name="readlater">'; for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && echo "<string>$u</string>"; done; echo '</set>'; [ -n "$NOTETXT" ] && echo "<string name=\"notes\">$NOTETXT</string>"; echo '</map>'; } > "$ST/shared_prefs/tiwari.xml"; }
+emit_prefs(){ local bl rl; bl=$(for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && printf '{&quot;t&quot;:&quot;%s&quot;,&quot;u&quot;:&quot;%s&quot;},' "$u" "$u"; done); rl=$(for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && printf '{&quot;t&quot;:&quot;%s&quot;,&quot;u&quot;:&quot;%s&quot;},' "$u" "$u"; done); { echo '<map>'; echo "<string name=\"bookmarks\">[${bl%,}]</string>"; echo "<string name=\"readlater\">[${rl%,}]</string>"; [ -n "$NOTETXT" ] && echo "<string name=\"notes\">$NOTETXT</string>"; echo '</map>'; } > "$ST/shared_prefs/tiwari.xml"; }   # REAL Android layout (run56): one-line string prefs, no <set>; the old <set> model is what let the awk-range counting bug hide
 pagename(){ case "$1" in *bookmarks) echo bookmarks;; *offline) echo offline;; *read-later) echo read_later;; *link-cleaner) echo linkclean;; *notes) echo notes;; *password-generator) echo passgen;; *tabs) echo tabs;; *history) echo history;; *) echo unknown;; esac; }
 navtyped(){ local u=$1 pn; ADDR="$u"; rm -f "$ST/off" "$ST/swidlose"   # a fresh page load starts at the top
   case "$u" in
@@ -80,7 +88,7 @@ tapact(){ local l=$1
   case "$l" in
     "More") : ;;
     "Add bookmark") [ "${NOMENU:-}" = 1 ] && return 1; BMURLS+=("$LASTWEB"); emit_prefs;;
-    "Save offline") [ "${F5NOACT:-}" = 1 ] || { emit TIWARI_EVIDENCE "menu_offline_save"; echo "PRIVMARK-SAMPLE-fixture-not-real body" > "$ST/files/offline/1-1.txt"; };;
+    "Save offline") if [ "${F5NOACT:-}" = 1 ]; then :; elif [ "${F5NOREAD:-}" = 1 ]; then emit TIWARI_EVIDENCE "menu_offline_save"; emit TIWARI_EVIDENCE "offline_save_none"; else emit TIWARI_EVIDENCE "menu_offline_save"; emit TIWARI_EVIDENCE "offline_save_stored"; echo "PRIVMARK-SAMPLE-fixture-not-real body" > "$ST/files/offline/1-1.txt"; fi;;
     "PRIVMARK-SAMPLE") : ;;
     "Delete") : ;;
     "Delete this offline copy") rm -f "$ST/files/offline/"*;;
@@ -107,7 +115,7 @@ tapact(){ local l=$1
     "Web address") : ;;
     "Clean") if [ "${CLEANBAD:-}" = 1 ]; then DUMPTEXT="$TYPED"; else DUMPTEXT=$(printf '%s' "$TYPED" | python3 -c 'import sys; u=sys.stdin.read(); h,_,q=u.partition("?"); ks=[p for p in q.split("&") if p and not p.split("=")[0].startswith("utm_") and p.split("=")[0]!="gclid"]; print(h+("?"+"&".join(ks) if ks else ""))'); fi;;
     "Add") : ;;
-    "Save") NOTETXT="$TYPED"; emit_prefs; DUMPTEXT="$TYPED";;
+    "Save") NOTETXT="$TYPED"; TYPED=; emit_prefs; DUMPTEXT="$NOTETXT";;
     "SAMPLE-fixture-not-real-F2") : ;;
     "Make a new one") : ;;
     "Copy") : ;;
@@ -139,7 +147,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
     *) set -f; set -- $CMDLINE; set +f;;   # no quotes: word-split only, noglob just for this split; && | ; stay inert, never host-executed
   esac   # device-shell tokenization of the joined line, WITHOUT eval (a compound single-arg must not execute on the host - v460)
   case "${1:-}" in
-    input) [ "${2:-}" = "text" ] && TYPED="${3:-}"
+    input) [ "${2:-}" = "text" ] && [ "${TYPENOWHERE:-}" != 1 ] && { TYPED="${3:-}"; [ "$(pagename "${ADDR:-}")" = linkclean ] && DUMPTEXT="Web address $TYPED"; }
       if [ "${2:-}" = "swipe" ]; then touch "$ST/swiped" "$ST/swidlose"; echo $(( $(cat $ST/swct 2>/dev/null || echo 0) + 1 )) > $ST/swct
         if [ "${LISTMODE:-}" = 1 ] && [ "${NEVERSTABLE:-}" != 1 ]; then local off n max; off=$(cat $ST/off 2>/dev/null || echo 0)
           n=$(listrows | wc -l); max=$((n-2)); [ $max -lt 0 ] && max=0
@@ -188,7 +196,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
   esac; return 0; }
 # scenario flags
 case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) SAMEPID=1;;
-  cleanbad) STAGELIST="F,FM"; CLEANBAD=1; LISTMODE=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1; LISTMODE=1;; f5noact) STAGELIST="F,FM"; F5NOACT=1; LISTMODE=1;;
+  cleanbad) STAGELIST="F,FM"; CLEANBAD=1; LISTMODE=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1; LISTMODE=1;; f5noact) STAGELIST="F,FM"; F5NOACT=1; LISTMODE=1;; f6noentry) STAGELIST="F,FM"; TYPENOWHERE=1; LISTMODE=1;; f5noread) STAGELIST="F,FM"; F5NOREAD=1; LISTMODE=1;;
   tsnoop) STAGELIST="F,FM"; TS_NOOP=1; LISTMODE=1;; tsoffscreen) STAGELIST="F,FM"; TS_OFFSCREEN=1; LISTMODE=1;; tsstuck) STAGELIST="F,FM"; TS_STUCK=1; LISTMODE=1;;
   restoreprivate) STAGELIST="F,FM"; RESTORE_PRIVATE=1; LISTMODE=1;;
   sfbelow) STAGELIST="F,FM"; LISTMODE=1; FILLER=3;;        # target below the fold: real scrolling must expose it

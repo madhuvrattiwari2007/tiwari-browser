@@ -1,0 +1,6 @@
+<map>
+<string name="readlater">[]</string>
+<string name="asked">[&quot;bool&quot;]</string>
+<string name="bookmarks">[{&quot;t&quot;:&quot;SAMPLE-fixture-not-real&quot;,&quot;u&quot;:&quot;http:\/\/10.0.2.2:8000\/privmark.html?f=rlt-fixture&quot;}]</string>
+<string name="notes">[]</string>
+</map>

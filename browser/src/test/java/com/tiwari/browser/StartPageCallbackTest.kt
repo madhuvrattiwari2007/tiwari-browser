@@ -30,7 +30,7 @@ class StartPageCallbackTest {
     }
     private fun started(a: MainActivity) = shadowOf(a).nextStartedActivity?.component?.className
     private fun form(t: String) = "tiwari://search?q=" + java.net.URLEncoder.encode(t, "UTF-8")
-    @Test fun startPageFormOpensNotesAndDeniesTheLoad() { val a = act(); assertEquals(AllowOrDeny.DENY, fire(a, home, form("tiwari://notes"))); assertEquals(NotesActivity::class.java.name, started(a)) }
+    @Test fun startPageFormRoutesNotesInTabAndDeniesTheLoad() { val a = act(); assertEquals(AllowOrDeny.DENY, fire(a, home, form("tiwari://notes"))); assertNull("notes opens in-tab now, never the phone screen", started(a)); shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4)); assertTrue("no bridge in the rig: the bounded wait ends in an explicit error, not a silent fallback", org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()?.isShowing == true) }
     @Test fun startPageFormOpensListPageInTheTab() { val a = act(); assertEquals(AllowOrDeny.DENY, fire(a, home, form("tiwari://tiwari-urls"))); assertTrue(InternalDoc.isDocUrl(a.lastDocLoad)) }   // the list is now a page in the tab, not a dialog
     @Test fun sameLinkFromAWebPageDoesNothing() { val a = act(); assertEquals(AllowOrDeny.DENY, fire(a, "https://evil.example/p", form("tiwari://notes"))); assertNull(started(a)) }
     @Test fun unknownAddressFromStartPageToasts() { val a = act(); org.robolectric.shadows.ShadowToast.reset(); assertEquals(AllowOrDeny.DENY, fire(a, home, form("tiwari://nothing-here"))); assertEquals(a.getString(R.string.s_addr_unknown), org.robolectric.shadows.ShadowToast.getTextOfLatestToast()); assertNull(started(a)) }

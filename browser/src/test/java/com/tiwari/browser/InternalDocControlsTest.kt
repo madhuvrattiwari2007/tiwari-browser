@@ -23,11 +23,28 @@ class InternalDocControlsTest {
             GeckoSession.NavigationDelegate.LoadRequest::class.java.getField(n).apply { isAccessible = true }.set(c, v)
         return c
     }
-    private fun tap(a: MainActivity, from: String, key: String, v: String): String { a.lastDocLoad = null; val t = cur(a); t.url = from
+    private fun tap(a: MainActivity, from: String, key: String, v: String): String {
+        if (from.startsWith("secure://")) {
+            val r = SecureDocs.handle(a.applicationContext, BridgeGate.Msg.Ok("doc", "act", org.json.JSONObject().put("p", from.removePrefix("secure://")).put("q", key).put("v", v)))
+            secJson = r.optJSONObject("doc") ?: secJson   // an err reply (rejected/unknown key) leaves the page as-is, like the doc route returning without a reload
+            return from
+        }
+        a.lastDocLoad = null; val t = cur(a); t.url = from
         assertEquals(AllowOrDeny.DENY, t.session.navigationDelegate!!.onLoadRequest(t.session, req("tiwari://do?k=" + key + "&v=" + java.net.URLEncoder.encode(v, "UTF-8"))).let { shadowOf(android.os.Looper.getMainLooper()).idle(); it!!.poll(1000) })
         return a.lastDocLoad ?: from }
-    private fun open(a: MainActivity, addr: String): String { MainActivity::class.java.getDeclaredMethod("load", String::class.java).apply { isAccessible = true }.invoke(a, addr); shadowOf(android.os.Looper.getMainLooper()).idle(); return a.lastDocLoad!! }
-    private fun bl(u: String) = InternalDoc.parse(u)!!.getJSONArray("b").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+    private var secJson: org.json.JSONObject? = null
+    private fun secureReady(a: MainActivity, name: String): org.json.JSONObject =
+        SecureDocs.handle(a.applicationContext, BridgeGate.Msg.Ok("doc", "ready", org.json.JSONObject().put("p", name))).getJSONObject("doc")
+    /** Secure-served pages open through the secure Port in every build now; the host surface for the same builders is SecureDocs. */
+    private fun open(a: MainActivity, addr: String): String {
+        val pg = InternalPages.resolve(addr)
+        if (pg != null && InternalDocs.secureServes(pg)) {
+            InternalDocs.clearDraft()   // openInternal clears drafts on entry; this is an entry, not a refresh
+            secJson = secureReady(a, InternalDocs.nameOf(pg)); return "secure://" + InternalDocs.nameOf(pg)
+        }
+        secJson = null; MainActivity::class.java.getDeclaredMethod("load", String::class.java).apply { isAccessible = true }.invoke(a, addr); shadowOf(android.os.Looper.getMainLooper()).idle(); return a.lastDocLoad!!
+    }
+    private fun bl(u: String) = (if (u.startsWith("secure://")) secJson!! else InternalDoc.parse(u)!!).getJSONArray("b").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
     private fun blk(u: String, key: String) = bl(u).first { it.optString("q") == key }
 
     @Test fun everyToggleFlipsStoresAndRedraws() {
@@ -165,7 +182,7 @@ class InternalDocControlsTest {
         val a = act(); val item = cp("https://example.org/", GeckoSession.PermissionDelegate.PERMISSION_GEOLOCATION, GeckoSession.PermissionDelegate.ContentPermission.VALUE_ALLOW)
         var u = open(a, "tiwari://site-permissions")
         assertFalse("no list before the engine answers", bl(u).any { it.optString("q") == "perm.0" })
-        InternalDocs.permCache = listOf(item); cur(a).url = u; a.lastDocLoad = null; InternalDocs.redraw!!.invoke(); shadowOf(android.os.Looper.getMainLooper()).idle(); u = a.lastDocLoad!!
+        InternalDocs.permCache = listOf(item); secJson = secureReady(a, "perms"); u = "secure://perms"   // a push-refresh round-trip: no entry, no draft clear
         assertTrue(bl(u).any { it.optString("q") == "perm.0" && it.toString().contains("example.org") })
         var reset: GeckoSession.PermissionDelegate.ContentPermission? = null
         InternalDocs.resetPerm = { reset = it }
@@ -175,7 +192,7 @@ class InternalDocControlsTest {
     @Test fun settingsHubLinksOpenInTabPages() {
         val a = act(); val u = open(a, "tiwari://settings"); val rows = InternalDoc.parse(u)!!.getJSONArray("b").let { r -> (0 until r.length()).map { r.getJSONObject(it) } }.filter { it.optString("k") == "r" }
         assertTrue(rows.size >= 16)
-        for (r in rows) { val addr = r.getString("a"); val o = act(); val v = open(o, addr); assertTrue("$addr is not an in-tab page", InternalDoc.isDocUrl(v)) }
+        for (r in rows) { val addr = r.getString("a"); val o = act(); val v = open(o, addr); assertTrue("$addr is not an in-tab page", InternalDoc.isDocUrl(v) || v.startsWith("secure://")) }   // in-tab on either transport (doc page or secure Port)
     }
     @Test fun recentlyClosedListReopenAndClear() {
         val a = act(); ClosedTabs.current = listOf(ClosedTabs.Entry("A", "https://a.example/"), ClosedTabs.Entry("B", "https://b.example/"))
@@ -240,11 +257,13 @@ class InternalDocControlsTest {
     @Test fun downloadsAutoRefreshRunsOnlyWhileDownloadingAndPageIsCurrent() {
         val a = act(); val pr = a.getSharedPreferences("tiwari", 0)
         pr.edit().putString("dl_log", DownloadLog.encode(listOf(DownloadLog.Entry(21, "big.zip", 1)))).commit()
-        val u = open(a, "tiwari://downloads"); cur(a).url = u
+        open(a, "tiwari://downloads"); cur(a).url = "moz-extension://t/page.html?p=downloads"   // the downloads page is secure-transport now
+        var redraws = 0; InternalDocs.redraw = { redraws++ }
         fun fake(status: Int) { InternalDocs.dlStates = { es -> es.map { InternalDocs.Dl(it, status, 10, 100, null) } } }
-        fake(android.app.DownloadManager.STATUS_SUCCESSFUL); a.lastDocLoad = null; a.downloadsTick(); assertNull("no refresh when nothing is running", a.lastDocLoad)
-        fake(android.app.DownloadManager.STATUS_RUNNING); a.lastDocLoad = null; a.downloadsTick(); assertNotNull("refresh while running", a.lastDocLoad)
-        cur(a).url = "https://example.org/"; fake(android.app.DownloadManager.STATUS_RUNNING); a.lastDocLoad = null; a.downloadsTick(); assertNull("no refresh when the page is not current", a.lastDocLoad)
+        fake(android.app.DownloadManager.STATUS_SUCCESSFUL); redraws = 0; a.downloadsTick(); assertEquals("no refresh when nothing is running", 0, redraws)
+        fake(android.app.DownloadManager.STATUS_RUNNING); redraws = 0; a.downloadsTick(); assertEquals("secure redraw while running", 1, redraws)
+        cur(a).url = "https://example.org/"; fake(android.app.DownloadManager.STATUS_RUNNING); redraws = 0; a.downloadsTick(); assertEquals("no refresh when the page is not current", 0, redraws)
+        InternalDocs.redraw = null
     }
     @Test fun bookmarksSearchPinMoveRenameFolderAndRemove() {
         val a = act(); val pr = a.getSharedPreferences("tiwari", 0)

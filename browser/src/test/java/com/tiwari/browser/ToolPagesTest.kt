@@ -23,11 +23,27 @@ class ToolPagesTest {
             GeckoSession.NavigationDelegate.LoadRequest::class.java.getField(n).apply { isAccessible = true }.set(c, v)
         return c
     }
-    private fun tap(a: MainActivity, from: String, key: String, v: String): String { a.lastDocLoad = null; val t = cur(a); t.url = from
+    private var secJson: org.json.JSONObject? = null
+    private fun tap(a: MainActivity, from: String, key: String, v: String): String {
+        if (from.startsWith("secure://")) {
+            val r = SecureDocs.handle(a.applicationContext, BridgeGate.Msg.Ok("doc", "act", org.json.JSONObject().put("p", from.removePrefix("secure://")).put("q", key).put("v", v)))
+            secJson = r.optJSONObject("doc") ?: secJson; return from
+        }
+        a.lastDocLoad = null; val t = cur(a); t.url = from
         assertEquals(AllowOrDeny.DENY, t.session.navigationDelegate!!.onLoadRequest(t.session, req("tiwari://do?k=" + key + "&v=" + java.net.URLEncoder.encode(v, "UTF-8"))).let { shadowOf(android.os.Looper.getMainLooper()).idle(); it!!.poll(1000) })
         return a.lastDocLoad ?: from }
-    private fun open(a: MainActivity, addr: String): String { MainActivity::class.java.getDeclaredMethod("load", String::class.java).apply { isAccessible = true }.invoke(a, addr); shadowOf(android.os.Looper.getMainLooper()).idle(); return a.lastDocLoad!! }
-    private fun keys(u: String) = InternalDoc.parse(u)!!.getJSONArray("b").let { a -> (0 until a.length()).map { a.getJSONObject(it).optString("q") } }
+    /** Secure-served pages open through the secure Port in every build now; the host surface for the same builders is SecureDocs. */
+    private fun open(a: MainActivity, addr: String): String {
+        val pg = InternalPages.resolve(addr)
+        if (pg != null && InternalDocs.secureServes(pg)) {
+            InternalDocs.clearDraft()
+            secJson = SecureDocs.handle(a.applicationContext, BridgeGate.Msg.Ok("doc", "ready", org.json.JSONObject().put("p", InternalDocs.nameOf(pg)))).getJSONObject("doc")
+            return "secure://" + InternalDocs.nameOf(pg)
+        }
+        secJson = null; MainActivity::class.java.getDeclaredMethod("load", String::class.java).apply { isAccessible = true }.invoke(a, addr); shadowOf(android.os.Looper.getMainLooper()).idle(); return a.lastDocLoad!!
+    }
+    private fun keys(u: String) = (if (u.startsWith("secure://")) secJson!! else InternalDoc.parse(u)!!).getJSONArray("b").let { a -> (0 until a.length()).map { a.getJSONObject(it).optString("q") } }
+    private fun pj(u: String) = if (u.startsWith("secure://")) secJson!! else InternalDoc.parse(u)!!
     private fun seedHistory(a: MainActivity, agesDays: List<Int>) {
         val now = System.currentTimeMillis(); val arr = org.json.JSONArray()
         agesDays.forEachIndexed { i, d -> arr.put(org.json.JSONObject().put("u", "https://h.example/$i").put("t", "").put("ts", now - d * 86_400_000L)) }
@@ -82,19 +98,19 @@ class ToolPagesTest {
         val a = act(); var u = open(a, "tiwari://link-cleaner")
         val copied = ArrayList<String>(); InternalDocs.copyLink = { copied.add(it) }
         u = tap(a, u, "lc.in", "https://s.example/p?id=7&utm_source=x&fbclid=abc#top")
-        val txt = InternalDoc.parse(u)!!.getJSONArray("b").let { b -> (0 until b.length()).map { b.getJSONObject(it).optString("x") } }
+        val txt = pj(u).getJSONArray("b").let { b -> (0 until b.length()).map { b.getJSONObject(it).optString("x") } }
         assertTrue(txt.contains("https://s.example/p?id=7#top")); assertTrue(txt.any { it.contains("utm_source") && it.contains("fbclid") })
         InternalDocs.copyLink = { copied.add(it) }; u = tap(a, u, "lc.copy", ""); assertEquals(listOf("https://s.example/p?id=7#top"), copied)
-        u = tap(a, u, "lc.in", "javascript:alert(1)"); assertFalse(InternalDoc.parse(u)!!.getJSONArray("b").toString().contains("lc.copy"))
-        u = tap(a, u, "lc.in", "https://s.example/a?q=1"); u = tap(a, u, "lc.clear", ""); assertFalse(InternalDoc.parse(u)!!.getJSONArray("b").toString().contains("lc.copy"))
+        u = tap(a, u, "lc.in", "javascript:alert(1)"); assertFalse(pj(u).getJSONArray("b").toString().contains("lc.copy"))
+        u = tap(a, u, "lc.in", "https://s.example/a?q=1"); u = tap(a, u, "lc.clear", ""); assertFalse(pj(u).getJSONArray("b").toString().contains("lc.copy"))
         assertEquals(listOf("utm_source", "fbclid"), LinkClean.removed("https://s.example/p?id=7&utm_source=x&fbclid=abc#top"))
     }
     @Test fun qrPageMakesCodeForLinksOnlyAndForgets() {
         val a = act(); var u = open(a, "tiwari://qr-code")
-        fun has(k: String) = InternalDoc.parse(u)!!.getJSONArray("b").let { b -> (0 until b.length()).any { b.getJSONObject(it).optString("k") == k } }
+        fun has(k: String) = pj(u).getJSONArray("b").let { b -> (0 until b.length()).any { b.getJSONObject(it).optString("k") == k } }
         u = tap(a, u, "qr.in", "javascript:alert(1)"); assertFalse(has("q"))
         u = tap(a, u, "qr.in", "https://example.org/a?b=1"); assertTrue(has("q"))
-        val img = InternalDoc.parse(u)!!.getJSONArray("b").let { b -> (0 until b.length()).map { b.getJSONObject(it) }.first { it.optString("k") == "q" }.getString("a") }
+        val img = pj(u).getJSONArray("b").let { b -> (0 until b.length()).map { b.getJSONObject(it) }.first { it.optString("k") == "q" }.getString("a") }
         assertTrue(img.startsWith("data:image/svg+xml;base64,")); assertNotNull(Qr.svgDataUri("https://example.org/a?b=1"))
         assertNull(Qr.svgDataUri("https://e.example/" + "a".repeat(800)))
         u = tap(a, u, "qr.in", "https://e.example/" + "a".repeat(700)); assertFalse(has("q"))   // too long for a code: no code, never a cut-short link
@@ -102,7 +118,7 @@ class ToolPagesTest {
     }
     @Test fun calculatorAndConverterWork() {
         val a = act(); var u = open(a, "tiwari://calculator")
-        fun hs() = InternalDoc.parse(u)!!.getJSONArray("b").let { b -> (0 until b.length()).map { b.getJSONObject(it) } }
+        fun hs() = pj(u).getJSONArray("b").let { b -> (0 until b.length()).map { b.getJSONObject(it) } }
         u = tap(a, u, "calc.in", "12*(3+4)"); assertTrue(hs().any { it.optString("k") == "h" && it.optString("x").contains("84") })
         val copied = ArrayList<String>(); InternalDocs.copyNote = { copied.add(it) }; u = tap(a, u, "calc.copy", ""); assertEquals(1, copied.size); assertTrue(copied[0].contains("84"))
         u = tap(a, u, "calc.in", "5 km to miles"); assertTrue(hs().any { it.optString("k") == "h" && it.optString("x").contains("3.1") })
@@ -184,15 +200,15 @@ class ToolPagesTest {
         val sample = "https://example.com/p?utm_source=x&token=SAMPLE-fixture-not-real"
         val calc = "98765*4321 SAMPLE-fixture-not-real"
         val cases = listOf(Triple("tiwari://link-cleaner", "lc.in", sample), Triple("tiwari://qr-code", "qr.in", sample), Triple("tiwari://calculator", "calc.in", calc), Triple("tiwari://start-sites", "ss.pin", sample))
+        assertFalse("the address-hash input route stays off", Cfg.IN_TAB_USER_INPUT)
         for ((addr, key, v) in cases) {
             val a = act(); val u = open(a, addr)
-            val j = InternalDoc.parse(u)!!
-            assertTrue(addr + " shows the explanation", u.contains("#") && j.toString().contains(L.t(R.string.s_gate_note).take(20)))
-            assertTrue(addr + " has no controls", keys(u).none { it.isNotEmpty() })
+            assertTrue(addr + " opens on the secure transport", u.startsWith("secure://"))
+            assertFalse(addr + " carries no hash at all", u.contains("#") || u.contains("token="))
             val after = tap(a, u, key, v)
-            val all = java.net.URLDecoder.decode(after, "UTF-8") + InternalDoc.parse(after).toString()
-            assertFalse(addr + " echoed the entry", all.contains("SAMPLE-fixture-not-real") || all.contains("token=") || all.contains("98765"))
-            assertEquals(addr + " drafts empty", "", InternalDocs.draftSummaryForTest())
+            assertFalse(addr + " echoed the entry into any address", java.net.URLDecoder.decode(after, "UTF-8").let { it.contains("SAMPLE-fixture-not-real") || it.contains("98765") })
+            SecureDocs.handle(a.applicationContext, BridgeGate.Msg.Ok("doc", "leave", org.json.JSONObject().put("p", InternalDocs.nameOf(InternalPages.resolve(addr)!!))))
+            assertEquals(addr + " forgets the entry on leave", "", InternalDocs.draftSummaryForTest())   // field drafts live in memory only and are wiped when the page is left
         }
     }
 

@@ -225,6 +225,7 @@
     <string name="s_cancel_voice_search">Cancel voice search</string>
     <string name="s_is_this_right">Is this right?</string>
     <string name="s_try_again">Try again</string>
+    <string name="s_secure_page_unavailable">This page could not be opened just now. Check and try again.</string>
     <string name="s_search">Search</string>
     <string name="s_did_not_catch_that_try_again">Did not catch that. Try again.</string>
     <string name="s_voice_search_failed">Voice search failed</string>

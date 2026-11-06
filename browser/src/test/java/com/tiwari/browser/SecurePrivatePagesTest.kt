@@ -15,8 +15,8 @@ class SecurePrivatePagesTest {
     private val c: Context get() = ApplicationProvider.getApplicationContext()
     @After fun reset() { InternalDocs.userInputInTab = Cfg.IN_TAB_USER_INPUT; InternalDocs.wipeSecure(); InternalDocs.clearDraft() }
     private fun m(p: String, op: String, q: String = "", v: String = "") = BridgeGate.Msg.Ok("doc", op, JSONObject().put("p", p).put("q", q).put("v", v))
-    @Test fun shippedFlagsStayOffAndInTabStaysGated() {
-        assertFalse(Cfg.SECURE_PAGES); assertFalse(Cfg.IN_TAB_USER_INPUT)
+    @Test fun secureServingIsOnAndTypedInputStaysGated() {
+        assertTrue(Cfg.SECURE_PAGES); assertFalse(Cfg.IN_TAB_USER_INPUT)
         InternalDocs.userInputInTab = false
         assertNull(InternalDocs.build(c, InternalPages.Page.HISTORY, "tiwari://history"))
         assertNull(secureUrlFor(null, InternalPages.Page.CALC)); assertNull(secureUrlFor("https://x", InternalPages.Page.CALC))

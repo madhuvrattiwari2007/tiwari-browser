@@ -16,7 +16,8 @@ object Cfg {
     /** Notes, offline and the password generator as secure extension pages. OFF until the engine behaviour (moz-extension load, session form data, snapshots) is checked on a phone; the phone screens are used while it is off. */
     /** Test-build switch only: true needs a debug build made with TIWARI_TEST_SECURE=1. Release builds and normal debug builds are always false. */
     val TEST_BUILD: Boolean = BuildConfig.DEBUG && BuildConfig.TEST_SECURE
-    val SECURE_PAGES: Boolean = TEST_BUILD
+    /** Internal pages hold private text and open as built-in extension pages inside a tab (the requested Chrome-style behavior); on in every build. The transport carries no text in the address. Typed-input tools stay behind IN_TAB_USER_INPUT. */
+    const val SECURE_PAGES: Boolean = true
     /** DIAGNOSTIC synthetic-pixel test ONLY: FLAG_SECURE is left off on secure pages so a screenshot of synthetic data can be inspected. Needs a DEBUG build, TIWARI_TEST_SECURE=1 and TIWARI_TEST_FLAGOFF=1; false in every release and normal build (a unit test asserts it). Proves nothing about privacy. */
     val DIAG_FLAG_OFF: Boolean = BuildConfig.DEBUG && BuildConfig.TEST_SECURE && BuildConfig.TEST_FLAGOFF
     /** Typed-input and private-data pages (calculator, link cleaner, QR code, start-page sites) inside a tab. OFF until the secure page transport is checked on a phone: their text would sit in the tab address hash, which the engine keeps in memory (back list, session state). Not removed, only unavailable meanwhile. */

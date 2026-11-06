@@ -21,6 +21,27 @@ fun secureUrlFor(base: String?, pg: InternalPages.Page): String? {
     return if (base != null && base.startsWith("moz-extension://")) "$base?p=$n" else null
 }
 
+/** What opening an internal page should do under the secure transport. Pure decision; MainActivity performs it. Wait means the extension is not installed yet: the caller retries briefly and then says so, never a silent native screen. */
+sealed class SecureOpen {
+    data class Load(val url: String) : SecureOpen()
+    object Wait : SecureOpen()
+    object PrivateRefused : SecureOpen()
+    object NotSecure : SecureOpen()
+}
+fun secureOpenOf(base: String?, pg: InternalPages.Page, priv: Boolean, on: Boolean): SecureOpen {
+    if (!on || !InternalDocs.secureServes(pg)) return SecureOpen.NotSecure
+    if (priv && pg != InternalPages.Page.PASSGEN) return SecureOpen.PrivateRefused
+    val u = secureUrlFor(base, pg) ?: return SecureOpen.Wait
+    return SecureOpen.Load(u)
+}
+
+/** Our extension page from any of its URLs, without the live base (unknown before install). Only our built-in extension serves page.html?p=<name>; null for anything else. */
+fun securePageOf(u: String?): InternalPages.Page? {
+    if (u == null || !u.startsWith("moz-extension://") || !u.contains("/page.html?")) return null
+    val n = Regex("[?&]p=([a-z_]{1,16})(?:&|#|$)").find(u)?.groupValues?.get(1) ?: return null
+    return InternalPages.Page.values().firstOrNull { InternalDocs.secureServes(it) && InternalDocs.nameOf(it) == n }
+}
+
 /** Display only: the tiwari:// address for a secure extension page (page.html?p=<name>), so the internal moz-extension URL is never shown in the address bar. Null for anything else. */
 fun secureAddressOf(u: String?, base: String?): String? {
     if (!isSecureUrl(u, base)) return null

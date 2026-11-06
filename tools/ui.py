@@ -18,6 +18,21 @@ if ALL:
             x1,y1,x2,y2=map(int,b.groups())
             print('[%d,%d][%d,%d] clickable=%s centre=%d,%d' % (x1,y1,x2,y2,'true' if 'clickable="true"' in n else 'false',(x1+x2)//2,(y1+y2)//2))
     sys.exit(0)
+if mode=='fieldread':
+    marker=sys.argv[4] if len(sys.argv)>4 else ''
+    try:
+        import xml.etree.ElementTree as ET; ET.fromstring(d)
+    except Exception:
+        print('ui.py: UNSAFE: invalid XML (fail-closed)', file=sys.stderr); sys.exit(2)
+    for m in re.finditer(r'<node [^>]*>',d):
+        n=m.group(0)
+        t=re.search(r' text="([^"]*)"',n); cd=re.search(r'content-desc="([^"]*)"',n)
+        tv=t.group(1) if t else ''; cv=cd.group(1) if cd else ''
+        vals=[tv.lower(),cv.lower()]
+        if any((v==needle if exact else needle in v) for v in vals if v):
+            if marker and marker.lower() in tv.lower():
+                print('fieldread: marker present on the intended node (text length %d; value never logged)' % len(tv)); sys.exit(0)
+    sys.exit(1)
 def flat():
     for m in re.finditer(r'<node [^>]*>',d):
         n=m.group(0)

@@ -7,7 +7,7 @@ chk(){ local sc=$1; shift; local OUT; OUT=$(timeout 60 bash tools/test/stagef-st
   if [ $okk = 1 ]; then echo "ok   $sc"; else echo "FAIL $sc"; echo "$OUT" | tail -14 | sed 's/^/    | /'; FAILS=$((FAILS+1)); fi; }
 chk sfbelow '^stub-state: swct=[1-9]' '^PASS: check 12 \(F1\): bookmark added' '^PASS: check 12 \(F2\): note created' '^PASS: check 12 \(F7\): link saved for later' -x 'harness error'
 chk sfexhaust '^PASS: check 12 \(F2\): note created.*exhaustion-verified' '^stub-state: swct=[1-9]' 'scrolfind\(SAMPLE-fixture-not-real-F2\): scroll EXHAUSTED at swipe [2-9]' -x 'EXHAUSTED at swipe 1$' -x 'harness error'
-chk sfdumpfail '^NOTRUN: check 12 \(F1\): bookmarks list could not be fully scanned \(scrolfind rc=2' '^NOTRUN: check 12 \(F2\): notes list could not be fully scanned after Save \(scrolfind rc=2' -x '^PASS: check 12 \(F1\)' -x 'harness error'
+chk sfdumpfail '^NOTRUN: check 12 \(F1\): bookmarks list could not be fully scanned \(scrolfind rc=2' '^NOTRUN: check 12 \(F2\): Add/field/keyboard/Save route UNEXERCISED' -x '^PASS: check 12 \(F1\)' -x 'harness error'   # DUMPFAIL now gates F2 at the entry readback (fail-closed, before Save); post-Save scan-failure coverage for F2 lives in sfidlose/sfbound (rc=3)
 chk sfidlose '^NOTRUN: check 12 \(F1\):.*\(scrolfind rc=3' '^NOTRUN: check 12 \(F2\):.*\(scrolfind rc=3' '^NOTRUN: check 12 \(F7\): read-later list could not be fully scanned \(taexpose rc=3' '^stub-state: swct=[1-9].*rlrows=1' -x '^PASS: check 12 \(F7\)' -x 'harness error'
 chk sfbound '^NOTRUN: check 12 \(F1\):.*\(scrolfind rc=3' '^NOTRUN: check 12 \(F2\):.*\(scrolfind rc=3' '^NOTRUN: check 12 \(F7\): read-later list could not be fully scanned \(taexpose rc=3' '^NOTRUN: check 12 \(F5\): offline list could not be fully scanned \(taexpose rc=3' 'swipe bound reached WITHOUT exhaustion' -x '^PASS: check 12 \(F1\)' -x '^FAIL: check 12 \(F7\)' -x '^FAIL: check 12 \(F5\)' -x 'harness error'
 chk sfuntop '^NOTRUN: check 12 \(F2\): post-delete list scan inconclusive \(scrolfind rc=3' 'coverage NOT established' -x '^FAIL: check 12 \(F2\)' -x 'scrolfind\(SAMPLE-fixture-not-real-F2\): scroll EXHAUSTED' -x 'harness error'
@@ -19,6 +19,8 @@ chk restoreprivate '^PASS: check 12 \(F5\): offline save stored' -x 'harness err
 chk tsstuck '^FAIL: check 12 \(F1\): Add bookmark row ABSENT' -x 'harness error'
 chk tsnoop '^NOTRUN: check 12 \(F5\): More submenu route failed' -x 'harness error'
 chk f5noact '^NOTRUN: check 12 \(F5\): Save offline activation UNCONFIRMED' -x '^FAIL: check 12 \(F5\)' -x 'harness error'
+chk f5noread '^NOTRUN: check 12 \(F5\): app REFUSED the save \(offline_save_none' -x '^FAIL: check 12 \(F5\)' -x 'harness error'
+chk f6noentry '^NOTRUN: check 12 \(F6\): field/keyboard route UNEXERCISED' -x '^FAIL: check 12 \(F6\)' -x 'harness error'
 chk runasfail '^NOTRUN: check 12 \(F1\): store readback blind' -x 'harness error'
 # F7 dispatched-action-class + two-sample readback verdicts (v470): the Move PASS requires the observed
 # cls=act.rl.move AND both timed store readbacks fitting; loss/duplication at EITHER sample can never become PASS.

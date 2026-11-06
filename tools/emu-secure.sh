@@ -289,15 +289,18 @@ tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed dd L0="" LT="" LW
 # tapfield: focus an in-page TEXT FIELD (notes textarea, link-cleaner input). run54 lesson: the row LABEL
 # ("Add"/"Web address") is a plain text node - tapping it emits no act and focuses nothing. Prefer the
 # EditText node matching the label/aria-label, then verify an EditText actually holds focus.
-tapfield(){ local label=$1 XY
+tapfield(){ local label=$1 XY; TFN=$((${TFN:-0}+1))
   dump || return 1
+  cp out/ui.xml out/tapfield_pre_$(printf '%s' "$label" | tr -cd 'a-zA-Z0-9')_$TFN.xml 2>/dev/null
   XY=$(python3 tools/ui.py out/ui.xml "$label" field); urc=$?
   [ $urc -eq 2 ] && { echo "tapfield($label): UNSAFE dump geometry (fail-closed; no aiming) at +$((SECONDS-START))s" >> out/steps.txt; return 3; }
   [ $urc -ne 0 ] && { echo "tapfield($label): no field node matching at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
   A shell input tap $XY; echo "tapfield($label): tapped field at $XY at +$((SECONDS-START))s" >> out/steps.txt
   nap 2; dump || return 2
-  grep -q 'class="android.widget.EditText"[^>]*focused="true"\|focused="true"[^>]*class="android.widget.EditText"' out/ui.xml && return 0
-  echo "tapfield($label): no focused EditText after the tap at +$((SECONDS-START))s (focus unverified; route not exercised)" >> out/steps.txt; return 2; }
+  cp out/ui.xml out/tapfield_post_$(printf '%s' "$label" | tr -cd 'a-zA-Z0-9')_$TFN.xml 2>/dev/null
+  local FE=no; grep -q 'class="android.widget.EditText"[^>]*focused="true"\|focused="true"[^>]*class="android.widget.EditText"' out/ui.xml && FE=yes
+  echo "tapfield($label): post-tap EditText-focused=$FE (informational: Gecko may not surface web-input focus as an android EditText; entry confirmation is the intended-field value readback, not this signal)" >> out/steps.txt
+  return 0; }
 
 # tapsheet: NATIVE menu-sheet rows (Add bookmark / Save offline / Save link for later). Native rows emit no msg_ok
 # op=act (that evidence exists only for secure in-page controls), so activation is verified by the row disappearing
@@ -1017,7 +1020,7 @@ if stage_on F || stage_on FM; then
   # F5 offline: actual save route (menu on a loaded page) + content readback, then the delete confirm gate.
   if fmon F5 && need 45 "check 12 (F5 offline)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F5): store readback blind (run-as probe failed; no verdict)"; elif ! navtyped "$FU?f=off-$RID"; then nr "check 12 (F5): fixture page would not load (route not exercised; no verdict)"; elif ! tapt "$PKG:id/menu"; then nr "check 12 (F5): page menu would not open (route not exercised; no verdict)"; else
-      N05=$(ev "menu_offline_save")
+      N05=$(ev "menu_offline_save"); R50=$(ev "offline_save_")
       nap 2; tapsheet "More"; TSM=$?
       if [ $TSM -ne 0 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; nr "check 12 (F5): More submenu route failed (tapsheet rc=$TSM; route not exercised; no verdict)"
       else
@@ -1029,6 +1032,12 @@ if stage_on F || stage_on FM; then
       M0=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
       ACT5=$(ev "menu_offline_save"); echo "stageF(F5): menu_offline_save evidence ${N05:-0}->${ACT5:-0} marker_files=${M0:-?}" >> out/steps.txt
       if [ "${ACT5:-0}" -le "${N05:-0}" ]; then nr "check 12 (F5): Save offline activation UNCONFIRMED (no menu_offline_save evidence after the row tap; sheet dismissal can come from a misdirected tap; store readback marker_files=${M0:-?} collected; no verdict - NOT an established app failure)"
+      elif ! waitev "offline_save_" 8 $((R50+1)); then nr "check 12 (F5): save outcome evidence ABSENT after confirmed activation (async extraction did not report stored/none/failed/stale within 8s; marker_files=${M0:-?}; no verdict)"
+      else RES5=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -o 'offline_save_[a-z]*' | tail -1); echo "stageF(F5): save outcome evidence=$RES5" >> out/steps.txt
+      if [ "$RES5" = "offline_save_none" ]; then nr "check 12 (F5): app REFUSED the save (offline_save_none: page not readerable; route exercised and acknowledged; fixture/config issue, NOT an app failure; no verdict)"
+      elif [ "$RES5" = "offline_save_failed" ]; then nr "check 12 (F5): extraction FAILED after confirmed activation (offline_save_failed; acceptance stays OPEN; cause may be app-side - NOT an exoneration; no verdict)"
+      elif [ "$RES5" = "offline_save_stale" ]; then nr "check 12 (F5): save went STALE after confirmed activation (offline_save_stale: tab/page changed mid-save; acceptance stays OPEN - NOT an exoneration; no verdict)"
+      elif [ "$RES5" != "offline_save_stored" ]; then nr "check 12 (F5): save outcome UNRECOGNIZED ($RES5; acceptance stays OPEN; no verdict)"
       elif fbind "tiwari://offline" offline; then
         nap 2; shot f_offline_page; dump; LD=0; grep -q "PRIVMARK-SAMPLE" out/ui.xml && LD=1
         echo "stageF(F5): marker_files=$M0 listed=$LD" >> out/steps.txt
@@ -1050,6 +1059,7 @@ if stage_on F || stage_on FM; then
       else nr "check 12 (F5): offline page identity binding failed (no verdict)"; fi
       fi
       fi
+      fi
     fi
   fi
   # F6 linkclean.
@@ -1057,12 +1067,13 @@ if stage_on F || stage_on FM; then
     if fbind "tiwari://link-cleaner" linkclean; then
       tapfield "Web address"; TFR=$?
       if [ $TFR -eq 3 ]; then nr "check 12 (F6): field route UNQUALIFIED (dump geometry unsafe; fail-closed; route not exercised; no verdict)"
-      elif [ $TFR -eq 0 ] && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
-        nap 3; dump
+      elif [ $TFR -eq 0 ] && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && nap 1 && dump && python3 tools/ui.py out/ui.xml "=Web address" fieldread "example.com/x?utm_source" >> out/steps.txt; then
+        if tapact "Clean"; then nap 3; dump
         OUT=$(grep -o 'text="[^"]*example[.]com/x?a=1[^"]*"' out/ui.xml | head -1)
-        if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (cleaned output [$OUT], real param kept; input field retains the typed original by design)"
-        else bad "check 12 (F6): cleaned output missing or still carries trackers (dump captured)"; fi
-      else nr "check 12 (F6): field/keyboard route UNEXERCISED (no acknowledged interaction on any tap variant; NOT an established app failure; no verdict)"; fi
+        if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (typed value confirmed on the intended field by readback, cleaned output present and marker-verified, real param kept; values never logged)"
+        else bad "check 12 (F6): cleaned output missing or still carries trackers after a confirmed entry and Clean (dump captured)"; fi
+        else nr "check 12 (F6): Clean control not found after a confirmed entry (no verdict)"; fi
+      else nr "check 12 (F6): field/keyboard route UNEXERCISED (tap rc=$TFR or the typed value was NOT confirmed on the intended field by readback; NOT an established app failure; no verdict)"; fi
     else nr "check 12 (F6): linkclean identity binding failed (no verdict)"; fi
   fi
   # F2 notes confirm gate (UI creation route; note body is a fixture marker, never logged beyond the marker itself).
@@ -1071,7 +1082,7 @@ if stage_on F || stage_on FM; then
       nap 2; shot f_notes_page
       tapfield "Add"; TFR=$?
       if [ $TFR -eq 3 ]; then nr "check 12 (F2): field route UNQUALIFIED (dump geometry unsafe; fail-closed; route not exercised; no verdict)"
-      elif [ $TFR -eq 0 ] && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
+      elif [ $TFR -eq 0 ] && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && dump && python3 tools/ui.py out/ui.xml "=Add" fieldread "SAMPLE-fixture-not-real-F2" >> out/steps.txt && nap 1 && tapact "Save"; then
         nap 3; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SF2=$?
         if [ $SF2 -eq 0 ]; then
           if tapact "SAMPLE-fixture-not-real-F2" && nap 2 && tapact "Delete"; then
@@ -1088,7 +1099,7 @@ if stage_on F || stage_on FM; then
         elif [ $SF2 -eq 1 ]; then bad "check 12 (F2): note not listed after Save (creation route failed; list absence exhaustion-verified)"
         elif [ $SF2 -eq 127 ]; then bad "check 12 (F2): harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
         else nr "check 12 (F2): notes list could not be fully scanned after Save (scrolfind rc=$SF2; no verdict)"; fi
-      else nr "check 12 (F2): Add/field/keyboard/Save route UNEXERCISED (no acknowledged interaction on any tap variant; NOT an established app failure; no verdict)"; fi
+      else nr "check 12 (F2): Add/field/keyboard/Save route UNEXERCISED (tap rc=$TFR, typed value NOT confirmed on the intended field by readback, or Save not found; NOT an established app failure; no verdict)"; fi
     else nr "check 12 (F2): notes identity binding failed (no verdict)"; fi
   fi
   # F4 passgen: clipboard readback logs match+length only, never content.
@@ -1128,11 +1139,15 @@ if stage_on F || stage_on FM; then
             echo "stageF: F7 dispatch-geometry ${GEOV:-unavailable}" >> out/steps.txt
             fread shared_prefs/tiwari.xml > out/f_rl_prefs.xml; echo "stageF: F7 post-act readback1 at $(date +%s) bytes=$(wc -c < out/f_rl_prefs.xml) act_cls=[${CLS7:-none}] (pre-act dump preserved: out/f7_premove_ui.xml)" >> out/steps.txt
             nap 3; fread shared_prefs/tiwari.xml > out/f_rl_prefs2.xml; echo "stageF: F7 post-act readback2 at $(date +%s) bytes=$(wc -c < out/f_rl_prefs2.xml) (async-flush guard)" >> out/steps.txt
-            RL=$(awk '/name="readlater"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
-            BM=$(awk '/name="bookmarks"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
-            RL2=$(awk '/name="readlater"/,/<\/set>/' out/f_rl_prefs2.xml | grep -c 'f=rlt-fixture')
-            BM2=$(awk '/name="bookmarks"/,/<\/set>/' out/f_rl_prefs2.xml | grep -c 'f=rlt-fixture')
-            VOK=1; for f in out/f_rl_prefs.xml out/f_rl_prefs2.xml; do { [ -s "$f" ] && grep -q '<map' "$f"; } || VOK=0; done
+            # per-store counts via the real XML parser (tools/f7prefs.py): exact preference keys, full
+            # fixture identity (exact u match), fail-closed rc=2 on malformed/duplicate/non-JSON evidence.
+            # run56 proved the old awk range counted one bookmarks entry as BOTH stores (false dup FAIL).
+            P1=$(python3 tools/f7prefs.py out/f_rl_prefs.xml 2>>out/steps.txt); P1RC=$?
+            P2=$(python3 tools/f7prefs.py out/f_rl_prefs2.xml 2>>out/steps.txt); P2RC=$?
+            RL=$(echo "$P1" | grep -o 'RL=[0-9]*' | cut -d= -f2); BM=$(echo "$P1" | grep -o 'BM=[0-9]*' | cut -d= -f2)
+            RL2=$(echo "$P2" | grep -o 'RL=[0-9]*' | cut -d= -f2); BM2=$(echo "$P2" | grep -o 'BM=[0-9]*' | cut -d= -f2)
+            echo "stageF: F7 parsed readback1 [${P1:-parse-failed}] readback2 [${P2:-parse-failed}]" >> out/steps.txt
+            VOK=1; for f in out/f_rl_prefs.xml out/f_rl_prefs2.xml; do { [ -s "$f" ] && grep -q '<map' "$f"; } || VOK=0; done; { [ $P1RC -eq 0 ] && [ $P2RC -eq 0 ]; } || VOK=0
             S1=loss; S2=loss
             [ "${RL:-0}" -ge 1 ] && [ "${BM:-0}" = "0" ] && S1=still
             [ "${RL:-0}" = "0" ] && [ "${BM:-0}" -ge 1 ] && S1=fit
