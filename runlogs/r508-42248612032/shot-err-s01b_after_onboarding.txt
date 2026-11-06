@@ -1,0 +1,1 @@
+adb: error: failed to stat remote object '/sdcard/s01b_after_onboarding.png': No such file or directory

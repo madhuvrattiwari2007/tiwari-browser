@@ -1,0 +1,53 @@
+lifetime: total=570s work=510s cleanup_cap=45s reserve=60s
+STAGES filter active (F); skipped stages emit no lines
+adb root: 1 ()
+ready_gate(preinstall) poll 1 at +4s: state=[device] boot_completed=[1] sdk=[36] pm_first=[package:com.android.companiondevicemanag]
+ready_gate(preinstall): device READY at poll 1 (state+boot_completed+sdk+pm all freshly positive)
+geometry override: applied wm size 480x800 + density 240 (post-boot, pre-install; -dpi-device ignored by emulator 37.2.13 - local evidence)
+resolution gate: expect 480x800@240 actual 480x800@240
+adb install rc=0 after 12s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.42 at +36s
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=1 at +38s pid=[2557]
+release tier: badging has no application-debuggable line -> TIWARI_EVIDENCE silent BY BUILD DESIGN; build identity taken from APK badging (package=com.tiwari.browser.one) + offline signer pin verification; evidence-line checks degrade to NOTRUN (never FAIL); store corroboration UNKNOWN (no run-as on release bytes)
+release log access probe: 2 TIWARI pagestop line(s) readable on the non-debuggable bytes (pagestop logging is unconditional - MainActivity onPageStop, Log.i TIWARI, no TEST_BUILD gate, no minify on release); 0 = log capture unavailable and lineage-based release checks must NOTRUN (they fail closed by design)
+settle: load 5.39 at +42s
+vitals +66s state=device load=4.63 1.89 0.70 5/1827 3067 mem=MemAvailable:    2279604 kB
+shot s01_launch: exec-out failed (rc=124), retried via device file, bytes=0 (stderr in out/shot-err-s01_launch.txt)
+shot s01_launch: NO SCREENSHOT
+shot s01_launch: bytes=0 secs=50 at +116s
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding: tapped Skip
+onboarding dialogs dismissed: 6
+vitals +213s state=device load=19.28 7.37 2.81 8/1803 3367 mem=MemAvailable:    2391476 kB
+shot s01b_after_onboarding: exec-out failed (rc=124), retried via device file, bytes=0 (stderr in out/shot-err-s01b_after_onboarding.txt)
+shot s01b_after_onboarding: NO SCREENSHOT
+shot s01b_after_onboarding: bytes=0 secs=51 at +266s
+settle: load still 29.23 after waiting (UI may be unreliable)
+backend-log-lines(post_onboarding): 0 ; 
+forensic post_onboarding at +333s pid=2557 root=1
+EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +391s
+stage F: begin +391s
+stageF: run-as probe FAILED at +431s out=[] - store-file readbacks blind this run; the UI readback paths are unaffected
+stageF: baselines SKIPPED (run-as blind); the baseline-diff corroboration is unavailable this run
+appfg: app not foreground (focus=[  mCurrentFocus=Window{c57e76d u0 Application Not Responding: com.tiwari.browser.one}]), one bounded relaunch attempt at +432s
+appfg: focus after relaunch=[  mCurrentFocus=Window{c57e76d u0 Application Not Responding: com.tiwari.browser.one}]
+navtyped(http://10.0.2.2:8000/privmark.html?f=norm-4224861203225700) try 1: app not in foreground, NO input sent (wrong-app input refused)
+appfg: app not foreground (focus=[  mCurrentFocus=Window{c57e76d u0 Application Not Responding: com.tiwari.browser.one}]), one bounded relaunch attempt at +441s
+appfg: focus after relaunch=[  mCurrentFocus=Window{c57e76d u0 Application Not Responding: com.tiwari.browser.one}]
+navtyped(http://10.0.2.2:8000/privmark.html?f=norm-4224861203225700) try 2: app not in foreground, NO input sent (wrong-app input refused)
+appfg: app not foreground (focus=[  mCurrentFocus=Window{c57e76d u0 Application Not Responding: com.tiwari.browser.one}]), one bounded relaunch attempt at +450s
+appfg: focus after relaunch=[  mCurrentFocus=Window{c57e76d u0 Application Not Responding: com.tiwari.browser.one}]
+navtyped(http://10.0.2.2:8000/privmark.html?f=norm-4224861203225700) try 3: app not in foreground, NO input sent (wrong-app input refused)
+shot nv_fail: exec-out failed (rc=124), retried via device file, bytes=0 (stderr in out/shot-err-nv_fail.txt)
+shot nv_fail: NO SCREENSHOT
+shot nv_fail: bytes=0 secs=51 at +510s
+cleanup: logcat rc=124
+cleanup: emu kill rc=0
+cleanup: adb kill-server rc=0
+lifetime: cleanup_rc=0 verdict_rc=1 total_elapsed=518s budget=570s
