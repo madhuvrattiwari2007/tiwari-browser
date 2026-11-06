@@ -25,10 +25,11 @@ listrows(){ local pn; pn=$(pagename "${ADDR:-}"); local i
     bookmarks) local u; for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && echo "$u"; done;;
     notes) [ -n "$NOTETXT" ] && echo "$NOTETXT";;
     read_later) local u; for u in "${RLURLS[@]:-}"; do [ -n "$u" ] && echo "$u"; done; [ ${#RLURLS[@]} -gt 0 ] && echo "Move to bookmarks";;
-    offline) if [ "${RV:-}" = 1 ]; then echo "Back"; echo "PRIVMARK-SAMPLE-fixture-not-real body"; echo "FILLER-SAMPLE rv 1"; echo "FILLER-SAMPLE rv 2"; [ "${NODELETE:-}" = 1 ] || echo "Delete"; else ls "$ST/files/offline/"* >/dev/null 2>&1 && echo "PRIVMARK-SAMPLE-fixture-not-real"; fi;;   # RV=1 models the REAL reading view (InternalDocs: Back + article, THEN Delete below the fold) - Back/marker are WINDOWED rows now: legitimate scrolling hides them (they are corroboration, never identity)
+    offline) if [ "${RV:-}" = 1 ]; then echo "Back"; echo "PRIVMARK-SAMPLE-fixture-not-real body"; echo "FILLER-SAMPLE rv 1"; echo "FILLER-SAMPLE rv 2"; [ "${NODELETE:-}" = 1 ] || { [ "${OFFASK:-}" = 1 ] && echo "Delete this offline copy? The original page and Read later are not affected." || echo "Delete"; }; else ls "$ST/files/offline/"* >/dev/null 2>&1 && echo "PRIVMARK-SAMPLE-fixture-not-real"; fi;;   # RV=1 models the REAL reading view (InternalDocs: Back + article, THEN Delete below the fold) - Back/marker are WINDOWED rows now: legitimate scrolling hides them (they are corroboration, never identity); OFFASK confirm title is the REAL s_off_delete_q (strings_ui.xml:784) replacing the ask row when pending=off.del)
   esac; }
 fieldnode(){ case "$(pagename "${ADDR:-}")" in
-    notes) printf '<node text="Add" content-desc="" clickable="false" focusable="false" bounds="[64,631][121,669]" />\n<node text="%s" content-desc="" hint="Add" clickable="true" focusable="true" bounds="[64,681][704,1108]" />\n' "$(esc "${TYPED:-}")";;
+    notes) printf '<node text="Add" content-desc="" clickable="false" focusable="false" bounds="[64,631][121,669]" />\n<node text="%s" content-desc="" hint="Add" clickable="true" focusable="true" bounds="[64,681][704,1108]" />\n' "$(esc "${TYPED:-}")"
+      if [ "${EDITOR:-}" = 1 ]; then printf '<node class="android.widget.EditText" text="%s" content-desc="" hint="Notes" clickable="true" focusable="true" bounds="[64,681][704,1108]" />\n<node text="Copy" content-desc="" clickable="true" focusable="true" bounds="[220,1132][320,1219]" />\n<node text="Delete" content-desc="" clickable="true" focusable="true" bounds="[64,1132][196,1219]" />\n' "$(esc "${NOTETXT:-}")"; [ "${ASK:-}" = 1 ] && printf '<node text="Delete this note?" content-desc="" clickable="true" focusable="true" bounds="[64,1240][500,1280]" />\n'; fi;;
     linkclean) printf '<node text="Web address" content-desc="" clickable="false" focusable="false" bounds="[64,671][249,709]" />\n<node text="%s" content-desc="" hint="Web address" clickable="true" focusable="true" bounds="[32,738][736,852]" />\n' "$(esc "${TYPED:-}")";; esac; }
     # REAL CUR run 42154142076 a11y shape: a NON-clickable label node (android.view.View, text only), and BELOW
     # it the clickable/focusable input with EMPTY text/cd and the label in hint= (android.widget.EditText on
@@ -93,9 +94,9 @@ tapact(){ local l=$1
     "Add bookmark") [ "${NOMENU:-}" = 1 ] && return 1; BMURLS+=("$LASTWEB"); emit_prefs;;
     "Save offline") if [ "${F5NOACT:-}" = 1 ]; then :; elif [ "${F5NOREAD:-}" = 1 ]; then emit TIWARI_EVIDENCE "menu_offline_save"; emit TIWARI_EVIDENCE "offline_save_none"; else emit TIWARI_EVIDENCE "menu_offline_save"; emit TIWARI_EVIDENCE "offline_save_stored"; echo "PRIVMARK-SAMPLE-fixture-not-real body" > "$ST/files/offline/1-1.txt"; fi;;
     "PRIVMARK-SAMPLE") [ "$(pagename "${ADDR:-}")" = offline ] && { RV=1; emit TIWARI_EVIDENCE "doc_reply bytes=1313 page=offline"; emit TIWARI_EVIDENCE "msg_ok op=ready page=offline"; };;   # tapping the saved entry opens the reading view (CUR: the app serves a FRESH doc for the entry - 763B list doc -> 1313B reading-view doc)
-    "Delete") : ;;
-    "Delete this offline copy") rm -f "$ST/files/offline/"*;;
-    "Delete this note") NOTETXT=""; emit_prefs; DUMPTEXT="";;
+    "Delete") [ "${EDITOR:-}" = 1 ] && { ASK=1; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.other geo=16,520,200,570 ev=100,545 vp=384,503,60 sr=1"; }; [ "$(pagename "${ADDR:-}")" = offline ] && [ "${RV:-}" = 1 ] && [ "${NODELETE:-}" != 1 ] && OFFASK=1;;   # offline RV ask -> pending=off.del (InternalDocs.kt:303-304)
+    "Delete this offline copy") [ "${OFFASK:-}" = 1 ] && { rm -f "$ST/files/offline/"*; OFFASK=; };;   # confirm only after the ask (pending gate)
+    "Delete this note") NOTETXT=""; EDITOR=; ASK=; emit_prefs; DUMPTEXT=""; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.other geo=16,600,300,650 ev=150,620 vp=384,503,60 sr=1";;
     "Save link for later") RLURLS+=("http://10.0.2.2:8000/privmark.html?f=rlt-fixture"); emit_prefs;;
     "Move to bookmarks") case "${F7MODE:-}" in
         nomove|latemove) : ;;   # latemove: prefs still show readlater at readback1; the rb2 swap models the late commit
@@ -118,8 +119,8 @@ tapact(){ local l=$1
     "Web address") : ;;
     "Clean") if [ "${CLEANBAD:-}" = 1 ]; then DUMPTEXT="$TYPED"; else DUMPTEXT=$(printf '%s' "$TYPED" | python3 -c 'import sys; u=sys.stdin.read(); h,_,q=u.partition("?"); ks=[p for p in q.split("&") if p and not p.split("=")[0].startswith("utm_") and p.split("=")[0]!="gclid"]; print(h+("?"+"&".join(ks) if ks else ""))'); fi;;
     "Add") : ;;
-    "Save") NOTETXT="$TYPED"; TYPED=; emit_prefs; DUMPTEXT="$NOTETXT";;
-    "SAMPLE-fixture-not-real-F2") : ;;
+    "Save") NOTETXT="$TYPED"; TYPED=; emit_prefs; DUMPTEXT="$NOTETXT"; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.note.new";;
+    "SAMPLE-fixture-not-real-F2") EDITOR=1; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.other geo=16,444,368,513 ev=192,460 vp=384,503,0 sr=1";;   # REAL TEST_BUILD row-dispatch shape (CUR3 run 42163009884): sr=1, event inside the row rect
     "Make a new one") : ;;
     "Copy") : ;;
     *) return 1;;
@@ -247,8 +248,14 @@ fi
 sed -n '/^# v446 stage F/,/^fi$/p' tools/emu-secure.sh > "$ST/stageF.sh"
 grep -q 'v446 stage F' "$ST/stageF.sh" || { echo 'F block extraction FAILED'; exit 2; }
 sed -n '/^# v459: bounded scroll readbacks/,/^# end-of-scroll-helpers$/p' tools/emu-secure.sh > "$ST/helpers.sh"
-grep -q '^scrolfind()' "$ST/helpers.sh" && grep -q '^taexpose()' "$ST/helpers.sh" && grep -q '^sctopseek()' "$ST/helpers.sh" && [ "$(grep -cE '^[a-z0-9_]+\(\)' "$ST/helpers.sh")" = 3 ] || { echo 'scroll-helper extraction FAILED'; exit 2; }   # exactly the 3 helpers, no overrun
-source "$ST/helpers.sh"; source "$ST/stageF.sh"
+grep -q '^scrolfind()' "$ST/helpers.sh" && grep -q '^taexpose()' "$ST/helpers.sh" && grep -q '^sctopseek()' "$ST/helpers.sh" && grep -q '^taground()' "$ST/helpers.sh" && grep -q '^editorwait()' "$ST/helpers.sh" && [ "$(grep -cE '^[a-z0-9_]+\(\)' "$ST/helpers.sh")" = 5 ] || { echo 'scroll-helper extraction FAILED'; exit 2; }   # exactly the 3 helpers, no overrun
+# stub grounding: the synthetic windowed dumps have no WebView subtree, so act-mode grounding can never resolve
+# here; presence (substring, '=' stripped) is the stub's visibility model. Real-CUR fixture regressions pin the
+# REAL act-mode semantics in ui-map.sh and tapact-glue.sh. Must be defined BEFORE the F block is sourced: the
+# extracted block executes at source time and the real taexpose/editorwait call taground.
+source "$ST/helpers.sh"
+taground(){ local n="${1#=}"; grep -qiF -- "$n" out/ui.xml; }   # AFTER helpers.sh (whose real taground would clobber this), BEFORE stageF.sh (the F block executes at source time)
+source "$ST/stageF.sh"
 # fclean regression (run-48 bug): a payload sharing its line with the sentinel must survive; raw and parsed views must agree.
 mkdir -p out
 printf '{"u":"x","t":"","ts":1}__FREAD_OK__\n' > out/fclean-regression.json

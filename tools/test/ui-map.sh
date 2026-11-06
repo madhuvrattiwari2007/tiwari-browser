@@ -71,5 +71,10 @@ chk 'act never binds non-clickable helper text without a clickable ancestor' "$(
 chk 'act duplicate grounded targets fail closed (rc=2)' "$(python3 ui.py $F/cur2_clean_act_dup.xml 'Clean' act 2>/dev/null; echo rc=$?)" 'rc=2'
 chk 'act missing target fails closed (rc=1)' "$(python3 ui.py $F/cur2_clean_act.xml 'Nonexistent' act 2>/dev/null; echo rc=$?)" 'rc=1'
 chk 'act fully-offscreen target never bound (rc=1)' "$(python3 ui.py $F/cur2_clean_act_offscreen.xml 'Clean' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act never binds a zero-size node - CUR3 F5 Delete (presence is not visibility)' "$(python3 ui.py $F/cur3_f5_delete_zerosize.xml 'Delete' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act never binds a clipped viewport-edge sliver - CUR3 F2 note row' "$(python3 ui.py $F/cur3_note_row_sliver.xml 'SAMPLE-fixture-not-real-F2' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act binds a laid-out reading-view Delete row - CUR2 F5 positive control' "$(python3 ui.py $F/cur2_f5_delete_laidout.xml 'Delete' act)" '384 1038'
+chk 'act binds the note row once EXPOSED - CUR3 dump, row bounds shifted in-viewport (geometry-derived synthetic)' "$(python3 ui.py $F/cur3_note_row_exposed_synth.xml 'SAMPLE-fixture-not-real-F2' act)" '384 912'
+chk 'act duplicate note rows fail closed - CUR3-derived synthetic (rc=2)' "$(python3 ui.py $F/cur3_note_row_dup_synth.xml 'SAMPLE-fixture-not-real-F2' act 2>/dev/null; echo rc=$?)" 'rc=2'
 echo "ui-map failures: $fails"
 [ $fails -eq 0 ]

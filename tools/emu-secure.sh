@@ -61,12 +61,26 @@ evlast(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -- "$1" | tail -1;
 evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # run 50: pagestop lines are TIWARI-tagged, NOT TIWARI_EVIDENCE - ev() was blind to them (lineage read 0->0 with the proof in the buffer)
 waitev(){ for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }
 # v459: bounded scroll readbacks - never claim absence from one viewport (run 51). v463: an absence/exhaustion claim
+# editorwait MARKER IDRE: after a confirmed row dispatch, establish the INLINE EDITOR identity before any
+# further action (CUR3 run 42163009884: a row ack alone never identifies the row/editor operation). Editor =
+# an EditText PREFILLED with the note marker + a grounded Delete control; the editor renders BELOW the row,
+# so bounded downward swipes are part of the wait. rc: 0 confirmed | 1 not observed | 2 dump failed | 3 identity lost
+editorwait(){ local marker=$1 idre=${2:-} i
+  for i in 1 2 3 4; do
+    dump || return 2
+    cp out/ui.xml out/f2_edit_$i.xml 2>/dev/null
+    if [ -n "$idre" ] && ! grep -qE "$idre" out/ui.xml; then echo "editorwait: page identity lost at poll $i - STOPPED (dump f2_edit_$i.xml)" >> out/steps.txt; return 3; fi
+    if grep -qE "class=\"android.widget.EditText\"[^>]*text=\"[^\"]*$marker|text=\"[^\"]*$marker[^\"]*\"[^>]*class=\"android.widget.EditText\"" out/ui.xml && taground "=Delete"; then echo "editorwait: editor identity confirmed at poll $i (prefilled editor field with the marker + grounded Delete; dump f2_edit_$i.xml)" >> out/steps.txt; return 0; fi
+    A shell input swipe 384 1000 384 500 400 >/dev/null 2>&1 || true; nap 2
+  done
+  echo "editorwait: editor identity NOT observed after the row dispatch (4 polls with bounded swipes; dumps f2_edit_*.xml preserved)" >> out/steps.txt; return 1; }
+
 # needs WHOLE-LIST coverage: a scan starts from the current scroll position, so seek a stable identity-verified top
 # first (sctopseek). scrolfind: 0 found / 1 exhausted-absent (top+bottom proven, all rows visited) / 2 dump failed /
 # 3 inconclusive (identity lost, swipe bound without exhaustion, or bottom stable with the top UNPROVEN - coverage
 # not established; finding a target stays valid, absence does not).
 sctopseek(){ local label=$1 idre=${2:-} sc prev= cur   # 0 top proven stable, 2 dump failed, 3 identity lost, 4 not stabilized
-  for sc in $(seq 0 3); do
+  for sc in $(seq 0 4); do   # v489: 5 dumps/4 swipes - the stub exposed that a list 3 rows below top can never prove top within 4 dumps (dump N shows off=0 only once; stability needs a repeat)
     dump || return 2
     if [ -n "$idre" ] && ! grep -qE "$idre" out/ui.xml; then echo "sctopseek($label): page identity lost while seeking top - STOPPED (never scroll an unidentified page)" >> out/steps.txt; return 3; fi
     cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
@@ -89,13 +103,14 @@ scrolfind(){ local m=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
   done; echo "scrolfind($m): swipe bound reached WITHOUT exhaustion (absence NOT established)" >> out/steps.txt; return 3; }
 # taexpose: scroll a list page until a row's node is in the viewport for tapact; 0 exposed, 1 exhausted-absent
 # (whole-list coverage proven), 2 dump failed, 3 inconclusive (identity lost / bound without exhaustion / top unproven)
+taground(){ python3 tools/ui.py out/ui.xml "$1" act >/dev/null 2>>out/taground_why.txt; }   # CUR3: exposure must mean ACT-GROUNDABLE (clickable, nonzero, in-viewport, not a clipped sliver) - presence is not visibility (zero-size Delete node fooled the old probe)
 taexpose(){ local label=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
   sctopseek "$label" "$idre"; ts=$?
   case $ts in 0) ;; 2) return 2;; 3) return 3;; *) TOPOK=0;; esac
   prev=
   for sc in $(seq 0 7); do
     dump || return 2
-    python3 tools/ui.py out/ui.xml "$label" >/dev/null 2>&1 && return 0
+    taground "$label" && return 0
     if ! grep -qE "$idre" out/ui.xml; then echo "taexpose($label): page identity lost at scroll $sc - STOPPED" >> out/steps.txt; return 3; fi
     cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
     if [ "$cur" = "$prev" ]; then
@@ -245,7 +260,7 @@ forensic post_onboarding
 # mode (WebView-scoped, exact-first, clickable-ancestor resolution, fail-closed); NO blind
 # corrected/raw/shifted variants. Native-sheet actions stay with tapsheet. The op=act acknowledgment
 # decides; the deciding dump is preserved immutably (out/tapact_<label>_act.xml).
-tapact(){ local label=$1 drc dd ed XY urc n0 w safe why x y
+tapact(){ local label=$1 pg=${2:-} drc dd ed XY urc n0 w safe why x y AK
   safe=$(printf '%s' "$label" | tr -cd 'a-zA-Z0-9')
   dump; drc=$?
   # run 43 lesson: a mis-tap can open a MODAL DIALOG covering the page; dismiss it (BACK) and require the
@@ -269,9 +284,9 @@ tapact(){ local label=$1 drc dd ed XY urc n0 w safe why x y
   x=${XY% *}; y=${XY#* }
   echo "tapact($label): grounded target $x,$y (ui.py act; dump tapact_${safe}_act.xml)" >> out/steps.txt
   [ -n "${TAPSHOT:-}" ] && shot "tapshot_${TAPSHOT}_act"
-  n0=$(ev "msg_ok op=act"); A shell input tap $x $y; echo "tapact($label): tapped $x,$y at $(date +%s)" >> out/steps.txt
-  for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act; return 0; }; done
-  echo "tapact($label): no op=act within ~12s (target grounded but activation UNCONFIRMED; route not exercised)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act
+  n0=$(ev "msg_ok op=act${pg:+ page=$pg}"); A shell input tap $x $y; echo "tapact($label): tapped $x,$y at $(date +%s)" >> out/steps.txt
+  for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act${pg:+ page=$pg}")" -gt "$n0" ] && { AK=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep "msg_ok op=act${pg:+ page=$pg}" | tail -1 | grep -oE 'op=[a-z]+ page=[a-z_]+ cls=[a-z0-9._]+( geo=[0-9,=-]+ ev=[0-9,=-]+ vp=[0-9,=-]+ sr=[01])?' | head -1 | cut -c1-170); echo "tapact($label): op=act seen after ~$((w*2))s at $(date +%s) [ack ${AK:-unparsed}]" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act; return 0; }; done
+  echo "tapact($label): no op=act${pg:+ page=$pg} within ~12s (target grounded but activation UNCONFIRMED; route not exercised)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act
   return 1; }
 
 # tapfield: focus an in-page TEXT FIELD (notes textarea, link-cleaner input). run54 lesson: the row LABEL
@@ -1026,7 +1041,7 @@ if stage_on F || stage_on FM; then
       case "$addr" in *tiwari://offline*) ;; *) echo "f5readview($needle): identity lost at probe $i (addr=[$addr] no longer tiwari://offline; dump f5_read_$i.xml)" >> out/steps.txt; return 2;; esac
       lastpg=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -oE 'page=[a-z_]+' | tail -1)
       [ "$lastpg" = "page=offline" ] || { echo "f5readview($needle): navigation guard tripped at probe $i (latest page evidence [$lastpg] is not page=offline; dump f5_read_$i.xml)" >> out/steps.txt; return 2; }
-      python3 tools/ui.py out/ui.xml "=$needle" >/dev/null 2>&1; prc=$?
+      taground "=$needle"; prc=$?
       [ $prc -eq 0 ] && { echo "f5readview($needle): row visible at probe $i (dump f5_read_$i.xml)" >> out/steps.txt; return 0; }
       [ $prc -eq 2 ] && { echo "f5readview($needle): UNSAFE dump geometry at probe $i (fail-closed; dump f5_read_$i.xml)" >> out/steps.txt; return 2; }
       if python3 tools/ui.py out/ui.xml "=Back" >/dev/null 2>&1; then backn=1; else backn=0; fi
@@ -1079,14 +1094,17 @@ if stage_on F || stage_on FM; then
           elif [ $TA5 -gt 1 ]; then nr "check 12 (F5): offline list could not be fully scanned (taexpose rc=$TA5; no verdict)"
           elif [ $TA5 -eq 0 ]; then
             DOCPRE=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -o 'doc_reply bytes=[0-9]* page=offline' | tail -1)
-            if ! tapact "PRIVMARK-SAMPLE"; then bad "check 12 (F5): saved entry not activatable from the list (no working tap variant; per-variant dumps tapact_PRIVMARKSAMPLE_v*.xml preserved)"
+            if ! tapact "PRIVMARK-SAMPLE" offline; then bad "check 12 (F5): saved entry not activatable from the list (tapact failed; deciding dump tapact_PRIVMARKSAMPLE_act.xml preserved)"
             else nap 2; f5readview "Delete" "$DOCPRE"; F5R=$?
               if [ $F5R -ne 0 ]; then nr "check 12 (F5): reading-view probe unqualified (identity lost / view not established / unsafe geometry / viewport stable WITHOUT a positive bottom signal / budget; per-probe dumps f5_read_*.xml preserved; no verdict - absence is never an app failure from this probe)"
-              elif tapact "Delete"; then
+              elif tapact "Delete" offline; then
             nap 2
             M1=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
             if [ "$M1" = "$M0" ]; then
-              if tapact "Delete this offline copy"; then nap 3
+              taexpose "=Delete this offline copy" 'tiwari://offline'; TE5=$?
+              if [ $TE5 -eq 1 ]; then bad "check 12 (F5): delete confirm row ABSENT after ask (exhaustion-verified)"
+              elif [ $TE5 -ne 0 ]; then nr "check 12 (F5): delete confirm row could not be exposed (taexpose rc=$TE5; no verdict)"
+              elif tapact "Delete this offline copy" offline; then nap 3
                 M2=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
                 if [ "$M2" = "0" ]; then ok "check 12 (F5): offline save stored the real page text (marker in item file); delete ask removed NOTHING; ok deleted it (store readbacks $M0->$M1->$M2)"; else bad "check 12 (F5): after ok marker files=$M2 (expected 0)"; fi
               else bad "check 12 (F5): delete confirm row not found after ask"; fi
@@ -1107,7 +1125,7 @@ if stage_on F || stage_on FM; then
       tapfield "Web address"; TFR=$?
       if [ $TFR -eq 3 ]; then nr "check 12 (F6): field route UNQUALIFIED (dump geometry unsafe; fail-closed; route not exercised; no verdict)"
       elif [ $TFR -eq 0 ] && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && nap 1 && dump && python3 tools/ui.py out/ui.xml "=Web address" fieldread "example.com/x?utm_source" >> out/steps.txt; then
-        if tapact "Clean"; then nap 3; dump
+        if tapact "Clean" linkclean; then nap 3; dump
         OUT=$(grep -o 'text="[^"]*example[.]com/x?a=1[^"]*"' out/ui.xml | head -1)
         if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (typed value confirmed on the intended field by readback, cleaned output present and marker-verified, real param kept; values never logged)"
         else bad "check 12 (F6): cleaned output missing or still carries trackers after a confirmed entry and Clean (dump captured)"; fi
@@ -1121,23 +1139,43 @@ if stage_on F || stage_on FM; then
       nap 2; shot f_notes_page
       tapfield "Add"; TFR=$?
       if [ $TFR -eq 3 ]; then nr "check 12 (F2): field route UNQUALIFIED (dump geometry unsafe; fail-closed; route not exercised; no verdict)"
-      elif [ $TFR -eq 0 ] && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && dump && python3 tools/ui.py out/ui.xml "=Add" fieldread "SAMPLE-fixture-not-real-F2" >> out/steps.txt && nap 1 && tapact "Save"; then
-        nap 3; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SF2=$?
+      elif [ $TFR -eq 0 ] && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && dump && python3 tools/ui.py out/ui.xml "=Add" fieldread "SAMPLE-fixture-not-real-F2" >> out/steps.txt && nap 1 && tapact "Save" notes; then
+        nap 3; taexpose "=SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SF2=$?
         if [ $SF2 -eq 0 ]; then
-          if tapact "SAMPLE-fixture-not-real-F2" && nap 2 && tapact "Delete"; then
+          tapact "SAMPLE-fixture-not-real-F2" notes; TNR=$?
+          if [ $TNR -ne 0 ]; then bad "check 12 (F2): saved note row not activatable after grounded exposure (tapact rc=$TNR; deciding dump tapact_SAMPLEfixturenotrealF2_act.xml preserved)"; else
+          nap 2
+          # dispatch identity: a generic op=act never identifies the row/editor operation (CUR3). The row ack must be
+          # a ROW dispatch: sr=1 with the click event inside the acknowledged row rect (geo logged by TEST_BUILD builds).
+          ACKL=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep 'msg_ok op=act page=notes' | tail -1)
+          GEO=$(echo "$ACKL" | grep -oE 'geo=-?[0-9]+,-?[0-9]+,-?[0-9]+,-?[0-9]+ ev=-?[0-9]+,-?[0-9]+ vp=[0-9]+,[0-9]+,-?[0-9]+ sr=[01]' | tail -1)
+          echo "stageF(F2): row ack identity [${GEO:-no-geo}]" >> out/steps.txt
+          ROWOK=0
+          if [ -n "$GEO" ] && echo "$GEO" | grep -q 'sr=1$'; then
+            N=$(echo "$GEO" | grep -oE '[0-9]+' | tr '\n' ' '); set -- $N
+            if [ "${10:-0}" = "1" ] && [ "${5:-0}" -ge "${1:-1}" ] && [ "${5:-0}" -le "${3:-0}" ] && [ "${6:-0}" -ge "${2:-1}" ] && [ "${6:-0}" -le "${4:-0}" ]; then ROWOK=1; fi
+          fi
+          if [ $ROWOK -ne 1 ]; then nr "check 12 (F2): note row dispatch identity UNCONFIRMED (latest page=notes ack lacks sr=1 with the event inside the row rect; a generic op=act does not identify the row operation; no verdict - NOT an established app failure)"
+          else editorwait "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; EWR=$?
+          if [ $EWR -ne 0 ]; then nr "check 12 (F2): note row genuinely DISPATCHED (sr=1, event inside the acknowledged row rect) but the inline EDITOR identity was not observed (editorwait rc=$EWR; dumps f2_edit_*.xml preserved; the row->editor route stays unexercised; no verdict - NOT an established app failure, NOT exoneration)"
+          elif tapact "Delete" notes; then
             nap 2; dump; fread shared_prefs/tiwari.xml > out/f_n2.xml
             if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml && grep -q "SAMPLE-fixture-not-real-F2" out/f_n2.xml; then
-              if tapact "Delete this note"; then nap 3; fread shared_prefs/tiwari.xml > out/f_n3.xml; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SFD=$?
-                if [ $SFD -eq 1 ] && ! grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then ok "check 12 (F2): note created via the page UI; delete ask removed NOTHING (list+store unchanged); ok deleted it (list absence exhaustion-verified + store)"
+              taexpose "=Delete this note" 'tiwari://notes'; TE2=$?
+              if [ $TE2 -eq 1 ]; then bad "check 12 (F2): confirm row ABSENT after ask (exhaustion-verified)"
+              elif [ $TE2 -ne 0 ]; then nr "check 12 (F2): confirm row could not be exposed after ask (taexpose rc=$TE2; no verdict)"
+              elif tapact "Delete this note" notes; then nap 3; fread shared_prefs/tiwari.xml > out/f_n3.xml; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SFD=$?
+                if [ $SFD -eq 1 ] && ! grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then ok "check 12 (F2): note created via the page UI; row dispatch identity-verified (sr=1 in-rect); editor identity confirmed; delete ask removed NOTHING (list+store unchanged); ok deleted it (list absence exhaustion-verified + store)"
                 elif [ $SFD -eq 0 ] || grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then bad "check 12 (F2): note still present after ok (list or store)"
                 elif [ $SFD -eq 127 ]; then bad "check 12 (F2): harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
                 else nr "check 12 (F2): post-delete list scan inconclusive (scrolfind rc=$SFD; no verdict)"; fi
-              else bad "check 12 (F2): confirm row not found after ask"; fi
+              fi
             else bad "check 12 (F2): delete ASK alone removed the note from the list or store (confirm gate failed)"; fi
-          else bad "check 12 (F2): note row or Delete control not found"; fi
+          fi
+          fi
+          fi
         elif [ $SF2 -eq 1 ]; then bad "check 12 (F2): note not listed after Save (creation route failed; list absence exhaustion-verified)"
-        elif [ $SF2 -eq 127 ]; then bad "check 12 (F2): harness error - scrolfind not loaded (rc=127; NOT an app verdict)"
-        else nr "check 12 (F2): notes list could not be fully scanned after Save (scrolfind rc=$SF2; no verdict)"; fi
+        else nr "check 12 (F2): notes list could not be fully scanned after Save (taexpose rc=$SF2; no verdict)"; fi
       else nr "check 12 (F2): Add/field/keyboard/Save route UNEXERCISED (tap rc=$TFR, typed value NOT confirmed on the intended field by readback, or Save not found; NOT an established app failure; no verdict)"; fi
     else nr "check 12 (F2): notes identity binding failed (no verdict)"; fi
   fi
