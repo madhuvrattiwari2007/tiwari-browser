@@ -1260,6 +1260,18 @@ if stage_on F || stage_on FM; then
   stend F
 fi
 for s in $(echo "$STAGES" | tr ',' ' '); do grep -q "^stage $s: begin" out/steps.txt || nr "requested stage $s produced NO begin/end lines this run (if no budget-skip NOTRUN for its checks appears above, this is a nesting/ENV-propagation defect; every check in stage $s is NOTRUN)"; done
+# v492 requested-leg disposition (CUR6/run-42174012946 lesson): FMSUB names FM samples only. A token that is
+# not a known sample (F3 executes under the F stage, never under FM) or any requested sample while STAGES lacks
+# FM would otherwise emit SILENCE - a requested-but-unreachable leg must produce an explicit NOTRUN. A scope
+# error is a harness/request error, never an app result. FMSUB unset = samples not requested = silent by design.
+if [ -n "${FMSUB:-}" ]; then
+  for fx in $(echo "$FMSUB" | tr ',' ' '); do
+    case ",F1,F5,F6,F2,F4,F7,F8," in
+      *,"$fx",*) stage_on FM || nr "check 12 ($fx): requested via FMSUB but STAGES=${STAGES} lacks FM - the sample is unreachable this run (scope error - harness/request, not an app result)";;
+      *) if [ "$fx" = F3 ]; then nr "check 12 (F3): requested via FMSUB but F3 is not an FM sample - the F3 history/nonpersistence chain executes under the F stage token (STAGES=F), never under FM (scope error - harness/request, not an app result)"; else nr "check 12 ($fx): requested via FMSUB but $fx is not a known FM sample (known: F1,F5,F6,F2,F4,F7,F8; scope error - harness/request, not an app result)"; fi;;
+    esac
+  done
+fi
 nr "check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect"
 nr "check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests"
 [ "${X2DONE:-0}" = 1 ] || nr "check 10 (actual crash): no forced-crash artifact verdict this run (crash-format test NOTRUN - see check 10 lines above for the exact reason)"

@@ -1,6 +1,7 @@
 import os,sys,re
 xml,needle=sys.argv[1],sys.argv[2].lower()
 mode=sys.argv[3] if len(sys.argv)>3 else ''
+MINVIS=20   # device px; the app's own CSS gives real rows min-height 24 CSS px (48 device px at 2x), so <20 device px is a clipped edge, never a control
 ALL=mode=='bounds'; FIELD=mode=='field'
 exact=needle.startswith('=')
 needle=needle.lstrip('=')
@@ -152,12 +153,16 @@ elif mode=='act':
     web=[rec for rec in hits if rec[1]>0]
     exacts=[rec for rec in web if needle==rec[4] or needle==rec[5]]
     tgts={}
+    sliver=0
     for rec in (exacts if exacts else web):
         tb=target_for(rec)
         if tb is None or tb[2]<=tb[0] or tb[3]<=tb[1]: continue
         if offscreen((tb,rec[1],rec[2])): continue   # fully outside the visible viewport (device space)
+        db,_=devclip((tb,rec[1],rec[2]))
+        if db[2]-db[0]<MINVIS or db[3]-db[1]<MINVIS: sliver+=1; continue   # CUR3 run 42163009884: a viewport-edge CLIPPED SLIVER (a11y bounds clipped to a few px) is not a safely actionable target; the caller must expose-scroll first
         tgts[tuple(tb)]=rec
     if not tgts:
+        if sliver: print('ui.py: only CLIPPED viewport-edge slivers matched (<%dpx after device-space correction; not safely actionable - expose-scroll the row first; fail-closed)'%MINVIS, file=sys.stderr); sys.exit(1)
         print('ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)', file=sys.stderr); sys.exit(1)
     # nested targets (a clickable container and its clickable child both matched) collapse to the
     # innermost: they are the same logical control. Only genuinely distinct targets are ambiguous.
