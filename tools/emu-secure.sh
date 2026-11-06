@@ -408,7 +408,7 @@ if [ "${LAUNCH_IDLE:-}" = 1 ]; then
   summary; grep -q '^FAIL' $R && exit 1; exit 0
 fi
 
-# run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
+# run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). v507: the historical -178px shifted fallback and stale-bounds reuse are REMOVED - a fixed pixel offset is not current visible-control grounding, does not scale across viewport/density, and a same-page wrong-control ack is indistinguishable at tap level. Only current-dump grounded bounds are tapped; if the current UI cannot ground the control, the check is NOTRUN. The caller-side outcome gate (e.g. clipboard_write + read-back match) is what proves the intended control fired.
 # tapact: activate an in-page WEB control by label. CUR2 run 42159372491 lesson: substring first-hit
 # matching tapped the URL BAR ("link-cleaner" contains "clean") and helper text ("...are saved..."), never
 # the actual buttons - the clickable Buttons existed the whole time. ONE grounded target via ui.py act
@@ -443,6 +443,13 @@ tapact(){ local label=$1 pg=${2:-} drc dd ed XY urc n0 w safe why x y AK
   n0=$(ev "msg_ok op=act${pg:+ page=$pg}"); A shell input tap $x $y; echo "tapact($label): tapped $x,$y at $(date +%s)" >> out/steps.txt
   for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act${pg:+ page=$pg}")" -gt "$n0" ] && { AK=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep "msg_ok op=act${pg:+ page=$pg}" | tail -1 | grep -oE 'op=[a-z]+ page=[a-z_]+ cls=[a-z0-9._]+( geo=[0-9,=-]+ ev=[0-9,=-]+ vp=[0-9,=-]+ sr=[01])?' | head -1 | cut -c1-170); echo "tapact($label): op=act seen after ~$((w*2))s at $(date +%s) [ack ${AK:-unparsed}]" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act; return 0; }; done
   echo "tapact($label): no op=act${pg:+ page=$pg} within ~12s (target grounded but activation UNCONFIRMED; route not exercised)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act
+  # run 43 lesson (v507, post-tap form): a tap can open a MODAL DIALOG covering the page (run 43: the passgen
+  # length chooser). After a failed activation, check once and dismiss with BACK so later stages see the page.
+  # This never issues another tap - it only restores the screen.
+  if dump && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml && grep -q 'android:id/alertTitle\|android:id/parentPanel' out/ui.xml; then
+    echo "tapact($label): modal dialog covering the page at +$((SECONDS-START))s; BACK to dismiss (1/1)" >> out/steps.txt; A shell input keyevent 4; nap 3
+    if dump && { grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml || grep -q 'class="android.webkit.WebView"' out/ui.xml; }; then echo "tapact($label): dialog dismissed after 1 BACK(s); intended page nodes verified back" >> out/steps.txt; else echo "tapact($label): 1 BACK(s) sent but page nodes NOT back; later stages judge the actual screen" >> out/steps.txt; fi
+  fi
   return 1; }
 
 # tapfield: focus an in-page TEXT FIELD (notes textarea, link-cleaner input). run54 lesson: the row LABEL
@@ -819,7 +826,7 @@ if stage_on C && need 60 "check 8 (passgen copy to clipboard)"; then
         elif [ "$(ev "clipboard_readback")" -ge 1 ]; then bad "check 8 (clipboard): read-back ran but did NOT match what the copy wrote"
         else nr "check 8 (clipboard): copy action fired (clipboard_write evidence) but the read-back did not run (TEST_CLIP_CHECK; no verdict)"; fi
       else nr "check 8 (clipboard): copy action not established - the tap was acknowledged (op=act) but no clipboard_write evidence followed (the tap may have missed the control; inconclusive, distinct from a read-back mismatch)"; fi
-    else nr "check 8 (clipboard): no Copy control responded on the password page across all tap variants (0/txt/-178; interaction failed, no verdict)"; fi
+    else nr "check 8 (clipboard): no Copy control responded on the password page (single grounded current-bounds strike; no fixed-offset or stale-bounds fallbacks by design - v507; interaction failed, no verdict)"; fi
   else badt "check 8 (clipboard): could not open tiwari://password-generator (no verdict)"; fi
 fi
 stend C

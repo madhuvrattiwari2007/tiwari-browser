@@ -27,7 +27,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
     sub="$1"; shift
     case "$sub" in
       locksettings) exit 0;;
-      wm) case "$1" in density) echo "Physical density: ${STUB_WMD:-320}";; *) echo "Physical size: ${STUB_WM:-768x1280}";; esac; exit 0;;
+      wm) case "$1" in density) [ -n "$2" ] && echo "$2" > $S/wmd; echo "Physical density: $(cat $S/wmd 2>/dev/null || echo ${STUB_WMD:-320})";; size) [ -n "$2" ] && echo "$2" > $S/wmsize; echo "Physical size: $(cat $S/wmsize 2>/dev/null || echo ${STUB_WM:-768x1280})";; *) echo "Physical size: $(cat $S/wmsize 2>/dev/null || echo ${STUB_WM:-768x1280})";; esac; exit 0;;
       run-as) shift; [ "$1" = "$PKG" ] && shift
         case "$1" in kill) exit 0;; esac
         case "$*" in
@@ -86,8 +86,8 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
         [ "$SC" = uihang ] && sleep 100
         [ "$SC" = uifail_once ] && { N=$(cat $S/uif1 2>/dev/null || echo 0); N=$((N+1)); echo $N > $S/uif1; [ $N -le 2 ] && { echo "ERROR: could not get idle state."; exit 1; }; }
         if [ "$SC" = clip_dialog ] && [ -f $S/dialog ]; then echo "<hierarchy rotation=\"0\"><node class=\"android.widget.FrameLayout\" resource-id=\"android:id/parentPanel\" bounds=\"[0,300][768,900]\"><node resource-id=\"android:id/alertTitle\" text=\"Choose\" bounds=\"[40,320][400,380]\"/><node resource-id=\"android:id/button2\" text=\"CANCEL\" bounds=\"[500,800][700,880]\"/></node></hierarchy>" > $S/ui.xml; exit 0; fi
-        if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump ] && [ "$(($(get pgc)+1))" = 5 ]; then echo 5 > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
-        if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump_stuck ] && [ "$(($(get pgc)+1))" -ge 5 ]; then echo $(( $(get pgc) + 1 )) > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
+        if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump ] && [ "$(($(get pgc)+1))" = 3 ]; then echo 3 > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
+        if [ "$(get addr)" = tiwari://password-generator ] && [ "$SC" = clip_emptydump_stuck ] && [ "$(($(get pgc)+1))" -ge 3 ]; then echo $(( $(get pgc) + 1 )) > $S/pgc; echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; fi
         [ -n "$(get fg)" ] && [ "$(get fg)" != app ] && { echo "<hierarchy></hierarchy>" > $S/ui.xml; exit 0; }
         a=$(get addr); { echo "<hierarchy>"
           if [ -f $S/lockshow ]; then echo "<node text=\"Unlock private tabs\" resource-id=\"\" content-desc=\"\" bounds=\"[10,400][400,440]\"/>"; [ "$SC" = lock_leak ] && echo "<node text=\"http://10.0.2.2:8000/privmark.html\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"; else
@@ -125,10 +125,10 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
                  else a=$(get addr); case "$a" in tiwari://*) [ "$SC" = noleave ] || ev "msg_ok op=leave page=$(pmap "${a#tiwari://}")"; echo start > $S/addr;; esac; fi; fi;;
             esac;;
           swipe) if [ -f $S/recents ] && [ "$SC" != swipe_miss ]; then rm -f $S/recents; [ "$SC" = wipe_leak ] || { echo start > $S/addr; echo 0 > $S/priv; }; echo 0 > $S/running; echo home > $S/fg; fi;;
-          tap) [ "$SC" = onboarding ] && [ "$2" = 55 ] && [ "$3" = 320 ] && touch $S/ob
+          tap) echo "$2 $3" >> $S/taps; [ "$SC" = onboarding ] && [ "$2" = 55 ] && [ "$3" = 320 ] && touch $S/ob
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ] && [ "$2" = 155 ] && [ "$3" = 320 ]; then ev "msg_ok op=act page=notes"; ev "doc_reply bytes=$([ "$SC" = capover ] && echo 70000 || echo 45000) page=notes"; fi
                a=$(get addr); if [ "$a" = tiwari://notes ] && [ "$2" = 200 ] && [ "$3" = 520 ]; then ev "msg_ok op=act page=notes"; echo 1 > $S/pgn; [ "$SC" = samepage ] && echo 0 > $S/pgn; ev "doc_reply bytes=$([ "$SC" = bigreply ] && echo 63000 || echo 58000) page=notes"; fi
-               if [ "$a" = tiwari://password-generator ] && [ "$SC" != clip_notap ] && [ "$SC" != clip_drift ] && [ "$SC" != clip_drift_changed ] && [ "$SC" != clip_emptydump ] && [ "$SC" != clip_emptydump_stuck ] && [ "$SC" != clip_dialog ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then ev "msg_ok op=act page=passgen"; [ "$SC" = clip_nowrite ] || ev "clipboard_write sensitive=true chars=16"; fi
+               if [ "$a" = tiwari://password-generator ] && [ "$SC" != clip_notap ] && [ "$SC" != clip_drift ] && [ "$SC" != clip_drift_changed ] && [ "$SC" != clip_emptydump ] && [ "$SC" != clip_emptydump_stuck ] && [ "$SC" != clip_dialog ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then if [ "$SC" = clip_wrongack ]; then ev "msg_ok op=act page=passgen cls=btn_generate"; else ev "msg_ok op=act page=passgen"; fi; { [ "$SC" = clip_nowrite ] || [ "$SC" = clip_wrongack ]; } || ev "clipboard_write sensitive=true chars=16"; fi
                if [ "$a" = tiwari://password-generator ] && { [ "$SC" = clip_drift ] || [ "$SC" = clip_emptydump ] || [ "$SC" = clip_dialog ]; } && [ "$2" = 200 ] && [ "$3" = 442 ]; then ev "msg_ok op=act page=passgen"; ev "clipboard_write sensitive=true chars=16"; fi
                if [ "$a" = tiwari://password-generator ] && [ "$SC" = clip_dialog ] && [ "$2" = 200 ] && [ "$3" = 620 ]; then touch $S/dialog; fi
                case "$a" in *fullscreen.html) if [ "$2" = 200 ] && [ "$3" = 430 ]; then echo 1 > $S/fs; [ "$SC" = nofs ] || ev "fullscreen on requestedOrientation=6"; fi;; esac;;
