@@ -102,9 +102,11 @@ scrolfind(){ local m=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
     prev=$cur; A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2
   done; echo "scrolfind($m): swipe bound reached WITHOUT exhaustion (absence NOT established)" >> out/steps.txt; return 3; }
 # taexpose: scroll a list page until a row's node is in the viewport for tapact; 0 exposed, 1 exhausted-absent
-# (whole-list coverage proven), 2 dump failed, 3 inconclusive (identity lost / bound without exhaustion / top unproven)
+# (top proven + scroll effect OBSERVED + bottom stable), 2 dump failed, 3 inconclusive (identity lost / bound without
+# exhaustion / top unproven / stable with NO observed scroll effect). v490: no-observed-scroll alone NEVER convicts;
+# scrolfind keeps the old contract - its absence verdicts only corroborate store/ack evidence, they never convict alone.
 taground(){ python3 tools/ui.py out/ui.xml "$1" act >/dev/null 2>>out/taground_why.txt; }   # CUR3: exposure must mean ACT-GROUNDABLE (clickable, nonzero, in-viewport, not a clipped sliver) - presence is not visibility (zero-size Delete node fooled the old probe)
-taexpose(){ local label=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
+taexpose(){ local label=$1 idre=${2:-} sc prev= cur TOPOK=1 ts moved=0
   sctopseek "$label" "$idre"; ts=$?
   case $ts in 0) ;; 2) return 2;; 3) return 3;; *) TOPOK=0;; esac
   prev=
@@ -113,9 +115,11 @@ taexpose(){ local label=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
     taground "$label" && return 0
     if ! grep -qE "$idre" out/ui.xml; then echo "taexpose($label): page identity lost at scroll $sc - STOPPED" >> out/steps.txt; return 3; fi
     cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
+    [ -n "$prev" ] && [ "$cur" != "$prev" ] && moved=1   # v490: an ABSENCE verdict needs positive scroll EFFECT (an observed window change between swipes); stability alone can mean the swipes never moved anything
     if [ "$cur" = "$prev" ]; then
-      if [ $TOPOK -eq 1 ]; then echo "taexpose($label): list EXHAUSTED at swipe $sc, control absent (top+bottom stable)" >> out/steps.txt; return 1
-      else echo "taexpose($label): bottom stable but TOP unproven - exposure unproven" >> out/steps.txt; return 3; fi
+      if [ $TOPOK -eq 1 ] && [ $moved -eq 1 ]; then echo "taexpose($label): list EXHAUSTED at swipe $sc, control absent (top proven + scroll effect observed + bottom stable)" >> out/steps.txt; return 1
+      elif [ $TOPOK -ne 1 ]; then echo "taexpose($label): bottom stable but TOP unproven - exposure unproven" >> out/steps.txt; return 3
+      else echo "taexpose($label): stable WITHOUT any observed scroll effect - coverage unproven, absence unproven (NOT an app failure)" >> out/steps.txt; return 3; fi
     fi
     prev=$cur; A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2
   done; echo "taexpose($label): swipe bound reached WITHOUT exhaustion (exposure unproven)" >> out/steps.txt; return 3; }
@@ -261,7 +265,7 @@ forensic post_onboarding
 # corrected/raw/shifted variants. Native-sheet actions stay with tapsheet. The op=act acknowledgment
 # decides; the deciding dump is preserved immutably (out/tapact_<label>_act.xml).
 tapact(){ local label=$1 pg=${2:-} drc dd ed XY urc n0 w safe why x y AK
-  safe=$(printf '%s' "$label" | tr -cd 'a-zA-Z0-9')
+  safe=$(printf '%s' "$label" | tr -cd 'a-zA-Z0-9'); [ -n "$pg" ] && safe="${safe}_$pg"   # v490: page-scope the deciding-dump name - F5/F2 both tap "Delete" and the unscoped filename collided (CUR4 evidence loss)
   dump; drc=$?
   # run 43 lesson: a mis-tap can open a MODAL DIALOG covering the page; dismiss it (BACK) and require the
   # actual page nodes back before judging - BACK only fires when dialog markers are present.
@@ -276,13 +280,14 @@ tapact(){ local label=$1 pg=${2:-} drc dd ed XY urc n0 w safe why x y AK
     ed=$((ed+1)); echo "tapact($label): empty-hierarchy dump at +$((SECONDS-START))s; re-dump $ed/2" >> out/steps.txt; nap 3; dump; drc=$?
   done
   [ $drc -ne 0 ] && { echo "tapact($label): dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
-  cp out/ui.xml "out/tapact_${safe}_act.xml" 2>/dev/null
-  XY=$(python3 tools/ui.py out/ui.xml "$label" act 2>"out/tapact_${safe}_why.txt"); urc=$?
-  why=$(tail -1 "out/tapact_${safe}_why.txt" 2>/dev/null)
-  [ $urc -eq 2 ] && { echo "tapact($label): UNSAFE/ambiguous target ($why; fail-closed: no aiming, no retries; dump tapact_${safe}_act.xml) at +$((SECONDS-START))s" >> out/steps.txt; return 3; }
-  [ $urc -ne 0 ] && { echo "tapact($label): no grounded target ($why; dump tapact_${safe}_act.xml) at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
+  dd="out/tapact_${safe}_act.xml"; ww="out/tapact_${safe}_why.txt"; an=1; while [ -e "$dd" ]; do an=$((an+1)); dd="out/tapact_${safe}_act_a$an.xml"; ww="out/tapact_${safe}_why_a$an.txt"; done   # v490: never overwrite - page+sample(label)+phase+attempt scoped; the FIRST failure dump survives (CUR4: F2's Delete overwrote F5's)
+  cp out/ui.xml "$dd" 2>/dev/null
+  XY=$(python3 tools/ui.py out/ui.xml "$label" act 2>"$ww"); urc=$?
+  why=$(tail -1 "$ww" 2>/dev/null)
+  [ $urc -eq 2 ] && { echo "tapact($label): UNSAFE/ambiguous target ($why; fail-closed: no aiming, no retries; dump $dd) at +$((SECONDS-START))s" >> out/steps.txt; return 3; }
+  [ $urc -ne 0 ] && { echo "tapact($label): no grounded target ($why; dump $dd) at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
   x=${XY% *}; y=${XY#* }
-  echo "tapact($label): grounded target $x,$y (ui.py act; dump tapact_${safe}_act.xml)" >> out/steps.txt
+  echo "tapact($label): grounded target $x,$y (ui.py act; dump $dd)" >> out/steps.txt
   [ -n "${TAPSHOT:-}" ] && shot "tapshot_${TAPSHOT}_act"
   n0=$(ev "msg_ok op=act${pg:+ page=$pg}"); A shell input tap $x $y; echo "tapact($label): tapped $x,$y at $(date +%s)" >> out/steps.txt
   for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act${pg:+ page=$pg}")" -gt "$n0" ] && { AK=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep "msg_ok op=act${pg:+ page=$pg}" | tail -1 | grep -oE 'op=[a-z]+ page=[a-z_]+ cls=[a-z0-9._]+( geo=[0-9,=-]+ ev=[0-9,=-]+ vp=[0-9,=-]+ sr=[01])?' | head -1 | cut -c1-170); echo "tapact($label): op=act seen after ~$((w*2))s at $(date +%s) [ack ${AK:-unparsed}]" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act; return 0; }; done
@@ -1094,17 +1099,17 @@ if stage_on F || stage_on FM; then
           elif [ $TA5 -gt 1 ]; then nr "check 12 (F5): offline list could not be fully scanned (taexpose rc=$TA5; no verdict)"
           elif [ $TA5 -eq 0 ]; then
             DOCPRE=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -o 'doc_reply bytes=[0-9]* page=offline' | tail -1)
-            if ! tapact "PRIVMARK-SAMPLE" offline; then bad "check 12 (F5): saved entry not activatable from the list (tapact failed; deciding dump tapact_PRIVMARKSAMPLE_act.xml preserved)"
+            if ! tapact "PRIVMARK-SAMPLE" offline; then bad "check 12 (F5): saved entry not activatable from the list (tapact failed; deciding dump tapact_PRIVMARKSAMPLE_offline_act.xml preserved)"
             else nap 2; f5readview "Delete" "$DOCPRE"; F5R=$?
               if [ $F5R -ne 0 ]; then nr "check 12 (F5): reading-view probe unqualified (identity lost / view not established / unsafe geometry / viewport stable WITHOUT a positive bottom signal / budget; per-probe dumps f5_read_*.xml preserved; no verdict - absence is never an app failure from this probe)"
               elif tapact "Delete" offline; then
             nap 2
             M1=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
             if [ "$M1" = "$M0" ]; then
-              taexpose "=Delete this offline copy" 'tiwari://offline'; TE5=$?
+              taexpose "=Delete this offline copy? The original page and Read later are not affected." 'tiwari://offline'; TE5=$?   # v490: FULL known label (s_off_delete_q, strings_ui.xml:784; device locale English per CUR2/CUR4 dumps) - binds ONLY the confirm control; the ask row ("Delete") can never match; CUR2 rendered the full 76-char text exactly
               if [ $TE5 -eq 1 ]; then bad "check 12 (F5): delete confirm row ABSENT after ask (exhaustion-verified)"
               elif [ $TE5 -ne 0 ]; then nr "check 12 (F5): delete confirm row could not be exposed (taexpose rc=$TE5; no verdict)"
-              elif tapact "Delete this offline copy" offline; then nap 3
+              elif tapact "=Delete this offline copy? The original page and Read later are not affected." offline; then nap 3
                 M2=$(frun "grep -l PRIVMARK-SAMPLE files/offline/* 2>/dev/null | wc -l" | tr -d '\r')
                 if [ "$M2" = "0" ]; then ok "check 12 (F5): offline save stored the real page text (marker in item file); delete ask removed NOTHING; ok deleted it (store readbacks $M0->$M1->$M2)"; else bad "check 12 (F5): after ok marker files=$M2 (expected 0)"; fi
               else bad "check 12 (F5): delete confirm row not found after ask"; fi
@@ -1143,7 +1148,7 @@ if stage_on F || stage_on FM; then
         nap 3; taexpose "=SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SF2=$?
         if [ $SF2 -eq 0 ]; then
           tapact "SAMPLE-fixture-not-real-F2" notes; TNR=$?
-          if [ $TNR -ne 0 ]; then bad "check 12 (F2): saved note row not activatable after grounded exposure (tapact rc=$TNR; deciding dump tapact_SAMPLEfixturenotrealF2_act.xml preserved)"; else
+          if [ $TNR -ne 0 ]; then bad "check 12 (F2): saved note row not activatable after grounded exposure (tapact rc=$TNR; deciding dump tapact_SAMPLEfixturenotrealF2_notes_act.xml preserved)"; else
           nap 2
           # dispatch identity: a generic op=act never identifies the row/editor operation (CUR3). The row ack must be
           # a ROW dispatch: sr=1 with the click event inside the acknowledged row rect (geo logged by TEST_BUILD builds).
@@ -1161,10 +1166,10 @@ if stage_on F || stage_on FM; then
           elif tapact "Delete" notes; then
             nap 2; dump; fread shared_prefs/tiwari.xml > out/f_n2.xml
             if grep -q "SAMPLE-fixture-not-real-F2" out/ui.xml && grep -q "SAMPLE-fixture-not-real-F2" out/f_n2.xml; then
-              taexpose "=Delete this note" 'tiwari://notes'; TE2=$?
+              taexpose "=Delete this note?" 'tiwari://notes'; TE2=$?   # v490: FULL known label (s_note_delete_q; CUR4 ui.xml shows the exact text child "Delete this note?") - binds ONLY the confirm control; the ask row ("Delete") can never match; the CUR4 false-fail was a PARTIAL '=' label, not the '=' mode itself
               if [ $TE2 -eq 1 ]; then bad "check 12 (F2): confirm row ABSENT after ask (exhaustion-verified)"
               elif [ $TE2 -ne 0 ]; then nr "check 12 (F2): confirm row could not be exposed after ask (taexpose rc=$TE2; no verdict)"
-              elif tapact "Delete this note" notes; then nap 3; fread shared_prefs/tiwari.xml > out/f_n3.xml; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SFD=$?
+              elif tapact "=Delete this note?" notes; then nap 3; fread shared_prefs/tiwari.xml > out/f_n3.xml; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SFD=$?
                 if [ $SFD -eq 1 ] && ! grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then ok "check 12 (F2): note created via the page UI; row dispatch identity-verified (sr=1 in-rect); editor identity confirmed; delete ask removed NOTHING (list+store unchanged); ok deleted it (list absence exhaustion-verified + store)"
                 elif [ $SFD -eq 0 ] || grep -q "SAMPLE-fixture-not-real-F2" out/f_n3.xml; then bad "check 12 (F2): note still present after ok (list or store)"
                 elif [ $SFD -eq 127 ]; then bad "check 12 (F2): harness error - scrolfind not loaded (rc=127; NOT an app verdict)"

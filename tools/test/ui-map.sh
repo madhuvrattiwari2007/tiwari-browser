@@ -76,5 +76,14 @@ chk 'act never binds a clipped viewport-edge sliver - CUR3 F2 note row' "$(pytho
 chk 'act binds a laid-out reading-view Delete row - CUR2 F5 positive control' "$(python3 ui.py $F/cur2_f5_delete_laidout.xml 'Delete' act)" '384 1038'
 chk 'act binds the note row once EXPOSED - CUR3 dump, row bounds shifted in-viewport (geometry-derived synthetic)' "$(python3 ui.py $F/cur3_note_row_exposed_synth.xml 'SAMPLE-fixture-not-real-F2' act)" '384 912'
 chk 'act duplicate note rows fail closed - CUR3-derived synthetic (rc=2)' "$(python3 ui.py $F/cur3_note_row_dup_synth.xml 'SAMPLE-fixture-not-real-F2' act 2>/dev/null; echo rc=$?)" 'rc=2'
+# v490 confirm-selector matrix (CUR4 false-fail class: production selector path for BOTH actual confirm labels)
+chk 'act binds the REAL notes confirm control by its FULL label - CUR4 device dump' "$(python3 ui.py $F/cur4_note_confirm_rendered.xml '=Delete this note?' act)" '384 447'
+chk 'act partial = label NEVER binds the notes confirm (CUR4 defect class)' "$(python3 ui.py $F/cur4_note_confirm_rendered.xml '=Delete this note' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act confirm label refuses the ASK-only editor (ask-vs-confirm negative) - CUR4 device dump' "$(python3 ui.py $F/cur4_note_editor_ask.xml '=Delete this note?' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act binds the ask Delete in the editor (ask positive control) - CUR4 device dump' "$(python3 ui.py $F/cur4_note_editor_ask.xml '=Delete' act)" '384 917'
+chk 'act notes confirm label refuses the offline page (wrong-page negative) - CUR3 device dump' "$(python3 ui.py $F/cur3_f5_delete_zerosize.xml '=Delete this note?' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act full offline confirm label fail-closed on zero-size row (presence is not actionable) - CUR2 device dump' "$(python3 ui.py $F/cur2_offline_confirm_zerosize.xml '=Delete this offline copy? The original page and Read later are not affected.' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act partial offline confirm = label NEVER binds (CUR4 defect class) - CUR2 device dump' "$(python3 ui.py $F/cur2_offline_confirm_zerosize.xml '=Delete this offline copy' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act binds the full offline confirm once LAID OUT (CUR2-derived synthetic, bounds shifted in-viewport)' "$(python3 ui.py $F/cur2_offline_confirm_laidout_synth.xml '=Delete this offline copy? The original page and Read later are not affected.' act)" '384 1012'
 echo "ui-map failures: $fails"
 [ $fails -eq 0 ]

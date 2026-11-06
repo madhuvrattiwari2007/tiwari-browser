@@ -95,8 +95,8 @@ tapact(){ local l=$1
     "Save offline") if [ "${F5NOACT:-}" = 1 ]; then :; elif [ "${F5NOREAD:-}" = 1 ]; then emit TIWARI_EVIDENCE "menu_offline_save"; emit TIWARI_EVIDENCE "offline_save_none"; else emit TIWARI_EVIDENCE "menu_offline_save"; emit TIWARI_EVIDENCE "offline_save_stored"; echo "PRIVMARK-SAMPLE-fixture-not-real body" > "$ST/files/offline/1-1.txt"; fi;;
     "PRIVMARK-SAMPLE") [ "$(pagename "${ADDR:-}")" = offline ] && { RV=1; emit TIWARI_EVIDENCE "doc_reply bytes=1313 page=offline"; emit TIWARI_EVIDENCE "msg_ok op=ready page=offline"; };;   # tapping the saved entry opens the reading view (CUR: the app serves a FRESH doc for the entry - 763B list doc -> 1313B reading-view doc)
     "Delete") [ "${EDITOR:-}" = 1 ] && { ASK=1; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.other geo=16,520,200,570 ev=100,545 vp=384,503,60 sr=1"; }; [ "$(pagename "${ADDR:-}")" = offline ] && [ "${RV:-}" = 1 ] && [ "${NODELETE:-}" != 1 ] && OFFASK=1;;   # offline RV ask -> pending=off.del (InternalDocs.kt:303-304)
-    "Delete this offline copy") [ "${OFFASK:-}" = 1 ] && { rm -f "$ST/files/offline/"*; OFFASK=; };;   # confirm only after the ask (pending gate)
-    "Delete this note") NOTETXT=""; EDITOR=; ASK=; emit_prefs; DUMPTEXT=""; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.other geo=16,600,300,650 ev=150,620 vp=384,503,60 sr=1";;
+    "=Delete this offline copy? The original page and Read later are not affected.") [ "${OFFASK:-}" = 1 ] && { rm -f "$ST/files/offline/"*; OFFASK=; emit TIWARI_EVIDENCE "msg_ok op=act page=offline cls=act.other geo=16,404,368,455 ev=192,430 vp=384,503,484 sr=1"; };;   # v490 FULL real label; confirm only after the ask (pending gate)
+    "=Delete this note?") [ "${ASK:-}" = 1 ] && { NOTETXT=""; EDITOR=; ASK=; emit_prefs; DUMPTEXT=""; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.other geo=16,600,300,650 ev=150,620 vp=384,503,60 sr=1"; };;   # v490 FULL real label (s_note_delete_q); confirm only after the ask
     "Save link for later") RLURLS+=("http://10.0.2.2:8000/privmark.html?f=rlt-fixture"); emit_prefs;;
     "Move to bookmarks") case "${F7MODE:-}" in
         nomove|latemove) : ;;   # latemove: prefs still show readlater at readback1; the rb2 swap models the late commit
@@ -254,7 +254,7 @@ grep -q '^scrolfind()' "$ST/helpers.sh" && grep -q '^taexpose()' "$ST/helpers.sh
 # REAL act-mode semantics in ui-map.sh and tapact-glue.sh. Must be defined BEFORE the F block is sourced: the
 # extracted block executes at source time and the real taexpose/editorwait call taground.
 source "$ST/helpers.sh"
-taground(){ local n="${1#=}"; grep -qiF -- "$n" out/ui.xml; }   # AFTER helpers.sh (whose real taground would clobber this), BEFORE stageF.sh (the F block executes at source time)
+taground(){ local n="$1"; case "$n" in =*) n="${n#=}"; grep -oE '(text|content-desc)="[^"]*"' out/ui.xml | cut -d'"' -f2 | grep -qxF -- "$n";; *) grep -qiF -- "$n" out/ui.xml;; esac; }   # v490: EXACT-AWARE - '=' means exact text/cd equality, mirroring ui.py exact-mode hit detection (the CUR4 false-fail class: partial '=' labels can never match real confirm titles). AFTER helpers.sh (whose real taground would clobber this), BEFORE stageF.sh (the F block executes at source time)
 source "$ST/stageF.sh"
 # fclean regression (run-48 bug): a payload sharing its line with the sentinel must survive; raw and parsed views must agree.
 mkdir -p out
