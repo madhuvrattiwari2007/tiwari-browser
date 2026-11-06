@@ -1,0 +1,825 @@
+﻿2026-11-06T06:22:32.4538117Z Current runner version: '2.338.2'
+2026-11-06T06:22:32.4567297Z ##[group]Runner Image Provisioner
+2026-11-06T06:22:32.4568397Z Hosted Compute Agent
+2026-11-06T06:22:32.4569276Z Version: 20261028.624
+2026-11-06T06:22:32.4570134Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-06T06:22:32.4571082Z Build Date: 2026-10-28T21:51:42Z
+2026-11-06T06:22:32.4572066Z Worker ID: {841d25f0-c5e4-4853-b6cd-46f0795487f7}
+2026-11-06T06:22:32.4573075Z Region: centralus
+2026-11-06T06:22:32.4573787Z Cloud: Azure
+2026-11-06T06:22:32.4574466Z ##[endgroup]
+2026-11-06T06:22:32.4576278Z ##[group]Operating System
+2026-11-06T06:22:32.4577099Z Ubuntu
+2026-11-06T06:22:32.4577774Z 26.04.1
+2026-11-06T06:22:32.4578387Z LTS
+2026-11-06T06:22:32.4579083Z ##[endgroup]
+2026-11-06T06:22:32.4579776Z ##[group]Runner Image
+2026-11-06T06:22:32.4580518Z Image: ubuntu-26.04
+2026-11-06T06:22:32.4581306Z Version: 20261101.186.1
+2026-11-06T06:22:32.4582851Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261101.186/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-06T06:22:32.4584964Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261101.186
+2026-11-06T06:22:32.4586206Z ##[endgroup]
+2026-11-06T06:22:32.4587716Z ##[group]GITHUB_TOKEN Permissions
+2026-11-06T06:22:32.4590311Z Contents: read
+2026-11-06T06:22:32.4591081Z Metadata: read
+2026-11-06T06:22:32.4591797Z Packages: read
+2026-11-06T06:22:32.4592684Z ##[endgroup]
+2026-11-06T06:22:32.4595169Z Secret source: Actions
+2026-11-06T06:22:32.4596552Z Cache mode: write
+2026-11-06T06:22:32.4597661Z Prepare workflow directory
+2026-11-06T06:22:32.4937289Z Prepare all required actions
+2026-11-06T06:22:32.4991534Z Getting action download info
+2026-11-06T06:22:32.7887935Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-06T06:22:32.9261116Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-11-06T06:22:33.6832442Z Download action repository 'gradle/actions@v4' (SHA:ed408507eac070d1f99cc633dbcf757c94c7933a)
+2026-11-06T06:22:36.2730889Z Download action repository 'reactivecircus/android-emulator-runner@v2' (SHA:a421e43855164a8197daf9d8d40fe71c6996bb0d)
+2026-11-06T06:22:36.6716831Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-06T06:22:36.8810523Z Complete job name: secure
+2026-11-06T06:22:36.9523843Z ##[group]Run actions/checkout@v4
+2026-11-06T06:22:36.9524317Z with:
+2026-11-06T06:22:36.9524687Z   repository: madhuvrattiwari2007/tiwari-browser
+2026-11-06T06:22:36.9526743Z   token: ***
+2026-11-06T06:22:36.9526935Z   ssh-strict: true
+2026-11-06T06:22:36.9527124Z   ssh-user: git
+2026-11-06T06:22:36.9527318Z   persist-credentials: true
+2026-11-06T06:22:36.9527532Z   clean: true
+2026-11-06T06:22:36.9527726Z   sparse-checkout-cone-mode: true
+2026-11-06T06:22:36.9527951Z   fetch-depth: 1
+2026-11-06T06:22:36.9528149Z   fetch-tags: false
+2026-11-06T06:22:36.9528338Z   show-progress: true
+2026-11-06T06:22:36.9528562Z   lfs: false
+2026-11-06T06:22:36.9528744Z   submodules: false
+2026-11-06T06:22:36.9528933Z   set-safe-directory: true
+2026-11-06T06:22:36.9529153Z   allow-unsafe-pr-checkout: false
+2026-11-06T06:22:36.9529518Z env:
+2026-11-06T06:22:36.9529686Z   EXT_ONLY: 1
+2026-11-06T06:22:36.9529859Z   STAGES: FM
+2026-11-06T06:22:36.9530039Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:22:36.9530272Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:22:36.9530456Z ##[endgroup]
+2026-11-06T06:22:37.1546715Z Syncing repository: madhuvrattiwari2007/tiwari-browser
+2026-11-06T06:22:37.1548317Z ##[group]Getting Git version info
+2026-11-06T06:22:37.1548867Z Working directory is '/home/runner/work/tiwari-browser/tiwari-browser'
+2026-11-06T06:22:37.1549777Z [command]/usr/bin/git version
+2026-11-06T06:22:37.1552651Z git version 2.56.0
+2026-11-06T06:22:37.1583059Z ##[endgroup]
+2026-11-06T06:22:37.1591600Z Temporarily overriding HOME='/home/runner/work/_temp/e23cc617-ebb0-466d-b49d-ba6361142ac3' before making global git config changes
+2026-11-06T06:22:37.1596857Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-06T06:22:37.1597992Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-06T06:22:37.1673268Z Deleting the contents of '/home/runner/work/tiwari-browser/tiwari-browser'
+2026-11-06T06:22:37.1695590Z ##[group]Initializing the repository
+2026-11-06T06:22:37.1696645Z [command]/usr/bin/git init /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-06T06:22:37.1805700Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-06T06:22:37.1828578Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-06T06:22:37.1829299Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-06T06:22:37.1829825Z hint: call:
+2026-11-06T06:22:37.1830066Z hint:
+2026-11-06T06:22:37.1830433Z hint: 	git config --global init.defaultBranch <name>
+2026-11-06T06:22:37.1830833Z hint:
+2026-11-06T06:22:37.1831248Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-06T06:22:37.1831867Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-06T06:22:37.1832319Z hint:
+2026-11-06T06:22:37.1832571Z hint: 	git branch -m <name>
+2026-11-06T06:22:37.1832855Z hint:
+2026-11-06T06:22:37.1833329Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-06T06:22:37.1834010Z Initialized empty Git repository in /home/runner/work/tiwari-browser/tiwari-browser/.git/
+2026-11-06T06:22:37.1865661Z [command]/usr/bin/git remote add origin https://github.com/madhuvrattiwari2007/tiwari-browser
+2026-11-06T06:22:37.1900524Z ##[endgroup]
+2026-11-06T06:22:37.1901302Z ##[group]Disabling automatic garbage collection
+2026-11-06T06:22:37.1959906Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-06T06:22:37.1962241Z ##[endgroup]
+2026-11-06T06:22:37.1996080Z ##[group]Setting up auth
+2026-11-06T06:22:37.1996870Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-06T06:22:37.2517826Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-06T06:22:37.2541529Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-06T06:22:37.2557963Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-06T06:22:37.2825087Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-06T06:22:37.2860544Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-06T06:22:37.3095311Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-06T06:22:37.3131554Z ##[endgroup]
+2026-11-06T06:22:37.3132111Z ##[group]Fetching the repository
+2026-11-06T06:22:37.3141553Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f1d6129b2119222f6d3eb803f78d0273a7f6a726:refs/remotes/origin/test-v338
+2026-11-06T06:22:39.1928677Z From https://github.com/madhuvrattiwari2007/tiwari-browser
+2026-11-06T06:22:39.1939017Z  * [new ref]         f1d6129b2119222f6d3eb803f78d0273a7f6a726 -> origin/test-v338
+2026-11-06T06:22:39.1941132Z ##[endgroup]
+2026-11-06T06:22:39.1941713Z ##[group]Determining the checkout info
+2026-11-06T06:22:39.1942342Z ##[endgroup]
+2026-11-06T06:22:39.1942815Z [command]/usr/bin/git sparse-checkout disable
+2026-11-06T06:22:39.1995460Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-06T06:22:39.2047936Z ##[group]Checking out the ref
+2026-11-06T06:22:39.2065502Z [command]/usr/bin/git checkout --progress --force -B test-v338 refs/remotes/origin/test-v338
+2026-11-06T06:22:39.3980272Z Switched to a new branch 'test-v338'
+2026-11-06T06:22:39.4006721Z branch 'test-v338' set up to track 'origin/test-v338'.
+2026-11-06T06:22:39.4014776Z ##[endgroup]
+2026-11-06T06:22:39.4059263Z [command]/usr/bin/git log -1 --format=%H
+2026-11-06T06:22:39.4085044Z f1d6129b2119222f6d3eb803f78d0273a7f6a726
+2026-11-06T06:22:39.5153219Z ##[group]Run if [ "${EXT_ONLY:-}" != "1" ] || [ "${REQUIRE_FOCUSED:-}" != "1" ]; then
+2026-11-06T06:22:39.5153741Z [36;1mif [ "${EXT_ONLY:-}" != "1" ] || [ "${REQUIRE_FOCUSED:-}" != "1" ]; then[0m
+2026-11-06T06:22:39.5154384Z [36;1m  echo "FOCUSED-MODE GUARD FAILED: EXT_ONLY='${EXT_ONLY:-<unset>}' REQUIRE_FOCUSED='${REQUIRE_FOCUSED:-<unset>}' in the job environment (yml env key missing or misspelled)."[0m
+2026-11-06T06:22:39.5155603Z [36;1m  echo "This workflow currently runs focused EXT evidence runs only; aborting BEFORE build/emulator spend so a misplaced key cannot silently consume a baseline run (run 39)."[0m
+2026-11-06T06:22:39.5156178Z [36;1m  exit 1[0m
+2026-11-06T06:22:39.5156353Z [36;1mfi[0m
+2026-11-06T06:22:39.5156734Z [36;1mecho "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run"[0m
+2026-11-06T06:22:39.5157211Z [36;1mecho "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"[0m
+2026-11-06T06:22:39.5204067Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:22:39.5204312Z env:
+2026-11-06T06:22:39.5204479Z   EXT_ONLY: 1
+2026-11-06T06:22:39.5204780Z   STAGES: FM
+2026-11-06T06:22:39.5204954Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:22:39.5205143Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:22:39.5205320Z ##[endgroup]
+2026-11-06T06:22:39.5283022Z GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run
+2026-11-06T06:22:39.5284231Z GUARD SOURCE: sha=f1d6129b2119222f6d3eb803f78d0273a7f6a726 ref=refs/heads/test-v338
+2026-11-06T06:22:39.5318507Z ##[group]Run bash tools/check-stages.sh
+2026-11-06T06:22:39.5318796Z [36;1mbash tools/check-stages.sh[0m
+2026-11-06T06:22:39.5356281Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:22:39.5356504Z env:
+2026-11-06T06:22:39.5356675Z   EXT_ONLY: 1
+2026-11-06T06:22:39.5356853Z   STAGES: FM
+2026-11-06T06:22:39.5357023Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:22:39.5357207Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:22:39.5357381Z ##[endgroup]
+2026-11-06T06:22:39.5506900Z STAGES selection valid: [FM] - every requested stage has a reachable path; each must emit begin/done lines plus its check inventory at runtime
+2026-11-06T06:22:39.5536930Z ##[group]Run mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt
+2026-11-06T06:22:39.5537914Z [36;1mmkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt[0m
+2026-11-06T06:22:39.5577838Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:22:39.5578062Z env:
+2026-11-06T06:22:39.5578231Z   EXT_ONLY: 1
+2026-11-06T06:22:39.5578407Z   STAGES: FM
+2026-11-06T06:22:39.5578579Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:22:39.5578778Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:22:39.5578958Z ##[endgroup]
+2026-11-06T06:22:39.5760676Z ##[group]Run sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true
+2026-11-06T06:22:39.5761519Z [36;1msudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true[0m
+2026-11-06T06:22:39.5802098Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:22:39.5802331Z env:
+2026-11-06T06:22:39.5802503Z   EXT_ONLY: 1
+2026-11-06T06:22:39.5802681Z   STAGES: FM
+2026-11-06T06:22:39.5802856Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:22:39.5803047Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:22:39.5803234Z ##[endgroup]
+2026-11-06T06:23:06.4358069Z ##[group]Run actions/setup-java@v4
+2026-11-06T06:23:06.4358319Z with:
+2026-11-06T06:23:06.4358510Z   distribution: temurin
+2026-11-06T06:23:06.4358701Z   java-version: 21
+2026-11-06T06:23:06.4358879Z   java-package: jdk
+2026-11-06T06:23:06.4359057Z   check-latest: false
+2026-11-06T06:23:06.4359236Z   server-id: github
+2026-11-06T06:23:06.4359420Z   server-username: GITHUB_ACTOR
+2026-11-06T06:23:06.4359635Z   server-password: GITHUB_TOKEN
+2026-11-06T06:23:06.4359840Z   overwrite-settings: true
+2026-11-06T06:23:06.4360040Z   job-status: success
+2026-11-06T06:23:06.4361938Z   token: ***
+2026-11-06T06:23:06.4362115Z env:
+2026-11-06T06:23:06.4362280Z   EXT_ONLY: 1
+2026-11-06T06:23:06.4362455Z   STAGES: FM
+2026-11-06T06:23:06.4362625Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:23:06.4362808Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:23:06.4362985Z ##[endgroup]
+2026-11-06T06:23:06.5783679Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-11-06T06:23:06.5793269Z ##[group]Installed distributions
+2026-11-06T06:23:06.6142726Z Resolved Java 21.0.13+9 from tool-cache
+2026-11-06T06:23:06.6143344Z Setting Java 21.0.13+9 as the default
+2026-11-06T06:23:06.6151944Z (node:2124) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-06T06:23:06.6153045Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-06T06:23:06.6155170Z Creating toolchains.xml for JDK version 21 from temurin
+2026-11-06T06:23:06.6213607Z Writing to /home/runner/.m2/toolchains.xml
+2026-11-06T06:23:06.6214411Z 
+2026-11-06T06:23:06.6215003Z Java configuration:
+2026-11-06T06:23:06.6215505Z   Distribution: temurin
+2026-11-06T06:23:06.6216005Z   Version: 21.0.13+9
+2026-11-06T06:23:06.6216590Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:06.6217162Z 
+2026-11-06T06:23:06.6217827Z ##[endgroup]
+2026-11-06T06:23:06.6248004Z Creating settings.xml with server-id: github
+2026-11-06T06:23:06.6281932Z Writing to /home/runner/.m2/settings.xml
+2026-11-06T06:23:06.6737765Z ##[group]Run gradle/actions/setup-gradle@v4
+2026-11-06T06:23:06.6738034Z with:
+2026-11-06T06:23:06.6738217Z   gradle-version: 9.8.2
+2026-11-06T06:23:06.6738417Z   cache-disabled: false
+2026-11-06T06:23:06.6738600Z   cache-read-only: true
+2026-11-06T06:23:06.6738799Z   cache-write-only: false
+2026-11-06T06:23:06.6739011Z   cache-overwrite-existing: false
+2026-11-06T06:23:06.6739234Z   cache-cleanup: on-success
+2026-11-06T06:23:06.6739480Z   gradle-home-cache-includes: caches
+notifications
+
+2026-11-06T06:23:06.6739743Z   add-job-summary: always
+2026-11-06T06:23:06.6739954Z   add-job-summary-as-pr-comment: never
+2026-11-06T06:23:06.6740314Z   dependency-graph: disabled
+2026-11-06T06:23:06.6740593Z   dependency-graph-report-dir: dependency-graph-reports
+2026-11-06T06:23:06.6740891Z   dependency-graph-continue-on-failure: true
+2026-11-06T06:23:06.6741156Z   build-scan-publish: false
+2026-11-06T06:23:06.6741375Z   validate-wrappers: true
+2026-11-06T06:23:06.6741654Z   allow-snapshot-wrappers: false
+2026-11-06T06:23:06.6741902Z   gradle-home-cache-strict-match: false
+2026-11-06T06:23:06.6742141Z   workflow-job-context: null
+2026-11-06T06:23:06.6744084Z   github-token: ***
+2026-11-06T06:23:06.6744263Z env:
+2026-11-06T06:23:06.6744427Z   EXT_ONLY: 1
+2026-11-06T06:23:06.6744785Z   STAGES: FM
+2026-11-06T06:23:06.6744978Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:23:06.6745162Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:23:06.6745427Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:06.6745816Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:06.6746132Z ##[endgroup]
+2026-11-06T06:23:07.2944690Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-11-06T06:23:07.2947573Z ##[group]Restore Gradle state from cache
+2026-11-06T06:23:07.4354769Z Cache hit for restore-key: gradle-home-v1|Linux-X64|build[b967d5b45d6bdff08bcc7cd36bdadf52]-404c33f70e5263abf1d40adb83c82eab0a0035cc
+2026-11-06T06:23:08.1323787Z Received 2282225 of 2282225 (100.0%), 4.2 MBs/sec
+2026-11-06T06:23:08.1324232Z Cache Size: ~2 MB (2282225 B)
+2026-11-06T06:23:08.1401439Z [command]/usr/bin/tar -xf /home/runner/work/_temp/0727be24-724d-4082-8f09-2c3bf1dd5f70/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-06T06:23:08.2200711Z Cache restored successfully
+2026-11-06T06:23:08.2202437Z Restored cache entry with key gradle-home-v1|Linux-X64|secure[07068eae70287428cad963ccc6bba36d]-f1d6129b2119222f6d3eb803f78d0273a7f6a726 to /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 921ms
+2026-11-06T06:23:08.3643831Z Cache hit for: gradle-instrumented-jars-v1-410635df939129e83028657ea15c3873
+2026-11-06T06:23:08.3721788Z Cache hit for: gradle-kotlin-dsl-v1-71dc4da8f1da9e4c7332d4f12604d448
+2026-11-06T06:23:08.3740539Z Cache hit for: gradle-groovy-dsl-v1-5ecbebc78b0d8b98d69b13204fa39c28
+2026-11-06T06:23:08.3799189Z Cache hit for: gradle-transforms-v1-a88bbb4057b5f3121371d1052616721e
+2026-11-06T06:23:08.3806078Z Cache hit for: gradle-dependencies-v1-a0cdcee53f173644b5dca54b7c897baf
+2026-11-06T06:23:08.6720988Z Received 64631 of 64631 (100.0%), 0.3 MBs/sec
+2026-11-06T06:23:08.6726876Z Cache Size: ~0 MB (64631 B)
+2026-11-06T06:23:08.6738665Z [command]/usr/bin/tar -xf /home/runner/work/_temp/a2b71e92-53cc-4ef0-804b-bb6ee136ae16/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-06T06:23:08.6837527Z Cache restored successfully
+2026-11-06T06:23:08.6839072Z Restored cache entry with key gradle-instrumented-jars-v1-410635df939129e83028657ea15c3873 to /home/runner/.gradle/caches/jars-*/*/ in 465ms
+2026-11-06T06:23:08.7153904Z Received 132157 of 132157 (100.0%), 0.6 MBs/sec
+2026-11-06T06:23:08.7154968Z Cache Size: ~0 MB (132157 B)
+2026-11-06T06:23:08.7170834Z [command]/usr/bin/tar -xf /home/runner/work/_temp/34262c21-ace6-429b-a853-69d52c7500a1/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-06T06:23:08.7343681Z Received 143224 of 143224 (100.0%), 0.7 MBs/sec
+2026-11-06T06:23:08.7344975Z Cache Size: ~0 MB (143224 B)
+2026-11-06T06:23:08.7390396Z [command]/usr/bin/tar -xf /home/runner/work/_temp/68a9a67d-4840-4bdf-b00b-65080c97add5/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-06T06:23:08.7489152Z Cache restored successfully
+2026-11-06T06:23:08.7502312Z Restored cache entry with key gradle-kotlin-dsl-v1-71dc4da8f1da9e4c7332d4f12604d448 to /home/runner/.gradle/caches/*/kotlin-dsl/accessors/*/,/home/runner/.gradle/caches/*/kotlin-dsl/scripts/*/ in 532ms
+2026-11-06T06:23:08.7854752Z Cache restored successfully
+2026-11-06T06:23:08.7855963Z Restored cache entry with key gradle-groovy-dsl-v1-5ecbebc78b0d8b98d69b13204fa39c28 to /home/runner/.gradle/caches/*/groovy-dsl/*/ in 566ms
+2026-11-06T06:23:09.4264296Z Received 67108864 of 294024035 (22.8%), 63.1 MBs/sec
+2026-11-06T06:23:09.5320938Z Received 121634816 of 329655153 (36.9%), 116.0 MBs/sec
+2026-11-06T06:23:10.4258380Z Received 234881024 of 294024035 (79.9%), 111.3 MBs/sec
+2026-11-06T06:23:10.5320650Z Received 268435456 of 329655153 (81.4%), 128.0 MBs/sec
+2026-11-06T06:23:10.8136548Z Received 329655153 of 329655153 (100.0%), 137.8 MBs/sec
+2026-11-06T06:23:10.8139192Z Cache Size: ~314 MB (329655153 B)
+2026-11-06T06:23:10.8365946Z [command]/usr/bin/tar -xf /home/runner/work/_temp/cc735f56-20d2-4f77-b3d8-9abec332d7ca/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-06T06:23:11.0505532Z Received 294024035 of 294024035 (100.0%), 106.3 MBs/sec
+2026-11-06T06:23:11.0507484Z Cache Size: ~280 MB (294024035 B)
+2026-11-06T06:23:11.0565810Z [command]/usr/bin/tar -xf /home/runner/work/_temp/3183bd99-85e2-4dab-9340-822a445678bf/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-06T06:23:12.0010347Z Cache restored successfully
+2026-11-06T06:23:12.0169442Z Restored cache entry with key gradle-dependencies-v1-a0cdcee53f173644b5dca54b7c897baf to /home/runner/.gradle/caches/modules-*/files-*/*/*/*/* in 3798ms
+2026-11-06T06:23:17.5417954Z Cache restored successfully
+2026-11-06T06:23:17.6188217Z Restored cache entry with key gradle-transforms-v1-a88bbb4057b5f3121371d1052616721e to /home/runner/.gradle/caches/transforms-4/*/,/home/runner/.gradle/caches/*/transforms/*/ in 9399ms
+2026-11-06T06:23:17.6916629Z ##[endgroup]
+2026-11-06T06:23:17.7061884Z ##[group]All Gradle Wrapper jars are valid
+2026-11-06T06:23:17.7063836Z 
+2026-11-06T06:23:17.7064352Z ##[endgroup]
+2026-11-06T06:23:18.4088556Z ##[group]Provision Gradle 9.8.2
+2026-11-06T06:23:22.4634946Z Gradle version 9.8.2 is already available on PATH. Not installing.
+2026-11-06T06:23:22.4636438Z ##[endgroup]
+2026-11-06T06:23:22.5664399Z ##[group]Run echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+2026-11-06T06:23:22.5665507Z [36;1mecho 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules[0m
+2026-11-06T06:23:22.5666089Z [36;1msudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm[0m
+2026-11-06T06:23:22.5698093Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:23:22.5698341Z env:
+2026-11-06T06:23:22.5698544Z   EXT_ONLY: 1
+2026-11-06T06:23:22.5698749Z   STAGES: FM
+2026-11-06T06:23:22.5698956Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:23:22.5699178Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:23:22.5699486Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:22.5699921Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:22.5700297Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T06:23:22.5700653Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T06:23:22.5700938Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T06:23:22.5701222Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T06:23:22.5701622Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T06:23:22.5702045Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T06:23:22.5702339Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T06:23:22.5702601Z ##[endgroup]
+2026-11-06T06:23:22.6142269Z KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+2026-11-06T06:23:22.8496595Z ##[group]Run bash recovery/fetch-ocr.sh
+2026-11-06T06:23:22.8497090Z [36;1mbash recovery/fetch-ocr.sh[0m
+2026-11-06T06:23:22.8536291Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:23:22.8536652Z env:
+2026-11-06T06:23:22.8536952Z   EXT_ONLY: 1
+2026-11-06T06:23:22.8537248Z   STAGES: FM
+2026-11-06T06:23:22.8537551Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:23:22.8537893Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:23:22.8538359Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:22.8539038Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:22.8539445Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T06:23:22.8539735Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T06:23:22.8540008Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T06:23:22.8540293Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T06:23:22.8540737Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T06:23:22.8541156Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T06:23:22.8541454Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T06:23:22.8541715Z ##[endgroup]
+2026-11-06T06:23:23.2385673Z /tmp/tmp.APISRhutLx/t4a.aar: OK
+2026-11-06T06:23:24.8065444Z ./assets/tessdata/eng.traineddata: OK
+2026-11-06T06:23:24.8073277Z ./assets/tessdata/hin.traineddata: OK
+2026-11-06T06:23:24.8075447Z ./jni/arm64-v8a/libjpeg.so: OK
+2026-11-06T06:23:24.8095861Z ./jni/arm64-v8a/libleptonica.so: OK
+2026-11-06T06:23:24.8108853Z ./jni/arm64-v8a/libpngx.so: OK
+2026-11-06T06:23:24.8127976Z ./jni/arm64-v8a/libtesseract.so: OK
+2026-11-06T06:23:24.8129569Z ./jni/armeabi-v7a/libjpeg.so: OK
+2026-11-06T06:23:24.8144997Z ./jni/armeabi-v7a/libleptonica.so: OK
+2026-11-06T06:23:24.8146158Z ./jni/armeabi-v7a/libpngx.so: OK
+2026-11-06T06:23:24.8167353Z ./jni/armeabi-v7a/libtesseract.so: OK
+2026-11-06T06:23:24.8169492Z ./jni/x86_64/libjpeg.so: OK
+2026-11-06T06:23:24.8191255Z ./jni/x86_64/libleptonica.so: OK
+2026-11-06T06:23:24.8193077Z ./jni/x86_64/libpngx.so: OK
+2026-11-06T06:23:24.8223239Z ./jni/x86_64/libtesseract.so: OK
+2026-11-06T06:23:24.8223723Z ./tesseract4android-classes.jar: OK
+2026-11-06T06:23:24.8268675Z OCR vendor files restored and verified
+2026-11-06T06:23:24.8319015Z ##[group]Run gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace
+2026-11-06T06:23:24.8319513Z [36;1mgradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace[0m
+2026-11-06T06:23:24.8353617Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:23:24.8353992Z env:
+2026-11-06T06:23:24.8354292Z   EXT_ONLY: 1
+2026-11-06T06:23:24.8354779Z   STAGES: FM
+2026-11-06T06:23:24.8355067Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:23:24.8355395Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:23:24.8355854Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:24.8356519Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:23:24.8357099Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T06:23:24.8357575Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T06:23:24.8357859Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T06:23:24.8358162Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T06:23:24.8358609Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T06:23:24.8359264Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T06:23:24.8359725Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T06:23:24.8360130Z   TIWARI_TEST_SECURE: 1
+2026-11-06T06:23:24.8360460Z   EMU_HOST: 10.0.2.2
+2026-11-06T06:23:24.8360748Z ##[endgroup]
+2026-11-06T06:23:26.3308647Z Starting a Gradle Daemon (subsequent builds will be faster)
+2026-11-06T06:24:02.9275714Z 
+2026-11-06T06:24:02.9325574Z > Configure project :browser
+2026-11-06T06:24:02.9335776Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/build.gradle.kts:34:46: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+2026-11-06T06:24:02.9355932Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/build.gradle.kts:34:72: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+2026-11-06T06:24:08.0272213Z 
+2026-11-06T06:24:08.0285618Z > Task :browser:preBuild UP-TO-DATE
+2026-11-06T06:24:08.0305152Z > Task :browser:preDebugBuild UP-TO-DATE
+2026-11-06T06:24:08.0320781Z > Task :browser:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-11-06T06:24:08.1276165Z > Task :browser:generateDebugBuildConfig
+2026-11-06T06:24:08.2308767Z > Task :browser:generateDebugResValues
+2026-11-06T06:24:08.2335379Z > Task :browser:generateDebugResources
+2026-11-06T06:24:08.9271181Z > Task :browser:packageDebugResources
+2026-11-06T06:24:14.4270667Z > Task :browser:processDebugNavigationResources
+2026-11-06T06:24:18.2295913Z > Task :browser:javaPreCompileDebug
+2026-11-06T06:24:18.2296826Z > Task :browser:generateDebugAssets UP-TO-DATE
+2026-11-06T06:24:18.5275902Z > Task :browser:parseDebugLocalResources
+2026-11-06T06:24:18.5294048Z > Task :browser:mergeDebugAssets
+2026-11-06T06:24:18.7284347Z > Task :browser:generateDebugRFile
+2026-11-06T06:24:19.5269770Z > Task :browser:compressDebugAssets
+2026-11-06T06:24:25.9275757Z > Task :browser:generateDebugGlobalSynthetics
+2026-11-06T06:24:26.5289386Z > Task :browser:checkDebugDuplicateClasses
+2026-11-06T06:24:27.7281927Z > Task :browser:desugarDebugFileDependencies
+2026-11-06T06:24:48.7305809Z > Task :browser:compileDebugKotlin
+2026-11-06T06:24:50.5305906Z > Task :browser:mergeExtDexDebug
+2026-11-06T06:24:50.5335767Z > Task :browser:mergeLibDexDebug
+2026-11-06T06:24:50.8284031Z > Task :browser:checkDebugAarMetadata
+2026-11-06T06:24:50.9294728Z > Task :browser:mapDebugSourceSetPaths
+2026-11-06T06:24:50.9335474Z > Task :browser:compileDebugNavigationResources
+2026-11-06T06:24:54.9271334Z > Task :browser:mergeDebugResources
+2026-11-06T06:24:55.0280081Z > Task :browser:createDebugCompatibleScreenManifests
+2026-11-06T06:24:55.0320834Z > Task :browser:extractDeepLinksDebug
+2026-11-06T06:24:55.6296390Z > Task :browser:processDebugMainManifest
+2026-11-06T06:24:55.8269880Z > Task :browser:processDebugManifest
+2026-11-06T06:24:55.9301338Z > Task :browser:processDebugManifestForPackage
+2026-11-06T06:24:57.5269765Z > Task :browser:processDebugResources
+2026-11-06T06:24:57.8330424Z > Task :browser:mergeDebugJniLibFolders
+2026-11-06T06:24:59.0270640Z > Task :browser:mergeDebugNativeLibs
+2026-11-06T06:24:59.8284979Z 
+2026-11-06T06:24:59.8325696Z > Task :browser:stripDebugDebugSymbols
+2026-11-06T06:24:59.8346874Z Unable to strip the following libraries, packaging them as they are: libclearkey.so, libcrashhelper.so, libcrashtools.so, libfreebl3.so, libgkcodecs.so, libjpeg.so, libleptonica.so, liblgpllibs.so, libmozavcodec.so, libmozavutil.so, libmozglue.so, libnss3.so, libplugin-container.so, libpngx.so, libsoftokn3.so, libtesseract.so, libxul.so. Run with --info option to learn more.
+2026-11-06T06:25:01.4272892Z 
+2026-11-06T06:25:01.4273866Z > Task :browser:validateSigningDebug
+2026-11-06T06:25:01.4274893Z > Task :browser:writeDebugAppMetadata
+2026-11-06T06:25:01.4275483Z > Task :browser:writeDebugSigningConfigVersions
+2026-11-06T06:25:33.5291529Z 
+2026-11-06T06:25:33.5305825Z > Task :browser:compileDebugKotlin
+2026-11-06T06:25:33.5325857Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/AppAccess.kt:53:129 'field protectionLevel: Int' is deprecated. Deprecated in Java.
+2026-11-06T06:25:33.5335962Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/AppAccess.kt:53:164 'static field PROTECTION_MASK_BASE: Int' is deprecated. Deprecated in Java.
+2026-11-06T06:25:33.5355333Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/BridgeGate.kt:30:33 Cast is redundant.
+2026-11-06T06:25:33.5365620Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/FormPromptUi.kt:65:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<FormPrompts.Row>'.
+2026-11-06T06:25:33.5385480Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:693:102 Cast is redundant.
+2026-11-06T06:25:33.5397821Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:699:132 Cast is redundant.
+2026-11-06T06:25:33.5425577Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:929:13 'when' is exhaustive so 'else' is redundant here.
+2026-11-06T06:25:33.5428174Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:29:44 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-06T06:25:33.5446351Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:110:73 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-06T06:25:33.5466327Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:112:52 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-06T06:25:33.5486519Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:118:55 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-06T06:25:33.5508354Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:639:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-06T06:25:33.5515863Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:864:66 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+2026-11-06T06:25:33.5535704Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:864:95 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+2026-11-06T06:25:33.5555628Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1117:25 Condition is always 'true'.
+2026-11-06T06:25:33.5576042Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1457:30 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-11-06T06:25:33.5578337Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:2834:73 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+2026-11-06T06:25:33.5580442Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:3462:62 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-06T06:25:33.5582732Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/SettingsActivity.kt:63:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-06T06:25:33.5584888Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/TranslateUi.kt:10:37 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+2026-11-06T06:25:40.7306507Z 
+2026-11-06T06:25:40.7341389Z > Task :browser:compileDebugJavaWithJavac
+2026-11-06T06:25:40.7372602Z > Task :browser:processDebugJavaRes
+2026-11-06T06:25:42.5295699Z > Task :browser:mergeDebugJavaResource
+2026-11-06T06:25:52.6305993Z > Task :browser:dexBuilderDebug
+2026-11-06T06:25:53.2274379Z > Task :browser:mergeProjectDexDebug
+2026-11-06T06:25:58.0275828Z > Task :browser:packageDebug
+2026-11-06T06:25:58.0335666Z > Task :browser:createDebugApkListingFileRedirect
+2026-11-06T06:25:58.1273455Z > Task :browser:assembleDebug
+2026-11-06T06:25:58.2277155Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1793946212432.json
+2026-11-06T06:25:58.2280092Z 
+2026-11-06T06:25:58.2280877Z [Incubating] Problems report is available at: file:///home/runner/work/tiwari-browser/tiwari-browser/build/reports/problems/problems-report.html
+2026-11-06T06:25:58.2281758Z 
+2026-11-06T06:25:58.2282266Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-11-06T06:25:58.2282887Z 
+2026-11-06T06:25:58.2283575Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-11-06T06:25:58.2284360Z 
+2026-11-06T06:25:58.2285974Z For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-11-06T06:25:58.2287290Z 
+2026-11-06T06:25:58.2287553Z BUILD SUCCESSFUL in 2m 33s
+2026-11-06T06:25:58.2288059Z 39 actionable tasks: 39 executed
+2026-11-06T06:25:58.2288984Z Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+2026-11-06T06:25:58.6142427Z ##[group]Run API=36; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk
+2026-11-06T06:25:58.6144105Z [36;1mAPI=36; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk[0m
+2026-11-06T06:25:58.6145349Z [36;1mDIR="$SDK/system-images/android-${API}/default/x86_64"[0m
+2026-11-06T06:25:58.6146138Z [36;1mSDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$SDK}}; DIR="$SDK/system-images/android-${API}/default/x86_64"[0m
+2026-11-06T06:25:58.6147407Z [36;1m# run 5 failed here: plain `sdkmanager` was not on PATH in this step ("timeout: failed to execute process"). Resolve it explicitly and fail at once with a clear message.[0m
+2026-11-06T06:25:58.6149295Z [36;1mSM=$(command -v sdkmanager || ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$SM" ] || SM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name sdkmanager -type f 2>/dev/null | head -1)[0m
+2026-11-06T06:25:58.6151174Z [36;1mif [ -z "$SM" ] || [ ! -x "$SM" ]; then echo "sdkmanager NOT FOUND (SDK=$SDK, PATH has none): emulator and script NOT run" >> out/status.txt; ls "$SDK"/cmdline-tools >> out/status.txt 2>&1; exit 1; fi[0m
+2026-11-06T06:25:58.6152234Z [36;1mecho "sdkmanager=$SM" >> out/status.txt[0m
+2026-11-06T06:25:58.6152748Z [36;1myes | "$SM" --licenses > /dev/null 2>&1 || true[0m
+2026-11-06T06:25:58.6153223Z [36;1mfor n in 1 2 3; do[0m
+2026-11-06T06:25:58.6153704Z [36;1m  echo "image attempt $n $(date -u +%T)" >> out/status.txt[0m
+2026-11-06T06:25:58.6154232Z [36;1m  rm -rf "$DIR"[0m
+2026-11-06T06:25:58.6154892Z [36;1m  if timeout 300 "$SM" --install "$PKG" --channel=0 > out/sdk-image-$n.log 2>&1 \[0m
+2026-11-06T06:25:58.6155809Z [36;1m     && [ -n "$(find "$DIR" -name system.img -size +100M 2>/dev/null | head -1)" ] && [ -s "$DIR/source.properties" ] \[0m
+2026-11-06T06:25:58.6156621Z [36;1m     && "$SM" --list_installed 2>/dev/null | grep -q "$PKG"; then[0m
+2026-11-06T06:25:58.6157477Z [36;1m    echo "image verified on attempt $n (system.img over 100 MB, source.properties present)" >> out/status.txt; exit 0[0m
+2026-11-06T06:25:58.6158223Z [36;1m  fi[0m
+2026-11-06T06:25:58.6158837Z [36;1m  echo "image attempt $n FAILED: $(tail -c 300 out/sdk-image-$n.log | tr '\n' ' ')" >> out/status.txt; sleep 10[0m
+2026-11-06T06:25:58.6159541Z [36;1mdone[0m
+2026-11-06T06:25:58.6160187Z [36;1mecho "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1[0m
+2026-11-06T06:25:58.6201836Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:25:58.6202162Z env:
+2026-11-06T06:25:58.6202425Z   EXT_ONLY: 1
+2026-11-06T06:25:58.6202689Z   STAGES: FM
+2026-11-06T06:25:58.6202952Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:25:58.6203264Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:25:58.6203695Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:25:58.6204303Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:25:58.6204976Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T06:25:58.6205373Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T06:25:58.6205781Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T06:25:58.6206177Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T06:25:58.6206757Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T06:25:58.6207367Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T06:25:58.6208090Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T06:25:58.6208482Z ##[endgroup]
+2026-11-06T06:26:04.1476737Z yes: standard output: Broken pipe
+2026-11-06T06:26:55.5731272Z ##[group]Run reactivecircus/android-emulator-runner@v2
+2026-11-06T06:26:55.5731595Z with:
+2026-11-06T06:26:55.5731825Z   emulator-boot-timeout: 300
+2026-11-06T06:26:55.5732078Z   api-level: 36
+2026-11-06T06:26:55.5732291Z   arch: x86_64
+2026-11-06T06:26:55.5732489Z   target: default
+2026-11-06T06:26:55.5732701Z   cores: 2
+2026-11-06T06:26:55.5732899Z   profile: Nexus 4
+2026-11-06T06:26:55.5733254Z   emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
+2026-11-06T06:26:55.5733649Z   ram-size: 4096M
+2026-11-06T06:26:55.5733867Z   disk-size: 4096M
+2026-11-06T06:26:55.5734090Z   disable-animations: true
+2026-11-06T06:26:55.5734366Z   script: timeout -k 10 600 bash tools/emu-secure.sh
+2026-11-06T06:26:55.5734933Z   avd-name: test
+2026-11-06T06:26:55.5735156Z   force-avd-creation: true
+2026-11-06T06:26:55.5735407Z   emulator-port: 5554
+2026-11-06T06:26:55.5735638Z   disable-spellchecker: false
+2026-11-06T06:26:55.5735893Z   disable-linux-hw-accel: auto
+2026-11-06T06:26:55.5736174Z   enable-hw-keyboard: false
+2026-11-06T06:26:55.5736411Z   channel: stable
+2026-11-06T06:26:55.5736624Z env:
+2026-11-06T06:26:55.5736814Z   EXT_ONLY: 1
+2026-11-06T06:26:55.5737013Z   STAGES: FM
+2026-11-06T06:26:55.5737209Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:26:55.5737424Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:26:55.5737725Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:26:55.5738157Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:26:55.5738536Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T06:26:55.5738819Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T06:26:55.5739101Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T06:26:55.5739388Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T06:26:55.5739787Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T06:26:55.5740215Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T06:26:55.5740519Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T06:26:55.5740776Z   SWWR: 1
+2026-11-06T06:26:55.5740965Z   EMU_BUDGET: 570
+2026-11-06T06:26:55.5741169Z ##[endgroup]
+2026-11-06T06:26:55.6356420Z ##[group]Configure emulator
+2026-11-06T06:26:55.6357379Z API level: 36
+2026-11-06T06:26:55.6358029Z System image API level: 36
+2026-11-06T06:26:55.6360751Z target: default
+2026-11-06T06:26:55.6362509Z CPU architecture: x86_64
+2026-11-06T06:26:55.6363267Z Hardware profile: Nexus 4
+2026-11-06T06:26:55.6363852Z Cores: 2
+2026-11-06T06:26:55.6364307Z RAM size: 4096M
+2026-11-06T06:26:55.6364904Z Heap size: 
+2026-11-06T06:26:55.6365399Z SD card path or size: 
+2026-11-06T06:26:55.6366642Z Disk size: 4096M
+2026-11-06T06:26:55.6367146Z AVD name: test
+2026-11-06T06:26:55.6367637Z force avd creation: true
+2026-11-06T06:26:55.6368197Z Emulator boot timeout: 300
+2026-11-06T06:26:55.6368793Z emulator port: 5554
+2026-11-06T06:26:55.6369515Z emulator options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
+2026-11-06T06:26:55.6370363Z disable animations: true
+2026-11-06T06:26:55.6370916Z disable spellchecker: false
+2026-11-06T06:26:55.6371488Z disable Linux hardware acceleration: false
+2026-11-06T06:26:55.6372072Z enable hardware keyboard: false
+2026-11-06T06:26:55.6372564Z Channel: 0 (stable)
+2026-11-06T06:26:55.6373029Z Script:
+2026-11-06T06:26:55.6373792Z timeout -k 10 600 bash tools/emu-secure.sh
+2026-11-06T06:26:55.6374334Z Pre emulator launch script:
+2026-11-06T06:26:55.6375239Z ##[endgroup]
+2026-11-06T06:26:55.6375966Z ##[group]Install Android SDK
+2026-11-06T06:26:55.6405335Z [command]/usr/bin/sh -c \yes | sdkmanager --licenses > /dev/null
+2026-11-06T06:26:57.6000404Z Installing latest build tools, platform tools, and platform.
+2026-11-06T06:26:57.6015325Z [command]/usr/bin/sh -c \sdkmanager --install 'build-tools;37.0.0' platform-tools 'platforms;android-36'> /dev/null
+2026-11-06T06:26:59.3483083Z Installing latest emulator.
+2026-11-06T06:26:59.3497856Z [command]/usr/bin/sh -c \sdkmanager --install emulator --channel=0 > /dev/null
+2026-11-06T06:27:01.0982602Z Installing system images.
+2026-11-06T06:27:01.0993397Z [command]/usr/bin/sh -c \sdkmanager --install 'system-images;android-36;default;x86_64' --channel=0 > /dev/null
+2026-11-06T06:27:03.1019997Z ##[endgroup]
+2026-11-06T06:27:03.1021280Z ##[group]Create AVD
+2026-11-06T06:27:03.1021872Z Creating AVD.
+2026-11-06T06:27:03.1039398Z [command]/usr/bin/sh -c \echo no | avdmanager create avd --force -n test --package 'system-images;android-36;default;x86_64' --device 'Nexus 4'
+2026-11-06T06:27:04.1996012Z Loading local repository...                                                     
+2026-11-06T06:27:04.2418511Z [=========                              ] 25% Loading local repository...       
+2026-11-06T06:27:04.2423481Z Auto-selecting single ABI x86_64
+2026-11-06T06:27:04.7896250Z [command]/usr/bin/sh -c \printf 'hw.cpu.ncore=2\nhw.ramSize=4096M\ndisk.dataPartition.size=4096M\n' >> /home/runner/.android/avd/test.avd/config.ini
+2026-11-06T06:27:04.7913736Z ##[endgroup]
+2026-11-06T06:27:04.7916062Z ##[group]Launch Emulator
+2026-11-06T06:27:04.7918358Z Starting emulator.
+2026-11-06T06:27:04.7928645Z [command]/usr/bin/sh -c \/usr/local/lib/android/sdk/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim &
+2026-11-06T06:27:04.8041282Z INFO         | Android emulator version 37.2.13.0 (build_id 16740729) (CL:N/A)
+2026-11-06T06:27:04.8042318Z INFO         | Graphics backend: gfxstream
+2026-11-06T06:27:04.8043111Z INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-36/default/x86_64/
+2026-11-06T06:27:04.8511276Z INFO         | Saving last run QEMU version for the AVD to 2
+2026-11-06T06:27:04.8514080Z INFO         | Guest usage of host flag 'VulkanVirtualQueue' will be ignored.
+2026-11-06T06:27:04.8515086Z INFO         | Guest GLES Driver: Auto (ext controls)
+2026-11-06T06:27:04.8516123Z INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
+2026-11-06T06:27:04.8517253Z INFO         | Checking system compatibility:
+2026-11-06T06:27:04.8517884Z INFO         |   Checking: hasSufficientDiskSpace
+2026-11-06T06:27:04.8518864Z INFO         |      Ok: Disk space requirements to run avd: `test` are met
+2026-11-06T06:27:04.8519681Z INFO         |   Checking: hasSufficientHwGpu
+2026-11-06T06:27:04.8520485Z INFO         |      Ok: Hardware GPU compatibility checks are not required
+2026-11-06T06:27:04.8521329Z INFO         |   Checking: hasSufficientSystem
+2026-11-06T06:27:04.8522139Z INFO         |      Warning: AVD 'test' will run more smoothly with 4 CPU cores (currently using 2)
+2026-11-06T06:27:04.8523005Z USER_WARNING | AVD 'test' will run more smoothly with 4 CPU cores (currently using 2).
+2026-11-06T06:27:04.8524792Z WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
+2026-11-06T06:27:05.2711099Z ERROR        | Unable to connect to adb daemon on port: 5037
+2026-11-06T06:27:05.2723329Z INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.2.13.db, detection is enabled for process: 3124
+2026-11-06T06:27:05.2725680Z INFO         | Initializing gfxstream backend
+2026-11-06T06:27:05.2736212Z INFO         | startOpenglesRendererImpl: gpu info
+2026-11-06T06:27:05.2737414Z INFO         | 
+2026-11-06T06:27:05.2739733Z INFO         | initIcdPaths: ICD set to 'swiftshader', using Swiftshader ICD
+2026-11-06T06:27:05.2741438Z INFO         | Setting ICD filenames for the loader = /usr/local/lib/android/sdk/emulator/lib64/vulkan/vk_swiftshader_icd.json
+2026-11-06T06:27:05.2742827Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so]
+2026-11-06T06:27:05.2744798Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so.1]
+2026-11-06T06:27:05.2746537Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so]
+2026-11-06T06:27:05.2747374Z INFO         | Added library: /usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so
+2026-11-06T06:27:05.2798472Z INFO         | Selecting Vulkan device: SwiftShader Device (Subzero), Version: 1.3.0
+2026-11-06T06:27:05.2799953Z INFO         | Using Vulkan externalMemoryMode: OpaqueFd for VkEmulation
+2026-11-06T06:27:05.3281862Z INFO         | Format VK_FORMAT_G10X6_B10X6R10X6_2PLANE_422_UNORM_3PACK16 does not support YCbCr sampler conversion
+2026-11-06T06:27:05.3313534Z INFO         | SharedLibrary::open for [libX11]
+2026-11-06T06:27:05.3317760Z WARNING      | Could not open libX11.so, try libX11.so.6
+2026-11-06T06:27:05.3318436Z INFO         | SharedLibrary::open for [libX11.so.6]
+2026-11-06T06:27:05.3319174Z INFO         | SharedLibrary::open for [libX11-xcb]
+2026-11-06T06:27:05.3319954Z WARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1
+2026-11-06T06:27:05.3321398Z INFO         | SharedLibrary::open for [libX11-xcb.so.1]
+2026-11-06T06:27:05.3393856Z INFO         | Initializing VkEmulation features:
+2026-11-06T06:27:05.3394764Z INFO         |     glInteropSupported: false
+2026-11-06T06:27:05.3396369Z INFO         |     useDeferredCommands: true
+2026-11-06T06:27:05.3396973Z INFO         |     createResourceWithRequirements: true
+2026-11-06T06:27:05.3397590Z INFO         |     useVulkanComposition: false
+2026-11-06T06:27:05.3398174Z INFO         |     useVulkanNativeSwapchain: false
+2026-11-06T06:27:05.3398749Z INFO         |     enable guestRenderDoc: false
+2026-11-06T06:27:05.3399319Z INFO         |     ASTC LDR emulation mode: Gpu
+2026-11-06T06:27:05.3399886Z INFO         |     enable ETC2 emulation: true
+2026-11-06T06:27:05.3400456Z INFO         |     enable Ycbcr emulation: false
+2026-11-06T06:27:05.3401096Z INFO         |     guestVulkanOnly: false
+2026-11-06T06:27:05.3401698Z INFO         |     useDedicatedAllocations: false
+2026-11-06T06:27:05.3402292Z INFO         |     guestVulkanMaxApiVersion: 1.3.0
+2026-11-06T06:27:05.3402900Z INFO         |     enableProtectedMemoryEmulation: false
+2026-11-06T06:27:05.3404896Z INFO         | Graphics Adapter Vendor Google (Google Inc.)
+2026-11-06T06:27:05.3405882Z INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+2026-11-06T06:27:05.3406864Z INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+2026-11-06T06:27:05.3409773Z INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+2026-11-06T06:27:05.3415250Z INFO         | Graphics Device Extensions N/A
+2026-11-06T06:27:05.3415991Z INFO         | Disabling sparse binding feature support
+2026-11-06T06:27:05.3486240Z INFO         | Sending adb public key [QAAAAMfxAU8JgJ0/ZSEKIRJfPaqgxSYGJiY3p/nEhST/Qi1QE9XQVaf8T1ZFe73MDfsRJve+O7Dhcr3NMpI5m3Shev7Sih6hKip4hDDBKJQVMpbfo7MB2GVZ8afBXiIfh/Ys+vSLIxk1PAx58NJwEggsuKCLXcPqdZChVWeEQ+z/ELJi80VFLn+SVEzgG5yP98kwrQIFyJYHivhfiVnQAUOvZwS4KEXybE2BkzXmeE3iDOKdkPVkNJjUhgTvc25WLxhXWc/1I2vDxn3n3Oem4T+EshelN1QizcUZXyPVuSBqj8FMmqtzAdibtnYwdc1ioLrA8o9qtNwrvfk5qZNiGoDZsCCrGVbC7dV+qfWGZPusiCpLfbBMkSVsWgPcKVNNHqQZsZt5xw02Ijdafyj8s2vz60dpswaFLHOWTge+7WwgJp9O2fZukwMFrsJq2V+MNpb0kMwl4FNu9lnIZAWbmuaXodtqEpR7vcWie6gShoWwtopaY0iKlawNqgQW+5r1xF1Ey47E4mHYeZ6utmRqlKvGmFGdNMnyCwloIg1POC6Du6cK1A3gL8yFfYyCBzQY46tm+cfQskck5lmfplhhWdZ1I861VbtZy4fMzIBO1dDr9DQKEbdsBDrefHmej2pCG29twrPk43h9UCMBLHF+7p5y4dLBqp8FQ8bbhY/CFI3OL1LHv/cSjgEAAQA= runner@unknown]
+2026-11-06T06:27:05.3493838Z INFO         | Userspace boot properties:
+2026-11-06T06:27:05.3494850Z INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+2026-11-06T06:27:05.3495712Z INFO         |   androidboot.dalvik.vm.heapsize=576m
+2026-11-06T06:27:05.3496379Z INFO         |   androidboot.debug.hwui.renderer=skiagl
+2026-11-06T06:27:05.3497027Z INFO         |   androidboot.debug.sf.nobootanimation=1
+2026-11-06T06:27:05.3497651Z INFO         |   androidboot.hardware=ranchu
+2026-11-06T06:27:05.3498340Z INFO         |   androidboot.hardware.gltransport=pipe
+2026-11-06T06:27:05.3498973Z INFO         |   androidboot.hardware.vulkan=ranchu
+2026-11-06T06:27:05.3499555Z INFO         |   androidboot.logcat=*:V
+2026-11-06T06:27:05.3500157Z INFO         |   androidboot.opengles.version=196608
+2026-11-06T06:27:05.3500750Z INFO         |   androidboot.qemu=1
+2026-11-06T06:27:05.3507334Z INFO         |   androidboot.qemu.adb.pubkey=QAAAAMfxAU8JgJ0/ZSEKIRJfPaqgxSYGJiY3p/nEhST/Qi1QE9XQVaf8T1ZFe73MDfsRJve+O7Dhcr3NMpI5m3Shev7Sih6hKip4hDDBKJQVMpbfo7MB2GVZ8afBXiIfh/Ys+vSLIxk1PAx58NJwEggsuKCLXcPqdZChVWeEQ+z/ELJi80VFLn+SVEzgG5yP98kwrQIFyJYHivhfiVnQAUOvZwS4KEXybE2BkzXmeE3iDOKdkPVkNJjUhgTvc25WLxhXWc/1I2vDxn3n3Oem4T+EshelN1QizcUZXyPVuSBqj8FMmqtzAdibtnYwdc1ioLrA8o9qtNwrvfk5qZNiGoDZsCCrGVbC7dV+qfWGZPusiCpLfbBMkSVsWgPcKVNNHqQZsZt5xw02Ijdafyj8s2vz60dpswaFLHOWTge+7WwgJp9O2fZukwMFrsJq2V+MNpb0kMwl4FNu9lnIZAWbmuaXodtqEpR7vcWie6gShoWwtopaY0iKlawNqgQW+5r1xF1Ey47E4mHYeZ6utmRqlKvGmFGdNMnyCwloIg1POC6Du6cK1A3gL8yFfYyCBzQY46tm+cfQskck5lmfplhhWdZ1I861VbtZy4fMzIBO1dDr9DQKEbdsBDrefHmej2pCG29twrPk43h9UCMBLHF+7p5y4dLBqp8FQ8bbhY/CFI3OL1LHv/cSjgEAAQA= runner@unknown
+2026-11-06T06:27:05.3516392Z INFO         |   androidboot.qemu.avd_name=test
+2026-11-06T06:27:05.3517057Z INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+2026-11-06T06:27:05.3517832Z INFO         |   androidboot.qemu.camera_protocol_ver=1
+2026-11-06T06:27:05.3518558Z INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+2026-11-06T06:27:05.3519285Z INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+2026-11-06T06:27:05.3520002Z INFO         |   androidboot.qemu.gltransport.name=pipe
+2026-11-06T06:27:05.3520664Z INFO         |   androidboot.qemu.hwcodec.avcdec=2
+2026-11-06T06:27:05.3521302Z INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+2026-11-06T06:27:05.3521929Z INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+2026-11-06T06:27:05.3522682Z INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+2026-11-06T06:27:05.3523435Z INFO         |   androidboot.qemu.skin=768x1280
+2026-11-06T06:27:05.3524062Z INFO         |   androidboot.qemu.virtiowifi=1
+2026-11-06T06:27:05.3525021Z INFO         |   androidboot.qemu.vsync=60
+2026-11-06T06:27:05.3525695Z INFO         |   androidboot.serialno=EMULATOR37X2X13X0
+2026-11-06T06:27:05.3526594Z INFO         |   androidboot.vbmeta.digest=d691872627a6e6bd3bceb7dac3a30a498d305819c117349424d61aae8093028f
+2026-11-06T06:27:05.3527499Z INFO         |   androidboot.vbmeta.hash_alg=sha256
+2026-11-06T06:27:05.3528134Z INFO         |   androidboot.vbmeta.size=6848
+2026-11-06T06:27:05.3528751Z INFO         |   androidboot.veritymode=enforcing
+2026-11-06T06:27:05.3770836Z WARNING: cannnot unmap ptr 0x719284601000 as it is in the protected range from 0x719184600000 to 0x719284800000
+2026-11-06T06:27:05.3805949Z pc_memory_init: above 4g size: 40000000
+2026-11-06T06:27:05.4168860Z INFO         | Monitoring duration of emulator setup.
+2026-11-06T06:27:06.4341593Z INFO         | Activated packet streamer for uwb emulation
+2026-11-06T06:27:06.4355615Z INFO         | Successfully initialized netsim WiFi
+2026-11-06T06:27:06.4356428Z INFO         | Activated packet streamer for bluetooth emulation
+2026-11-06T06:27:06.4407073Z INFO         | Setting display: 0 configuration to: 768x1280, dpi: 320x320 
+2026-11-06T06:27:06.4409976Z INFO         | setDisplayActiveConfig: id:0, 768x1280
+2026-11-06T06:27:06.4411838Z INFO         | emulatorSetupEnvironment: Environment scene is not required
+2026-11-06T06:27:06.4489686Z USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+2026-11-06T06:27:06.4495359Z WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+2026-11-06T06:27:06.7298016Z WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+2026-11-06T06:27:14.8015618Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:14.8039931Z * daemon not running; starting now at tcp:5037
+2026-11-06T06:27:14.9117446Z * daemon started successfully
+2026-11-06T06:27:14.9122609Z adb: device offline
+2026-11-06T06:27:14.9144080Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:27:16.9236603Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:16.9290018Z adb: device offline
+2026-11-06T06:27:16.9301091Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:27:18.9339603Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:18.9390577Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:27:18.9391008Z adb: device offline
+2026-11-06T06:27:20.9426354Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:20.9481700Z adb: device offline
+2026-11-06T06:27:20.9488947Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:27:22.9537191Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:22.9585847Z adb: device offline
+2026-11-06T06:27:22.9596730Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:27:24.9629720Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:24.9663092Z adb: device offline
+2026-11-06T06:27:24.9665412Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:27:26.9737393Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:26.9775004Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:27:26.9775679Z adb: device offline
+2026-11-06T06:27:28.9837999Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:28.9922925Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:27:28.9923564Z adb: device offline
+2026-11-06T06:27:30.9983798Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:31.0559657Z 
+2026-11-06T06:27:33.0643728Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:33.1285717Z 
+2026-11-06T06:27:35.1366605Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:35.1768342Z 
+2026-11-06T06:27:37.1875876Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:37.2226194Z 
+2026-11-06T06:27:39.2346313Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:39.2705409Z 
+2026-11-06T06:27:41.2756528Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:41.3101841Z 
+2026-11-06T06:27:43.3246043Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:43.3775258Z 
+2026-11-06T06:27:45.3796198Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:45.4475042Z 
+2026-11-06T06:27:47.4575091Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:47.5175299Z 
+2026-11-06T06:27:49.5296406Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:49.5777366Z 
+2026-11-06T06:27:51.5840917Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:51.6265145Z 
+2026-11-06T06:27:53.6343783Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:53.7014825Z 
+2026-11-06T06:27:55.7149452Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:55.7615359Z 
+2026-11-06T06:27:57.7691500Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:57.7975240Z 
+2026-11-06T06:27:59.7988571Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:27:59.8294503Z 
+2026-11-06T06:28:01.8353016Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-11-06T06:28:01.9506025Z 1
+2026-11-06T06:28:01.9585814Z Emulator booted.
+2026-11-06T06:28:01.9586475Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell input keyevent 82
+2026-11-06T06:28:02.1971660Z Disabling animations.
+2026-11-06T06:28:02.2038379Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global window_animation_scale 0.0
+2026-11-06T06:28:02.6417513Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global transition_animation_scale 0.0
+2026-11-06T06:28:02.9386186Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global animator_duration_scale 0.0
+2026-11-06T06:28:03.2366121Z ##[endgroup]
+2026-11-06T06:28:03.2485787Z [command]/usr/bin/sh -c timeout -k 10 600 bash tools/emu-secure.sh
+2026-11-06T06:28:03.5016157Z INFO         | Boot completed in 58668 ms
+2026-11-06T06:28:03.5045456Z INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+2026-11-06T06:28:05.3078222Z WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system accelerometer_rotation 1 ' failed: 'adb: device 'emulator-5554' not found'
+2026-11-06T06:28:11.8726301Z ERROR        | Failed to find ColorBuffer: 34
+2026-11-06T06:28:11.8746080Z ERROR        | Failed to bind to texture: invalid color buffer.
+2026-11-06T06:32:24.7563985Z tools/emu-secure.sh: line 379:  3815 Killed                     setsid nohup python3 -m http.server 8000 --bind 0.0.0.0 > ../../site.log 2>&1 < /dev/null
+2026-11-06T06:32:24.7691433Z INFO         | Wait for emulator (pid 3124) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+2026-11-06T06:32:24.7694107Z 
+2026-11-06T06:32:24.7935061Z USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
+2026-11-06T06:32:24.7937435Z INFO         | Saving snapshot 'default_boot' took 0 ms
+2026-11-06T06:32:25.5637651Z ERROR        | stop: Not implemented
+2026-11-06T06:32:25.5640473Z WARNING      | Emulator client has not yet been configured.. Call configure me first!
+2026-11-06T06:32:25.6850110Z INFO         | removeAll
+2026-11-06T06:32:25.7600322Z WARNING      | Netsim Wifi dns:///localhost:38415 is gone due to Stream removed (CANCELLED)
+2026-11-06T06:32:27.8005984Z ##[group]Terminate Emulator
+2026-11-06T06:32:27.8008562Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
+2026-11-06T06:32:27.8015216Z error: could not connect to TCP port 5554: Connection refused
+2026-11-06T06:32:27.8018070Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-11-06T06:32:27.8022074Z ##[endgroup]
+2026-11-06T06:32:27.9457396Z ##[group]Run mkdir -p out
+2026-11-06T06:32:27.9457779Z [36;1mmkdir -p out[0m
+2026-11-06T06:32:27.9460110Z [36;1mecho "outcomes: build=success image=success emulator_and_script=success" >> out/status.txt[0m
+2026-11-06T06:32:27.9462557Z [36;1m[ -f out/result-secure.txt ] || echo "result-secure.txt absent: the script never ran, every check is NOTRUN" >> out/status.txt[0m
+2026-11-06T06:32:27.9654902Z shell: /usr/bin/bash -e {0}
+2026-11-06T06:32:27.9656744Z env:
+2026-11-06T06:32:27.9658941Z   EXT_ONLY: 1
+2026-11-06T06:32:27.9660801Z   STAGES: FM
+2026-11-06T06:32:27.9661090Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:32:27.9662936Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:32:27.9665030Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:32:27.9667903Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:32:27.9670153Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T06:32:27.9672089Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T06:32:27.9673958Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T06:32:27.9675860Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T06:32:27.9676371Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T06:32:27.9678341Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T06:32:27.9680072Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T06:32:27.9681573Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-11-06T06:32:27.9682971Z ##[endgroup]
+2026-11-06T06:32:28.0031185Z ##[group]Run actions/upload-artifact@v4
+2026-11-06T06:32:28.0033062Z with:
+2026-11-06T06:32:28.0034929Z   name: secure-evidence-api36
+2026-11-06T06:32:28.0036826Z   path: out/
+2026-11-06T06:32:28.0038645Z   if-no-files-found: warn
+2026-11-06T06:32:28.0040457Z   compression-level: 6
+2026-11-06T06:32:28.0043117Z   overwrite: false
+2026-11-06T06:32:28.0044442Z   include-hidden-files: false
+2026-11-06T06:32:28.0046452Z env:
+2026-11-06T06:32:28.0048266Z   EXT_ONLY: 1
+2026-11-06T06:32:28.0453006Z   STAGES: FM
+2026-11-06T06:32:28.0455215Z   FMSUB: F1,F4,F3,F8
+2026-11-06T06:32:28.0457564Z   REQUIRE_FOCUSED: 1
+2026-11-06T06:32:28.0460248Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:32:28.0462334Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T06:32:28.0464425Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T06:32:28.0466775Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T06:32:28.0470397Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T06:32:28.0472293Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T06:32:28.0472877Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T06:32:28.0475198Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T06:32:28.0477110Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T06:32:28.0479055Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-11-06T06:32:28.0480912Z ##[endgroup]
+2026-11-06T06:32:28.2611801Z (node:4560) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-06T06:32:28.2636898Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-06T06:32:28.3223270Z With the provided path, there will be 30 files uploaded
+2026-11-06T06:32:28.3227529Z Artifact name is valid!
+2026-11-06T06:32:28.3234315Z Root directory input is valid!
+2026-11-06T06:32:28.5436969Z Beginning upload of artifact content to blob storage
+2026-11-06T06:32:28.6350034Z (node:4560) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-06T06:32:28.9708684Z Uploaded bytes 468039
+2026-11-06T06:32:29.0131175Z Finished uploading artifact content to blob storage!
+2026-11-06T06:32:29.0134267Z SHA256 digest of uploaded artifact zip is fe591f61d20e0aecca576475d8933bbe4726373e749668c71470fae5f4266e80
+2026-11-06T06:32:29.0137187Z Finalizing artifact upload
+2026-11-06T06:32:29.5152771Z Artifact secure-evidence-api36.zip successfully finalized. Artifact ID 13482762426
+2026-11-06T06:32:29.5155875Z Artifact secure-evidence-api36 has been successfully uploaded! Final size is 468039 bytes. Artifact ID is 13482762426
+2026-11-06T06:32:29.5159233Z Artifact download URL: https://github.com/madhuvrattiwari2007/tiwari-browser/actions/runs/42174012946/artifacts/13482762426
+2026-11-06T06:32:29.5720811Z Post job cleanup.
+2026-11-06T06:32:29.8179511Z In post-action step
+2026-11-06T06:32:29.8195195Z Cache is read-only: will not save state for use in subsequent builds.
+2026-11-06T06:32:29.8201351Z Generating Job Summary
+2026-11-06T06:32:29.8218887Z Completed post-action step
+2026-11-06T06:32:29.8471619Z Post job cleanup.
+2026-11-06T06:32:29.9943589Z (node:4587) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-06T06:32:29.9945012Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-06T06:32:30.0251964Z Post job cleanup.
+2026-11-06T06:32:30.1269943Z [command]/usr/bin/git version
+2026-11-06T06:32:30.1335845Z git version 2.56.0
+2026-11-06T06:32:30.1407609Z Temporarily overriding HOME='/home/runner/work/_temp/5511ade9-19a6-4e55-b4a5-eb09bcbec23c' before making global git config changes
+2026-11-06T06:32:30.1409901Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-06T06:32:30.1411162Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-06T06:32:30.1494981Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-06T06:32:30.1561177Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-06T06:32:30.2002284Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-06T06:32:30.2047441Z http.https://github.com/.extraheader
+2026-11-06T06:32:30.2061568Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-06T06:32:30.2155491Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-06T06:32:30.2492837Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-06T06:32:30.2525898Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-06T06:32:30.3063855Z Cleaning up orphan processes
+2026-11-06T06:32:30.3488780Z Terminate orphan process: pid (2328) (java)
+2026-11-06T06:32:30.3633929Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

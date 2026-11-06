@@ -1,0 +1,44 @@
+STAGES filter active (FM); skipped stages emit no lines
+adb root: 1 (restarting adbd as root )
+adb install rc=0 after 15s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.92 at +59s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +63s pid=[2545]
+settle: load 5.92 at +67s
+vitals +91s state=device load=4.31 2.57 1.01 2/1817 3033 mem=MemAvailable:    2119972 kB
+shot s01_launch: bytes=97047 secs=0 at +91s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +108s state=device load=3.36 2.45 0.99 1/1813 3148 mem=MemAvailable:    2157176 kB
+shot s01b_after_onboarding: bytes=98739 secs=1 at +109s
+settle: load 3.09 at +109s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +109s pid=2545 root=1
+EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +121s
+stage F: begin +121s
+stageF: run-as probe ok; real prefs read bytes=[60802]
+stageF: baselines history=17B prefs=60816B at +122s
+stage FM: begin +122s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/privmark.html?f=bm-4217401294617206) try 1: wm=768x1280 focus=  mCurrentFocus=Window{a957754 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=bm-4217401294617206]
+tapsheet(Add bookmark): tapped 452 691 at +161s
+navtyped(tiwari://bookmarks) try 1: wm=768x1280 focus=  mCurrentFocus=Window{a957754 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://bookmarks]
+navtyped(tiwari://password-generator) try 1: wm=768x1280 focus=  mCurrentFocus=Window{a957754 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://password-generator]
+shot f_passgen_page: bytes=8377 secs=1 at +226s
+tapact(Make a new one): grounded target 384,489 (ui.py act; dump out/tapact_Makeanewone_act.xml)
+tapact(Make a new one): tapped 384,489 at 1793946711
+tapact(Make a new one): op=act seen after ~2s at 1793946713 [ack op=act page=passgen cls=act.pg.gen geo=16,131,368,181 ev=192,156 vp=384,503,0 sr=1]
+tapact(Copy): grounded target 384,591 (ui.py act; dump out/tapact_Copy_act.xml)
+tapact(Copy): tapped 384,591 at 1793946717
+tapact(Copy): op=act seen after ~2s at 1793946719 [ack op=act page=passgen cls=act.pg.copy geo=16,181,368,232 ev=192,207 vp=384,503,0 sr=1]
+navtyped(tiwari://tabs) try 1: wm=768x1280 focus=  mCurrentFocus=Window{a957754 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://tabs]
+shot f_tabs_page: bytes=8377 secs=1 at +257s
+stage FM: done in 135s (total +257s)
+stage F: done in 136s (total +257s)
+backend-log-lines(exit): 1 ; 
+forensic exit at +257s pid=2545 root=1
+vitals +261s state=device load=1.36 1.93 1.02 1/1768 3980 mem=MemAvailable:    2263232 kB
+stop_emu done
