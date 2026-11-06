@@ -263,13 +263,26 @@ launch(){ local o; o=$(A shell am start -n $PKG/$ACT 2>&1); local rc=$?; echo "a
 # Result is NOT a pass/fail of the app: it only shows whether the environment alone stays responsive. Nothing here is a PASS for any app check.
 if [ "${CONTROL:-}" = 1 ]; then
   echo "CONTROL MODE: app installed, never launched" >> out/steps.txt; echo "CONTROL: app-free baseline; app installed but never launched; no app check was run" >> $R
+  # v500 control integrity: prove the no-launch claim instead of asserting it by construction. Sample pidof at
+  # start and every iteration; any app process (indirect intent, OS broadcast activation, pre-existing) invalidates
+  # the control - fail closed. The samples are the only added device reads; they are the decision itself.
+  CTRL_CLEAN=1
+  ctrlpid(){ A shell pidof $PKG 2>/dev/null | tr -d '\r' | grep -q .; }
+  ctrlpid && { CTRL_CLEAN=0; echo "control integrity: app process PRESENT at control start (no launch was issued)" >> out/steps.txt; }
   nap 20; vitals; shot c01_t0
   for i in $(seq 1 ${EMU_CTRL_ITERS:-22}); do chk; dump; vitals
+    ctrlpid && { CTRL_CLEAN=0; echo "control integrity: app process appeared at iter $i (no launch was issued)" >> out/steps.txt; }
     [ $((i % 4)) -eq 0 ] && shot c02_iter$i
     [ $((i % 6)) -eq 0 ] && forensic ctrl$i
     echo "ctrl iter $i focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >> out/steps.txt
     nap 8; done
   echo "ctrl anr_in_logcat=$(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null) systemui_not_responding=$(grep -c "isn't responding" out/ui.xml 2>/dev/null)" >> out/steps.txt
+  if [ $CTRL_CLEAN -eq 1 ]; then
+    echo "control integrity: no $PKG process at start or any of ${EMU_CTRL_ITERS:-22} iterations - no direct or indirect app activation during the control window" >> out/steps.txt
+    echo "CONTROL-INTEGRITY: no app process at any sampled point (start + all iterations); no-launch claim verified live" >> $R
+  else
+    echo "FAIL: CONTROL-INTEGRITY: app process observed during the no-launch control - control INVALID (neither an app pass nor an app fail; do not interpret this run either way)" >> $R
+  fi
   nr "ALL app checks (install PASS only counts install): control mode, app never launched"
   summary; grep -q '^FAIL' $R && exit 1; exit 0
 fi

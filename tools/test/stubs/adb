@@ -76,7 +76,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
       stack) echo "0 taskId=5";;
       task) if [ "$SC" != wipe_leak ]; then echo start > $S/addr; echo 0 > $S/priv; fi; echo 0 > $S/running; rm -f $S/recents; echo home > $S/fg;;
       pm) [ "$SC" = install_nopkg ] || echo "package:$PKG"; echo "package:com.other.app";;
-      pidof) [ "$(get running)" = 1 ] && echo 1234;;
+      pidof) { [ "$(get running)" = 1 ] || [ "$SC" = control_dirty ]; } && echo 1234;;
       dumpsys) { [ "$(get running)" = 1 ] || [ -f $S/recents ]; } && echo "  * TaskRecord{9d0f2e0 #5 A=$PKG U=0 Stack=1}"
           [ "$(get running)" = 1 ] && [ "$SC" != background ] && echo "  mResumedActivity: ActivityRecord{abc u0 $PKG/com.tiwari.browser.MainActivity t5}"
           fg=$(get fg); case "${fg:-app}" in recents|home) echo "  mCurrentFocus=Window{abc u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}";; *) echo "  mCurrentFocus=Window{abc u0 $PKG/com.tiwari.browser.MainActivity}";; esac;;
