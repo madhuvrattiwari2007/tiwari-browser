@@ -26,6 +26,7 @@ keep $BF; echo "  audited: rel_debug"
 bf; run relaapt rel_release
 has 'diagnostic tier from APK badging: DIAG=0' $RRES
 has 'REL_TIER: build identity from APK badging only' $RRES
+has 'REL_TIER_LOGS: TIWARI pagestop lines readable on release bytes: 0' $RRES   # stub world serves no pagestop lines: the probe reports 0 honestly (device count comes from R1)
 has 'release tier: badging has no application-debuggable line' $RSTP
 notin 'no build-identity evidence line' $RRES
 keep $BF; echo "  audited: rel_release"

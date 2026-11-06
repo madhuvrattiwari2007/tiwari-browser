@@ -9,6 +9,7 @@ mkdir -p out "$ST/files/offline" "$ST/shared_prefs"; R=out/result-stub-$SC.txt; 
 START=$SECONDS; BUDGET=570; PKG=com.tiwari.browser.one; ACT=.MainActivity; STAGES=${STAGELIST:-F}
 stage_on(){ case ",${STAGELIST:-F}," in *,"$1",*) return 0;; esac; return 1; }
 ok(){ echo "PASS: $1" >> $R; }; bad(){ echo "FAIL: $1" >> $R; }; nr(){ echo "NOTRUN: $1" >> $R; }
+badt(){ if [ "${DIAG:-1}" -eq 0 ]; then nr "$1 [release tier: diagnostic evidence unavailable by build design - NOTRUN, not a failure]"; else bad "$1"; fi; }   # harness-exact (v497)
 need(){ return 0; }; nap(){ :; }; chk(){ :; }
 shot(){ :; }; appfg(){ return 0; }; tapt(){ return ${NOMENU:+1}0 2>/dev/null || return 0; }
 dump(){ case "${DUMPMODE:-}" in
@@ -55,10 +56,10 @@ dumplist(){ local chrome; chrome=$(listchrome)
 addrtext(){ if [ "$PRIVATE" = 1 ]; then case "${ADDR:-}" in http*) echo "$ADDR";; *) echo "Private tab";; esac; else echo "${ADDR:-}"; fi; }
 EVF=$ST/ev.log; : > $EVF
 emitraw(){ local tag=$1; shift; echo "11-05 18:00:00.000  2554  2554 I $tag: $*" >> $EVF; }   # replay: real device line shape (pad like logcat: evidence tag is unpadded in capture, pagestop tag padded)
-emit(){ local tag=$1; shift; if [ "${REPLAY:-}" = 1 ]; then case "$tag" in TIWARI) emitraw "TIWARI  " "$*";; *) emitraw "$tag" "$*";; esac; else echo "$*" >> $EVF; fi; }   # pagestop=TIWARI (padded, as captured), TestEvidence=TIWARI_EVIDENCE; classic mode: bare message
+emit(){ local tag=$1; shift; if [ "${DIAG:-1}" -eq 0 ] && [ "$tag" = "TIWARI_EVIDENCE" ]; then return 0; fi; if [ "${REPLAY:-}" = 1 ]; then case "$tag" in TIWARI) emitraw "TIWARI  " "$*";; *) emitraw "$tag" "$*";; esac; else echo "$*" >> $EVF; fi; }   # relworld: release builds emit no TestEvidence lines by build design; pagestop=TIWARI (padded, as captured); classic mode: bare message
 [ "${STALEPRIV:-}" = 1 ] && emit TIWARI "pagestop success=true priv=true"   # stale line from "earlier activity": must never prove a later intent
 ev(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -c -- "$1"; }   # same transport as the harness: every poll is an adb call (drives the stub's delayed-event counter)
-waitev(){ local i; for i in $(seq 1 ${2:-30}); do [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; done; return 1; }   # polls like the harness (no nap in stub time) - lets DELAYEDPRIV's late pagestop land mid-wait
+waitev(){ [ "${DIAG:-1}" -eq 0 ] && return 1; local i; for i in $(seq 1 ${2:-30}); do [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; done; return 1; }   # harness-exact incl. v497 release fast-fail   # polls like the harness (no nap in stub time) - lets DELAYEDPRIV's late pagestop land mid-wait
 evlast(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -- "$1" | tail -1; }   # harness-exact (emu-secure.sh); replay mode routes it through the real tag filter
 evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # stub: EVF is tag-agnostic; same callsite shape as the harness
 BMURLS=(); RLURLS=(); NOTETXT=""; PRIVATE=0; PIDCUR=1000; OLDPID=; TYPED=; DUMPTEXT=; ADDR=; LASTWEB=
@@ -66,7 +67,7 @@ emit_prefs(){ local bl rl; bl=$(for u in "${BMURLS[@]:-}"; do [ -n "$u" ] && pri
 pagename(){ case "$1" in *bookmarks) echo bookmarks;; *offline) echo offline;; *read-later) echo read_later;; *link-cleaner) echo linkclean;; *notes) echo notes;; *password-generator) echo passgen;; *tabs) echo tabs;; *history) echo history;; *) echo unknown;; esac; }
 navtyped(){ local u=$1 pn; ADDR="$u"; RV=; rm -f "$ST/off" "$ST/swidlose"   # a fresh page load starts at the top (and leaves any reading view)
   case "$u" in
-    tiwari://history) if [ "$PRIVATE" = 1 ]; then [ "${NOREFUSE:-}" = 1 ] || emit TIWARI_EVIDENCE "secure_private_refused page=history"; DUMPTEXT="Private tab"; else emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=900 page=history"; emit TIWARI_EVIDENCE "msg_ok op=ready page=history"; emit TIWARI "pagestop success=true priv=false"; DUMPTEXT="tiwari://history History Search history Export $(cat "$ST/files/local_history.json" 2>/dev/null)"; [ "${RESTARTED:-}" = 1 ] && [ -n "${PR_MODE:-}" ] && DUMPMODE="$PR_MODE"; fi; return 0;;
+    tiwari://history) if [ "$PRIVATE" = 1 ]; then [ "${NOREFUSE:-}" = 1 ] || emit TIWARI_EVIDENCE "secure_private_refused page=history"; DUMPTEXT="Private tab"; else emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=900 page=history"; emit TIWARI_EVIDENCE "msg_ok op=ready page=history"; emit TIWARI "pagestop success=true priv=false"; DUMPTEXT="tiwari://history History Search history Export $(cat "$ST/files/local_history.json" 2>/dev/null)"; [ "${RESTARTED:-}" = 1 ] && [ -n "${PR_MODE:-}" ] && DUMPMODE="$PR_MODE"; [ "${RESTARTED:-}" = 1 ] && [ "${RELNOID:-}" = 1 ] && DUMPTEXT="generic page"; fi; return 0;;   # relnoid: the history page never renders its identity post-restart (release readiness poll must NOT see it)
     tiwari://*) pn=$(pagename "$u"); [ "${NOBIND:-}" = 1 ] && return 1
       emit TIWARI_EVIDENCE port_accepted; emit TIWARI_EVIDENCE "doc_reply bytes=700 page=$pn"; emit TIWARI_EVIDENCE "msg_ok op=ready page=$pn"
       case "$pn" in bookmarks) DUMPTEXT="${BMURLS[*]:-}";; offline) ls "$ST/files/offline/"* >/dev/null 2>&1 && DUMPTEXT="PRIVMARK-SAMPLE-fixture-not-real" || DUMPTEXT="";; read_later) DUMPTEXT="${RLURLS[*]:-}";; notes) DUMPTEXT="$NOTETXT";; linkclean) DUMPTEXT="Web address";; *) DUMPTEXT="$pn page";; esac
@@ -199,7 +200,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
       eval "$cmd" </dev/null; return 0;;
   esac; return 0; }
 # scenario flags
-case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) SAMEPID=1;;
+case "$SC" in happy) : ;; relworld) DIAG=0;; relnoid) DIAG=0; RELNOID=1;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) SAMEPID=1;;
   cleanbad) STAGELIST="F,FM"; CLEANBAD=1; LISTMODE=1;; runasfail) STAGELIST="F,FM"; RUNAS_FAIL=1; LISTMODE=1;; f5noact) STAGELIST="F,FM"; F5NOACT=1; LISTMODE=1;; f6noentry) STAGELIST="F,FM"; TYPENOWHERE=1; LISTMODE=1;; f5noread) STAGELIST="F,FM"; F5NOREAD=1; LISTMODE=1;;
   tsnoop) STAGELIST="F,FM"; TS_NOOP=1; LISTMODE=1;; tsoffscreen) STAGELIST="F,FM"; TS_OFFSCREEN=1; LISTMODE=1;; tsstuck) STAGELIST="F,FM"; TS_STUCK=1; LISTMODE=1;;
   restoreprivate) STAGELIST="F,FM"; RESTORE_PRIVATE=1; LISTMODE=1;;
@@ -275,3 +276,19 @@ if [ "${REPLAY:-}" = 1 ]; then
 fi
 echo "stub-state: swct=$(cat $ST/swct 2>/dev/null || echo 0) rlrows=${#RLURLS[@]} bmrows=${#BMURLS[@]} notetxt=${NOTETXT:+set}"
 echo "=== $SC verdicts ==="; cat $R
+if [ "$SC" = relworld ]; then RW=0
+  grep -q '^FAIL:' $R && { echo "RELWORLD-VIOLATION: an evidence-silent world produced a FAIL (false-FAIL class)"; grep '^FAIL:' $R; RW=1; }
+  grep -q '^NOTRUN: check 12 (F refusal)' $R || { echo "RELWORLD-VIOLATION: F refusal did not degrade to NOTRUN"; RW=1; }
+  grep -q '^PASS: check 12 (F3 nonpersistence)' $R || { echo "RELWORLD-VIOLATION: F3 nonpersistence must PASS on release via positive rendered-identity readiness (v498)"; RW=1; }
+  grep -q '^PASS: check 12 (F refusal)' $R && { echo "RELWORLD-VIOLATION: evidence-dependent refusal PASSed without evidence (false-PASS class)"; RW=1; }
+
+  grep -q '^PASS: check 12 (F3 control)' $R || { echo "RELWORLD-VIOLATION: UI-derived F3 control must STILL PASS on release (over-degradation)"; RW=1; }
+  grep -q '^PASS: check 12 (F3 readback)' $R || { echo "RELWORLD-VIOLATION: F3 readback must STILL PASS via histui_rel on release (over-degradation)"; RW=1; }
+  echo "RELWORLD-SUMMARY: violations=$RW"; [ $RW -eq 0 ] || exit 4
+fi
+if [ "$SC" = relnoid ]; then RW=0
+  grep -q '^FAIL:' $R && { echo "RELNOID-VIOLATION: an evidence-silent no-identity world produced a FAIL"; RW=1; }
+  grep -q '^NOTRUN: check 12 (F3 nonpersistence)' $R || { echo "RELNOID-VIOLATION: no rendered identity must keep F3 nonpersistence NOTRUN (never a verdict from absence)"; RW=1; }
+  grep -q '^PASS: check 12 (F3 nonpersistence)' $R && { echo "RELNOID-VIOLATION: nonpersistence PASSed without rendered identity (false-PASS class)"; RW=1; }
+  echo "RELNOID-SUMMARY: violations=$RW"; [ $RW -eq 0 ] || exit 4
+fi

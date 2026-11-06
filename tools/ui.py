@@ -2,7 +2,7 @@ import os,sys,re
 xml,needle=sys.argv[1],sys.argv[2].lower()
 mode=sys.argv[3] if len(sys.argv)>3 else ''
 MINVIS=20   # device px; the app's own CSS gives real rows min-height 24 CSS px (48 device px at 2x), so <20 device px is a clipped edge, never a control
-ALL=mode=='bounds'; FIELD=mode=='field'
+ALL=mode=='bounds'; FIELD=mode=='field'; HINT=mode=='hint'   # hint mode: match hint= attributes ONLY (v496 start-page identification); general matching NEVER reads hint= (ui-map regressions: hint collisions changed hit sets)
 exact=needle.startswith('=')
 needle=needle.lstrip('=')
 d=open(xml,encoding='utf-8').read()
@@ -13,7 +13,7 @@ if ALL:
     for m in re.finditer(r'<node [^>]*>',d):
         n=m.group(0)
         t=re.search(r' text="([^"]*)"',n); cd=re.search(r'content-desc="([^"]*)"',n); rid=re.search(r'resource-id="([^"]*)"',n); h=re.search(r' hint="([^"]*)"',n)
-        vals=[(t.group(1) if t else '').lower(),(cd.group(1) if cd else '').lower(),(h.group(1) if h else '').lower()]
+        vals=([(h.group(1) if h else '').lower()] if HINT else [(t.group(1) if t else '').lower(),(cd.group(1) if cd else '').lower()])
         if any((v==needle if exact else needle in v) for v in vals if v) or (rid and rid.group(1).lower()==needle):
             b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
             x1,y1,x2,y2=map(int,b.groups())
@@ -23,7 +23,7 @@ def flat():
     for m in re.finditer(r'<node [^>]*>',d):
         n=m.group(0)
         t=re.search(r' text="([^"]*)"',n); cd=re.search(r'content-desc="([^"]*)"',n); rid=re.search(r'resource-id="([^"]*)"',n); h=re.search(r' hint="([^"]*)"',n)
-        vals=[(t.group(1) if t else '').lower(),(cd.group(1) if cd else '').lower(),(h.group(1) if h else '').lower()]
+        vals=([(h.group(1) if h else '').lower()] if HINT else [(t.group(1) if t else '').lower(),(cd.group(1) if cd else '').lower()])
         if any((v==needle if exact else needle in v) for v in vals if v) or (rid and rid.group(1).lower()==needle):
             b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
             x1,y1,x2,y2=map(int,b.groups())
@@ -42,7 +42,7 @@ def walk(n,inwv,chain):
     if len(b)==4:
         rec=(b,inwv,chain,n.get('class',''),t,cd,n.get('clickable','')=='true',n.get('focusable','')=='true')
         nodes.append(rec)
-        vals=[t,cd,hint]
+        vals=[hint] if HINT else [t,cd]
         if any((v==needle if exact else needle in v) for v in vals if v) or (rid and rid.lower()==needle):
             hits.append(rec)
     wv=inwv+1 if 'webview' in n.get('class','').lower() else inwv

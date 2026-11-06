@@ -1,6 +1,7 @@
-name: Secure-route runtime validation (test build)
+name: Secure-route runtime validation
 # Test-only. One job, Android API from input (default 36). Synthetic data, no Firebase, no sharing flow, no real accounts.
-# Builds a DEBUG APK with TIWARI_TEST_SECURE=1 (secure pages ON). This is not the shipped release build; production flags stay false.
+# RELEASE_TIER=1: installs the pinned signed RELEASE APK (sha256-verified release asset, fail closed on mismatch);
+# no APK is built. Otherwise builds a DEBUG test APK with TIWARI_TEST_SECURE=1 (not the shipped build).
 on:
   push:
     branches: [test-v338]   # push-triggered; one bounded job per push. Every push needs fresh human approval and a fresh billing-gate read first (recovery/GATES-LEDGER.md).
@@ -20,6 +21,11 @@ jobs:
       EXT_ONLY: '1'        # mode selector read by tools/emu-secure.sh (skips the 20-check baseline)
       STAGES: 'F'          # focused F pass (F3 history/nonpersistence chain); FMSUB unset (FM samples not requested); per-run scope+evidence: recovery/runlogs/ (authorizations live in the evidence notes, never in this file)
       REQUIRE_FOCUSED: '1' # tripwire: script aborts at entry if EXT_ONLY did not reach its shell
+      RELEASE_TIER: '1'    # release-tier run: install ONLY the pinned signed release APK below; debug build step skipped
+      RELEASE_ASSET_ID: '716308606'
+      RELEASE_APK_SHA256: '93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45'
+      SWWR: '1'   # TEST ISOLATION only (Gecko software WebRender via documented debug config file); not a shipping change. Functional PASSes are on this test config, NOT the shipped default. Job-level so the guard and the emulator step see the SAME value.
+      EMU_BUDGET: '570'   # job-level so the guard step AND the emulator step see the SAME value (v427 lesson)
     steps:
       - uses: actions/checkout@v4
       - name: Focused-mode guard (fail fast before any build/emulator spend)
@@ -28,6 +34,13 @@ jobs:
             echo "FOCUSED-MODE GUARD FAILED: EXT_ONLY='${EXT_ONLY:-<unset>}' REQUIRE_FOCUSED='${REQUIRE_FOCUSED:-<unset>}' in the job environment (yml env key missing or misspelled)."
             echo "This workflow currently runs focused EXT evidence runs only; aborting BEFORE build/emulator spend so a misplaced key cannot silently consume a baseline run (run 39)."
             exit 1
+          fi
+          if [ "${RELEASE_TIER:-}" = "1" ]; then
+            if [ "${STAGES:-}" != "F" ] || [ -n "${FMSUB:-}" ] || [ "${EMU_BUDGET:-}" != "570" ]; then
+              echo "RELEASE-TIER SCOPE GUARD FAILED: effective scope STAGES='${STAGES:-<unset>}' FMSUB='${FMSUB:-<unset>}' EMU_BUDGET='${EMU_BUDGET:-<unset>}'; the authorized release-tier scope is STAGES=F, FMSUB absent, EMU_BUDGET=570, EXT_ONLY=1. Aborting BEFORE any spend."
+              exit 1
+            fi
+            echo "GUARD OK: RELEASE TIER - pinned signed APK asset ${RELEASE_ASSET_ID:-<unset>}, sha256 ${RELEASE_APK_SHA256:-<unset>}; scope STAGES=F EXT_ONLY=1 FMSUB absent EMU_BUDGET=570; NO debug build this run"
           fi
           echo "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run"
           echo "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"
@@ -50,11 +63,28 @@ jobs:
       - name: Restore OCR vendor files (hash-verified, recovery/fetch-ocr.sh)
         run: bash recovery/fetch-ocr.sh
       - name: Build x86_64 DEBUG test APK (secure pages ON, test build only)
+        if: env.RELEASE_TIER != '1'
         env:
           TIWARI_TEST_SECURE: '1'
           EMU_HOST: 10.0.2.2
         id: build
         run: gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace
+      - name: Fetch pinned signed release APK (release tier; sha256-verified, fail closed)
+        if: env.RELEASE_TIER == '1'
+        id: relapk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -sfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream"             "https://api.github.com/repos/${{ github.repository }}/releases/assets/${RELEASE_ASSET_ID}" -o out/release.apk
+          ACT=$(sha256sum out/release.apk | cut -d' ' -f1)
+          if [ "$ACT" != "$RELEASE_APK_SHA256" ]; then
+            echo "RELEASE APK SHA256 MISMATCH: got $ACT want $RELEASE_APK_SHA256 - NOT installing, aborting BEFORE emulator spend"
+            echo "apk sha256 mismatch: got $ACT" >> out/status.txt
+            exit 1
+          fi
+          echo "APK=$PWD/out/release.apk" >> "$GITHUB_ENV"
+          echo "release APK verified: sha256=$ACT bytes=$(stat -c%s out/release.apk) asset=$RELEASE_ASSET_ID (the device will install THESE exact bytes)" >> out/status.txt
       - name: Provision API system image (bounded, verified retries, no cache)
         id: image
         run: |
@@ -79,10 +109,8 @@ jobs:
           echo "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1
       - uses: reactivecircus/android-emulator-runner@v2
         id: emu
-        env:
-          SWWR: '1'   # TEST ISOLATION only (Gecko software WebRender via documented debug config file); not a shipping change. Functional PASSes in this run are on this test config, NOT the shipped default.
-          EMU_BUDGET: '570'   # v427 focused run: EXT_ONLY=1 (job-level env, guard-verified) skips the 20-check baseline (run-38/39 evidence on byte-identical app source, verified by diff). Stages R/W/K/C/X/L ~350-450 s of 570. Original caps restored.
-          # run 17: functional script on the SWWR test-isolation config (TIMING/CONTROL off). Not the shipped default.
+        # SWWR and EMU_BUDGET are job-level env (same-value-for-guard rule, v427). SWWR: TEST ISOLATION only
+        # (Gecko software WebRender); functional PASSes are on this test config, NOT the shipped default.
         timeout-minutes: 16   # image download + boot + script (<=10 min) + teardown. Run 2 hung ~17 min AFTER the script ended (cause unproven), so the step itself is bounded.
         with:
           emulator-boot-timeout: 300
@@ -100,7 +128,7 @@ jobs:
         if: always()
         run: |
           mkdir -p out
-          echo "outcomes: build=${{ steps.build.outcome }} image=${{ steps.image.outcome }} emulator_and_script=${{ steps.emu.outcome }}" >> out/status.txt
+          echo "outcomes: build=${{ steps.build.outcome }} relapk=${{ steps.relapk.outcome }} image=${{ steps.image.outcome }} emulator_and_script=${{ steps.emu.outcome }}" >> out/status.txt
           [ -f out/result-secure.txt ] || echo "result-secure.txt absent: the script never ran, every check is NOTRUN" >> out/status.txt
       - uses: actions/upload-artifact@v4
         if: always()

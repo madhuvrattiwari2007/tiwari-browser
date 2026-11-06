@@ -38,3 +38,16 @@ Third emulator run needs a new user yes; not pushed.
 - NOT device-verified: secure route, orientation, rename dialog, DNS effect, clear-on-start, Android 8-17 smoke. All NOTRUN.
 - CI: blocked. test-v338 still holds old tree d2f81d3a. A push triggers a run; needs a new user yes naming the run. A new commit must also update the workflow comment.
 - Feature/page goal (50-60 pages, 70 features) remains unmet; host-test completion does not change that.
+
+## R1 release-tier run (2026-11-06 14:57 IST)
+Authorization: main GO 2026-11-06 14:53 IST - ONE bounded run on the exact signed vc53 APK
+(sha256 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45, asset 716308606,
+bytes re-verified against the pinned value at 14:55 IST before wiring), scope STAGES=F / EXT_ONLY=1 /
+FMSUB absent / EMU_BUDGET=570, est $0.10, no automatic second run, release test installation only
+(no user delivery, no broader matrix).
+Fresh gate read 14:55 IST (cloud browser, settings/billing): posted gross $6.17; 6.17 + 2.00 headroom
++ 0.10 estimate = 8.27 < 12.30 PASS; 5/5 budgets "$0.00 / $0.00 spent, Usage blocked".
+Qualified package: v497 (backup c9f3cf5) + v498 (backups 5ab62f1, bbfdc48); battery green (12 scripts +
+release-tier + 6 stub scenarios + render-wiring) immediately before this push; snapshot cmp MATCH on all
+5 qualified files. The device installs the pinned release bytes (sha256-verified in-workflow, fail closed);
+the harness also logs ARTIFACT sha256 at install time for run-side confirmation.
