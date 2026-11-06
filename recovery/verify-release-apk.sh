@@ -11,7 +11,7 @@ ok=0; bad=0
 ck(){ if [ "$2" = 0 ]; then echo "PASS: $1"; ok=$((ok+1)); else echo "FAIL: $1"; bad=$((bad+1)); fi; }
 # 1. signer certificate pinned
 if command -v apksigner >/dev/null 2>&1; then
-  GOT=$(apksigner verify --print-certs "$APK" 2>/dev/null | grep -oiE "SHA-256 digest of certificate: [0-9a-f]{64}" | grep -oiE "[0-9a-f]{64}" | head -1)
+  GOT=$(apksigner verify --print-certs "$APK" 2>/dev/null | grep -oiE "SHA-256 digest: [0-9a-f]{64}" | grep -oiE "[0-9a-f]{64}" | head -1)
   [ "$GOT" = "$CERT_PIN" ]; ck "signer cert sha256 pinned ($CERT_PIN)" $?
 else echo "NOTRUN: apksigner not on PATH (cert check)"; fi
 # 2. package identity + versioning (aapt2 badging)
