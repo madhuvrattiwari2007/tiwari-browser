@@ -1,0 +1,25 @@
+STAGES: F
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped this run; the run-38/39 baseline evidence predates the later TEST_BUILD-only markers, so the bytes differ - the markers no-op on release; the final consolidated qualification re-runs ALL stages on the final bytes)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in) - FILTERED to: F
+SOURCE: sha=df0d7b6ef69d9c701c138476b40da74d3020c0b1 ref=refs/heads/test-v338
+diagnostic tier from APK badging: DIAG=0 (1=debuggable build, evidence lines expected; 0=release bytes, diagnostics unavailable by build design)
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45 path=/home/runner/work/tiwari-browser/tiwari-browser/recovery/artifact/tiwari-vc53-release.apk
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+REL_TIER: build identity from APK badging only (package=com.tiwari.browser.one); diagnostics unavailable by design
+REL_TIER_LOGS: TIWARI pagestop lines readable on release bytes: 1
+NOTRUN: check 1: no ext_installed evidence [release tier: diagnostic evidence unavailable by build design - NOTRUN, not a failure]
+LAUNCH_IDLE: launched-release minimal workload (launch + default start page only, APK/rendering untouched); comparable tool load; no app check was run
+FAIL: ABORT: capture channel unrecoverable: uiautomator dump still failing after ONE state-preserving recovery probe (app process, system_server and adbd untouched by the probe). No capture = no verdict; all remaining checks NOTRUN. (later checks not run, none of them is a PASS)
+NOTRUN: check 9c: not run (script aborted before this stage; no verdict)
+NOTRUN: check 5: not run (script aborted before this stage; no verdict)
+NOTRUN: check 5b: not run (script aborted before this stage; no verdict)
+NOTRUN: check 6/7: not run (script aborted before this stage; no verdict)
+NOTRUN: check 8 (clipboard): not run (script aborted before this stage; no verdict)
+NOTRUN: check 10: not run (script aborted before this stage; no verdict)
+NOTRUN: check 8 (lock prompt): not run (script aborted before this stage; no verdict)
+NOTRUN: check 11: not run (script aborted before this stage; no verdict)
+NOTRUN: check 12 (F functional samples): not run (script aborted before this stage; no verdict)
+SUMMARY pass=2 fail=1 notrun=10 elapsed=359s
