@@ -12,8 +12,8 @@ STUB_OK=os.environ.get('TIWARI_UI_STUB')=='1'   # explicit, isolated: flat fallb
 if ALL:
     for m in re.finditer(r'<node [^>]*>',d):
         n=m.group(0)
-        t=re.search(r' text="([^"]*)"',n); cd=re.search(r'content-desc="([^"]*)"',n); rid=re.search(r'resource-id="([^"]*)"',n)
-        vals=[(t.group(1) if t else '').lower(),(cd.group(1) if cd else '').lower()]
+        t=re.search(r' text="([^"]*)"',n); cd=re.search(r'content-desc="([^"]*)"',n); rid=re.search(r'resource-id="([^"]*)"',n); h=re.search(r' hint="([^"]*)"',n)
+        vals=[(t.group(1) if t else '').lower(),(cd.group(1) if cd else '').lower(),(h.group(1) if h else '').lower()]
         if any((v==needle if exact else needle in v) for v in vals if v) or (rid and rid.group(1).lower()==needle):
             b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
             x1,y1,x2,y2=map(int,b.groups())
@@ -22,8 +22,8 @@ if ALL:
 def flat():
     for m in re.finditer(r'<node [^>]*>',d):
         n=m.group(0)
-        t=re.search(r' text="([^"]*)"',n); cd=re.search(r'content-desc="([^"]*)"',n); rid=re.search(r'resource-id="([^"]*)"',n)
-        vals=[(t.group(1) if t else '').lower(),(cd.group(1) if cd else '').lower()]
+        t=re.search(r' text="([^"]*)"',n); cd=re.search(r'content-desc="([^"]*)"',n); rid=re.search(r'resource-id="([^"]*)"',n); h=re.search(r' hint="([^"]*)"',n)
+        vals=[(t.group(1) if t else '').lower(),(cd.group(1) if cd else '').lower(),(h.group(1) if h else '').lower()]
         if any((v==needle if exact else needle in v) for v in vals if v) or (rid and rid.group(1).lower()==needle):
             b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
             x1,y1,x2,y2=map(int,b.groups())
@@ -37,12 +37,12 @@ except Exception:
     print('ui.py: UNSAFE: invalid XML (fail-closed; TIWARI_UI_STUB=1 enables the stub-only flat fallback)', file=sys.stderr); sys.exit(2)
 nodes=[]; hits=[]
 def walk(n,inwv,chain):
-    t=n.get('text','').lower(); cd=n.get('content-desc','').lower(); rid=n.get('resource-id','')
+    t=n.get('text','').lower(); cd=n.get('content-desc','').lower(); rid=n.get('resource-id',''); hint=n.get('hint','').lower()
     b=[int(x) for x in re.findall(r'\d+',n.get('bounds',''))]
     if len(b)==4:
         rec=(b,inwv,chain,n.get('class',''),t,cd,n.get('clickable','')=='true',n.get('focusable','')=='true')
         nodes.append(rec)
-        vals=[t,cd]
+        vals=[t,cd,hint]
         if any((v==needle if exact else needle in v) for v in vals if v) or (rid and rid.lower()==needle):
             hits.append(rec)
     wv=inwv+1 if 'webview' in n.get('class','').lower() else inwv
