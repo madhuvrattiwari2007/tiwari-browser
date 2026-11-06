@@ -1,0 +1,21 @@
+STAGES: F
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped this run; the run-38/39 baseline evidence predates the later TEST_BUILD-only markers, so the bytes differ - the markers no-op on release; the final consolidated qualification re-runs ALL stages on the final bytes)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in) - FILTERED to: F
+SOURCE: sha=d74b03e734017536afa09aa4cf7328baeffbaae2 ref=refs/heads/test-v338
+diagnostic tier from APK badging: DIAG=1 (1=debuggable build, evidence lines expected; 0=release bytes, diagnostics unavailable by build design)
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=94c74f9e1e63a341b9dfebc3157f623d7b4143737ee16f7d707cdf8bd9051314 path=browser/build/outputs/apk/debug/browser-debug.apk
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+PASS: check 12 (F3 control): normal-tab fixture visit landed AND the fixture body rendered (PRIVMARK-SAMPLE marker in the page content, not just urlBox); tab identity normal (no private indicator); site.log GET evidence preserved
+PASS: check 12 (F3 readback): control URL rendered on the history page (found by the identity-guarded scrolling readback; the row is exposed after scrolling into the viewport)
+PASS: check 12 (F refusal): tiwari://history refused in the private tab (fresh secure_private_refused after THIS probe, logged only on the cur.priv branch = measured private state; no fresh ready)
+NOTRUN: check 12 (F3 nonpersistence): the history page never finished rendering post-restart (no fresh ready; absence cannot count, no verdict)
+NOTRUN: check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect
+NOTRUN: check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests
+NOTRUN: check 10 (actual crash): no forced-crash artifact verdict this run (crash-format test NOTRUN - see check 10 lines above for the exact reason)
+NOTRUN: shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only
+SUMMARY pass=7 fail=0 notrun=5 elapsed=479s
