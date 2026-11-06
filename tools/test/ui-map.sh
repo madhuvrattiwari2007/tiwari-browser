@@ -86,4 +86,18 @@ chk 'act full offline confirm label fail-closed on zero-size row (presence is no
 chk 'act partial offline confirm = label NEVER binds (CUR4 defect class) - CUR2 device dump' "$(python3 ui.py $F/cur2_offline_confirm_zerosize.xml '=Delete this offline copy' act 2>/dev/null; echo rc=$?)" 'rc=1'
 chk 'act binds the full offline confirm once LAID OUT (CUR2-derived synthetic, bounds shifted in-viewport)' "$(python3 ui.py $F/cur2_offline_confirm_laidout_synth.xml '=Delete this offline copy? The original page and Read later are not affected.' act)" '384 1012'
 echo "ui-map failures: $fails"
+# F4 passgen selectors (main 11:35 IST): synthetic page derived from the REAL cur_linkclean_field.xml
+# chrome/WebView/srl geometry with the page content replaced by the InternalDocs PASSGEN structure
+# (title, s_pg_note containing "Copy" twice, Make a new one + Copy buttons in the REAL notes-editor
+# clickable-container/inner/text pattern from the CUR4 device dump, checkbox row). SYNTHETIC content,
+# REAL geometry - pins selector binding, not app behavior.
+PG=$F/passgen_page_synth.xml
+chk 'F4 act substring Copy binds the BUTTON, never the note text containing "Copy"' "$(python3 ui.py $PG 'Copy' act)" '410 529'
+chk 'F4 act =Copy full label binds the button' "$(python3 ui.py $PG '=Copy' act)" '410 529'
+chk 'F4 act =Make a new one full label binds the generate button' "$(python3 ui.py $PG '=Make a new one' act)" '181 529'
+chk 'F4 act substring Make a new one binds the generate button' "$(python3 ui.py $PG 'Make a new one' act)" '181 529'
+chk 'F4 act partial = label NEVER binds (CUR4 defect class)' "$(python3 ui.py $PG '=Make a new' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'F4 act note-only text (clipboard) is NEVER a tap target' "$(python3 ui.py $PG 'clipboard' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'F4 act wrong-page control (Delete) absent' "$(python3 ui.py $PG 'Delete' act 2>/dev/null; echo rc=$?)" 'rc=1'
+
 [ $fails -eq 0 ]

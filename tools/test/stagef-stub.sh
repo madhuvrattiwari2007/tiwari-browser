@@ -121,8 +121,8 @@ tapact(){ local l=$1
     "Add") : ;;
     "Save") NOTETXT="$TYPED"; TYPED=; emit_prefs; DUMPTEXT="$NOTETXT"; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.note.new";;
     "SAMPLE-fixture-not-real-F2") EDITOR=1; emit TIWARI_EVIDENCE "msg_ok op=act page=notes cls=act.other geo=16,444,368,513 ev=192,460 vp=384,503,0 sr=1";;   # REAL TEST_BUILD row-dispatch shape (CUR3 run 42163009884): sr=1, event inside the row rect
-    "Make a new one") : ;;
-    "Copy") : ;;
+    "Make a new one") [ "${PGNOGEN:-}" = 1 ] && return 1;;
+    "Copy") [ "${PGNOCOPY:-}" = 1 ] && return 1;;
     *) return 1;;
   esac; return 0; }
 schedule(){ echo "$1|$2" >> "$ST/sched"; }   # replay: reveal this raw line once the adb-call counter reaches $1
@@ -181,7 +181,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
         elif [ "${DELAYEDPRIV:-}" = 1 ]; then rm -f "$ST/delay.ctr" "$ST/delay.done"   # late pagestop: file-counter in A() emits it on the ~3rd following adb call (waitev polls must catch it)
         else emit TIWARI "pagestop success=true priv=true"; fi;;
       *SHORTCUT_NEW_TAB*) PRIVATE=0; ADDR="";;
-      *TEST_CLIP_CHECK*) emit TIWARI_EVIDENCE "clipboard_readback match=true chars=16";;
+      *TEST_CLIP_CHECK*) [ "${NOCLIP:-}" = 1 ] || emit TIWARI_EVIDENCE "clipboard_readback match=true chars=16";;
       *"am start -n $PKG/$ACT") [ -z "$PIDCUR" ] && { if [ "${SAMEPID:-}" = 1 ]; then PIDCUR=$OLDPID; else PIDCUR=$((2000+RANDOM)); fi; [ "${RESTORE_PRIVATE:-}" = 1 ] && PRIVATE=1; RESTARTED=1; [ "${PR_LOSE:-}" = 1 ] && echo '{"u":"http://old.example/","t":"pre","ts":1}' > "$ST/files/local_history.json"; };;   # prlost: the restart LOSES the visit, baseline preserved
       *"am start"*);;
       esac; return 0;;
@@ -217,6 +217,9 @@ case "$SC" in happy) : ;; nowrite) NOWRITE=1;; norefuse) NOREFUSE=1;; samepid) S
     REAL_PS1='11-05 17:59:36.945  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line (GH 42078268683, pid 2554)
     REAL_PS2='11-05 17:59:37.438  2554  2554 I TIWARI  : pagestop success=true priv=true'   # verbatim archived run-50 line
     [ "$SC" = replaystale ] && { echo "$REAL_PS1" >> $EVF; echo "$REAL_PS2" >> $EVF; };;   # old lines from EARLIER activity, present before the intent
+  f4nogen) STAGELIST="F,FM"; FMSUB=F4; PGNOGEN=1;;        # generate control missing: controls-not-found FAIL branch
+  f4nocopy) STAGELIST="F,FM"; FMSUB=F4; PGNOCOPY=1;;       # Copy control missing: controls-not-found FAIL branch
+  f4noclip) STAGELIST="F,FM"; FMSUB=F4; NOCLIP=1;;         # Copy tapped but no matching clipboard readback: FAIL branch
   f7move) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1;;
   f7wrongcls) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=wrongcls;;
   f7nocls) STAGELIST="F,FM"; FMSUB=F7; LISTMODE=1; F7MODE=nocls;;
