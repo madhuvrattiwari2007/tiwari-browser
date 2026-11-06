@@ -353,19 +353,27 @@ forensic post_onboarding
 # for about the same window. The app renders its default start page (asset home.html, default hardware WebRender;
 # the APK and rendering config are untouched) and does whatever it does by default; app-internal loads are part of
 # the measured workload and are REPORTED, not suppressed. Diagnostic only: no app check is run and nothing here is
-# an app PASS/FAIL. Outcome reading: a wedge here means launch+default-render load alone saturates this emulator
-# (fixture navigation not required); clean survival means the wedge needs the navigation workload. Neither outcome
-# isolates hardware-WR specifically nor says anything about real hardware.
+# an app PASS/FAIL. Outcome reading (bounded, per main 17:04): a WEDGE means fixture navigation was not needed in
+# THIS run - not proof that launch alone saturates the emulator or that a specific subsystem caused it. CLEAN means
+# THIS launch/default-page window did not reproduce the wedge - not that navigation volume is required. Neither
+# outcome isolates hardware-WR, rules out an app defect, excludes timing/interactions, or says anything about real
+# hardware. The default page's identity is taken POSITIVELY from the address-bar node in the UI dumps (the no-URL
+# pagestop log line cannot prove page identity).
 if [ "${LAUNCH_IDLE:-}" = 1 ]; then
   echo "LAUNCH_IDLE MODE: app launched + onboarding dismissed exactly as app runs; ZERO harness input afterwards (no fixture server, no navigation, no taps)" >> out/steps.txt
   echo "LAUNCH_IDLE: launched-release minimal workload (launch + default start page only, APK/rendering untouched); comparable tool load; no app check was run" >> $R
   PS0=$(evp "pagestop")
   echo "launch_idle: pagestop baseline after onboarding = $PS0; zero harness input from here" >> out/steps.txt
+  IDLE_ADDR_FIRST=""; IDLE_ADDR_LAST=""
   for i in $(seq 1 ${EMU_IDLE_ITERS:-22}); do chk; dump; vitals
+    [ $i -eq 1 ] && IDLE_ADDR_FIRST=$(addrtext nd 2>/dev/null)
+    IDLE_ADDR_LAST=$(addrtext nd 2>/dev/null)
     [ $((i % 4)) -eq 0 ] && shot i02_iter$i
     [ $((i % 6)) -eq 0 ] && forensic idle$i
     echo "idle iter $i focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >> out/steps.txt
     nap 8; done
+  echo "idle default-page identity (address-bar node in UI dumps, positive read): first=[$IDLE_ADDR_FIRST] last=[$IDLE_ADDR_LAST]; pagestop carries no URL and is NOT used for identity" >> out/steps.txt
+  echo "LAUNCH_IDLE_PAGE: address-bar identity first=[$IDLE_ADDR_FIRST] last=[$IDLE_ADDR_LAST]" >> $R
   PS1=$(evp "pagestop")
   echo "launch_idle anr_in_logcat=$(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null) pagestop_before=$PS0 pagestop_after=$PS1" >> out/steps.txt
   if [ "${PS1:-0}" -gt "${PS0:-0}" ]; then

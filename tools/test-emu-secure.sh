@@ -88,7 +88,7 @@ run lock_leak 1 400 "^FAIL: check 8 \\(lock prompt\\): credential prompt shown B
 CONTROL=1 EMU_CTRL_ITERS=5 run control 0 "^CONTROL: app-free" "^PASS: test APK installed" "^CONTROL-INTEGRITY: no app process at any sampled point" -x "^PASS: app launched" -x "^PASS: check" -x "^FAIL"
 CONTROL=1 EMU_CTRL_ITERS=5 run control_dirty 1 "^FAIL: CONTROL-INTEGRITY: app process observed" -x "^CONTROL-INTEGRITY: no app process" -x "^PASS: app launched" -x "^PASS: check"
 CONTROL=1 EMU_CTRL_ITERS=5 run control_unknown 1 "^FAIL: CONTROL-INTEGRITY: pidof sampling UNKNOWN" -x "^FAIL: CONTROL-INTEGRITY: app process observed" -x "no-launch verified" -x "^PASS: check"
-LAUNCH_IDLE=1 EMU_IDLE_ITERS=3 run launch_idle 0 "^LAUNCH_IDLE: launched-release minimal workload" "^LAUNCH_IDLE-INTEGRITY: no new pagestop" "^PASS: app launched" -x "^FAIL" -x "PASS: check 5"
+LAUNCH_IDLE=1 EMU_IDLE_ITERS=3 run launch_idle 0 "^LAUNCH_IDLE: launched-release minimal workload" "^LAUNCH_IDLE-INTEGRITY: no new pagestop" "^LAUNCH_IDLE_PAGE: address-bar identity first=" "^PASS: app launched" -x "^FAIL" -x "PASS: check 5"
 LAUNCH_IDLE=1 EMU_IDLE_ITERS=3 run launch_idle_reload 0 "LAUNCH_IDLE-INTEGRITY: [0-9]* app-internal page load" -x "no new pagestop" -x "^FAIL"
 ATO=2 CONTROL=1 EMU_CTRL_ITERS=3 run control_slowpid 1 "^FAIL: CONTROL-INTEGRITY: pidof sampling UNKNOWN" "STEPS:pidof TIMEOUT" -x "no-launch verified" -x "^PASS: check"
 TIMING=1 run timing 0 "^TIMING: no-tap" "^PASS: app launched" "^PASS: build identity" -x "^PASS: check 2" -x "^FAIL"
