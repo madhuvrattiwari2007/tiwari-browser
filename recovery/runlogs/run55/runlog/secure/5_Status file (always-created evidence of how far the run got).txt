@@ -1,0 +1,9 @@
+﻿2026-11-06T00:29:07.3436734Z ##[group]Run mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt
+2026-11-06T00:29:07.3438079Z [36;1mmkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt[0m
+2026-11-06T00:29:07.3488271Z shell: /usr/bin/bash -e {0}
+2026-11-06T00:29:07.3488581Z env:
+2026-11-06T00:29:07.3488808Z   EXT_ONLY: 1
+2026-11-06T00:29:07.3489052Z   STAGES: FM
+2026-11-06T00:29:07.3489288Z   FMSUB: F5,F6,F2,F7
+2026-11-06T00:29:07.3489553Z   REQUIRE_FOCUSED: 1
+2026-11-06T00:29:07.3489803Z ##[endgroup]

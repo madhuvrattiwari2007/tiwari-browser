@@ -1,0 +1,17 @@
+﻿2026-11-06T00:29:07.2980385Z ##[group]Run if [ "${EXT_ONLY:-}" != "1" ] || [ "${REQUIRE_FOCUSED:-}" != "1" ]; then
+2026-11-06T00:29:07.2981054Z [36;1mif [ "${EXT_ONLY:-}" != "1" ] || [ "${REQUIRE_FOCUSED:-}" != "1" ]; then[0m
+2026-11-06T00:29:07.2981890Z [36;1m  echo "FOCUSED-MODE GUARD FAILED: EXT_ONLY='${EXT_ONLY:-<unset>}' REQUIRE_FOCUSED='${REQUIRE_FOCUSED:-<unset>}' in the job environment (yml env key missing or misspelled)."[0m
+2026-11-06T00:29:07.2983077Z [36;1m  echo "This workflow currently runs focused EXT evidence runs only; aborting BEFORE build/emulator spend so a misplaced key cannot silently consume a baseline run (run 39)."[0m
+2026-11-06T00:29:07.2983816Z [36;1m  exit 1[0m
+2026-11-06T00:29:07.2984026Z [36;1mfi[0m
+2026-11-06T00:29:07.2984507Z [36;1mecho "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run"[0m
+2026-11-06T00:29:07.2985145Z [36;1mecho "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"[0m
+2026-11-06T00:29:07.3036914Z shell: /usr/bin/bash -e {0}
+2026-11-06T00:29:07.3037250Z env:
+2026-11-06T00:29:07.3037447Z   EXT_ONLY: 1
+2026-11-06T00:29:07.3037651Z   STAGES: FM
+2026-11-06T00:29:07.3037865Z   FMSUB: F5,F6,F2,F7
+2026-11-06T00:29:07.3038088Z   REQUIRE_FOCUSED: 1
+2026-11-06T00:29:07.3038307Z ##[endgroup]
+2026-11-06T00:29:07.3131319Z GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run
+2026-11-06T00:29:07.3132986Z GUARD SOURCE: sha=1bd1e4a0927cc522f04ca858fa3b16fb7d417a8b ref=refs/heads/test-v338

@@ -1,0 +1,57 @@
+STAGES filter active (FM); skipped stages emit no lines
+adb root: 1 ()
+adb install rc=0 after 30s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.62 at +95s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +98s pid=[2595]
+settle: load 5.22 at +126s
+ANR DIALOG #1 seen at +128s: text="System UI isn't responding"
+ANR DIALOG: tapped Wait
+vitals +151s state=device load=4.00 3.78 1.65 1/1826 3107 mem=MemAvailable:    2013208 kB
+shot s01_launch: bytes=96992 secs=0 at +151s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +169s state=device load=3.32 3.64 1.64 1/1816 3221 mem=MemAvailable:    2100412 kB
+shot s01b_after_onboarding: bytes=98694 secs=0 at +169s
+settle: load 3.32 at +169s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +169s pid=2595 root=1
+EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +182s
+stage F: begin +182s
+stageF: run-as probe ok; real prefs read bytes=[60802]
+stageF: baselines history=17B prefs=60816B at +182s
+stage FM: begin +182s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/privmark.html?f=off-421371283833837) try 1: wm=768x1280 focus=  mCurrentFocus=Window{d37d597 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=off-421371283833837]
+tapsheet(More): row not visible, in-sheet scroll 1/3 at +223s
+tapsheet(More): tapped 452 1114 at +228s
+tapsheet(Save offline): tapped 452 842 at +235s
+navtyped(tiwari://offline) try 1: wm=768x1280 focus=  mCurrentFocus=Window{d37d597 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://offline]
+shot f_offline_page: bytes=8377 secs=0 at +267s
+stageF(F5): marker_files=0 listed=0
+navtyped(tiwari://link-cleaner) try 1: wm=768x1280 focus=  mCurrentFocus=Window{d37d597 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://link-cleaner]
+tapfield(Web address): tapped field at 361 564 at +285s
+tapfield(Web address): no focused EditText after the tap at +289s (focus unverified; route not exercised)
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{d37d597 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+shot f_notes_page: bytes=8377 secs=0 at +307s
+tapfield(Add): tapped field at 92 650 at +309s
+tapfield(Add): no focused EditText after the tap at +314s (focus unverified; route not exercised)
+navtyped(http://10.0.2.2:8000/flink.html) try 1: wm=768x1280 focus=  mCurrentFocus=Window{d37d597 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/flink.html]
+tapsheet(Save link for later): tapped 384 1114 at +340s
+navtyped(tiwari://read-later) try 1: wm=768x1280 focus=  mCurrentFocus=Window{d37d597 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://read-later]
+tapact(Move to bookmarks): tap-time dump nodes: [32,890][736,992] clickable=true centre=384,941;[64,923][346,961] clickable=false centre=205,942; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+shot tapshot_f7_move_0: bytes=8377 secs=0 at +385s
+tapact(Move to bookmarks): tapped 384,941 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793925697
+tapact(Move to bookmarks): op=act seen with off=0 after ~2s at 1793925699
+stageF: F7 dispatch-geometry unavailable
+stageF: F7 post-act readback1 at 1793925701 bytes=60857 act_cls=[act.rl.rm] (pre-act dump preserved: out/f7_premove_ui.xml)
+stageF: F7 post-act readback2 at 1793925704 bytes=60857 (async-flush guard)
+stage FM: done in 211s (total +393s)
+stage F: done in 211s (total +393s)
+backend-log-lines(exit): 1 ; 
+forensic exit at +393s pid=2595 root=1
+vitals +398s state=device load=2.03 2.62 1.64 1/1775 4458 mem=MemAvailable:    2231560 kB
+stop_emu done

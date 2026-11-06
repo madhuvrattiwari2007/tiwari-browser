@@ -1,0 +1,78 @@
+﻿2026-11-06T00:29:04.6609369Z ##[group]Run actions/checkout@v4
+2026-11-06T00:29:04.6611275Z with:
+2026-11-06T00:29:04.6612214Z   repository: madhuvrattiwari2007/tiwari-browser
+2026-11-06T00:29:04.6621082Z   token: ***
+2026-11-06T00:29:04.6621883Z   ssh-strict: true
+2026-11-06T00:29:04.6622679Z   ssh-user: git
+2026-11-06T00:29:04.6623492Z   persist-credentials: true
+2026-11-06T00:29:04.6624387Z   clean: true
+2026-11-06T00:29:04.6625205Z   sparse-checkout-cone-mode: true
+2026-11-06T00:29:04.6626159Z   fetch-depth: 1
+2026-11-06T00:29:04.6626958Z   fetch-tags: false
+2026-11-06T00:29:04.6627778Z   show-progress: true
+2026-11-06T00:29:04.6628622Z   lfs: false
+2026-11-06T00:29:04.6629400Z   submodules: false
+2026-11-06T00:29:04.6630484Z   set-safe-directory: true
+2026-11-06T00:29:04.6631445Z   allow-unsafe-pr-checkout: false
+2026-11-06T00:29:04.6632709Z env:
+2026-11-06T00:29:04.6633428Z   EXT_ONLY: 1
+2026-11-06T00:29:04.6634177Z   STAGES: FM
+2026-11-06T00:29:04.6634933Z   FMSUB: F5,F6,F2,F7
+2026-11-06T00:29:04.6635745Z   REQUIRE_FOCUSED: 1
+2026-11-06T00:29:04.6636607Z ##[endgroup]
+2026-11-06T00:29:05.0098211Z Syncing repository: madhuvrattiwari2007/tiwari-browser
+2026-11-06T00:29:05.0118904Z ##[group]Getting Git version info
+2026-11-06T00:29:05.0121819Z Working directory is '/home/runner/work/tiwari-browser/tiwari-browser'
+2026-11-06T00:29:05.0125307Z [command]/usr/bin/git version
+2026-11-06T00:29:05.0126927Z git version 2.56.0
+2026-11-06T00:29:05.0132059Z ##[endgroup]
+2026-11-06T00:29:05.0143963Z Temporarily overriding HOME='/home/runner/work/_temp/90957b36-0b6d-4ddc-9547-87b39d564b71' before making global git config changes
+2026-11-06T00:29:05.0149171Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-06T00:29:05.0153514Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-06T00:29:05.0369442Z Deleting the contents of '/home/runner/work/tiwari-browser/tiwari-browser'
+2026-11-06T00:29:05.0374116Z ##[group]Initializing the repository
+2026-11-06T00:29:05.0426294Z [command]/usr/bin/git init /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-06T00:29:05.0523507Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-06T00:29:05.0528035Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-06T00:29:05.0533038Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-06T00:29:05.0569879Z hint: call:
+2026-11-06T00:29:05.0571997Z hint:
+2026-11-06T00:29:05.0573787Z hint: 	git config --global init.defaultBranch <name>
+2026-11-06T00:29:05.0576014Z hint:
+2026-11-06T00:29:05.0577914Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-06T00:29:05.0581213Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-06T00:29:05.0583671Z hint:
+2026-11-06T00:29:05.0584886Z hint: 	git branch -m <name>
+2026-11-06T00:29:05.0586318Z hint:
+2026-11-06T00:29:05.0588297Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-06T00:29:05.0597117Z Initialized empty Git repository in /home/runner/work/tiwari-browser/tiwari-browser/.git/
+2026-11-06T00:29:05.0607951Z [command]/usr/bin/git remote add origin https://github.com/madhuvrattiwari2007/tiwari-browser
+2026-11-06T00:29:05.0680832Z ##[endgroup]
+2026-11-06T00:29:05.0683615Z ##[group]Disabling automatic garbage collection
+2026-11-06T00:29:05.0686663Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-06T00:29:05.0786082Z ##[endgroup]
+2026-11-06T00:29:05.0788111Z ##[group]Setting up auth
+2026-11-06T00:29:05.0790344Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-06T00:29:05.0796472Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-06T00:29:05.1458800Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-06T00:29:05.1533677Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-06T00:29:05.1892169Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-06T00:29:05.1901409Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-06T00:29:05.2169203Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-06T00:29:05.2215247Z ##[endgroup]
+2026-11-06T00:29:05.2218566Z ##[group]Fetching the repository
+2026-11-06T00:29:05.2229676Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1bd1e4a0927cc522f04ca858fa3b16fb7d417a8b:refs/remotes/origin/test-v338
+2026-11-06T00:29:07.0239093Z From https://github.com/madhuvrattiwari2007/tiwari-browser
+2026-11-06T00:29:07.0245883Z  * [new ref]         1bd1e4a0927cc522f04ca858fa3b16fb7d417a8b -> origin/test-v338
+2026-11-06T00:29:07.0249325Z ##[endgroup]
+2026-11-06T00:29:07.0251228Z ##[group]Determining the checkout info
+2026-11-06T00:29:07.0254731Z ##[endgroup]
+2026-11-06T00:29:07.0256051Z [command]/usr/bin/git sparse-checkout disable
+2026-11-06T00:29:07.0258880Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-06T00:29:07.0262740Z ##[group]Checking out the ref
+2026-11-06T00:29:07.0264007Z [command]/usr/bin/git checkout --progress --force -B test-v338 refs/remotes/origin/test-v338
+2026-11-06T00:29:07.2644356Z Switched to a new branch 'test-v338'
+2026-11-06T00:29:07.2645504Z branch 'test-v338' set up to track 'origin/test-v338'.
+2026-11-06T00:29:07.2665734Z ##[endgroup]
+2026-11-06T00:29:07.2717356Z [command]/usr/bin/git log -1 --format=%H
+2026-11-06T00:29:07.2750471Z 1bd1e4a0927cc522f04ca858fa3b16fb7d417a8b

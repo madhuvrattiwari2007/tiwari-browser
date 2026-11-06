@@ -1,0 +1,24 @@
+STAGES: FM
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped this run; the run-38/39 baseline evidence predates the later TEST_BUILD-only markers, so the bytes differ - the markers no-op on release; the final consolidated qualification re-runs ALL stages on the final bytes)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in) - FILTERED to: FM
+SOURCE: sha=1bd1e4a0927cc522f04ca858fa3b16fb7d417a8b ref=refs/heads/test-v338
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=125f8e7d527b1eced236c974b0810ba14d47784b6a53decc5be64c7b38d9edd9 path=browser/build/outputs/apk/debug/browser-debug.apk
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+PASS: app launched: process running and resumed in the foreground (com.tiwari.browser.one)
+PASS: build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false
+PASS: check 1: built-in extension installed (evidence ext_installed)
+NOTRUN: check 12 (F1): excluded by FMSUB scope (targeted requalification; this sample keeps its prior verdict, NOT re-qualified this run)
+NOTRUN: check 12 (F4): excluded by FMSUB scope (targeted requalification; this sample keeps its prior verdict, NOT re-qualified this run)
+NOTRUN: check 12 (F8): excluded by FMSUB scope (targeted requalification; this sample keeps its prior verdict, NOT re-qualified this run)
+FAIL: check 12 (F5): save route did not store the page text (marker_files=0 listed=0)
+NOTRUN: check 12 (F6): field/keyboard route UNEXERCISED (no acknowledged interaction on any tap variant; NOT an established app failure; no verdict)
+NOTRUN: check 12 (F2): Add/field/keyboard/Save route UNEXERCISED (no acknowledged interaction on any tap variant; NOT an established app failure; no verdict)
+INFO: check 12 (F7): dispatch-geometry unavailable (pre-geo build or evidence missing; cls/store evidence stands alone)
+FAIL: check 12 (F7): entry LOST from BOTH stores (sample1=loss sample2=loss; act cls=[act.rl.rm]; loss at EITHER timed readback disqualifies; raw readbacks f_rl_prefs.xml/f_rl_prefs2.xml + pre-act dump f7_premove_ui.xml preserved)
+NOTRUN: check 7 (accessibility/autofill): accessibility services can read secure-page text by platform design: FLAG_SECURE covers recents/screenshots/screen capture, not assistive access. That is intentional assistive access for users who turn it on, not leakage to other apps; an app with accessibility permission reads screen content system-wide. Autofill has no path: secure text never enters a web form field (Port replies, memory only). No device test can change this; documented behavior, not a defect
+NOTRUN: check 3b: hostile web-page/extension sender with wrong port name, wrong extension id or wrong URL cannot be produced on a device (our extension has no content scripts or web-accessible pages); those cases are host-tested only (BridgeGateTest). Also NOT driven on device: Port-drop with a populated secret, pending requests
+NOTRUN: check 10 (actual crash): no forced-crash artifact verdict this run (crash-format test NOTRUN - see check 10 lines above for the exact reason)
+NOTRUN: shipped release default flags: this script tests a TEST build; shipped defaults are asserted by host tests only
+SUMMARY pass=4 fail=2 notrun=9 elapsed=393s
