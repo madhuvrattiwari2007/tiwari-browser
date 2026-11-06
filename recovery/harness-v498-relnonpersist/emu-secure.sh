@@ -265,6 +265,9 @@ if [ $DIAG -eq 1 ]; then
 else
   echo "release tier: badging has no application-debuggable line -> TIWARI_EVIDENCE silent BY BUILD DESIGN; build identity taken from APK badging (package=$PKG) + offline signer pin verification; evidence-line checks degrade to NOTRUN (never FAIL); store corroboration UNKNOWN (no run-as on release bytes)" >> out/steps.txt
   echo "REL_TIER: build identity from APK badging only (package=$PKG); diagnostics unavailable by design" >> $R
+  PSN=0; for psi in $(seq 1 10); do PSN=$(evp "pagestop"); [ "$PSN" -ge 1 ] && break; nap 2; done   # positive probe, never a silence verdict: TIWARI pagestop is unconditional (MainActivity onPageStop; no TEST_BUILD gate; release has no minify)
+  echo "release log access probe: $PSN TIWARI pagestop line(s) readable on the non-debuggable bytes (pagestop logging is unconditional - MainActivity onPageStop, Log.i TIWARI, no TEST_BUILD gate, no minify on release); 0 = log capture unavailable and lineage-based release checks must NOTRUN (they fail closed by design)" >> out/steps.txt
+  echo "REL_TIER_LOGS: TIWARI pagestop lines readable on release bytes: $PSN" >> $R
 fi
 waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || badt "check 1: no ext_installed evidence"
 # TIMING MODE (run 15, TIMING=1): launch the app (same as app runs) and take NO taps, NO uiautomator, NO onboarding handling. Cheap timed samples relative to the am start time (LT0) to see WHEN the graphics/system load starts and WHO owns it.

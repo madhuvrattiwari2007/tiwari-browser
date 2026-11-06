@@ -57,7 +57,7 @@ ask (:1261), clipboard IS_SENSITIVE (:3373 - the F4 clipboard behavior). No bran
 - Targets with distinct coverage: 26 (min edge: legacy storage permission, no IS_SENSITIVE, PiP floor),
   29 (storage-path threshold), 33 (notif ask + IS_SENSITIVE + recents label), 36 (current baseline).
 - Hard gaps: API <26 cannot install (minSdk 26) - "Android 8-17" below 8.0 is untestable by definition;
-  Android 17/API 37: compileSdk-only, no released system image - untestable now. API 27/28/30/31/32/34/35
+  Android 17/API 37: compileSdk is build-time only. VERIFIED INVENTORY (Google sys-img catalogs fetched 2026-11-06 14:49 IST): google_apis x86_64 images exist for API 21-26 and 28-36 (26/29/33/36 all present); NO API 37 image appears in either the google_apis or the default-target catalog. That is an inventory finding, not a proof that no image exists anywhere (vendor images, previews or future releases are outside it). Android 8-16 runtime compatibility = testable scope (26..36); Android 17 stays UNVERIFIED - no Android 8-17 claim while 37 has no qualified run. API 27/28/30/31/32/34/35
   add no app-code branch coverage (framework-behavior differences only; optional second-tier).
 - Feasibility: android-emulator-runner's action.yml places no enumerated restriction on api-level (any
   Google-published x86_64 system image); the workflow already boots 36. Residual risk: API 26 image boot
