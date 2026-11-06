@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ReaderToolTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:04:09.698Z" hostname="e2b.local" time="0.111">
+  <properties/>
+  <testcase name="pickTitle_prefersPageTitle" classname="com.tiwari.browser.ReaderToolTest" time="0.01"/>
+  <testcase name="paragraphs_dropEmpty" classname="com.tiwari.browser.ReaderToolTest" time="0.019"/>
+  <testcase name="ttsChunks_fitAndSplit" classname="com.tiwari.browser.ReaderToolTest" time="0.001"/>
+  <testcase name="meta_decisions" classname="com.tiwari.browser.ReaderToolTest" time="0.001"/>
+  <testcase name="clean_shortTextUnmarked" classname="com.tiwari.browser.ReaderToolTest" time="0.009"/>
+  <testcase name="pickTitle_capsLength" classname="com.tiwari.browser.ReaderToolTest" time="0.001"/>
+  <testcase name="clean_stripsControlsAndCollapsesBlankRuns" classname="com.tiwari.browser.ReaderToolTest" time="0.002"/>
+  <testcase name="ttsChunks_keepParagraphBoundaries" classname="com.tiwari.browser.ReaderToolTest" time="0.011"/>
+  <testcase name="offer_matrix" classname="com.tiwari.browser.ReaderToolTest" time="0.001"/>
+  <testcase name="clean_capsAndMarksTruncation" classname="com.tiwari.browser.ReaderToolTest" time="0.05"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

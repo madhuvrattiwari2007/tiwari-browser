@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ShareFlowTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:20:02.967Z" hostname="e2b.local" time="5.377">
+  <properties/>
+  <testcase name="dangerousTextRefusedWithToastAndNoTab" classname="com.tiwari.browser.ShareFlowTest" time="3.875"/>
+  <testcase name="recentsRelaunchIgnored" classname="com.tiwari.browser.ShareFlowTest" time="0.238"/>
+  <testcase name="nonTextTypeIgnored" classname="com.tiwari.browser.ShareFlowTest" time="0.247"/>
+  <testcase name="wordsOpenNewNormalTabFromPrivate" classname="com.tiwari.browser.ShareFlowTest" time="0.207"/>
+  <testcase name="linkOpensNewNormalTab" classname="com.tiwari.browser.ShareFlowTest" time="0.222"/>
+  <testcase name="tooLongRefusedWithToast" classname="com.tiwari.browser.ShareFlowTest" time="0.18"/>
+  <testcase name="sameShareNotRepeated" classname="com.tiwari.browser.ShareFlowTest" time="0.203"/>
+  <testcase name="reminderTapOnPrivateTabOpensNormalTab" classname="com.tiwari.browser.ShareFlowTest" time="0.201"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @345f69f3)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

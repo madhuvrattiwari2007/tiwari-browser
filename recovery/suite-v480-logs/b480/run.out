@@ -1,0 +1,9 @@
+b00 rc=0
+b01 rc=1
+b02 rc=0
+b03 rc=0
+b04 rc=0
+b05 rc=0
+b06 rc=1
+b07 rc=1
+TOTAL files=162 tests=1011 skipped=0 failures=28 errors=0

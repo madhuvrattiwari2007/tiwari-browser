@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.EnginesTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:19:06.448Z" hostname="e2b.local" time="0.03">
+  <properties/>
+  <testcase name="customUsed" classname="com.tiwari.browser.EnginesTest" time="0.018"/>
+  <testcase name="allBuiltInsHaveOnePlaceholderAndHttps" classname="com.tiwari.browser.EnginesTest" time="0.006"/>
+  <testcase name="invalidCustomFallsBackToGoogle" classname="com.tiwari.browser.EnginesTest" time="0.001"/>
+  <testcase name="customValidation" classname="com.tiwari.browser.EnginesTest" time="0.0"/>
+  <testcase name="encodesQueryInEveryEngine" classname="com.tiwari.browser.EnginesTest" time="0.0"/>
+  <testcase name="defaultIsGoogle" classname="com.tiwari.browser.EnginesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

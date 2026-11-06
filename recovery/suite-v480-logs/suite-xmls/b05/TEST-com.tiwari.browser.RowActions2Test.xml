@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RowActions2Test" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:05:03.619Z" hostname="e2b.local" time="1.805">
+  <properties/>
+  <testcase name="reminderRowsOpenSnoozeAndDelete" classname="com.tiwari.browser.RowActions2Test" time="1.174"/>
+  <testcase name="readLaterMoveGoesToBookmarks" classname="com.tiwari.browser.RowActions2Test" time="0.148"/>
+  <testcase name="bookmarkRenameAndMovePersist" classname="com.tiwari.browser.RowActions2Test" time="0.056"/>
+  <testcase name="sessionRowsAskFirstForBothOpenAndDelete" classname="com.tiwari.browser.RowActions2Test" time="0.039"/>
+  <testcase name="readLaterRowActionsWithIdentity" classname="com.tiwari.browser.RowActions2Test" time="0.048"/>
+  <testcase name="groupLifecycleRenameColorAddUngroupWithConfirm" classname="com.tiwari.browser.RowActions2Test" time="0.06"/>
+  <testcase name="bookmarkRowOpenAndRemoveHitTheRightEntry" classname="com.tiwari.browser.RowActions2Test" time="0.059"/>
+  <testcase name="tabCloseAndPinGoStraightToTheHost" classname="com.tiwari.browser.RowActions2Test" time="0.062"/>
+  <testcase name="closeStaleAsksFirst" classname="com.tiwari.browser.RowActions2Test" time="0.027"/>
+  <testcase name="noteRowEditSaveCopyDeleteWithConfirmAndIdentity" classname="com.tiwari.browser.RowActions2Test" time="0.048"/>
+  <testcase name="privateModeHidesBookmarkShareAndPrivateOpen" classname="com.tiwari.browser.RowActions2Test" time="0.033"/>
+  <testcase name="noteNewSavesAndPrivateGateBlocksEverything" classname="com.tiwari.browser.RowActions2Test" time="0.019"/>
+  <testcase name="bookmarkHostRowsAskFirstAndKeepOtherHosts" classname="com.tiwari.browser.RowActions2Test" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

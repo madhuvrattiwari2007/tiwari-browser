@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.LinkCleanTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:19:41.070Z" hostname="e2b.local" time="0.043">
+  <properties/>
+  <testcase name="removesTrackersKeepsRest" classname="com.tiwari.browser.LinkCleanTest" time="0.039"/>
+  <testcase name="untouchedWhenNoTrackersOrNotWeb" classname="com.tiwari.browser.LinkCleanTest" time="0.0"/>
+  <testcase name="valueWithEqualsAndEmptyPartsSurvive" classname="com.tiwari.browser.LinkCleanTest" time="0.001"/>
+  <testcase name="siOnlyOnShareHosts" classname="com.tiwari.browser.LinkCleanTest" time="0.0"/>
+  <testcase name="hostWithUserInfoAndPortIsParsed" classname="com.tiwari.browser.LinkCleanTest" time="0.0"/>
+  <testcase name="dropsQuestionMarkWhenNothingLeftAndKeepsFragment" classname="com.tiwari.browser.LinkCleanTest" time="0.0"/>
+  <testcase name="hasTrackersMatchesChange" classname="com.tiwari.browser.LinkCleanTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RowActionsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:05:06.599Z" hostname="e2b.local" time="3.315">
+  <properties/>
+  <testcase name="normalSegmentBookmarkSelectedRunsImmediately" classname="com.tiwari.browser.RowActionsTest" time="2.66"/>
+  <testcase name="downloadsRemoveFromListTouchesNoFile" classname="com.tiwari.browser.RowActionsTest" time="0.113"/>
+  <testcase name="privateSegmentBookmarkSelectedRequiresConfirm" classname="com.tiwari.browser.RowActionsTest" time="0.044"/>
+  <testcase name="downloadsRowCallbacksUseTheEntryIds" classname="com.tiwari.browser.RowActionsTest" time="0.056"/>
+  <testcase name="dangerousTabMenuItemAsksFirst" classname="com.tiwari.browser.RowActionsTest" time="0.03"/>
+  <testcase name="selectionModeTogglesInsteadOfOpening" classname="com.tiwari.browser.RowActionsTest" time="0.029"/>
+  <testcase name="downloadsDeleteFileAsksFirstThenCallsTheAction" classname="com.tiwari.browser.RowActionsTest" time="0.151"/>
+  <testcase name="privateSegmentShareSelectedRequiresConfirm" classname="com.tiwari.browser.RowActionsTest" time="0.05"/>
+  <testcase name="pinSelectedPinsTheWholeSelection" classname="com.tiwari.browser.RowActionsTest" time="0.028"/>
+  <testcase name="invertSelectionCoversTheRest" classname="com.tiwari.browser.RowActionsTest" time="0.037"/>
+  <testcase name="tabOpenOpensDirectlyOutsideSelectionMode" classname="com.tiwari.browser.RowActionsTest" time="0.018"/>
+  <testcase name="groupNewTrimsTheNameAndPassesTheSegment" classname="com.tiwari.browser.RowActionsTest" time="0.03"/>
+  <testcase name="closeSelectedAsksFirstThenClosesExactlyTheSelection" classname="com.tiwari.browser.RowActionsTest" time="0.026"/>
+  <testcase name="downloadsClearListAsksFirstThenDropsThePref" classname="com.tiwari.browser.RowActionsTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

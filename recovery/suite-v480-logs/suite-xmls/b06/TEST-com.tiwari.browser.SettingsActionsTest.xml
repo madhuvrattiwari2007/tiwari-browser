@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SettingsActionsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:20:02.155Z" hostname="e2b.local" time="0.235">
+  <properties/>
+  <testcase name="autofillServiceButtonOpensTheSystemPicker" classname="com.tiwari.browser.SettingsActionsTest" time="0.033"/>
+  <testcase name="autofillToggleRoundTrips" classname="com.tiwari.browser.SettingsActionsTest" time="0.036"/>
+  <testcase name="textScaleChoiceWritesTheNamedScale" classname="com.tiwari.browser.SettingsActionsTest" time="0.043"/>
+  <testcase name="accessTogglesRoundTrip" classname="com.tiwari.browser.SettingsActionsTest" time="0.045"/>
+  <testcase name="textScaleRejectsOutOfRangeChoice" classname="com.tiwari.browser.SettingsActionsTest" time="0.021"/>
+  <testcase name="sitesJsToggleRoundTrips" classname="com.tiwari.browser.SettingsActionsTest" time="0.023"/>
+  <testcase name="notificationButtonOpensThisAppsSystemSettings" classname="com.tiwari.browser.SettingsActionsTest" time="0.016"/>
+  <testcase name="sitesAutoplayChoiceWritesAValidIdAndRejectsBadIndex" classname="com.tiwari.browser.SettingsActionsTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

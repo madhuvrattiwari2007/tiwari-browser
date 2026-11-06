@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.StartPageAddressTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:20:11.838Z" hostname="e2b.local" time="7.96">
+  <properties/>
+  <testcase name="formSubmitNotes" classname="com.tiwari.browser.StartPageAddressTest" time="4.452"/>
+  <testcase name="startPageChromeAddressOpens" classname="com.tiwari.browser.StartPageAddressTest" time="0.287"/>
+  <testcase name="everyListedAddressFromTheForm" classname="com.tiwari.browser.StartPageAddressTest" time="0.526"/>
+  <testcase name="formSubmitEmptyAndUnknownDoNothingHarmful" classname="com.tiwari.browser.StartPageAddressTest" time="0.265"/>
+  <testcase name="startPageUppercaseAndSlash" classname="com.tiwari.browser.StartPageAddressTest" time="0.242"/>
+  <testcase name="startPageOtherTabDoesNotOpenScreen" classname="com.tiwari.browser.StartPageAddressTest" time="0.173"/>
+  <testcase name="unknownTiwariFromFormAndBarShowsMessage" classname="com.tiwari.browser.StartPageAddressTest" time="0.239"/>
+  <testcase name="addressBarEnterOpensNotes" classname="com.tiwari.browser.StartPageAddressTest" time="0.247"/>
+  <testcase name="startPageAppAccessAndStorage" classname="com.tiwari.browser.StartPageAddressTest" time="0.189"/>
+  <testcase name="addressBarEnterOpensList" classname="com.tiwari.browser.StartPageAddressTest" time="0.259"/>
+  <testcase name="startPageNotesAddressOpensNotes" classname="com.tiwari.browser.StartPageAddressTest" time="0.211"/>
+  <testcase name="formSubmitList" classname="com.tiwari.browser.StartPageAddressTest" time="0.159"/>
+  <testcase name="formSubmitStorageAndAccess" classname="com.tiwari.browser.StartPageAddressTest" time="0.163"/>
+  <testcase name="addressBarEveryListedAddressResolvesAndOpensSomething" classname="com.tiwari.browser.StartPageAddressTest" time="0.019"/>
+  <testcase name="formSubmitPlusEncodedSpaces" classname="com.tiwari.browser.StartPageAddressTest" time="0.173"/>
+  <testcase name="startPageListAddressOpensList" classname="com.tiwari.browser.StartPageAddressTest" time="0.171"/>
+  <testcase name="unsupportedChromeAddressShowsMessage" classname="com.tiwari.browser.StartPageAddressTest" time="0.182"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @35645047)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

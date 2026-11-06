@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.FailGuardTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:19:08.899Z" hostname="e2b.local" time="0.005">
+  <properties/>
+  <testcase name="errorAfterLocationRemovesTheEntryJustAdded" classname="com.tiwari.browser.FailGuardTest" time="0.0"/>
+  <testcase name="errorForAnotherAddressDoesNotRemoveThisEntry" classname="com.tiwari.browser.FailGuardTest" time="0.0"/>
+  <testcase name="nullUriIsHarmless" classname="com.tiwari.browser.FailGuardTest" time="0.0"/>
+  <testcase name="errorBeforeLocationStopsTheAdd" classname="com.tiwari.browser.FailGuardTest" time="0.0"/>
+  <testcase name="otherAddressesAndLaterVisitsAreUnaffected" classname="com.tiwari.browser.FailGuardTest" time="0.0"/>
+  <testcase name="oldEntryIsNotRemoved" classname="com.tiwari.browser.FailGuardTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SecurePagingStateTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:19:52.499Z" hostname="e2b.local" time="2.941">
+  <properties/>
+  <testcase name="theRealNotesBuilderPagesByItemCountKeepsEveryNoteOnceAndShowsOneBlockPerNote" classname="com.tiwari.browser.SecurePagingStateTest" time="2.523"/>
+  <testcase name="aTapOnADeletedOrNeverExistingNoteIsRefusedWithoutChangingAnything" classname="com.tiwari.browser.SecurePagingStateTest" time="0.05"/>
+  <testcase name="previousAtFirstPageAndNextOnASinglePageStayOnAValidDocument" classname="com.tiwari.browser.SecurePagingStateTest" time="0.039"/>
+  <testcase name="anExpandedNoteKeepsEditorSaveCopyAndDeleteOnTheSamePageAtAPageBoundary" classname="com.tiwari.browser.SecurePagingStateTest" time="0.174"/>
+  <testcase name="aPageIndexPastTheEndIsClampedAndStoredSoOnePreviousTapComesBack" classname="com.tiwari.browser.SecurePagingStateTest" time="0.032"/>
+  <testcase name="leavingForgetsThePageNumberSoTheNextVisitStartsAtTheTop" classname="com.tiwari.browser.SecurePagingStateTest" time="0.02"/>
+  <testcase name="bookmarksCountOnlyEntriesNotToolbarControlsAndLaterPagesReportEntryRanges" classname="com.tiwari.browser.SecurePagingStateTest" time="0.101"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ToolPagesTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:21:00.244Z" hostname="e2b.local" time="5.756">
+  <properties/>
+  <testcase name="offByDefaultNeverDeletes" classname="com.tiwari.browser.ToolPagesTest" time="1.896"/>
+  <testcase name="calculatorAndConverterWork" classname="com.tiwari.browser.ToolPagesTest" time="0.32"/>
+  <testcase name="privateDataListsAreNotBuiltInATabByDefault" classname="com.tiwari.browser.ToolPagesTest" time="0.539"/>
+  <testcase name="gatedInputPagesNeverPutDraftsOrResultsInTheHash" classname="com.tiwari.browser.ToolPagesTest" time="0.382"/>
+  <testcase name="countsFromSourceWithShippedDefaults" classname="com.tiwari.browser.ToolPagesTest" time="0.023"/>
+  <testcase name="clearOnStartKeepsPinsAndRunsOnlyOnFreshLaunch" classname="com.tiwari.browser.ToolPagesTest" time="0.418"/>
+  <testcase name="startSitesPinHideRestore" classname="com.tiwari.browser.ToolPagesTest" time="0.286"/>
+  <testcase name="pinnedSiteReachesTheStartPageAddress" classname="com.tiwari.browser.ToolPagesTest" time="0.18"/>
+  <testcase name="qrPageMakesCodeForLinksOnlyAndForgets" classname="com.tiwari.browser.ToolPagesTest" time="0.215"/>
+  <testcase name="downloadNameIsMadeSafe" classname="com.tiwari.browser.ToolPagesTest" time="0.024"/>
+  <testcase name="cutoffAndValidation" classname="com.tiwari.browser.ToolPagesTest" time="0.024"/>
+  <testcase name="choiceStoresAndRunDeletesOnlyOlder" classname="com.tiwari.browser.ToolPagesTest" time="0.313"/>
+  <testcase name="startCleanWorkIsSmallAtTheStorageLimits" classname="com.tiwari.browser.ToolPagesTest" time="0.244"/>
+  <testcase name="downloadRulesToggleStoreAndApplyToRequest" classname="com.tiwari.browser.ToolPagesTest" time="0.195"/>
+  <testcase name="clearOnStartSwitchesWork" classname="com.tiwari.browser.ToolPagesTest" time="0.206"/>
+  <testcase name="linkCleanerStripsShowsAndForgets" classname="com.tiwari.browser.ToolPagesTest" time="0.14"/>
+  <testcase name="manualDeleteNeedsAskThenOk" classname="com.tiwari.browser.ToolPagesTest" time="0.138"/>
+  <testcase name="remindersListSnoozeDeleteAndDeleteAll" classname="com.tiwari.browser.ToolPagesTest" time="0.184"/>
+  <testcase name="downloadNameUnicodeAndSpoofing" classname="com.tiwari.browser.ToolPagesTest" time="0.027"/>
+  <system-out><![CDATA[COUNTS listed=40 inTabIds=24 workingInTab=20
+startclean-ms-host=8 bytes=144391
+]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @341814d3)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

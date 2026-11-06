@@ -1,0 +1,14 @@
+com.tiwari.browser.TabMoveCloseTest
+com.tiwari.browser.TabSearchTest
+com.tiwari.browser.TabSessionsTest
+com.tiwari.browser.TabSortTest
+com.tiwari.browser.TabToolsGroupTest
+com.tiwari.browser.TabToolsTest
+com.tiwari.browser.TextLinkTest
+com.tiwari.browser.TextLinkWiringTest
+com.tiwari.browser.ThemeAutoTest
+com.tiwari.browser.ThemeScheduleTest
+com.tiwari.browser.TitleLinkTest
+com.tiwari.browser.ToolPagesTest
+com.tiwari.browser.TranslateToolTest
+com.tiwari.browser.WebSchemeTest

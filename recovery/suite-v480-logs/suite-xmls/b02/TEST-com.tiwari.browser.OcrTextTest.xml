@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.OcrTextTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:03:05.923Z" hostname="e2b.local" time="0.089">
+  <properties/>
+  <testcase name="ocrLibrariesHaveNoNetworkCode" classname="com.tiwari.browser.OcrTextTest" time="0.046"/>
+  <testcase name="manifestOfTheLibraryAsksForNoPermission" classname="com.tiwari.browser.OcrTextTest" time="0.001"/>
+  <testcase name="scaleBoundsTheLongestSide" classname="com.tiwari.browser.OcrTextTest" time="0.002"/>
+  <testcase name="tidyKeepsWordsAndRefusesEmptyOrHuge" classname="com.tiwari.browser.OcrTextTest" time="0.007"/>
+  <testcase name="offeredOnlyForNormalWebPages" classname="com.tiwari.browser.OcrTextTest" time="0.002"/>
+  <testcase name="bundledModelsMatchPinnedChecksums" classname="com.tiwari.browser.OcrTextTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

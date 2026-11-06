@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.StaleTabsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:20:08.984Z" hostname="e2b.local" time="0.012">
+  <properties/>
+  <testcase name="boundaryIsInclusive" classname="com.tiwari.browser.StaleTabsTest" time="0.002"/>
+  <testcase name="noTabs" classname="com.tiwari.browser.StaleTabsTest" time="0.001"/>
+  <testcase name="picksOnlyOldNormalUnpinnedNotCurrent" classname="com.tiwari.browser.StaleTabsTest" time="0.0"/>
+  <testcase name="agesAreAscending" classname="com.tiwari.browser.StaleTabsTest" time="0.003"/>
+  <testcase name="badAgePicksNothing" classname="com.tiwari.browser.StaleTabsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

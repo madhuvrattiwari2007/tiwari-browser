@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.TabHeaderWiringTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:20:37.616Z" hostname="e2b.local" time="2.935">
+  <properties/>
+  <testcase name="plusCallsOnPlusOnly" classname="com.tiwari.browser.TabHeaderWiringTest" time="2.673"/>
+  <testcase name="overflowCallsOverflowOnly" classname="com.tiwari.browser.TabHeaderWiringTest" time="0.071"/>
+  <testcase name="segmentsKeepFullLabelAsAccessibilityText" classname="com.tiwari.browser.TabHeaderWiringTest" time="0.068"/>
+  <testcase name="segmentsCallTheirOwnCallback" classname="com.tiwari.browser.TabHeaderWiringTest" time="0.086"/>
+  <testcase name="hiddenPrivateHasNoPrivateSegment" classname="com.tiwari.browser.TabHeaderWiringTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BookmarkFolderTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:01:02.511Z" hostname="e2b.local" time="0.402">
+  <properties/>
+  <testcase name="exportNestsAndParseRestoresFolders" classname="com.tiwari.browser.BookmarkFolderTest" time="0.051"/>
+  <testcase name="parseNestedChromeStyle" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="cleanNames" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="moveRenameRemoveNeverDelete" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="rowActionsTouchOnePlacement" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="samePageInTwoFoldersRoundTrips" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="folderSurvivesStorageRoundTripAndEdits" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="folderRenameAndRemoveRefuseCollisions" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="treeCounts" classname="com.tiwari.browser.BookmarkFolderTest" time="0.002"/>
+  <testcase name="pinsAreForOnePlacement" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="parseStaysBoundedOnHugeInput" classname="com.tiwari.browser.BookmarkFolderTest" time="0.123"/>
+  <testcase name="hugeUnclosedMarkupIsLinear" classname="com.tiwari.browser.BookmarkFolderTest" time="0.192"/>
+  <testcase name="freshComparesPageAndFolder" classname="com.tiwari.browser.BookmarkFolderTest" time="0.002"/>
+  <testcase name="folderFieldKeepsOtherFields" classname="com.tiwari.browser.BookmarkFolderTest" time="0.002"/>
+  <testcase name="sameFolderAndPageIsOnce" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <testcase name="moveCollisionRefusesAndKeepsEverything" classname="com.tiwari.browser.BookmarkFolderTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RowWiringTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:05:09.919Z" hostname="e2b.local" time="0.307">
+  <properties/>
+  <testcase name="dispatchedMoveKeyMovesAndDeleteKeyDeletes" classname="com.tiwari.browser.RowWiringTest" time="0.07"/>
+  <testcase name="deleteKeyCannotProduceMoveShapeAndMoveKeyCannotProduceDeleteShape" classname="com.tiwari.browser.RowWiringTest" time="0.056"/>
+  <testcase name="docDbgCapabilityExactlyTracksTestBuild" classname="com.tiwari.browser.RowWiringTest" time="0.034"/>
+  <testcase name="readLaterDocRowsExactOrderKeysLabels" classname="com.tiwari.browser.RowWiringTest" time="0.025"/>
+  <testcase name="actGeoAbsentOrMalformedIsEmpty" classname="com.tiwari.browser.RowWiringTest" time="0.036"/>
+  <testcase name="actGeoRendersFixedNumbersOnly" classname="com.tiwari.browser.RowWiringTest" time="0.042"/>
+  <testcase name="actMessageWithGeometryStillParses" classname="com.tiwari.browser.RowWiringTest" time="0.044"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

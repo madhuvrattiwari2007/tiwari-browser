@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.NoteEdgeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:03:01.646Z" hostname="e2b.local" time="1.224">
+  <properties/>
+  <testcase name="tooLongRefusedAtTheBoundary" classname="com.tiwari.browser.NoteEdgeTest" time="1.079"/>
+  <testcase name="blankNoteIsRefused" classname="com.tiwari.browser.NoteEdgeTest" time="0.039"/>
+  <testcase name="fullStoreRefusesNewButAllowsEdit" classname="com.tiwari.browser.NoteEdgeTest" time="0.106"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

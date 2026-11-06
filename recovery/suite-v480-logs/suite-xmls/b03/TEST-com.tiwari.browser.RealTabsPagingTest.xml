@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RealTabsPagingTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:04:15.030Z" hostname="e2b.local" time="0.795">
+  <properties/>
+  <testcase name="manyTabsPageWithEveryCardOnceUnderTheByteCapAndNoTooLargeNotice" classname="com.tiwari.browser.RealTabsPagingTest" time="0.795"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BookmarkSiteSortTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:01:02.920Z" hostname="e2b.local" time="0.005">
+  <properties/>
+  <testcase name="sortsByHostThenTitleIgnoringWww" classname="com.tiwari.browser.BookmarkSiteSortTest" time="0.002"/>
+  <testcase name="emptyAndOtherModesUnchanged" classname="com.tiwari.browser.BookmarkSiteSortTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

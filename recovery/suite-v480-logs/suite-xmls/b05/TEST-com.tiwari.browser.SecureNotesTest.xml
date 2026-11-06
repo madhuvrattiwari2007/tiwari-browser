@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SecureNotesTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:05:18.890Z" hostname="e2b.local" time="3.219">
+  <properties/>
+  <testcase name="secureOfflinePageListsSearchesReadsAndDeletesWithTwoSteps" classname="com.tiwari.browser.SecureNotesTest" time="2.507"/>
+  <testcase name="secureTabsOverflowActionsNeedTheirAskWhereTheyDestroy" classname="com.tiwari.browser.SecureNotesTest" time="0.137"/>
+  <testcase name="securePassgenGeneratesInMemoryHonoursOptionsCopiesSensitiveAndWipesOnLeave" classname="com.tiwari.browser.SecureNotesTest" time="0.069"/>
+  <testcase name="putListEditDeleteRefuseBlankAndNothingElse" classname="com.tiwari.browser.SecureNotesTest" time="0.118"/>
+  <testcase name="secureTabsPerTabMenuRunsItemsAndConfirmsDestructiveOnes" classname="com.tiwari.browser.SecureNotesTest" time="0.05"/>
+  <testcase name="secureTabsBookmarkShareSessionsStaleHistoryAndSettingsRoutes" classname="com.tiwari.browser.SecureNotesTest" time="0.043"/>
+  <testcase name="secureTabsSelectionModeActionsAndGroupHeaders" classname="com.tiwari.browser.SecureNotesTest" time="0.048"/>
+  <testcase name="secureTabsPageListsCardsSegmentsSearchAndRoutesTapsByHandle" classname="com.tiwari.browser.SecureNotesTest" time="0.042"/>
+  <testcase name="secureTabsDeniedOrLateAuthNeverOpensPrivateView" classname="com.tiwari.browser.SecureNotesTest" time="0.047"/>
+  <testcase name="secureRouteIsOnAndBuildsOnlyFixedNamesForKnownBase" classname="com.tiwari.browser.SecureNotesTest" time="0.03"/>
+  <testcase name="secureTabsPrivateSegmentStaysClosedWhileLocked" classname="com.tiwari.browser.SecureNotesTest" time="0.022"/>
+  <testcase name="secureDocNotesPageBuildsActsAndRefusesBadInput" classname="com.tiwari.browser.SecureNotesTest" time="0.056"/>
+  <testcase name="secureTabsGroupHeaderMenuRenameRecolourUngroupWithAsk" classname="com.tiwari.browser.SecureNotesTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

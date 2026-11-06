@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.PrintPageTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:03:53.186Z" hostname="e2b.local" time="8.956">
+  <properties/>
+  <testcase name="secondPrintOnTheSameTabWhileOneWaitsIsRefusedAndNeverChainsOurOwnHandler" classname="com.tiwari.browser.PrintPageTest" time="5.861"/>
+  <testcase name="timeoutRestoresTheHandlerAndALateAnswerIsRefusedWithoutAToast" classname="com.tiwari.browser.PrintPageTest" time="0.326"/>
+  <testcase name="aPageThatChangedIsNotSentAndTheStreamIsClosed" classname="com.tiwari.browser.PrintPageTest" time="0.307"/>
+  <testcase name="pageChangedBeforeTheAnswerHandsNothingOver" classname="com.tiwari.browser.PrintPageTest" time="0.355"/>
+  <testcase name="closingTheTabEndsItsRequestAndALateAnswerOrTimeoutIsHarmless" classname="com.tiwari.browser.PrintPageTest" time="0.368"/>
+  <testcase name="rules" classname="com.tiwari.browser.PrintPageTest" time="0.043"/>
+  <testcase name="privateTabNeverStartsARequest" classname="com.tiwari.browser.PrintPageTest" time="0.23"/>
+  <testcase name="handoffFailureReportsFailedAndCompletesFalse" classname="com.tiwari.browser.PrintPageTest" time="0.266"/>
+  <testcase name="printsOnTwoTabsKeepEachTabsOwnHandlerAndSwitchingTabsDoesNotBreakEither" classname="com.tiwari.browser.PrintPageTest" time="0.309"/>
+  <testcase name="engineRefusingTheRequestRestoresTheHandlerAndSaysItFailed" classname="com.tiwari.browser.PrintPageTest" time="0.312"/>
+  <testcase name="confirmNamesWhereThePageGoesAndNothingStartsBeforeTap" classname="com.tiwari.browser.PrintPageTest" time="0.332"/>
+  <testcase name="answerForTheConfirmedPageIsHandedOffOnceWithHostOnlyNameAndRestoresTheViewsHandler" classname="com.tiwari.browser.PrintPageTest" time="0.244"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @32c4e8b2)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

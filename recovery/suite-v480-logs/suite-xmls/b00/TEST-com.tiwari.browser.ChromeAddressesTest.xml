@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ChromeAddressesTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:01:12.382Z" hostname="e2b.local" time="0.036">
+  <properties/>
+  <testcase name="untrustedSchemeNeverOpensOrWarns" classname="com.tiwari.browser.ChromeAddressesTest" time="0.024"/>
+  <testcase name="everyListedAddressGetsAnAnswer" classname="com.tiwari.browser.ChromeAddressesTest" time="0.003"/>
+  <testcase name="notChromeAddresses" classname="com.tiwari.browser.ChromeAddressesTest" time="0.0"/>
+  <testcase name="realCounterpartsOpen" classname="com.tiwari.browser.ChromeAddressesTest" time="0.001"/>
+  <testcase name="crashAndHangAddressesAreNotImplemented" classname="com.tiwari.browser.ChromeAddressesTest" time="0.0"/>
+  <testcase name="onlyGenuineCounterpartsOpen" classname="com.tiwari.browser.ChromeAddressesTest" time="0.003"/>
+  <testcase name="diagnosticsAreUnsupportedNotOpen" classname="com.tiwari.browser.ChromeAddressesTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

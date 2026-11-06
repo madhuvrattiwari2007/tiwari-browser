@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RecordVisitTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:04:15.843Z" hostname="e2b.local" time="2.982">
+  <properties/>
+  <testcase name="normalTabFixtureUrlLandsInTheStoreFile" classname="com.tiwari.browser.RecordVisitTest" time="2.063"/>
+  <testcase name="handOffAndDataSchemesNeverReachTheStore" classname="com.tiwari.browser.RecordVisitTest" time="0.195"/>
+  <testcase name="engineErrorSuppressesTheEntryAndDropsAJustAddedOne" classname="com.tiwari.browser.RecordVisitTest" time="0.215"/>
+  <testcase name="privateTabRecordsNothing" classname="com.tiwari.browser.RecordVisitTest" time="0.254"/>
+  <testcase name="errorForADifferentUrlDoesNotSuppress" classname="com.tiwari.browser.RecordVisitTest" time="0.254"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @1e461e41)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

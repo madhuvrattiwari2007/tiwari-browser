@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.StartPageStyleTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:20:20.664Z" hostname="e2b.local" time="1.459">
+  <properties/>
+  <testcase name="stylePersistsRoundTrip" classname="com.tiwari.browser.StartPageStyleTest" time="1.33"/>
+  <testcase name="styleChoicePicksAssetFile" classname="com.tiwari.browser.StartPageStyleTest" time="0.041"/>
+  <testcase name="privateStartPagePredicateIsSeparate" classname="com.tiwari.browser.StartPageStyleTest" time="0.034"/>
+  <testcase name="styleMatchPicksOnlyChosenFile" classname="com.tiwari.browser.StartPageStyleTest" time="0.022"/>
+  <testcase name="startPagePredicateCoversBothFilesAndHashes" classname="com.tiwari.browser.StartPageStyleTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

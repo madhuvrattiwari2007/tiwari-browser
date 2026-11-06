@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MotionTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:02:56.206Z" hostname="e2b.local" time="5.405">
+  <properties/>
+  <testcase name="pressedStateRender" classname="com.tiwari.browser.MotionTest" time="4.782"/>
+  <testcase name="gridTransitionSkippedWhileSearching" classname="com.tiwari.browser.MotionTest" time="0.104"/>
+  <testcase name="gateFollowsSystemScale" classname="com.tiwari.browser.MotionTest" time="0.094"/>
+  <testcase name="startPageMotionRulesPresent" classname="com.tiwari.browser.MotionTest" time="0.087"/>
+  <testcase name="fadeInOutRemoveHonoursGate" classname="com.tiwari.browser.MotionTest" time="0.043"/>
+  <testcase name="findBarMidFadeRender" classname="com.tiwari.browser.MotionTest" time="0.293"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

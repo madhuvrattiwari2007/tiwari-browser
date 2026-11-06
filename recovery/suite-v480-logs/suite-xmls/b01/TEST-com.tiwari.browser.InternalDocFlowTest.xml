@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.InternalDocFlowTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:19:37.857Z" hostname="e2b.local" time="2.763">
+  <properties/>
+  <testcase name="linkInsideTheListOpensThatPageInTheTab" classname="com.tiwari.browser.InternalDocFlowTest" time="0.257"/>
+  <testcase name="chromeAddressOpensTheSamePageWithItsOwnAddress" classname="com.tiwari.browser.InternalDocFlowTest" time="0.24"/>
+  <testcase name="unknownKeyOrBadActionChangesNothing" classname="com.tiwari.browser.InternalDocFlowTest" time="0.278"/>
+  <testcase name="sameLinkFromAWebPageDoesNothing" classname="com.tiwari.browser.InternalDocFlowTest" time="0.28"/>
+  <testcase name="addressIsRestoredNotLost" classname="com.tiwari.browser.InternalDocFlowTest" time="0.235"/>
+  <testcase name="privateTabOpensItToo" classname="com.tiwari.browser.InternalDocFlowTest" time="0.306"/>
+  <testcase name="typedListOpensInTabWithAddressKept" classname="com.tiwari.browser.InternalDocFlowTest" time="0.222"/>
+  <testcase name="controlAppliesAndPageRedrawsInPlace" classname="com.tiwari.browser.InternalDocFlowTest" time="0.303"/>
+  <testcase name="staleSnapshotFromHistoryIsRebuiltInPlace" classname="com.tiwari.browser.InternalDocFlowTest" time="0.268"/>
+  <testcase name="addressBarShowsAddressWhenEngineReportsDocUrl" classname="com.tiwari.browser.InternalDocFlowTest" time="0.193"/>
+  <testcase name="licenseTextOpensForListedFileOnly" classname="com.tiwari.browser.InternalDocFlowTest" time="0.18"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

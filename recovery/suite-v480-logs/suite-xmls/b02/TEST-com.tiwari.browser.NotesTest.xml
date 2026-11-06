@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.NotesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:03:03.481Z" hostname="e2b.local" time="2.436">
+  <properties/>
+  <testcase name="guardBlocksOverwriteWhenBackupFails" classname="com.tiwari.browser.NotesTest" time="2.033"/>
+  <testcase name="unreadableDataIsCountedAndOriginalIsKept" classname="com.tiwari.browser.NotesTest" time="0.122"/>
+  <testcase name="storeAndAddress" classname="com.tiwari.browser.NotesTest" time="0.05"/>
+  <testcase name="roundTripKeepsEverything" classname="com.tiwari.browser.NotesTest" time="0.038"/>
+  <testcase name="blankSaveNeverDeletes" classname="com.tiwari.browser.NotesTest" time="0.069"/>
+  <testcase name="originalsAreListedAndSurviveSave" classname="com.tiwari.browser.NotesTest" time="0.032"/>
+  <testcase name="limitsRefuseInsteadOfDropping" classname="com.tiwari.browser.NotesTest" time="0.058"/>
+  <testcase name="addEditDeleteSort" classname="com.tiwari.browser.NotesTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

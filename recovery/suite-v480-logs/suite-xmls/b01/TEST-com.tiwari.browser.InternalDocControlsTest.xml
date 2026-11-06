@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.InternalDocControlsTest" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:19:21.977Z" hostname="e2b.local" time="10.867">
+  <properties/>
+  <testcase name="historyListSearchRemoveAndClear" classname="com.tiwari.browser.InternalDocControlsTest" time="4.131"/>
+  <testcase name="notesStayOnThePhoneScreenByDefault" classname="com.tiwari.browser.InternalDocControlsTest" time="0.032"/>
+  <testcase name="downloadsListFilterRemoveAndClear" classname="com.tiwari.browser.InternalDocControlsTest" time="0.373"/>
+  <testcase name="languagePagesStoreChoices" classname="com.tiwari.browser.InternalDocControlsTest" time="0.339"/>
+  <testcase name="historyExportWritesCsvThroughTheRealCallback" classname="com.tiwari.browser.InternalDocControlsTest" time="0.281"/>
+  <testcase name="flagsHaveSearchAndResetAll" classname="com.tiwari.browser.InternalDocControlsTest" time="0.243"/>
+  <testcase name="readLaterSortMoveAndRemove" classname="com.tiwari.browser.InternalDocControlsTest" time="0.243"/>
+  <testcase name="removeWithStaleKeyOfAnotherSiteNeverRemovesTheWrongOne" classname="com.tiwari.browser.InternalDocControlsTest" time="0.19"/>
+  <testcase name="blockedSitesAddDuplicateRemove" classname="com.tiwari.browser.InternalDocControlsTest" time="0.194"/>
+  <testcase name="controlsDoNothingFromAWebPageOrOtherPage" classname="com.tiwari.browser.InternalDocControlsTest" time="0.178"/>
+  <testcase name="privacyPageControlsStoreAndDeleteNeedsConfirm" classname="com.tiwari.browser.InternalDocControlsTest" time="0.31"/>
+  <testcase name="savedSessionsOpenAndDeleteAreTwoStep" classname="com.tiwari.browser.InternalDocControlsTest" time="0.211"/>
+  <testcase name="everyToggleFlipsStoresAndRedraws" classname="com.tiwari.browser.InternalDocControlsTest" time="0.644"/>
+  <testcase name="notesAddEditDeleteKeepLongTextWholeAndRefuseBlank" classname="com.tiwari.browser.InternalDocControlsTest" time="0.191"/>
+  <testcase name="accessibilityScaleReallyStored" classname="com.tiwari.browser.InternalDocControlsTest" time="0.163"/>
+  <testcase name="appearanceChoicesReallyStored" classname="com.tiwari.browser.InternalDocControlsTest" time="0.237"/>
+  <testcase name="browsingEngineToggleBangsAndModels" classname="com.tiwari.browser.InternalDocControlsTest" time="0.176"/>
+  <testcase name="everyChoiceSetsAndRedraws" classname="com.tiwari.browser.InternalDocControlsTest" time="0.248"/>
+  <testcase name="noteTextStaysOutOfPersistedTabsHistoryAndOtherStoresAndWebPagesCannotDriveIt" classname="com.tiwari.browser.InternalDocControlsTest" time="0.167"/>
+  <testcase name="homepageUrlStyleBackground" classname="com.tiwari.browser.InternalDocControlsTest" time="0.144"/>
+  <testcase name="solarAppearanceShowsOffWithoutFreshFixAndStatusWithOne" classname="com.tiwari.browser.InternalDocControlsTest" time="0.212"/>
+  <testcase name="storageAndAppAccessPagesShowTheSameRowsAsTheAndroidScreens" classname="com.tiwari.browser.InternalDocControlsTest" time="0.198"/>
+  <testcase name="sitePermissionsListResetAndRefresh" classname="com.tiwari.browser.InternalDocControlsTest" time="0.159"/>
+  <testcase name="recentlyClosedListReopenAndClear" classname="com.tiwari.browser.InternalDocControlsTest" time="0.175"/>
+  <testcase name="bookmarksSearchPinMoveRenameFolderAndRemove" classname="com.tiwari.browser.InternalDocControlsTest" time="0.194"/>
+  <testcase name="settingsHubLinksOpenInTabPages" classname="com.tiwari.browser.InternalDocControlsTest" time="0.879"/>
+  <testcase name="dinoOpensAsAnInTabGamePageWithAllLabelsAndNoAction" classname="com.tiwari.browser.InternalDocControlsTest" time="0.189"/>
+  <testcase name="downloadsAutoRefreshRunsOnlyWhileDownloadingAndPageIsCurrent" classname="com.tiwari.browser.InternalDocControlsTest" time="0.162"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @5460cf3a)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

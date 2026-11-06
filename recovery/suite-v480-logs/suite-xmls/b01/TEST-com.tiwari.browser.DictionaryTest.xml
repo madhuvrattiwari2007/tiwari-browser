@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.DictionaryTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:19:03.972Z" hostname="e2b.local" time="2.058">
+  <properties/>
+  <testcase name="onlyRealWordsAreOffered" classname="com.tiwari.browser.DictionaryTest" time="0.059"/>
+  <testcase name="notOfferedInAPrivateTab" classname="com.tiwari.browser.DictionaryTest" time="1.384"/>
+  <testcase name="parseKeepsEnglishPlainTextBounded" classname="com.tiwari.browser.DictionaryTest" time="0.057"/>
+  <testcase name="offeredOnlyWhenLiveNormalTabWordAndAsksBeforeAnyRequest" classname="com.tiwari.browser.DictionaryTest" time="0.452"/>
+  <testcase name="lookupOutcomesAndLowercaseRetryOnce" classname="com.tiwari.browser.DictionaryTest" time="0.03"/>
+  <testcase name="sheetTextHasSourceLicenseAndNoMarkup" classname="com.tiwari.browser.DictionaryTest" time="0.027"/>
+  <testcase name="urlsAreEncodedAndOnTheOneHost" classname="com.tiwari.browser.DictionaryTest" time="0.019"/>
+  <testcase name="boundedReadAndRealRequestRefusesOtherHosts" classname="com.tiwari.browser.DictionaryTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @3f67593e)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

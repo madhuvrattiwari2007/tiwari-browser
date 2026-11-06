@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.CfgPrivacyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:01:11.902Z" hostname="e2b.local" time="0.079">
+  <properties/>
+  <testcase name="defaultsAndRoundTrip" classname="com.tiwari.browser.CfgPrivacyTest" time="0.048"/>
+  <testcase name="engineBindingsExist" classname="com.tiwari.browser.CfgPrivacyTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RowActions3Test" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:05:05.431Z" hostname="e2b.local" time="0.4">
+  <properties/>
+  <testcase name="flagsToggleRoundTripsThroughPrefs" classname="com.tiwari.browser.RowActions3Test" time="0.03"/>
+  <testcase name="privacyDeleteFlowNeedsSelectionAndConfirm" classname="com.tiwari.browser.RowActions3Test" time="0.129"/>
+  <testcase name="bookmarkFolderRenameAndDeleteAskFirst" classname="com.tiwari.browser.RowActions3Test" time="0.042"/>
+  <testcase name="passgenLengthChoiceIsRespected" classname="com.tiwari.browser.RowActions3Test" time="0.024"/>
+  <testcase name="bookmarkRowShareAndPrivateOpenInNormalMode" classname="com.tiwari.browser.RowActions3Test" time="0.021"/>
+  <testcase name="blocklistExtraTogglesRoundTrip" classname="com.tiwari.browser.RowActions3Test" time="0.019"/>
+  <testcase name="bookmarkRowCopyAndNewTab" classname="com.tiwari.browser.RowActions3Test" time="0.027"/>
+  <testcase name="passgenOptionChangesTheGeneratedCharset" classname="com.tiwari.browser.RowActions3Test" time="0.023"/>
+  <testcase name="closedRowReopensWithItsIndexAndUrl" classname="com.tiwari.browser.RowActions3Test" time="0.043"/>
+  <testcase name="bookmarkAddressEditRetargetsAndRejectsInvalid" classname="com.tiwari.browser.RowActions3Test" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

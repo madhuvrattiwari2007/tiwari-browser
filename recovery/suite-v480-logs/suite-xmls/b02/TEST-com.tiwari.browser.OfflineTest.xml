@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.OfflineTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:03:16.664Z" hostname="e2b.local" time="6.771">
+  <properties/>
+  <testcase name="deleteFailureIsReportedAndFileBecomesLeftover" classname="com.tiwari.browser.OfflineTest" time="2.117"/>
+  <testcase name="traversalAndBadEntriesMakeIndexUnreadable" classname="com.tiwari.browser.OfflineTest" time="0.049"/>
+  <testcase name="indexTmpIsListedAndReadable" classname="com.tiwari.browser.OfflineTest" time="0.041"/>
+  <testcase name="existingNeedsExplicitReplaceAndOldKeptOtherwise" classname="com.tiwari.browser.OfflineTest" time="0.053"/>
+  <testcase name="recoveredReadIsStrict" classname="com.tiwari.browser.OfflineTest" time="0.05"/>
+  <testcase name="registeredAsOneDestination" classname="com.tiwari.browser.OfflineTest" time="0.031"/>
+  <testcase name="recoveryListsFilesAndIndexAndDeletesNothing" classname="com.tiwari.browser.OfflineTest" time="0.023"/>
+  <testcase name="clearOnlyRemovesOwnFiles" classname="com.tiwari.browser.OfflineTest" time="0.041"/>
+  <testcase name="leftoversCountTowardBudgetAndAreListedNotDeleted" classname="com.tiwari.browser.OfflineTest" time="0.193"/>
+  <testcase name="oversizeTextFileIsNotRead" classname="com.tiwari.browser.OfflineTest" time="0.042"/>
+  <testcase name="readLaterIsASeparateStore" classname="com.tiwari.browser.OfflineTest" time="2.856"/>
+  <testcase name="staleOrPrivateExtractIsRefused" classname="com.tiwari.browser.OfflineTest" time="0.561"/>
+  <testcase name="capsRefuseWholeAndKeepData" classname="com.tiwari.browser.OfflineTest" time="0.555"/>
+  <testcase name="saveListReadDelete" classname="com.tiwari.browser.OfflineTest" time="0.031"/>
+  <testcase name="unreadableIndexBlocksWritesAndIsNeverOverwritten" classname="com.tiwari.browser.OfflineTest" time="0.021"/>
+  <testcase name="failedIndexWriteKeepsOldAndLeavesNoOrphan" classname="com.tiwari.browser.OfflineTest" time="0.066"/>
+  <testcase name="clearReportsFalseIfSomethingRemains" classname="com.tiwari.browser.OfflineTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @181e731e)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>
