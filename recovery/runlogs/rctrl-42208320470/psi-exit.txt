@@ -1,0 +1,11 @@
+0.11 1.56 1.08 1/1589 3184
+---
+some avg10=0.57 avg60=1.17 avg300=6.44 total=61815079
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+---
+some avg10=0.00 avg60=0.04 avg300=1.35 total=14743571
+full avg10=0.00 avg60=0.00 avg300=0.37 total=4797704
+---
+some avg10=0.00 avg60=0.00 avg300=0.00 total=49804
+full avg10=0.00 avg60=0.00 avg300=0.00 total=14901
+device

@@ -1,0 +1,13 @@
+STAGES: F
+MODE: EXT_ONLY=1 focused evidence run (20-check baseline intentionally skipped this run; the run-38/39 baseline evidence predates the later TEST_BUILD-only markers, so the bytes differ - the markers no-op on release; the final consolidated qualification re-runs ALL stages on the final bytes)
+EXPECTED EXT STAGES: R recents (check 6/7) | W swipe-away wipe (check 9c) | K kill/session-state (check 5, needs page-death proof) | A2 app-kill (check 5b) | C clipboard (check 8) | X crash/log scan (check 10) | L lock prompt (check 8 lock) | P consolidated 20-page Port serving (check 11, opt-in) | F bounded functional samples (check 12, opt-in) - FILTERED to: F
+SOURCE: sha=f8fe24240ab7e07c791acc57311bf7198752ed48 ref=refs/heads/test-v338
+diagnostic tier from APK badging: DIAG=0 (1=debuggable build, evidence lines expected; 0=release bytes, diagnostics unavailable by build design)
+build metadata from APK: package=com.tiwari.browser.one activity=com.tiwari.browser.MainActivity
+ARTIFACT: sha256=93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45 path=/home/runner/work/tiwari-browser/tiwari-browser/recovery/artifact/tiwari-vc53-release.apk
+device sdk=36 release=16
+PASS: test APK installed (adb exit 0, Success, package present in pm)
+CONTROL: app-free baseline; app installed but never launched; no app check was run
+CONTROL-INTEGRITY: no app process at any sampled point (start + all iterations); no-launch verified at sampled moments only
+NOTRUN: ALL app checks (install PASS only counts install): control mode, app never launched
+SUMMARY pass=1 fail=0 notrun=1 elapsed=343s

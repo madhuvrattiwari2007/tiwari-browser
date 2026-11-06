@@ -1,0 +1,71 @@
+STAGES filter active (F); skipped stages emit no lines
+adb root: 1 ()
+ready_gate(preinstall) poll 1 at +4s: state=[device] boot_completed=[1] sdk=[36] pm_first=[package:com.android.companiondevicemanag]
+ready_gate(preinstall): device READY at poll 1 (state+boot_completed+sdk+pm all freshly positive)
+adb install rc=0 after 24s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.36 at +89s
+CONTROL MODE: app installed, never launched
+vitals +110s state=device load=3.84 3.26 1.35 2/1595 2574 mem=MemAvailable:    2769044 kB
+shot c01_t0: bytes=722864 secs=1 at +111s
+vitals +113s state=device load=3.53 3.20 1.34 1/1596 2598 mem=MemAvailable:    2812804 kB
+ctrl iter 1 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +123s state=device load=2.99 3.10 1.32 1/1596 2622 mem=MemAvailable:    2771196 kB
+ctrl iter 2 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +134s state=device load=2.93 3.08 1.34 1/1596 2646 mem=MemAvailable:    2774952 kB
+ctrl iter 3 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +144s state=device load=2.56 3.00 1.33 1/1592 2669 mem=MemAvailable:    2832352 kB
+shot c02_iter4: bytes=722921 secs=0 at +144s
+ctrl iter 4 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +155s state=device load=2.16 2.90 1.31 1/1593 2698 mem=MemAvailable:    2834356 kB
+ctrl iter 5 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +165s state=device load=1.83 2.80 1.30 1/1593 2721 mem=MemAvailable:    2784744 kB
+backend-log-lines(ctrl6): 0 ; 
+forensic ctrl6 at +165s pid= root=1
+ctrl iter 6 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +176s state=device load=1.55 2.71 1.28 1/1593 2763 mem=MemAvailable:    2819388 kB
+ctrl iter 7 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +187s state=device load=1.31 2.62 1.27 1/1593 2786 mem=MemAvailable:    2820640 kB
+shot c02_iter8: bytes=722762 secs=0 at +187s
+ctrl iter 8 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +197s state=device load=1.22 2.54 1.27 1/1593 2813 mem=MemAvailable:    2819492 kB
+ctrl iter 9 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +208s state=device load=1.03 2.45 1.25 1/1594 2838 mem=MemAvailable:    2815716 kB
+ctrl iter 10 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +218s state=device load=0.87 2.37 1.24 1/1595 2863 mem=MemAvailable:    2828452 kB
+ctrl iter 11 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +228s state=device load=0.74 2.29 1.22 1/1595 2886 mem=MemAvailable:    2829028 kB
+shot c02_iter12: bytes=722673 secs=1 at +229s
+backend-log-lines(ctrl12): 0 ; 
+forensic ctrl12 at +229s pid= root=1
+ctrl iter 12 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +240s state=device load=0.63 2.22 1.21 1/1595 2932 mem=MemAvailable:    2777776 kB
+ctrl iter 13 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +250s state=device load=0.53 2.14 1.20 1/1594 2955 mem=MemAvailable:    2816260 kB
+ctrl iter 14 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +260s state=device load=0.45 2.07 1.18 1/1591 2978 mem=MemAvailable:    2819824 kB
+ctrl iter 15 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +271s state=device load=0.38 2.00 1.17 1/1590 3001 mem=MemAvailable:    2819936 kB
+shot c02_iter16: bytes=722923 secs=0 at +271s
+ctrl iter 16 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +281s state=device load=0.32 1.94 1.16 1/1591 3031 mem=MemAvailable:    2790244 kB
+ctrl iter 17 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +292s state=device load=0.27 1.87 1.14 1/1591 3054 mem=MemAvailable:    2826984 kB
+backend-log-lines(ctrl18): 0 ; 
+forensic ctrl18 at +292s pid= root=1
+ctrl iter 18 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +303s state=device load=0.21 1.78 1.13 1/1591 3095 mem=MemAvailable:    2779664 kB
+ctrl iter 19 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +313s state=device load=0.18 1.72 1.11 1/1591 3119 mem=MemAvailable:    2820800 kB
+shot c02_iter20: bytes=722949 secs=1 at +314s
+ctrl iter 20 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +324s state=device load=0.15 1.66 1.10 1/1587 3147 mem=MemAvailable:    2818000 kB
+ctrl iter 21 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+vitals +334s state=device load=0.13 1.61 1.09 1/1588 3172 mem=MemAvailable:    2771420 kB
+ctrl iter 22 focus=  mCurrentFocus=Window{fcf6d7f u0 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}
+ctrl anr_in_logcat=0 systemui_not_responding=0
+control integrity: no com.tiwari.browser.one process at start or any of 22 iterations - no direct or indirect app activation at any SAMPLED moment (sampling is not continuous proof)
+backend-log-lines(exit): 0 ; 
+forensic exit at +343s pid= root=1
+vitals +344s state=device load=0.11 1.56 1.08 1/1588 3202 mem=MemAvailable:    2770228 kB
+stop_emu done
