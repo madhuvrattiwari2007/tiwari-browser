@@ -1,0 +1,33 @@
+﻿2026-11-06T09:28:46.5504251Z ##[group]Run set -euo pipefail
+2026-11-06T09:28:46.5505017Z [36;1mset -euo pipefail[0m
+2026-11-06T09:28:46.5506109Z [36;1mcurl -sfL -H "Authorization: ***" -H "Accept: application/octet-stream"             "https://api.github.com/repos/madhuvrattiwari2007/tiwari-browser/releases/assets/${RELEASE_ASSET_ID}" -o out/release.apk[0m
+2026-11-06T09:28:46.5507097Z [36;1mACT=$(sha256sum out/release.apk | cut -d' ' -f1)[0m
+2026-11-06T09:28:46.5507656Z [36;1mif [ "$ACT" != "$RELEASE_APK_SHA256" ]; then[0m
+2026-11-06T09:28:46.5508359Z [36;1m  echo "RELEASE APK SHA256 MISMATCH: got $ACT want $RELEASE_APK_SHA256 - NOT installing, aborting BEFORE emulator spend"[0m
+2026-11-06T09:28:46.5509608Z [36;1m  echo "apk sha256 mismatch: got $ACT" >> out/status.txt[0m
+2026-11-06T09:28:46.5510140Z [36;1m  exit 1[0m
+2026-11-06T09:28:46.5510517Z [36;1mfi[0m
+2026-11-06T09:28:46.5510937Z [36;1mecho "APK=$PWD/out/release.apk" >> "$GITHUB_ENV"[0m
+2026-11-06T09:28:46.5511801Z [36;1mecho "release APK verified: sha256=$ACT bytes=$(stat -c%s out/release.apk) asset=$RELEASE_ASSET_ID (the device will install THESE exact bytes)" >> out/status.txt[0m
+2026-11-06T09:28:46.5534851Z shell: /usr/bin/bash -e {0}
+2026-11-06T09:28:46.5535350Z env:
+2026-11-06T09:28:46.5535699Z   EXT_ONLY: 1
+2026-11-06T09:28:46.5536079Z   STAGES: F
+2026-11-06T09:28:46.5536425Z   REQUIRE_FOCUSED: 1
+2026-11-06T09:28:46.5536834Z   RELEASE_TIER: 1
+2026-11-06T09:28:46.5537211Z   RELEASE_ASSET_ID: 716308606
+2026-11-06T09:28:46.5537795Z   RELEASE_APK_SHA256: 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45
+2026-11-06T09:28:46.5538348Z   SWWR: 1
+2026-11-06T09:28:46.5538734Z   EMU_BUDGET: 570
+2026-11-06T09:28:46.5539465Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T09:28:46.5540124Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T09:28:46.5540689Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T09:28:46.5541204Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T09:28:46.5541661Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T09:28:46.5542132Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T09:28:46.5542718Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T09:28:46.5543372Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T09:28:46.5543846Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T09:28:46.5546538Z   GH_TOKEN: ***
+2026-11-06T09:28:46.5546912Z ##[endgroup]
+2026-11-06T09:28:46.7740676Z ##[error]Process completed with exit code 22.

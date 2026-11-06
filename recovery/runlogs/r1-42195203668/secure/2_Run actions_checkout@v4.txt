@@ -1,0 +1,82 @@
+﻿2026-11-06T09:27:43.0826495Z ##[group]Run actions/checkout@v4
+2026-11-06T09:27:43.0827975Z with:
+2026-11-06T09:27:43.0829261Z   repository: madhuvrattiwari2007/tiwari-browser
+2026-11-06T09:27:43.0838112Z   token: ***
+2026-11-06T09:27:43.0839297Z   ssh-strict: true
+2026-11-06T09:27:43.0840213Z   ssh-user: git
+2026-11-06T09:27:43.0841194Z   persist-credentials: true
+2026-11-06T09:27:43.0842174Z   clean: true
+2026-11-06T09:27:43.0843088Z   sparse-checkout-cone-mode: true
+2026-11-06T09:27:43.0844181Z   fetch-depth: 1
+2026-11-06T09:27:43.0845068Z   fetch-tags: false
+2026-11-06T09:27:43.0845980Z   show-progress: true
+2026-11-06T09:27:43.0846951Z   lfs: false
+2026-11-06T09:27:43.0847824Z   submodules: false
+2026-11-06T09:27:43.0848749Z   set-safe-directory: true
+2026-11-06T09:27:43.0850006Z   allow-unsafe-pr-checkout: false
+2026-11-06T09:27:43.0851341Z env:
+2026-11-06T09:27:43.0852166Z   EXT_ONLY: 1
+2026-11-06T09:27:43.0853018Z   STAGES: F
+2026-11-06T09:27:43.0853865Z   REQUIRE_FOCUSED: 1
+2026-11-06T09:27:43.0854766Z   RELEASE_TIER: 1
+2026-11-06T09:27:43.0855782Z   RELEASE_ASSET_ID: 716308606
+2026-11-06T09:27:43.0857269Z   RELEASE_APK_SHA256: 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45
+2026-11-06T09:27:43.0858812Z   SWWR: 1
+2026-11-06T09:27:43.0859859Z   EMU_BUDGET: 570
+2026-11-06T09:27:43.0860734Z ##[endgroup]
+2026-11-06T09:27:43.3703885Z Syncing repository: madhuvrattiwari2007/tiwari-browser
+2026-11-06T09:27:43.3708050Z ##[group]Getting Git version info
+2026-11-06T09:27:43.3710134Z Working directory is '/home/runner/work/tiwari-browser/tiwari-browser'
+2026-11-06T09:27:43.3712653Z [command]/usr/bin/git version
+2026-11-06T09:27:43.3752948Z git version 2.56.0
+2026-11-06T09:27:43.3838014Z ##[endgroup]
+2026-11-06T09:27:43.3856186Z Temporarily overriding HOME='/home/runner/work/_temp/d844a754-de44-4147-a4b3-53a44ef0ef98' before making global git config changes
+2026-11-06T09:27:43.3860814Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-06T09:27:43.3864643Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-06T09:27:43.3939990Z Deleting the contents of '/home/runner/work/tiwari-browser/tiwari-browser'
+2026-11-06T09:27:43.3943750Z ##[group]Initializing the repository
+2026-11-06T09:27:43.3946335Z [command]/usr/bin/git init /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-06T09:27:43.4082432Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-06T09:27:43.4091144Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-06T09:27:43.4095252Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-06T09:27:43.4098307Z hint: call:
+2026-11-06T09:27:43.4100276Z hint:
+2026-11-06T09:27:43.4102449Z hint: 	git config --global init.defaultBranch <name>
+2026-11-06T09:27:43.4119356Z hint:
+2026-11-06T09:27:43.4121404Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-06T09:27:43.4124326Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-06T09:27:43.4126470Z hint:
+2026-11-06T09:27:43.4127836Z hint: 	git branch -m <name>
+2026-11-06T09:27:43.4129376Z hint:
+2026-11-06T09:27:43.4131298Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-06T09:27:43.4134323Z Initialized empty Git repository in /home/runner/work/tiwari-browser/tiwari-browser/.git/
+2026-11-06T09:27:43.4142291Z [command]/usr/bin/git remote add origin https://github.com/madhuvrattiwari2007/tiwari-browser
+2026-11-06T09:27:43.4210803Z ##[endgroup]
+2026-11-06T09:27:43.4212887Z ##[group]Disabling automatic garbage collection
+2026-11-06T09:27:43.4225024Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-06T09:27:43.4361596Z ##[endgroup]
+2026-11-06T09:27:43.4364027Z ##[group]Setting up auth
+2026-11-06T09:27:43.4366554Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-06T09:27:43.4373415Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-06T09:27:43.4967030Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-06T09:27:43.4975468Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-06T09:27:43.5200859Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-06T09:27:43.5235687Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-06T09:27:43.5465172Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-06T09:27:43.5507325Z ##[endgroup]
+2026-11-06T09:27:43.5509298Z ##[group]Fetching the repository
+2026-11-06T09:27:43.5528152Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b674f0759e02d8f9c4e79be6631093ee4360103d:refs/remotes/origin/test-v338
+2026-11-06T09:27:46.3710898Z From https://github.com/madhuvrattiwari2007/tiwari-browser
+2026-11-06T09:27:46.3714160Z  * [new ref]         b674f0759e02d8f9c4e79be6631093ee4360103d -> origin/test-v338
+2026-11-06T09:27:46.3740416Z ##[endgroup]
+2026-11-06T09:27:46.3741167Z ##[group]Determining the checkout info
+2026-11-06T09:27:46.3742038Z ##[endgroup]
+2026-11-06T09:27:46.3742555Z [command]/usr/bin/git sparse-checkout disable
+2026-11-06T09:27:46.3769839Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-06T09:27:46.3801980Z ##[group]Checking out the ref
+2026-11-06T09:27:46.3829803Z [command]/usr/bin/git checkout --progress --force -B test-v338 refs/remotes/origin/test-v338
+2026-11-06T09:27:46.6196393Z Switched to a new branch 'test-v338'
+2026-11-06T09:27:46.6210816Z branch 'test-v338' set up to track 'origin/test-v338'.
+2026-11-06T09:27:46.6225203Z ##[endgroup]
+2026-11-06T09:27:46.6276166Z [command]/usr/bin/git log -1 --format=%H
+2026-11-06T09:27:46.6295966Z b674f0759e02d8f9c4e79be6631093ee4360103d
