@@ -28,7 +28,7 @@ runsc(){ local SC=$1; local W=$(mktemp -d); mkdir -p $W/out; ln -s $ROOT/tools $
           keyevent) [ "$4" = 66 ] && ADDR="$TYPED";;
         esac;;
       "input text"*) local t="${2#input text }"; t="${t#\'}"; t="${t%\'}"; echo "$t" >> typed.log; TYPED="$t";;
-      wm) echo "Physical size: ${STUB_WM:-768x1280}";;
+      wm) case "${2:-}" in density) echo "Physical density: ${STUB_WMD:-320}";; *) echo "Physical size: ${STUB_WM:-768x1280}";; esac;;
       dumpsys) echo "  mCurrentFocus=Window{x u0 $PKG/.MainActivity}";;
     esac; return 0; }
   nap(){ :; }; shot(){ :; }; appfg(){ return 0; }

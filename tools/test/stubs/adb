@@ -27,6 +27,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
     sub="$1"; shift
     case "$sub" in
       locksettings) exit 0;;
+      wm) case "$1" in density) echo "Physical density: ${STUB_WMD:-320}";; *) echo "Physical size: ${STUB_WM:-768x1280}";; esac; exit 0;;
       run-as) shift; [ "$1" = "$PKG" ] && shift
         case "$1" in kill) exit 0;; esac
         case "$*" in

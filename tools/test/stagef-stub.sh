@@ -161,7 +161,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
         fi
       fi; return 0;;
     pidof) [ -n "$PIDCUR" ] && echo "$PIDCUR"; return 0;;
-    wm) echo "Physical size: ${STUB_WM:-768x1280}"; return 0;;
+    wm) case "${2:-}" in density) echo "Physical density: ${STUB_WMD:-320}";; *) echo "Physical size: ${STUB_WM:-768x1280}";; esac; return 0;;
     dumpsys) echo "  mCurrentFocus=Window{deadbef u0 $PKG/$ACT}"; return 0;;
     am) case "$*" in
       *force-stop*) OLDPID=$PIDCUR; PIDCUR="";;

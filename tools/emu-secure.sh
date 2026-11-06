@@ -225,6 +225,14 @@ for i in $(seq 1 45); do chk; [ "$(A shell getprop sys.boot_completed 2>/dev/nul
 timeout 20 adb root > out/adb-root.txt 2>&1 && timeout 60 adb wait-for-device && ADB_ROOT=1 || ADB_ROOT=0
 echo "adb root: $ADB_ROOT ($(head -c 80 out/adb-root.txt | tr '\n' ' '))" >> out/steps.txt
 ready_gate preinstall || fatal "device not in an explicit ready state before install (ready_gate_preinstall: get-state/boot_completed/sdk/pm; see out/ready_gate_preinstall.txt and the poll log)"
+# RESOLUTION GATE (v504): INERT unless EXPECT_WM is set. When the framebuffer override is requested, the EFFECTIVE
+# geometry must match before any install/launch spend; a mismatch means the override did not take effect - abort,
+# every check NOTRUN via fatal(), no app verdict. Evidence line always written when the gate is armed.
+EXPECT_WM=${EXPECT_WM:-}; EXPECT_WMD=${EXPECT_WMD:-}
+if [ -n "$EXPECT_WM" ]; then ACT_WM=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); ACT_WMD=$(A shell wm density 2>/dev/null | grep -oE '[0-9]+' | tail -1)
+  echo "resolution gate: expect ${EXPECT_WM}@${EXPECT_WMD:-any} actual ${ACT_WM:-unknown}@${ACT_WMD:-unknown}" >> out/steps.txt
+  { [ "$ACT_WM" = "$EXPECT_WM" ] && { [ -z "$EXPECT_WMD" ] || [ "$ACT_WMD" = "$EXPECT_WMD" ]; }; } || fatal "effective display geometry mismatch (want ${EXPECT_WM}@${EXPECT_WMD:-any}, got ${ACT_WM:-unknown}@${ACT_WMD:-unknown}); framebuffer override NOT in effect"
+fi
 echo "device sdk=$(A shell getprop ro.build.version.sdk | tr -d '\r') release=$(A shell getprop ro.build.version.release | tr -d '\r')" >> $R
 # install gets its own limit (EMU_INSTALL_TIMEOUT, default 200 s, never more than the remaining script budget). A PASS needs adb exit 0, "Success" in its output AND the package present in pm.
 install_apk(){ local rem=$((BUDGET-(SECONDS-START))) t=${EMU_INSTALL_TIMEOUT:-200} t0=$SECONDS rc

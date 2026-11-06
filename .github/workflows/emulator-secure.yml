@@ -20,7 +20,8 @@ jobs:
       # unknown inputs are ignored, so EXT_ONLY never reached the script and the baseline replayed.
       EXT_ONLY: '1'        # mode selector read by tools/emu-secure.sh (skips the 20-check baseline)
       # CONTROL consumed by run 42208320470 (clean survival); LAUNCH_IDLE is the active diagnostic below
-      LAUNCH_IDLE: '1'     # R2-idle diagnostic (main GO 2026-11-06 17:04 IST): launch + default start page, ZERO harness input after onboarding; diagnostic only, no app check
+      EXPECT_WM: '480x800'   # v505 framebuffer-override run (main review pending): resolution gate arm; harness aborts NOTRUN if effective geometry differs
+      EXPECT_WMD: '240'    # hdpi for the 480x800 override (320x533 dp viewport)
       STAGES: 'F'          # focused F pass (F3 history/nonpersistence chain); FMSUB unset (FM samples not requested); per-run scope+evidence: recovery/runlogs/ (authorizations live in the evidence notes, never in this file)
       REQUIRE_FOCUSED: '1' # tripwire: script aborts at entry if EXT_ONLY did not reach its shell
       RELEASE_TIER: '1'    # release-tier run: install ONLY the pinned signed release APK below; debug build step skipped
@@ -109,6 +110,13 @@ jobs:
             echo "image attempt $n FAILED: $(tail -c 300 out/sdk-image-$n.log | tr '\n' ' ')" >> out/status.txt; sleep 10
           done
           echo "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1
+      - name: Pre-create AVD with framebuffer override (480x800@hdpi; action reuse path, verified from action source)
+        run: |
+          AVH=${ANDROID_AVD_HOME:-$HOME/.android/avd}
+          echo "ANDROID_AVD_HOME=$AVH" >> $GITHUB_ENV
+          echo no | avdmanager create avd --force -n test -k 'system-images;android-${{ inputs.api || '36' }};default;x86_64' -d 'Nexus 4'
+          printf 'hw.lcd.width=480\nhw.lcd.height=800\nhw.lcd.density=240\n' >> "$AVH/test.avd/config.ini"
+          grep -E '^hw.lcd' "$AVH/test.avd/config.ini"
       - uses: reactivecircus/android-emulator-runner@v2
         id: emu
         # SWWR and EMU_BUDGET are job-level env (same-value-for-guard rule, v427). SWWR: TEST ISOLATION only
@@ -120,7 +128,8 @@ jobs:
           arch: x86_64
           target: default   # run 9: matches the provisioned default image; GMS not needed for these checks
           cores: 2   # run 8: load avg 35 with 3 cores on a 2-core runner (docs). Hypothesis: oversubscription; unproven.
-          profile: 'Nexus 4'   # run 11: 95% kernel CPU in ranchu composer/allocator on the default Nexus 6 (1440x2560). Fewer pixels, less software compositing. Hypothesis test, not exoneration.
+          profile: 'Nexus 4'   # INERT on this run: force-avd-creation:false reuses the pre-created AVD (action source: creation skipped when the AVD dir exists); the 480x800@240 geometry comes from the pre-step config.ini override, verified at runtime by the harness resolution gate
+          force-avd-creation: 'false'   # reuse the pre-step AVD; the action APPENDS its cores/ram keys to config.ini (source-verified), our hw.lcd keys survive
           emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim   # run 12 backtrace: stall in legacy renderControl qemu-pipe (rcMakeCurrent_enc) + guest composer3-service.ranchu at 103% kernel. Action default pins DEPRECATED swiftshader_indirect (legacy ranchu path; docs list swiftshader_indirect deprecated since emulator 36.4.9, runner has 37.2.13). Current 'swiftshader' = documented software mode via the gfxstream path. Diagnostic: if wedge persists, implicates host software rasterizer starvation on 2 vCPUs generally, not the legacy pipe. Not a claim qemu-pipe is bypassed entirely.
           ram-size: 4096M
           disk-size: 4096M
