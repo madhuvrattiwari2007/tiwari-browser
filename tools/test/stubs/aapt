@@ -1,4 +1,5 @@
 #!/bin/bash
 [ "$SCEN" = nometa ] && exit 0
+[ "$SCEN" = relaapt ] || echo "application-debuggable"
 echo "package: name='com.tiwari.browser.one' versionCode='52' versionName='Beta 1.9.39' platformBuildVersionName='17'"
 echo "launchable-activity: name='com.tiwari.browser.MainActivity'  label='Tiwari' icon=''"

@@ -126,7 +126,9 @@ taexpose(){ local label=$1 idre=${2:-} sc prev= cur TOPOK=1 ts moved=0
 # end-of-scroll-helpers
 # run 18: on the start page the native address bar (urlFrame) is INVISIBLE by design (MainActivity.kt:1267), the page's own bottom search input is used. Fall back to tapping that input by screen ratio (x 32%, y 86.5%: 245,1108 of 768x1280 in run 17 screenshot). Disclosed harness fix; the web input is not in the accessibility tree.
 appfg(){ local F; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); case "$F" in *"$PKG/"*) return 0;; esac; echo "appfg: app not foreground (focus=[$(echo "$F" | cut -c1-100)]), one bounded relaunch attempt at +$((SECONDS-START))s" >> out/steps.txt; A shell am start -n "$PKG/$ACT" >/dev/null 2>&1; nap 4; F=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r"); echo "appfg: focus after relaunch=[$F]" >> out/steps.txt; case "$F" in *"$PKG/"*) return 0;; *) return 1;; esac; }
-navtyped(){ local want=$1 try AW; for try in $(seq 1 ${NAVTRY:-3}); do if ! appfg; then echo "navtyped($want) try $try: app not in foreground, NO input sent (wrong-app input refused)" >> out/steps.txt; nap 2; continue; fi; if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); type_in "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
+navtyped(){ local want=$1 try AW; for try in $(seq 1 ${NAVTRY:-3}); do if ! appfg; then echo "navtyped($want) try $try: app not in foreground, NO input sent (wrong-app input refused)" >> out/steps.txt; nap 2; continue; fi; if ! tapt "$PKG:id/url"; then dump || true
+      if grep -q 'Search your tabs' out/ui.xml 2>/dev/null; then local TRAYXY; TRAYXY=$(python3 tools/ui.py out/ui.xml "=Start page" 2>/dev/null) && { A shell input tap $TRAYXY; echo "navtyped($want) try $try: tab TRAY detected (Search your tabs, e.g. after a cold restart) - tapped the fresh tab card at $TRAYXY (real user route: enter the tab, then type)" >> out/steps.txt; nap 2; } || echo "navtyped($want) try $try: tab tray detected but the Start page card was not tappable (falling through; fail-closed on read-back)" >> out/steps.txt; fi
+      if ! tapt "$PKG:id/url"; then local WH W H; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; [ -n "$W" ] && [ -n "$H" ] || return 1; A shell input tap $((W*32/100)) $((H*${NAVY:-865}/1000)); echo "navtyped: native url hidden, tapped start-page search input at $((W*32/100)),$((H*${NAVY:-865}/1000))" >> out/steps.txt; nap 2; fi; fi; A shell input keyevent 123; A shell input keyevent $(printf '67 %.0s' $(seq 1 90)); type_in "$want"; A shell input keyevent 66; nap 8; dump; AW=$(addrtext nd 2>/dev/null); echo "navtyped($want) try $try: wm=$(A shell wm size 2>/dev/null | grep -oE "[0-9]+x[0-9]+" | tail -1) focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" | cut -c1-120) native_url_visible_after=$(grep -c "$PKG:id/url" out/ui.xml 2>/dev/null) addr=[$AW]" >> out/steps.txt; case "$AW" in *"$want"*) return 0;; esac; echo "navtyped($want): landed on [$AW] instead - adb input text can scramble under load (run 35 privmark: //10 transposed); retrying the whole navigation" >> out/steps.txt; done; shot nv_fail; dump; cp out/ui.xml out/nv_fail_ui.xml 2>/dev/null; echo "navtyped($want): FAILED after 3 attempts; requested=[$want] last read-back addr=[$AW]; failure evidence nv_fail.png + nv_fail_ui.xml" >> out/steps.txt; return 1; }
 # Run 7: both screenshots were 0 bytes with no explanation. shot() now logs rc, bytes and seconds, retries once through a file on the device, and keeps nothing that is empty.
 shot(){ local t0=$SECONDS rc sz; timeout 30 adb exec-out screencap -p > out/$1.png 2>/dev/null; rc=$?; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0)
   if [ "$sz" -lt 1000 ]; then timeout 20 adb shell screencap -p /sdcard/$1.png >/dev/null 2>&1; timeout 20 adb pull /sdcard/$1.png out/$1.png >/dev/null 2>&1; sz=$(stat -c %s out/$1.png 2>/dev/null || echo 0); echo "shot $1: exec-out failed (rc=$rc), retried via device file, bytes=$sz" >> out/steps.txt; fi
@@ -151,6 +153,10 @@ AAPT=${AAPT:-$(ls ${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/*/aapt
 [ -n "$AAPT" ] && [ -f "$APK" ] || fatal "APK or aapt missing (APK=$APK AAPT=$AAPT)"
 META=$("$AAPT" dump badging "$APK" 2>/dev/null); PKG=$(echo "$META" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1); ACT=$(echo "$META" | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -1)
 [ -n "$PKG" ] && [ -n "$ACT" ] || fatal "could not read package/activity from the APK"
+# Diagnostic tier derived from the ARTIFACT ITSELF (never from a silence probe):
+# aapt badging prints an application-debuggable line only on debuggable builds.
+if echo "$META" | grep -q '^application-debuggable'; then DIAG=1; else DIAG=0; fi
+echo "diagnostic tier from APK badging: DIAG=$DIAG (1=debuggable build, evidence lines expected; 0=release bytes, diagnostics unavailable by build design)" >> $R
 echo "build metadata from APK: package=$PKG activity=$ACT" >> $R
 echo "ARTIFACT: sha256=$(sha256sum "$APK" 2>/dev/null | cut -d' ' -f1) path=$APK" >> $R
 # device up
@@ -220,8 +226,13 @@ fi
 LT0=$SECONDS
 launch; L=$?
 case $L in 0) ok "app launched: process running and resumed in the foreground ($PKG)";; 1) fatal "launch failed: am start reported an error (activity/package wrong?)";; 2) fatal "launch failed: app process never appeared";; *) fatal "launch failed: app not in the foreground";; esac
-waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line: not a test build, or evidence logging broken"
-ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
+if [ $DIAG -eq 1 ]; then
+  waitev "build debug=true .*secure_pages=true in_tab_input=false session_permissions=false" 30 || fatal "no build-identity evidence line in a DIAGNOSTIC-ENABLED (debuggable) build: evidence logging broken"
+  ok "build identity (evidence): debug test build, secure_pages=true, in_tab_input=false, session_permissions=false"
+else
+  echo "release tier: badging has no application-debuggable line -> TIWARI_EVIDENCE silent BY BUILD DESIGN; build identity taken from APK badging (package=$PKG) + offline signer pin verification; evidence-line checks degrade to NOTRUN (never FAIL); store corroboration UNKNOWN (no run-as on release bytes)" >> out/steps.txt
+  echo "REL_TIER: build identity from APK badging only (package=$PKG); diagnostics unavailable by design" >> $R
+fi
 waitev "ext_installed" 15 && ok "check 1: built-in extension installed (evidence ext_installed)" || bad "check 1: no ext_installed evidence"
 # TIMING MODE (run 15, TIMING=1): launch the app (same as app runs) and take NO taps, NO uiautomator, NO onboarding handling. Cheap timed samples relative to the am start time (LT0) to see WHEN the graphics/system load starts and WHO owns it.
 # Diagnostic only: not a pass/fail of any app check. Differences from run 12/13: no uiautomator dumps and no taps (they were part of the load), samples are single bounded shell calls.
@@ -877,6 +888,23 @@ if stage_on F || stage_on FM; then
       prev=$cur
       A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2; dump || return 1
     done; nap 2; done; return 1; }
+  # histui_rel MARKER: release-tier readback - readiness from the TYPED-ADDRESS acknowledgment itself
+  # (navtyped returns 0 only when the url bar reads back the wanted address) plus a settling wait;
+  # no evidence lines exist on release bytes. Same marker, never-scroll-unidentified and
+  # stability-equals-bottom guards as histui. A miss after an identified page is scrolled to a
+  # STABLE bottom is a genuine not-rendered finding, not an absence-from-silence verdict.
+  histui_rel(){ local m=$1 t; for t in 1 2 3 4 5; do NAVTRY=2 navtyped "tiwari://history" >/dev/null 2>&1 || { nap 3; continue; }
+    nap 4; dump || return 1
+    echo "histui_rel poll $t at +$((SECONDS-START))s: address-acknowledged history page (release tier; no DOM-side entry signal exists on these bytes)" >> out/steps.txt
+    local sc prev= cur
+    for sc in $(seq 0 7); do
+      grep -qF "$m" out/ui.xml && { echo "histui_rel poll $t: marker FOUND at scroll $sc at +$((SECONDS-START))s" >> out/steps.txt; return 0; }
+      grep -qF 'tiwari://history' out/ui.xml || { echo "histui_rel poll $t scroll $sc: dump no longer shows the history page - scroll STOPPED (never scroll an unidentified page)" >> out/steps.txt; break; }
+      cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
+      if [ "$cur" = "$prev" ]; then echo "histui_rel poll $t: scroll EXHAUSTED at swipe $sc (dump stable = rendered page bottom reached, all rows visited)" >> out/steps.txt; break; fi
+      prev=$cur
+      A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2; dump || return 1
+    done; nap 2; done; return 1; }
   if [ $FRUNAS -eq 1 ]; then
     fread files/local_history.json > out/f_base_history.json; fread shared_prefs/tiwari.xml > out/f_base_tiwari.xml
     echo "stageF: baselines history=$(wc -c < out/f_base_history.json)B prefs=$(wc -c < out/f_base_tiwari.xml)B at +$((SECONDS-START))s" >> out/steps.txt
@@ -897,7 +925,8 @@ if stage_on F || stage_on FM; then
   fi
   if [ $FCTRL -eq 1 ]; then
     if need 35 "check 12 (F3 readback)"; then
-      if histui "f=norm-$RID"; then echo "stageF: control URL rendered on the history page after <=$((SECONDS))s elapsed (UI readback proven; the write landed)" >> out/steps.txt
+      HISTOK=1; if [ ${DIAG:-1} -eq 1 ]; then histui "f=norm-$RID" && HISTOK=0; else histui_rel "f=norm-$RID" && HISTOK=0; fi   # DIAG defaults to the diagnostic path when unset (extraction-stub worlds model the debug build)
+      if [ $HISTOK -eq 0 ]; then echo "stageF: control URL rendered on the history page after <=$((SECONDS))s elapsed (UI readback proven; the write landed) [tier DIAG=${DIAG:-1}]" >> out/steps.txt
         ok "check 12 (F3 readback): control URL rendered on the history page (found by the identity-guarded scrolling readback; the row is exposed after scrolling into the viewport)"
         if [ $FRUNAS -eq 1 ]; then fread files/local_history.json > out/f_pre_history.json; PREST=$(freadstate out/f_pre_history.json)
           if [ "$PREST" = FAILED ]; then echo "stageF: pre-restart store corroboration UNKNOWN (run-as read FAILED, stated explicitly)" >> out/steps.txt
