@@ -1,0 +1,9 @@
+run_started 2026-11-06T12:57:39Z sha=9220e5d4bf4bf177561a62da63adf1e9a39dfaef
+host: nproc=2 mem=7931MB total, 6982MB avail
+release APK verified: sha256=93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45 bytes=264090292 source=git-lfs object oid==pin (the device will install THESE exact downloaded bytes; APK kept out of out/ so run artifacts never carry it)
+sdkmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+image attempt 1 12:58:32
+image verified on attempt 1 (system.img over 100 MB, source.properties present)
+avdmanager=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager
+outcomes: build=skipped relapk=success image=success emulator_and_script=skipped
+result-secure.txt absent: the script never ran, every check is NOTRUN
