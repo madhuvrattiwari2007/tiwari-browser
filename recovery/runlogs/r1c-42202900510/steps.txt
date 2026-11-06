@@ -1,0 +1,30 @@
+STAGES filter active (F); skipped stages emit no lines
+adb root: 0 (adb: unable to connect for root: closed )
+ready_gate(preinstall) poll 1 at +2s: state=[] boot_completed=[] sdk=[] pm_first=[]
+ready_gate(preinstall) poll 2 at +5s: state=[device] boot_completed=[1] sdk=[36] pm_first=[package:com.android.companiondevicemanag]
+ready_gate(preinstall): device READY at poll 2 (state+boot_completed+sdk+pm all freshly positive)
+adb install rc=0 after 15s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.71 at +62s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: 
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +65s pid=[2532]
+release tier: badging has no application-debuggable line -> TIWARI_EVIDENCE silent BY BUILD DESIGN; build identity taken from APK badging (package=com.tiwari.browser.one) + offline signer pin verification; evidence-line checks degrade to NOTRUN (never FAIL); store corroboration UNKNOWN (no run-as on release bytes)
+release log access probe: 1 TIWARI pagestop line(s) readable on the non-debuggable bytes (pagestop logging is unconditional - MainActivity onPageStop, Log.i TIWARI, no TEST_BUILD gate, no minify on release); 0 = log capture unavailable and lineage-based release checks must NOTRUN (they fail closed by design)
+settle: load 5.73 at +68s
+vitals +90s state=device load=4.90 2.71 1.05 3/1797 2991 mem=MemAvailable:    2267764 kB
+shot s01_launch: exec-out failed (rc=124), retried via device file, bytes=0
+shot s01_launch: NO SCREENSHOT
+shot s01_launch: bytes=0 secs=50 at +140s
+onboarding: tapped Skip
+onboarding: tapped Skip
+dump rc=2 secs=20 at +214s
+backend-log-lines(wedge): 0 ; 
+forensic wedge at +229s pid= root=0
+dump rc=2 secs=15 at +314s
+capture_recovery: ONE probe at +314s - killing stale uiautomator dump clients only (app subject untouched)
+capture_recovery: probe dump STILL failing - capture channel dead
+backend-log-lines(exit): 0 ; 
+forensic exit at +356s pid= root=0
+vitals +456s state=device load= mem=
+stop_emu done
