@@ -1,0 +1,4 @@
+  audited: fmsub_no_fm
+  audited: fmsub_validator
+  audited: bogus
+AUDIT-SUMMARY: failures=0
