@@ -110,18 +110,173 @@ jobs:
             echo "image attempt $n FAILED: $(tail -c 300 out/sdk-image-$n.log | tr '\n' ' ')" >> out/status.txt; sleep 10
           done
           echo "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1
-      - name: Pre-create AVD with framebuffer override (480x800@hdpi; action reuse path, verified from action source)
+      - name: Pre-create AVD with framebuffer override (480x800@hdpi; hand-authored files, action reuse path)
         run: |
-          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}
           AVH=${ANDROID_AVD_HOME:-$HOME/.android/avd}
           echo "ANDROID_AVD_HOME=$AVH" >> $GITHUB_ENV
-          # run 42218464656 lesson (same class as run 5's sdkmanager note below): avdmanager is NOT on PATH here - resolve explicitly, fail at once.
-          AVDM=$(command -v avdmanager || ls "$SDK"/cmdline-tools/*/bin/avdmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$AVDM" ] || AVDM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name avdmanager -type f 2>/dev/null | head -1)
-          if [ -z "$AVDM" ] || [ ! -x "$AVDM" ]; then echo "avdmanager NOT FOUND (SDK=$SDK): emulator and script NOT run" >> out/status.txt; exit 1; fi
-          echo "avdmanager=$AVDM" >> out/status.txt
-          echo no | "$AVDM" create avd --force -n test -k "system-images;android-${{ inputs.api || '36' }};default;x86_64" -d 'Nexus 4'
-          printf 'hw.lcd.width=480\nhw.lcd.height=800\nhw.lcd.density=240\n' >> "$AVH/test.avd/config.ini"
-          grep -E '^hw.lcd' "$AVH/test.avd/config.ini"
+          # run 42221632493 lesson: avdmanager 20.0 resolved (cmdline-tools/latest), printed
+          # "Auto-selecting single ABI x86_64", exited 0, yet created NOTHING at $HOME/.android/avd.
+          # Reproduced locally (same cmdline-tools build 14742923 + JRE 21.0.13): its AVD root ignores
+          # the HOME env (uses passwd user.home; ANDROID_SDK_HOME/ANDROID_USER_HOME/ANDROID_PREFS_ROOT
+          # redirect it). Not trustworthy on the runner: hand-author the AVD files instead, byte-shaped
+          # exactly as avdmanager 20.0 emits them for these args (Nexus 4, default x86_64 image) - with
+          # hw.lcd.width/height/density SUBSTITUTED, not appended (the template already carries the
+          # Nexus 4 768/1280/320 keys; v505b's append would have left duplicate keys).
+          mkdir -p "$AVH/test.avd"
+          cat > "$AVH/test.ini" <<EOF
+          avd.ini.encoding=UTF-8
+          path=$AVH/test.avd
+          path.rel=avd/test.avd
+          target=android-${{ inputs.api || '36' }}
+          EOF
+          cat > "$AVH/test.avd/config.ini" <<'EOF'
+          PlayStore.enabled=no
+          abi.type=x86_64
+          avd.id=<build>
+          avd.ini.encoding=UTF-8
+          avd.name=<build>
+          disk.cachePartition=yes
+          disk.cachePartition.size=66MB
+          disk.dataPartition.path=<temp>
+          disk.dataPartition.size=2G
+          disk.systemPartition.size=0
+          disk.vendorPartition.size=0
+          environment.height=0
+          environment.width=0
+          fastboot.forceChosenSnapshotBoot=no
+          fastboot.forceColdBoot=no
+          fastboot.forceFastBoot=yes
+          firstboot.bootFromDownloadableSnapshot=yes
+          firstboot.bootFromLocalSnapshot=yes
+          firstboot.saveToLocalSnapshot=yes
+          hw.accelerometer=yes
+          hw.accelerometer_uncalibrated=yes
+          hw.arc=false
+          hw.audioInput=yes
+          hw.audioOutput=yes
+          hw.battery=yes
+          hw.camera.back=emulated
+          hw.camera.back.orientation=90
+          hw.camera.front=none
+          hw.camera.front.orientation=90
+          hw.cpu.arch=x86_64
+          hw.cpu.ncore=1
+          hw.dPad=no
+          hw.device.hash2=MD5:b168dc560928ef9f440c04b3ad6a0801
+          hw.device.manufacturer=Google
+          hw.device.name=Nexus 4
+          hw.display1.density=0
+          hw.display1.flag=0
+          hw.display1.height=0
+          hw.display1.width=0
+          hw.display1.xOffset=-1
+          hw.display1.yOffset=-1
+          hw.display2.density=0
+          hw.display2.flag=0
+          hw.display2.height=0
+          hw.display2.width=0
+          hw.display2.xOffset=-1
+          hw.display2.yOffset=-1
+          hw.display3.density=0
+          hw.display3.flag=0
+          hw.display3.height=0
+          hw.display3.width=0
+          hw.display3.xOffset=-1
+          hw.display3.yOffset=-1
+          hw.displayRegion.0.1.height=0
+          hw.displayRegion.0.1.width=0
+          hw.displayRegion.0.1.xOffset=-1
+          hw.displayRegion.0.1.yOffset=-1
+          hw.displayRegion.0.2.height=0
+          hw.displayRegion.0.2.width=0
+          hw.displayRegion.0.2.xOffset=-1
+          hw.displayRegion.0.2.yOffset=-1
+          hw.displayRegion.0.3.height=0
+          hw.displayRegion.0.3.width=0
+          hw.displayRegion.0.3.xOffset=-1
+          hw.displayRegion.0.3.yOffset=-1
+          hw.gltransport=pipe
+          hw.gltransport.asg.dataRingSize=32768
+          hw.gltransport.asg.writeBufferSize=1048576
+          hw.gltransport.asg.writeStepSize=4096
+          hw.gltransport.drawFlushInterval=800
+          hw.gps=yes
+          hw.gpu.enabled=no
+          hw.gpu.mode=auto
+          hw.gsmModem=yes
+          hw.gyroscope=yes
+          hw.hotplug_multi_display=no
+          hw.initialOrientation=portrait
+          hw.keyboard=no
+          hw.keyboard.charmap=qwerty2
+          hw.keyboard.lid=yes
+          hw.lcd.backlight=yes
+          hw.lcd.circular=false
+          hw.lcd.density=240
+          hw.lcd.depth=32
+          hw.lcd.height=800
+          hw.lcd.transparent=false
+          hw.lcd.vsync=60
+          hw.lcd.width=480
+          hw.mainKeys=no
+          hw.multi_display_window=no
+          hw.ramSize=1907
+          hw.rotaryInput=no
+          hw.screen=multi-touch
+          hw.sdCard=yes
+          hw.sensor.hinge=no
+          hw.sensor.hinge.count=0
+          hw.sensor.hinge.fold_to_displayRegion.0.1_at_posture=1
+          hw.sensor.hinge.resizable.config=1
+          hw.sensor.hinge.sub_type=0
+          hw.sensor.hinge.type=0
+          hw.sensor.roll=no
+          hw.sensor.roll.count=0
+          hw.sensor.roll.resize_to_displayRegion.0.1_at_posture=6
+          hw.sensor.roll.resize_to_displayRegion.0.2_at_posture=6
+          hw.sensor.roll.resize_to_displayRegion.0.3_at_posture=6
+          hw.sensors.gyroscope_uncalibrated=yes
+          hw.sensors.heading=no
+          hw.sensors.heart_rate=no
+          hw.sensors.humidity=yes
+          hw.sensors.light=yes
+          hw.sensors.magnetic_field=yes
+          hw.sensors.magnetic_field_uncalibrated=yes
+          hw.sensors.orientation=yes
+          hw.sensors.pressure=yes
+          hw.sensors.proximity=yes
+          hw.sensors.rgbclight=no
+          hw.sensors.temperature=yes
+          hw.sensors.wrist_tilt=no
+          hw.touchpad0=no
+          hw.touchpad0.height=400
+          hw.touchpad0.width=600
+          hw.trackBall=no
+          hw.useext4=yes
+          image.sysdir.1=system-images/android-${{ inputs.api || '36' }}/default/x86_64/
+          kernel.newDeviceNaming=autodetect
+          kernel.supportsYaffs2=autodetect
+          runtime.network.latency=none
+          runtime.network.speed=full
+          sdcard.size=512 MB
+          showDeviceFrame=yes
+          tag.display=Default
+          tag.displaynames=Default
+          tag.id=default
+          tag.ids=default
+          test.delayAdbTillBootComplete=0
+          test.monitorAdb=0
+          test.quitAfterBootTimeOut=-1
+          userdata.useQcow2=no
+          vm.heapSize=80M
+          EOF
+          touch "$AVH/test.avd/userdata.img"
+          # fail closed: files exist, all three substituted values present, no stale Nexus 4 geometry remains
+          [ -s "$AVH/test.ini" ] && [ -s "$AVH/test.avd/config.ini" ] || { echo "AVD file authoring FAILED at $AVH: emulator and script NOT run" >> out/status.txt; exit 1; }
+          [ "$(grep -cE '^hw\.lcd\.(width=480|height=800|density=240)$' "$AVH/test.avd/config.ini")" = 3 ] || { echo "hw.lcd substitution FAILED: emulator and script NOT run" >> out/status.txt; exit 1; }
+          ! grep -qE '^hw\.lcd\.(width=768|height=1280|density=320)$' "$AVH/test.avd/config.ini" || { echo "stale hw.lcd geometry remains: emulator and script NOT run" >> out/status.txt; exit 1; }
+          grep -E '^hw.lcd.(width|height|density)=' "$AVH/test.avd/config.ini"
+          echo "avd hand-authored at $AVH/test.avd (avdmanager bypassed; run 42221632493 silent no-create)" >> out/status.txt
       - uses: reactivecircus/android-emulator-runner@v2
         id: emu
         # SWWR and EMU_BUDGET are job-level env (same-value-for-guard rule, v427). SWWR: TEST ISOLATION only
