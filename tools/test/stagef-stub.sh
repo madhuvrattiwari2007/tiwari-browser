@@ -161,7 +161,7 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
         fi
       fi; return 0;;
     pidof) [ -n "$PIDCUR" ] && echo "$PIDCUR"; return 0;;
-    wm) echo "Physical size: 768x1280"; return 0;;
+    wm) echo "Physical size: ${STUB_WM:-768x1280}"; return 0;;
     dumpsys) echo "  mCurrentFocus=Window{deadbef u0 $PKG/$ACT}"; return 0;;
     am) case "$*" in
       *force-stop*) OLDPID=$PIDCUR; PIDCUR="";;
@@ -252,7 +252,7 @@ fi
 sed -n '/^# v446 stage F/,/^fi$/p' tools/emu-secure.sh > "$ST/stageF.sh"
 grep -q 'v446 stage F' "$ST/stageF.sh" || { echo 'F block extraction FAILED'; exit 2; }
 sed -n '/^# v459: bounded scroll readbacks/,/^# end-of-scroll-helpers$/p' tools/emu-secure.sh > "$ST/helpers.sh"
-grep -q '^scrolfind()' "$ST/helpers.sh" && grep -q '^taexpose()' "$ST/helpers.sh" && grep -q '^sctopseek()' "$ST/helpers.sh" && grep -q '^taground()' "$ST/helpers.sh" && grep -q '^editorwait()' "$ST/helpers.sh" && [ "$(grep -cE '^[a-z0-9_]+\(\)' "$ST/helpers.sh")" = 5 ] || { echo 'scroll-helper extraction FAILED'; exit 2; }   # exactly the 3 helpers, no overrun
+grep -q '^scrolfind()' "$ST/helpers.sh" && grep -q '^taexpose()' "$ST/helpers.sh" && grep -q '^sctopseek()' "$ST/helpers.sh" && grep -q '^taground()' "$ST/helpers.sh" && grep -q '^editorwait()' "$ST/helpers.sh" && grep -q '^geom()' "$ST/helpers.sh" && grep -q '^swp()' "$ST/helpers.sh" && [ "$(grep -cE '^[a-z0-9_]+\(\)' "$ST/helpers.sh")" = 7 ] || { echo 'scroll-helper extraction FAILED'; exit 2; }   # exactly the 3 helpers, no overrun
 # stub grounding: the synthetic windowed dumps have no WebView subtree, so act-mode grounding can never resolve
 # here; presence (substring, '=' stripped) is the stub's visibility model. Real-CUR fixture regressions pin the
 # REAL act-mode semantics in ui-map.sh and tapact-glue.sh. Must be defined BEFORE the F block is sourced: the

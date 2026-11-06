@@ -83,8 +83,16 @@ evlast(){ A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep -- "$1" | tail -1;
 evp(){ A logcat -d -s TIWARI:I 2>/dev/null | grep -c -- "$1"; }   # run 50: pagestop lines are TIWARI-tagged, NOT TIWARI_EVIDENCE - ev() was blind to them (lineage read 0->0 with the proof in the buffer)
 waitev(){ [ "${DIAG:-1}" -eq 0 ] && return 1; for i in $(seq 1 ${2:-30}); do chk; [ "$(ev "$1")" -ge "${3:-1}" ] && return 0; nap 2; done; return 1; }   # v497: release bytes can never produce evidence lines - fail fast, do not burn the budget waiting
 # v459: bounded scroll readbacks - never claim absence from one viewport (run 51). v463: an absence/exhaustion claim
+# v504: resolution-aware scroll geometry (Nexus One-class 480x800 profile qualification). W/H come
+# from LIVE wm size, cached; swipes use the same viewport fractions as the old Nexus 4 literals.
+# Fail-closed: wm size unreadable -> swp rc=1, swipe skipped; the caller's verify/retry path decides.
+GW=0; GH=0
+geom(){ [ "$GH" -gt 0 ] && return 0; local WH; WH=$(A shell wm size 2>/dev/null | grep -oE '[0-9]+x[0-9]+' | tail -1); [ -n "$WH" ] && { GW=${WH%x*}; GH=${WH#*x}; } || true; [ "$GH" -gt 0 ]; }
+swp(){ geom || { echo "swp: wm size unavailable - swipe SKIPPED (fail-closed)" >> out/steps.txt; return 1; }; A shell input swipe $((GW/2)) $((GH*$1/100)) $((GW/2)) $((GH*$2/100)) "$3" >/dev/null 2>&1; }
+
 # editorwait MARKER IDRE: after a confirmed row dispatch, establish the INLINE EDITOR identity before any
 # further action (CUR3 run 42163009884: a row ack alone never identifies the row/editor operation). Editor =
+
 # an EditText PREFILLED with the note marker + a grounded Delete control; the editor renders BELOW the row,
 # so bounded downward swipes are part of the wait. rc: 0 confirmed | 1 not observed | 2 dump failed | 3 identity lost
 editorwait(){ local marker=$1 idre=${2:-} i
@@ -93,7 +101,7 @@ editorwait(){ local marker=$1 idre=${2:-} i
     cp out/ui.xml out/f2_edit_$i.xml 2>/dev/null
     if [ -n "$idre" ] && ! grep -qE "$idre" out/ui.xml; then echo "editorwait: page identity lost at poll $i - STOPPED (dump f2_edit_$i.xml)" >> out/steps.txt; return 3; fi
     if grep -qE "class=\"android.widget.EditText\"[^>]*text=\"[^\"]*$marker|text=\"[^\"]*$marker[^\"]*\"[^>]*class=\"android.widget.EditText\"" out/ui.xml && taground "=Delete"; then echo "editorwait: editor identity confirmed at poll $i (prefilled editor field with the marker + grounded Delete; dump f2_edit_$i.xml)" >> out/steps.txt; return 0; fi
-    A shell input swipe 384 1000 384 500 400 >/dev/null 2>&1 || true; nap 2
+    swp 78 39 400   # was: input swipe 384 1000 384 500 400 @768x1280 (v504 resolution-aware) >/dev/null 2>&1 || true; nap 2
   done
   echo "editorwait: editor identity NOT observed after the row dispatch (4 polls with bounded swipes; dumps f2_edit_*.xml preserved)" >> out/steps.txt; return 1; }
 
@@ -107,7 +115,7 @@ sctopseek(){ local label=$1 idre=${2:-} sc prev= cur   # 0 top proven stable, 2 
     if [ -n "$idre" ] && ! grep -qE "$idre" out/ui.xml; then echo "sctopseek($label): page identity lost while seeking top - STOPPED (never scroll an unidentified page)" >> out/steps.txt; return 3; fi
     cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
     [ "$cur" = "$prev" ] && return 0
-    prev=$cur; A shell input swipe 384 300 384 1000 600 >/dev/null 2>&1 || true; nap 2
+    prev=$cur; swp 23 78 600   # was: input swipe 384 300 384 1000 600 @768x1280 (v504 resolution-aware) >/dev/null 2>&1 || true; nap 2
   done; echo "sctopseek($label): top never stabilized in $((sc+1)) upward swipes (coverage NOT established)" >> out/steps.txt; return 4; }
 scrolfind(){ local m=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
   sctopseek "$m" "$idre"; ts=$?
@@ -121,7 +129,7 @@ scrolfind(){ local m=$1 idre=${2:-} sc prev= cur TOPOK=1 ts
       if [ $TOPOK -eq 1 ]; then echo "scrolfind($m): scroll EXHAUSTED at swipe $sc (top+bottom stable; all rows visited)" >> out/steps.txt; return 1
       else echo "scrolfind($m): bottom stable at swipe $sc but the TOP was never proven - coverage NOT established, absence unproven" >> out/steps.txt; return 3; fi
     fi
-    prev=$cur; A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2
+    prev=$cur; swp 78 23 600   # was: input swipe 384 1000 384 300 600 @768x1280 (v504 resolution-aware) >/dev/null 2>&1 || true; nap 2
   done; echo "scrolfind($m): swipe bound reached WITHOUT exhaustion (absence NOT established)" >> out/steps.txt; return 3; }
 # taexpose: scroll a list page until a row's node is in the viewport for tapact; 0 exposed, 1 exhausted-absent
 # (top proven + scroll effect OBSERVED + bottom stable), 2 dump failed, 3 inconclusive (identity lost / bound without
@@ -143,7 +151,7 @@ taexpose(){ local label=$1 idre=${2:-} sc prev= cur TOPOK=1 ts moved=0
       elif [ $TOPOK -ne 1 ]; then echo "taexpose($label): bottom stable but TOP unproven - exposure unproven" >> out/steps.txt; return 3
       else echo "taexpose($label): stable WITHOUT any observed scroll effect - coverage unproven, absence unproven (NOT an app failure)" >> out/steps.txt; return 3; fi
     fi
-    prev=$cur; A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2
+    prev=$cur; swp 78 23 600   # was: input swipe 384 1000 384 300 600 @768x1280 (v504 resolution-aware) >/dev/null 2>&1 || true; nap 2
   done; echo "taexpose($label): swipe bound reached WITHOUT exhaustion (exposure unproven)" >> out/steps.txt; return 3; }
 # end-of-scroll-helpers
 # run 18: on the start page the native address bar (urlFrame) is INVISIBLE by design (MainActivity.kt:1267), the page's own bottom search input is used. Fall back to tapping that input by screen ratio (x 32%, y 86.5%: 245,1108 of 768x1280 in run 17 screenshot). Disclosed harness fix; the web input is not in the accessibility tree.
@@ -451,7 +459,7 @@ tapsheet(){ local label=$1 XY i sc
     [ $urc -eq 0 ] && break
     if [ $sc -lt 4 ] && A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | grep -q PopupWindow; then
       echo "tapsheet($label): row not visible, in-sheet scroll $sc/3 at +$((SECONDS-START))s" >> out/steps.txt
-      A shell input swipe 384 900 384 300 400 >/dev/null 2>&1; nap 2
+      swp 70 23 400   # was: input swipe 384 900 384 300 400 @768x1280 (v504 resolution-aware) >/dev/null 2>&1; nap 2
     else cp out/ui.xml "out/tapsheet_fail_${label// /_}_ui.xml" 2>/dev/null; A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r' > "out/tapsheet_fail_${label// /_}_focus.txt"; echo "tapsheet($label): row not found after $((sc-1)) scroll(s) at +$((SECONDS-START))s (dump PRESERVED: out/tapsheet_fail_${label// /_}_ui.xml + _focus.txt, addr=[$(addrtext nd 2>/dev/null)])" >> out/steps.txt; return 2; fi
   done
   A shell input tap $XY; echo "tapsheet($label): tapped $XY at +$((SECONDS-START))s" >> out/steps.txt
@@ -590,7 +598,7 @@ A shell input keyevent 4; nap 3
 A shell am start -n $PKG/$ACT -a com.tiwari.browser.TEST_SEED_BIG_NOTES > /dev/null 2>&1; nap 3
 if waitev "seed_big saved=true n=3" 8; then
   RYB=$(ev "msg_ok op=ready page=notes"); DRB=$(ev doc_reply)
-  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYB+1)); then nap 5; shot cap1_notes; dump; cp out/ui.xml out/ui-cap-list.xml 2>/dev/null; A shell input swipe 384 1000 384 450 500; nap 3   # the first note row is only a sliver at the bottom: scroll it into view; tapact then uses a fresh dump
+  if navtyped "tiwari://notes" && waitev "msg_ok op=ready page=notes" 15 $((RYB+1)); then nap 5; shot cap1_notes; dump; cp out/ui.xml out/ui-cap-list.xml 2>/dev/null; swp 78 35 500   # was: input swipe 384 1000 384 450 500 @768x1280 (v504 resolution-aware); nap 3   # the first note row is only a sliver at the bottom: scroll it into view; tapact then uses a fresh dump
     if tapact "big note"; then nap 4; shot cap2_open; dump; cp out/ui.xml out/ui-cap-open.xml 2>/dev/null
       MAXC=$(A logcat -d -s TIWARI_EVIDENCE:I | grep -o "doc_reply bytes=[0-9]*" | sed 's/.*=//' | tail -n +$((DRB+1)) | sort -n | tail -1); echo "bytecap: max doc_reply since big seed=$MAXC" >> out/steps.txt
       if [ -n "$MAXC" ] && [ "$MAXC" -ge 20000 ] && [ "$MAXC" -le 62000 ]; then ok "byte cap: opened a 20,000-character synthetic note; largest reply $MAXC bytes (>= 20,000 so the note text travelled, <= 62,000 cap) (log evidence; whether text was clipped or split is not separately shown)"; else badt "byte cap: largest reply $MAXC bytes is outside 20,000..62,000 (no pass)"; fi
@@ -1003,7 +1011,7 @@ if stage_on F || stage_on FM; then
       cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
       if [ "$cur" = "$prev" ]; then echo "histui poll $t: scroll EXHAUSTED at swipe $sc (dump stable = rendered page bottom reached, all rows visited); over_budget_replies=$(ev reply_over_budget_refused) (if >0, page-1 rows are not whole-store coverage)" >> out/steps.txt; break; fi
       prev=$cur
-      A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2; dump || return 1
+      swp 78 23 600   # was: input swipe 384 1000 384 300 600 @768x1280 (v504 resolution-aware) >/dev/null 2>&1 || true; nap 2; dump || return 1
     done; nap 2; done; return 1; }
   # histui_rel MARKER: release-tier readback - readiness from the TYPED-ADDRESS acknowledgment itself
   # (navtyped returns 0 only when the url bar reads back the wanted address) plus a settling wait;
@@ -1020,7 +1028,7 @@ if stage_on F || stage_on FM; then
       cur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
       if [ "$cur" = "$prev" ]; then echo "histui_rel poll $t: scroll EXHAUSTED at swipe $sc (dump stable = rendered page bottom reached, all rows visited)" >> out/steps.txt; break; fi
       prev=$cur
-      A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2; dump || return 1
+      swp 78 23 600   # was: input swipe 384 1000 384 300 600 @768x1280 (v504 resolution-aware) >/dev/null 2>&1 || true; nap 2; dump || return 1
     done; nap 2; done; return 1; }
   if [ $FRUNAS -eq 1 ]; then
     fread files/local_history.json > out/f_base_history.json; fread shared_prefs/tiwari.xml > out/f_base_tiwari.xml
@@ -1127,7 +1135,7 @@ if stage_on F || stage_on FM; then
       prcur=$(md5sum out/ui.xml 2>/dev/null | cut -d' ' -f1)
       if [ "$prcur" = "${prprev:-}" ]; then echo "stageF: post-restart readback scroll EXHAUSTED at swipe $prsc (dump stable = rendered page bottom reached, all rows visited)" >> out/steps.txt; break; fi
       prprev=$prcur
-      A shell input swipe 384 1000 384 300 600 >/dev/null 2>&1 || true; nap 2
+      swp 78 23 600   # was: input swipe 384 1000 384 300 600 @768x1280 (v504 resolution-aware) >/dev/null 2>&1 || true; nap 2
     done
     echo "stageF: post-restart UI readback: control_seen=$CNU private_seen=$CPU scroll_identity=$PRID at +$((SECONDS-START))s" >> out/steps.txt
     CN=-1; CP=-1; MISS=-1; NB=-1; FST=skipped
@@ -1224,7 +1232,7 @@ if stage_on F || stage_on FM; then
       # dump, so stable-without-row is UNQUALIFIED (rc=2), never absence evidence.
       [ "$cur" = "$prev" ] && { echo "f5readview($needle): viewport stable across a swipe at probe $i but bottom NOT established (no positive end-of-scroll signal; a missed/failed swipe is indistinguishable) - UNQUALIFIED, not absence; dumps f5_read_1..$i.xml preserved" >> out/steps.txt; return 2; }
       prev=$cur
-      A shell input swipe 384 1000 384 400 400 >/dev/null 2>&1; nap 2
+      swp 78 31 400   # was: input swipe 384 1000 384 400 400 @768x1280 (v504 resolution-aware) >/dev/null 2>&1; nap 2
     done
     echo "f5readview($needle): swipe budget (6) reached WITHOUT dump stability (view bottom not proven; NOT absence evidence; dumps f5_read_*.xml preserved)" >> out/steps.txt; return 2
   }
