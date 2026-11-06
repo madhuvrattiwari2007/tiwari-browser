@@ -20,3 +20,5 @@ Evidence chain:
 
 ## Inventory after correction
 F6 PASS (CUR3 42163009884, stands); F2 partial -> route STILL unqualified (Save proven CUR3+CUR4; row dispatch proven genuine CUR4; editor identity confirmed CUR4; ask dispatched CUR4; confirm/ok route unexercised due to harness defect); F5 prior PASS current-route-unqualified (save+entry+readview+ask all re-proven CUR4; confirm/ok unexercised due to harness defect).
+
+## ADDENDUM (v490): APK identity gap CLOSED - result-secure.txt line 1 carries `ARTIFACT: sha256=90b1d31ce2ddecf78b3b5396fceba95be9bf3ba42f81127f5e2a0d1bb82e8d75 path=browser/build/outputs/apk/debug/browser-debug.apk` (the harness logs it every run; my first read only tailed the file). No APK bytes are retained in the artifact (single 640828-byte evidence zip); the sha256 + commit 5f5b603 are the run's exact identity.
