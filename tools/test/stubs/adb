@@ -91,20 +91,21 @@ for t in shlex.split(sys.argv[1]): print(t)' "$CMDLINE"); [ ${#TOKS[@]} -gt 0 ] 
           ut=""; case "$a" in tiwari://*|http://10.0.2.2*) ut="$a";; esac
           pcp=$(( $(get pgc) + 1 )); [ "$SC" = clip_drift_changed ] && [ "$a" = tiwari://password-generator ] && [ $pcp -ge 5 ] && ut="tiwari://other-page"
           echo "<node text=\"$ut\" resource-id=\"$PKG:id/url\" content-desc=\"\" bounds=\"[10,20][300,80]\"/>"
+          echo "<node class=\"android.view.ViewGroup\" resource-id=\"$PKG:id/srl\" clickable=\"false\" bounds=\"[0,178][768,1184]\"><node class=\"android.webkit.WebView\" clickable=\"false\" bounds=\"[0,200][768,1184]\">"
           [ "$a" != start ] && [ -n "$a" ] && echo "<node text=\"$a\" resource-id=\"\" content-desc=\"\" bounds=\"[10,100][300,140]\"/>"
           [ "$SC" = mozvisible ] && echo "<node text=\"moz-extension://abc/page.html\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"
           if [ "$a" = tiwari://tabs ]; then if [ "$SC" = notabs ]; then echo "<node text=\"No tabs\" resource-id=\"\" content-desc=\"\" bounds=\"[10,200][300,240]\"/>"; else echo "<node text=\"Tabs 2\" resource-id=\"\" content-desc=\"\" bounds=\"[10,200][300,240]\"/>"; [ "$SC" = tabsleak ] && echo "<node text=\"PRIVMARK-SAMPLE-fixture-not-real\" resource-id=\"\" content-desc=\"\" bounds=\"[10,250][300,290]\"/>"; fi; fi
           if [ "$a" = tiwari://notes ] && [ "$(get big)" = 1 ]; then
             if [ -f $S/killed ] && [ -f $S/pagedead ]; then rm -f $S/killed $S/pagedead
               if [ "$SC" = kill_notext ]; then touch $S/notext;
-              elif [ "$SC" = kill_statetext ]; then echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>";
-              else ev port_accepted; ev "msg_ok op=ready page=notes"; ev "state_restore secure=true used_state=true"; echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi
-            else [ ! -f $S/notext ] && echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi; fi
-          if [ "$a" = tiwari://notes ] && [ "$(get seeded)" = 1 ]; then pn=$(get pgn); echo "<node text=\"Page $((pn+1)) of 2 (items $([ "$pn" = 1 ] && echo 39 || echo 1) to $([ "$pn" = 1 ] && echo 60 || echo 38) of 60)\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"; for k in 1 2 3; do n=$((60 - pn*20 - k)); echo "<node text=\"SAMPLE-fixture-not-real note $n lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,$((200+k*60))][300,$((240+k*60))]\"/>"; done; [ "$SC" = nonext ] || [ "$pn" = 1 ] || echo "<node text=\"Next page\" resource-id=\"\" content-desc=\"\" bounds=\"[100,500][300,540]\"/>"; fi
-          case "$a" in *fullscreen.html) echo "<node text=\"FULLSCREEN-TEST\" resource-id=\"\" content-desc=\"\" bounds=\"[100,400][300,460]\"/>";; esac
+              elif [ "$SC" = kill_statetext ]; then echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>";
+              else ev port_accepted; ev "msg_ok op=ready page=notes"; ev "state_restore secure=true used_state=true"; echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi
+            else [ ! -f $S/notext ] && echo "<node text=\"SAMPLE-fixture-not-real big note 3 lorem\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[10,300][300,340]\"/>"; fi; fi
+          if [ "$a" = tiwari://notes ] && [ "$(get seeded)" = 1 ]; then pn=$(get pgn); echo "<node text=\"Page $((pn+1)) of 2 (items $([ "$pn" = 1 ] && echo 39 || echo 1) to $([ "$pn" = 1 ] && echo 60 || echo 38) of 60)\" resource-id=\"\" content-desc=\"\" bounds=\"[10,150][300,190]\"/>"; for k in 1 2 3; do n=$((60 - pn*20 - k)); echo "<node text=\"SAMPLE-fixture-not-real note $n lorem\" resource-id=\"\" content-desc=\"\" bounds=\"[10,$((200+k*60))][300,$((240+k*60))]\"/>"; done; [ "$SC" = nonext ] || [ "$pn" = 1 ] || echo "<node text=\"Next page\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[100,500][300,540]\"/>"; fi
+          case "$a" in *fullscreen.html) echo "<node text=\"FULLSCREEN-TEST\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[100,400][300,460]\"/>";; esac
           if [ "$a" = tiwari://password-generator ]; then pc=$(get pgc); pc=${pc:-0}; pc=$((pc+1)); echo $pc > $S/pgc
-            case "$SC" in clip_drift|clip_drift_changed) [ $pc -lt 5 ] && echo "<node text=\"Copy\" resource-id=\"\" content-desc=\"\" bounds=\"[100,600][300,640]\"/>";; *) echo "<node text=\"Copy\" resource-id=\"\" content-desc=\"\" bounds=\"[100,600][300,640]\"/>";; esac; fi
-          fi; echo "</hierarchy>"; } > $S/ui.xml;;
+            case "$SC" in clip_drift|clip_drift_changed) [ $pc -lt 5 ] && echo "<node text=\"Copy\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[100,600][300,640]\"/>";; *) echo "<node text=\"Copy\" resource-id=\"\" clickable=\"true\" focusable=\"true\" content-desc=\"\" bounds=\"[100,600][300,640]\"/>";; esac; fi
+          fi; echo "</node></node></hierarchy>"; } > $S/ui.xml;;
       input) case "$1" in
           text) echo "$2" > $S/typed;;
           keyevent) case "$2" in

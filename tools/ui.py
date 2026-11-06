@@ -51,6 +51,25 @@ def wvnode(chain):
     for a in chain:
         if 'webview' in a.get('class','').lower(): return a
     return None
+def devclip(rec):
+    # device-space bounds + native viewport for a web node: the a11y web subtree lives in the
+    # double-origin space (webview overflows the srl container on both sides); srl is native, so its
+    # bounds ARE device truth. Returns (dev_bounds, srl_bounds_or_None).
+    srlb=None; wvb=None
+    for a in rec[2]:
+        if a.get('resource-id','').endswith(':id/srl'):
+            sb=[int(x) for x in re.findall(r'\d+',a.get('bounds',''))]
+            if len(sb)==4: srlb=sb
+        if 'webview' in a.get('class','').lower():
+            wb=[int(x) for x in re.findall(r'\d+',a.get('bounds',''))]
+            if len(wb)==4: wvb=wb
+    cb=rec[0]; corr=0
+    if rec[1]>0 and srlb is not None and wvb is not None and wvb[1]>srlb[1] and wvb[3]>srlb[3]: corr=wvb[1]-srlb[1]
+    return [cb[0],cb[1]-corr,cb[2],cb[3]-corr], srlb
+def offscreen(rec):
+    db,srlb=devclip(rec)
+    if srlb is None: return False   # no native viewport determinable: visibility uncheckable, not excluded
+    return db[1]>=srlb[3] or db[3]<=srlb[1] or db[0]>=srlb[2] or db[2]<=srlb[0]
 pick=None
 if FIELD or mode=='fieldread':
     # native EditText hit wins (unchanged legacy path)
@@ -93,7 +112,8 @@ if FIELD or mode=='fieldread':
                 if not (rec[6] and rec[7]): continue
                 cb=rec[0]
                 if cb[2]<=cb[0] or cb[3]<=cb[1]: continue   # zero/negative size: not a real input
-                if vp is not None and (cb[1]>=vp[3] or cb[3]<=vp[1] or cb[0]>=vp[2] or cb[2]<=vp[0]): continue   # fully outside the visible viewport
+                if anchor[1]>0 and offscreen(rec): continue   # fully outside the visible viewport (device space)
+                if anchor[1]==0 and vp is not None and (cb[1]>=vp[3] or cb[3]<=vp[1] or cb[0]>=vp[2] or cb[2]<=vp[0]): continue   # native: no correction exists
                 gap=cb[1]-ab[3]
                 if gap < -4 or gap > 200: continue
                 if abs(cb[0]-ab[0]) > 40: continue
@@ -105,6 +125,48 @@ if FIELD or mode=='fieldread':
         if len([c for c in cands if abs(c[0][1]-cands[0][0][1])<=48])>1:
             print('ui.py: UNSAFE: multiple plausible inputs within 48px of the nearest top edge (ambiguous binding)', file=sys.stderr); sys.exit(2)
         pick=cands[0]
+elif mode=='act':
+    # Grounded web-action binding (CUR2 run 42159372491 lesson): scope to the WebView subtree ONLY -
+    # native chrome/urlbar must never match (the url bar text "tiwari://link-cleaner" beat the real
+    # Clean button; helper text "...are saved..." beat the Save button). Preference: exact text/cd
+    # clickable > exact resolved to a clickable ANCESTOR strictly inside the viewport > substring
+    # (marker rows) with the same rule. Zero grounded targets -> rc=1; >1 distinct -> rc=2. One
+    # target, one tap - no blind coordinate variants. A non-clickable match with no clickable
+    # ancestor is NEVER tapped (do not assume Gecko's exposure).
+    def target_for(rec):
+        if rec[6]: return rec[0]
+        cb=rec[0]; wv=wvnode(rec[2])
+        wt=[int(x) for x in re.findall(r'\d+',wv.get('bounds',''))] if wv is not None else None
+        srl=None
+        for a in rec[2]:
+            if a.get('resource-id','').endswith(':id/srl'):
+                sb=[int(x) for x in re.findall(r'\d+',a.get('bounds',''))]
+                if len(sb)==4: srl=sb
+        for a in reversed(rec[2]):
+            if a.get('clickable','')!='true': continue
+            ab=[int(x) for x in re.findall(r'\d+',a.get('bounds',''))]
+            if len(ab)!=4: continue
+            if wt is not None and len(wt)==4 and ab[0]<=wt[0] and ab[1]<=wt[1] and ab[2]>=wt[2] and ab[3]>=wt[3]: continue   # a whole-viewport "target" is a guess, not a control
+            if ab[0]<=cb[0] and ab[1]<=cb[1] and ab[2]>=cb[2] and ab[3]>=cb[3]: return ab
+        return None
+    web=[rec for rec in hits if rec[1]>0]
+    exacts=[rec for rec in web if needle==rec[4] or needle==rec[5]]
+    tgts={}
+    for rec in (exacts if exacts else web):
+        tb=target_for(rec)
+        if tb is None or tb[2]<=tb[0] or tb[3]<=tb[1]: continue
+        if offscreen((tb,rec[1],rec[2])): continue   # fully outside the visible viewport (device space)
+        tgts[tuple(tb)]=rec
+    if not tgts:
+        print('ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)', file=sys.stderr); sys.exit(1)
+    # nested targets (a clickable container and its clickable child both matched) collapse to the
+    # innermost: they are the same logical control. Only genuinely distinct targets are ambiguous.
+    ks=list(tgts.keys())
+    inner=[k for k in ks if not any(j!=k and j[0]>=k[0] and j[1]>=k[1] and j[2]<=k[2] and j[3]<=k[3] for j in ks)]
+    if len(inner)!=1:
+        print('ui.py: UNSAFE: multiple distinct grounded targets for this action label (ambiguous; fail-closed)', file=sys.stderr); sys.exit(2)
+    tb=inner[0]; rec=tgts[tb]
+    pick=(list(tb),rec[1],rec[2],'','','')
 else:
     for rec in hits:
         if pick is None: pick=rec

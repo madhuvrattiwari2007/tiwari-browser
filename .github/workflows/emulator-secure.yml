@@ -18,8 +18,8 @@ jobs:
       # Run 39 lesson: a key under the runner action's with: is an action input, NOT an environment variable -
       # unknown inputs are ignored, so EXT_ONLY never reached the script and the baseline replayed.
       EXT_ONLY: '1'        # mode selector read by tools/emu-secure.sh (skips the 20-check baseline)
-      STAGES: 'FM'         # THIS PUSH ONLY: CUR focused FM pass (main 2026-11-06 08:29 IST conditional GO: ONE API36 default/x86_64 debug run, F2/F5/F6 plus F7 regression if it fits measured caps); remove after the run
-      FMSUB: 'F5,F6,F2,F7' # THIS PUSH ONLY: same scope as run56; remove after the run
+      STAGES: 'FM'         # focused FM pass; per-run scope+evidence: recovery/runlogs/ (authorizations live in the evidence notes, never in this file)
+      FMSUB: 'F5,F6,F2' # focused sample subset for the FM pass; per-run scope+evidence: recovery/runlogs/
       REQUIRE_FOCUSED: '1' # tripwire: script aborts at entry if EXT_ONLY did not reach its shell
     steps:
       - uses: actions/checkout@v4

@@ -239,53 +239,40 @@ EMU_SETTLE_TRIES=6 settle
 forensic post_onboarding
 
 # run 27: tap once at the dump position and wait up to ~12s for a real op=act message (the emulator is slow; run 27 waited only 3s and then tapped elsewhere, so the cause of the one op=act was ambiguous). Only if none arrives, try a position shifted by 178 px, and report which one worked.
-tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed dd L0="" LT="" LW="" LA=""
-  for off in 0 txt -178; do v=$off
-    dump; drc=$?
-    # run 43 lesson: a mis-tap can open a MODAL DIALOG (the passgen length chooser opened when the tap landed ~178px below
-    # the drawn Copy control); every later dump then lacks webview/url nodes because the dialog covers the page. Dismiss it
-    # (BACK) and require the actual page nodes back before judging - BACK only ever fires when dialog markers are present.
-    dd=0
-    while [ $drc -eq 0 ] && [ $dd -lt 2 ] && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml && grep -q 'android:id/alertTitle\|android:id/parentPanel' out/ui.xml; do
-      dd=$((dd+1)); echo "tapact($label): modal dialog covering the page at +$((SECONDS-START))s; BACK to dismiss ($dd/2)" >> out/steps.txt; A shell input keyevent 4; nap 3; dump; drc=$?
-    done
-    if [ $dd -gt 0 ]; then if grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml || grep -q 'class="android.webkit.WebView"' out/ui.xml; then echo "tapact($label): dialog dismissed after $dd BACK(s); intended page nodes verified back at +$((SECONDS-START))s" >> out/steps.txt; else echo "tapact($label): $dd BACK(s) sent but page nodes NOT back at +$((SECONDS-START))s; variant judged on the actual dump" >> out/steps.txt; fi; fi
-    # run 42 lesson: a dump can come back an EMPTY hierarchy (no webview, no url node) during a surface redraw; that is a
-    # bad capture, not "node missing". Re-dump a bounded number of times before judging content.
-    ed=0
-    while [ $drc -eq 0 ] && [ $ed -lt 2 ] && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml; do
-      ed=$((ed+1)); echo "tapact($label): empty-hierarchy dump (no webview/url node) at +$((SECONDS-START))s; re-dump $ed/2" >> out/steps.txt; nap 3; dump; drc=$?
-    done
-    [ $ed -gt 0 ] && echo "tapact($label): re-dumps done ($ed), proceeding with the $([ $drc -eq 0 ] && echo latest || echo failed) capture" >> out/steps.txt
-    if [ $drc -ne 0 ]; then echo "tapact($label): variant $v skipped: dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; continue; fi
-    CW=$(grep -o 'class="android.webkit.WebView"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)
-    CA=$(addrtext nd 2>/dev/null)
-    XY=$(python3 tools/ui.py out/ui.xml "$label"); urc=$?
-    if [ $urc -eq 2 ]; then echo "tapact($label): UNSAFE dump geometry (fail-closed: no aiming, no stale-bounds reuse, no variant retry) at +$((SECONDS-START))s" >> out/steps.txt; return 3; fi
-    if [ $urc -eq 0 ]; then L0=$XY; LW=$CW; LA=$CA
-      T2=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " "); [ -n "$T2" ] && LT=$T2
-    else
-      # run 41 lesson: a later dump can lose the node (dump drift). Reuse earlier-in-call bounds only when page, layout and
-      # foreground all verify. Reused bounds are not interaction proof - op=act evidence still decides every variant.
-      if [ -n "$L0" ] && [ "$CW" = "$LW" ] && [ "$CA" = "$LA" ] && appfg; then XY=$L0
-        echo "tapact($label): variant $v: node absent in this dump; reusing bounds $L0 from earlier in this call (verified same addr=[$CA], same webview layout [$CW], app foreground)" >> out/steps.txt
-      else echo "tapact($label): variant $v skipped: no node matching $label in the dump at +$((SECONDS-START))s (reuse refused: addr=[$CA] vs [$LA], webview=[$CW] vs [$LW])" >> out/steps.txt; continue; fi
-    fi
-    x=${XY% *}; y=${XY#* }
-    if [ "$off" = txt ]; then TXY=$(python3 tools/ui.py out/ui.xml "$label" bounds | grep "clickable=false" | head -1 | sed "s/.*centre=//" | tr "," " ")
-      if [ -z "$TXY" ]; then
-        if [ -n "$LT" ] && [ "$CW" = "$LW" ] && [ "$CA" = "$LA" ] && appfg; then TXY=$LT; echo "tapact($label): variant txt: inner text node absent in this dump; reusing earlier inner bounds $LT (page/layout/foreground verified)" >> out/steps.txt
-        else echo "tapact($label): variant txt skipped: no inner clickable=false text node for $label" >> out/steps.txt; continue; fi
-      fi
-      x=${TXY% *}; y=${TXY#* }; off=0
-    fi
-    echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$CW urlbar=$(grep -o 'text="tiwari://[^"]*"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt
-    cp out/ui.xml "out/tapact_$(printf '%s' "$label" | tr -cd 'a-zA-Z0-9')_v${v}.xml" 2>/dev/null
-    [ -n "${TAPSHOT:-}" ] && shot "tapshot_${TAPSHOT}_$v"
-    n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt
-    for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done
-    echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v
-  done; return 1; }
+# tapact: activate an in-page WEB control by label. CUR2 run 42159372491 lesson: substring first-hit
+# matching tapped the URL BAR ("link-cleaner" contains "clean") and helper text ("...are saved..."), never
+# the actual buttons - the clickable Buttons existed the whole time. ONE grounded target via ui.py act
+# mode (WebView-scoped, exact-first, clickable-ancestor resolution, fail-closed); NO blind
+# corrected/raw/shifted variants. Native-sheet actions stay with tapsheet. The op=act acknowledgment
+# decides; the deciding dump is preserved immutably (out/tapact_<label>_act.xml).
+tapact(){ local label=$1 drc dd ed XY urc n0 w safe why x y
+  safe=$(printf '%s' "$label" | tr -cd 'a-zA-Z0-9')
+  dump; drc=$?
+  # run 43 lesson: a mis-tap can open a MODAL DIALOG covering the page; dismiss it (BACK) and require the
+  # actual page nodes back before judging - BACK only fires when dialog markers are present.
+  dd=0
+  while [ $drc -eq 0 ] && [ $dd -lt 2 ] && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml && grep -q 'android:id/alertTitle\|android:id/parentPanel' out/ui.xml; do
+    dd=$((dd+1)); echo "tapact($label): modal dialog covering the page at +$((SECONDS-START))s; BACK to dismiss ($dd/2)" >> out/steps.txt; A shell input keyevent 4; nap 3; dump; drc=$?
+  done
+  [ $dd -gt 0 ] && { if grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml || grep -q 'class="android.webkit.WebView"' out/ui.xml; then echo "tapact($label): dialog dismissed after $dd BACK(s); intended page nodes verified back" >> out/steps.txt; else echo "tapact($label): $dd BACK(s) sent but page nodes NOT back; the latest dump decides" >> out/steps.txt; fi; }
+  # run 42 lesson: a dump can come back an EMPTY hierarchy during a surface redraw; bounded re-dumps.
+  ed=0
+  while [ $drc -eq 0 ] && [ $ed -lt 2 ] && ! grep -q 'class="android.webkit.WebView"' out/ui.xml && ! grep -q "resource-id=\"$PKG:id/url\"" out/ui.xml; do
+    ed=$((ed+1)); echo "tapact($label): empty-hierarchy dump at +$((SECONDS-START))s; re-dump $ed/2" >> out/steps.txt; nap 3; dump; drc=$?
+  done
+  [ $drc -ne 0 ] && { echo "tapact($label): dump failed rc=$drc at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
+  cp out/ui.xml "out/tapact_${safe}_act.xml" 2>/dev/null
+  XY=$(python3 tools/ui.py out/ui.xml "$label" act 2>"out/tapact_${safe}_why.txt"); urc=$?
+  why=$(tail -1 "out/tapact_${safe}_why.txt" 2>/dev/null)
+  [ $urc -eq 2 ] && { echo "tapact($label): UNSAFE/ambiguous target ($why; fail-closed: no aiming, no retries; dump tapact_${safe}_act.xml) at +$((SECONDS-START))s" >> out/steps.txt; return 3; }
+  [ $urc -ne 0 ] && { echo "tapact($label): no grounded target ($why; dump tapact_${safe}_act.xml) at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
+  x=${XY% *}; y=${XY#* }
+  echo "tapact($label): grounded target $x,$y (ui.py act; dump tapact_${safe}_act.xml)" >> out/steps.txt
+  [ -n "${TAPSHOT:-}" ] && shot "tapshot_${TAPSHOT}_act"
+  n0=$(ev "msg_ok op=act"); A shell input tap $x $y; echo "tapact($label): tapped $x,$y at $(date +%s)" >> out/steps.txt
+  for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act; return 0; }; done
+  echo "tapact($label): no op=act within ~12s (target grounded but activation UNCONFIRMED; route not exercised)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_act
+  return 1; }
 
 # tapfield: focus an in-page TEXT FIELD (notes textarea, link-cleaner input). run54 lesson: the row LABEL
 # ("Add"/"Web address") is a plain text node - tapping it emits no act and focuses nothing. Prefer the

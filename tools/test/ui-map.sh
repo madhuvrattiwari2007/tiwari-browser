@@ -54,12 +54,22 @@ chk 'fieldread untyped input refuses' "$rc|$out" '1|'
 # ambiguous binding (two candidate inputs at the same top edge) fails closed rc=2
 out=$(python3 ui.py $F/cur_notes_field_ambig.xml 'Add' field 2>/dev/null); rc=$?
 chk 'ambiguous field binding fails closed' "$rc|$out" '2|'
-echo "ui-map failures: $fails"
+
 [ $fails -eq 0 ]
 
 chk 'offscreen input never bound (rc=1)' "$(python3 ui.py $F/cur_notes_field_offscreen.xml 'Add' field 2>/dev/null; echo rc=$?)" 'rc=1'
 chk 'zero-size input never bound (rc=1)' "$(python3 ui.py $F/cur_notes_field_zerosize.xml 'Add' field 2>/dev/null; echo rc=$?)" 'rc=1'
 chk 'duplicate exact label anchors fail closed (rc=2)' "$(python3 ui.py $F/cur_notes_field_duplabel.xml 'Add' field 2>/dev/null; echo rc=$?)" 'rc=2'
 chk 'two plausible inputs in the 48px band fail closed (rc=2)' "$(python3 ui.py $F/cur_notes_field_twoinputs.xml 'Add' field 2>/dev/null; echo rc=$?)" 'rc=2'
+
+[ $fails -eq 0 ]
+
+chk 'act binds the real Save button, not the saved-helper text' "$(python3 ui.py $F/cur2_save_act.xml 'Save' act)" '130 997'
+chk 'act binds the real Clean button, not the link-cleaner url bar' "$(python3 ui.py $F/cur2_clean_act.xml 'Clean' act)" '136 709'
+chk 'act never binds urlbar-only text (chrome excluded)' "$(python3 ui.py $F/cur2_clean_act.xml 'link-cleaner' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act never binds non-clickable helper text without a clickable ancestor' "$(python3 ui.py $F/cur2_save_act.xml 'saved' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act duplicate grounded targets fail closed (rc=2)' "$(python3 ui.py $F/cur2_clean_act_dup.xml 'Clean' act 2>/dev/null; echo rc=$?)" 'rc=2'
+chk 'act missing target fails closed (rc=1)' "$(python3 ui.py $F/cur2_clean_act.xml 'Nonexistent' act 2>/dev/null; echo rc=$?)" 'rc=1'
+chk 'act fully-offscreen target never bound (rc=1)' "$(python3 ui.py $F/cur2_clean_act_offscreen.xml 'Clean' act 2>/dev/null; echo rc=$?)" 'rc=1'
 echo "ui-map failures: $fails"
 [ $fails -eq 0 ]
