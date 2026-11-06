@@ -34,4 +34,9 @@ has 'ready_gate\(install-retry\): device READY' $RSTP
 has 'PASS: test APK installed' $RRES
 keep $BF; echo "  audited: rg_retry"
 
+bf; run installfail rg_nontransport
+has 'FAIL: ABORT: install failed \(adb error\)' $RRES
+notin 'retrying install ONCE' $RSTP
+keep $BF; echo "  audited: rg_nontransport"
+
 echo "ready-gate: failures=$FAILS"; exit $FAILS
