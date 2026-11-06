@@ -1,0 +1,65 @@
+STAGES filter active (FM); skipped stages emit no lines
+adb root: 1 ()
+adb install rc=0 after 20s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.36 at +74s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +78s pid=[2543]
+settle: load 5.76 at +82s
+vitals +106s state=device load=4.69 2.91 1.16 1/1808 3038 mem=MemAvailable:    1652084 kB
+shot s01_launch: bytes=96938 secs=0 at +106s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +125s state=device load=3.94 2.83 1.17 2/1805 3166 mem=MemAvailable:    1986180 kB
+shot s01b_after_onboarding: bytes=98593 secs=0 at +125s
+settle: load 3.94 at +125s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +125s pid=2543 root=1
+EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +138s
+stage F: begin +138s
+stageF: run-as probe ok; real prefs read bytes=[60802]
+stageF: baselines history=17B prefs=60816B at +138s
+stage FM: begin +138s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/privmark.html?f=off-4216300988414753) try 1: wm=768x1280 focus=  mCurrentFocus=Window{601caa3 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=off-4216300988414753]
+tapsheet(More): row not visible, in-sheet scroll 1/3 at +179s
+tapsheet(More): tapped 452 1114 at +183s
+tapsheet(Save offline): tapped 452 842 at +190s
+stageF(F5): menu_offline_save evidence 0->1 marker_files=2
+stageF(F5): save outcome evidence=offline_save_stored
+navtyped(tiwari://offline) try 1: wm=768x1280 focus=  mCurrentFocus=Window{601caa3 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://offline]
+shot f_offline_page: bytes=8377 secs=0 at +221s
+stageF(F5): marker_files=2 listed=1
+tapact(PRIVMARK-SAMPLE): grounded target 384,927 (ui.py act; dump tapact_PRIVMARKSAMPLE_act.xml)
+tapact(PRIVMARK-SAMPLE): tapped 384,927 at 1793940083
+tapact(PRIVMARK-SAMPLE): op=act seen after ~2s at 1793940085
+f5readview(Delete): reading-view establishment back_structural=1 doc_pre=[doc_reply bytes=763 page=offline] doc_post=[doc_reply bytes=1313 page=offline] (doc size corroboration only) marker_visible=1 established=1
+f5readview(Delete): row visible at probe 2 (dump f5_read_2.xml)
+tapact(Delete): no grounded target (ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed); dump tapact_Delete_act.xml) at +252s
+navtyped(tiwari://link-cleaner) try 1: wm=768x1280 focus=  mCurrentFocus=Window{601caa3 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://link-cleaner]
+tapfield(Web address): tapped field at 384 595 at +268s
+tapfield(Web address): post-tap EditText-focused=no (informational: Gecko may not surface web-input focus as an android EditText; entry confirmation is the intended-field value readback, not this signal)
+fieldread: marker present on the bound input node (text length 50; value never logged)
+tapact(Clean): grounded target 136,709 (ui.py act; dump tapact_Clean_act.xml)
+tapact(Clean): tapped 136,709 at 1793940121
+tapact(Clean): op=act seen after ~2s at 1793940123
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{601caa3 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+shot f_notes_page: bytes=8377 secs=1 at +301s
+tapfield(Add): tapped field at 384 716 at +303s
+tapfield(Add): post-tap EditText-focused=no (informational: Gecko may not surface web-input focus as an android EditText; entry confirmation is the intended-field value readback, not this signal)
+fieldread: marker present on the bound input node (text length 26; value never logged)
+tapact(Save): grounded target 130,997 (ui.py act; dump tapact_Save_act.xml)
+tapact(Save): tapped 130,997 at 1793940156
+tapact(Save): op=act seen after ~2s at 1793940158
+tapact(SAMPLE-fixture-not-real-F2): grounded target 384,1098 (ui.py act; dump tapact_SAMPLEfixturenotrealF2_act.xml)
+tapact(SAMPLE-fixture-not-real-F2): tapped 384,1098 at 1793940172
+tapact(SAMPLE-fixture-not-real-F2): op=act seen after ~2s at 1793940174
+tapact(Delete): no grounded target (ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed); dump tapact_Delete_act.xml) at +335s
+stage FM: done in 197s (total +335s)
+stage F: done in 197s (total +335s)
+backend-log-lines(exit): 1 ; 
+forensic exit at +336s pid=2543 root=1
+vitals +340s state=device load=0.42 1.66 1.04 1/1761 4363 mem=MemAvailable:    2221300 kB
+stop_emu done
