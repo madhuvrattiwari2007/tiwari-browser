@@ -67,6 +67,10 @@ navtyped(){ local u=$1 pn; ADDR="$u"; rm -f "$ST/off" "$ST/swidlose"   # a fresh
       return 0;;
   esac; return 0; }
 type_in(){ local q; q=$(printf %s "$1" | sed "s/'/'\\\\''/g"); A shell "input text '$q'"; }
+tapfield(){ local l=$1
+  [ "${FIELDMISS:-}" = 1 ] && return 1
+  [ "${FIELDNOFOCUS:-}" = 1 ] && return 2
+  case "$l" in "Web address"|"Add") return 0;; *) return 1;; esac; }
 tapsheet(){ local l=$1
   [ "${TS_STUCK:-}" = 1 ] && return 2
   [ "${TS_OFFSCREEN:-}" = 1 ] && echo "(stub: row found after in-sheet scroll)"
@@ -74,6 +78,7 @@ tapsheet(){ local l=$1
   tapact "$@"; }
 tapact(){ local l=$1
   case "$l" in
+    "More") : ;;
     "Add bookmark") [ "${NOMENU:-}" = 1 ] && return 1; BMURLS+=("$LASTWEB"); emit_prefs;;
     "Save offline") echo "PRIVMARK-SAMPLE-fixture-not-real body" > "$ST/files/offline/1-1.txt";;
     "PRIVMARK-SAMPLE") : ;;

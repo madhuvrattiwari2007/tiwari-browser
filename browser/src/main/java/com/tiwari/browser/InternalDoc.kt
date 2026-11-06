@@ -64,7 +64,7 @@ object InternalDoc {
                 is B.QrImg -> JSONObject().put("k", "q").put("x", b.alt).put("a", b.src)
             })
         }
-        return JSONObject().put("p", d.page).put("a", d.addr).put("t", d.title).put("d", d.dark).put("b", a).apply { if (d.search != null) put("f", d.search) }
+        return JSONObject().put("p", d.page).put("a", d.addr).put("t", d.title).put("d", d.dark).put("b", a).apply { if (d.search != null) put("f", d.search); if (Cfg.TEST_BUILD) put("dbg", 1) }
     }
     private fun enc(s: String) = android.util.Base64.encodeToString(s.toByteArray(Charsets.UTF_8), android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING)
     private fun dec(s: String) = String(android.util.Base64.decode(s, android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING), Charsets.UTF_8)

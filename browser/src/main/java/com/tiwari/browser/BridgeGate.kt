@@ -41,6 +41,17 @@ object BridgeGate {
         "bm.ad", "bm.rm", "bm.mv", "bm.open", "bm.cp", "bm.rn", "bm.pin", "bm.pt", "bm.nt", "bm.sh", "bm.more", "bm.dup", "bm.fd", "bm.fo", "bm.fr", "bm.hall", "bm.hdel", "bm.all", "bm.export", "bm.import", "bm.paste", "bm.q", "bm.copyall", "bm.copyfound", "bm.delfound",
         "tabs.new", "tabs.q", "tabs.hist", "tabs.reopen", "tabs.restore", "tabs.select", "tabs.settings", "tabs.closeall", "tabs.bmall", "tabs.dupes", "tabs.gcur", "tabs.gsite", "tabs.cm",
         "hist.q", "hist.copyfound", "hist.export", "aa.open", "aa.refresh", "blocked.add", "blocked.rm", "autofill.svc")
+    /** TEST_BUILD diagnostics only: the dispatched control's own layout at event time - fixed numbers
+     *  (row rect, event point, viewport), never text, addresses or values. Absent/malformed reports empty. */
+    fun actGeo(body: org.json.JSONObject): String {
+        val g = body.optJSONArray("g") ?: return ""
+        if (g.length() != 10) return ""
+        val n = IntArray(10) { i -> val v = g.opt(i); if (v is Number) v.toInt() else return "" }
+        for (i in 0..8) if (n[i] < -1_000_000 || n[i] > 1_000_000) return ""
+        if (n[6] < 1 || n[6] > 20_000 || n[7] < 1 || n[7] > 20_000) return ""
+        if (n[9] != 0 && n[9] != 1) return ""
+        return " geo=" + n[0] + "," + n[1] + "," + n[2] + "," + n[3] + " ev=" + n[4] + "," + n[5] + " vp=" + n[6] + "," + n[7] + "," + n[8] + " sr=" + n[9]
+    }
     fun actClass(op: String, body: org.json.JSONObject): String {
         if (op != "act") return op
         val q = body.optString("q")

@@ -278,10 +278,22 @@ tapact(){ local label=$1 off v XY x y n0 w drc TXY CW CA T2 ed dd L0="" LT="" LW
       x=${TXY% *}; y=${TXY#* }; off=0
     fi
     echo "tapact($label): tap-time dump nodes: $(python3 tools/ui.py out/ui.xml "$label" bounds 2>/dev/null | head -3 | tr '\n' ';') webview=$CW urlbar=$(grep -o 'text="tiwari://[^"]*"[^>]*bounds="[^"]*"' out/ui.xml | grep -o 'bounds=.*' | head -1)" >> out/steps.txt
+    [ -n "${TAPSHOT:-}" ] && shot "tapshot_${TAPSHOT}_$v"
     n0=$(ev "msg_ok op=act"); A shell input tap $x $((y+off)); echo "tapact($label): tapped $x,$((y+off)) variant=$v (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off $off at $(date +%s)" >> out/steps.txt
     for w in 1 2 3 4 5 6; do nap 2; [ "$(ev "msg_ok op=act")" -gt "$n0" ] && { echo "tapact($label): op=act seen with off=$off after ~$((w*2))s at $(date +%s)" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v; return 0; }; done
     echo "tapact($label): no op=act within ~12s for off=$off" >> out/steps.txt; [ "${PIXEL:-}" = 1 ] && shot px_tap_${label// /_}_$v
   done; return 1; }
+
+# tapfield: focus an in-page TEXT FIELD (notes textarea, link-cleaner input). run54 lesson: the row LABEL
+# ("Add"/"Web address") is a plain text node - tapping it emits no act and focuses nothing. Prefer the
+# EditText node matching the label/aria-label, then verify an EditText actually holds focus.
+tapfield(){ local label=$1 XY
+  dump || return 1
+  XY=$(python3 tools/ui.py out/ui.xml "$label" field) || { echo "tapfield($label): no field node matching at +$((SECONDS-START))s" >> out/steps.txt; return 1; }
+  A shell input tap $XY; echo "tapfield($label): tapped field at $XY at +$((SECONDS-START))s" >> out/steps.txt
+  nap 2; dump || return 2
+  grep -q 'class="android.widget.EditText"[^>]*focused="true"\|focused="true"[^>]*class="android.widget.EditText"' out/ui.xml && return 0
+  echo "tapfield($label): no focused EditText after the tap at +$((SECONDS-START))s (focus unverified; route not exercised)" >> out/steps.txt; return 2; }
 
 # tapsheet: NATIVE menu-sheet rows (Add bookmark / Save offline / Save link for later). Native rows emit no msg_ok
 # op=act (that evidence exists only for secure in-page controls), so activation is verified by the row disappearing
@@ -999,8 +1011,11 @@ if stage_on F || stage_on FM; then
   # F5 offline: actual save route (menu on a loaded page) + content readback, then the delete confirm gate.
   if fmon F5 && need 45 "check 12 (F5 offline)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F5): store readback blind (run-as probe failed; no verdict)"; elif ! navtyped "$FU?f=off-$RID"; then nr "check 12 (F5): fixture page would not load (route not exercised; no verdict)"; elif ! tapt "$PKG:id/menu"; then nr "check 12 (F5): page menu would not open (route not exercised; no verdict)"; else
-      nap 2; tapsheet "Save offline"; TSR=$?
-      if [ $TSR -eq 2 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; bad "check 12 (F5): Save offline row ABSENT from the page menu of a normal tab on an offerable fixture page (dump captured)"
+      nap 2; tapsheet "More"; TSM=$?
+      if [ $TSM -ne 0 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; nr "check 12 (F5): More submenu route failed (tapsheet rc=$TSM; route not exercised; no verdict)"
+      else
+      nap 1; tapsheet "Save offline"; TSR=$?
+      if [ $TSR -eq 2 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; bad "check 12 (F5): Save offline row ABSENT from the page menu's More submenu of a normal tab on an offerable fixture page (dump captured)"
       elif [ $TSR -ne 0 ]; then A shell input keyevent 4 >/dev/null 2>&1; nap 2; nr "check 12 (F5): menu row tap not confirmed (activation uncertain; route not exercised; no verdict)"
       else
       nap 3
@@ -1025,12 +1040,13 @@ if stage_on F || stage_on FM; then
         else bad "check 12 (F5): save route did not store the page text (marker_files=${M0:-?} listed=$LD)"; fi
       else nr "check 12 (F5): offline page identity binding failed (no verdict)"; fi
       fi
+      fi
     fi
   fi
   # F6 linkclean.
   if fmon F6 && need 25 "check 12 (F6 linkclean)"; then
     if fbind "tiwari://link-cleaner" linkclean; then
-      if tapact "Web address" && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
+      if tapfield "Web address" && type_in "https://example.com/x?utm_source=foo&gclid=bar&a=1" && tapact "Clean"; then
         nap 3; dump
         OUT=$(grep -o 'text="[^"]*example[.]com/x?a=1[^"]*"' out/ui.xml | head -1)
         if [ -n "$OUT" ] && ! echo "$OUT" | grep -q 'utm_source\|gclid'; then ok "check 12 (F6): tracking parameters stripped in-page (cleaned output [$OUT], real param kept; input field retains the typed original by design)"
@@ -1042,7 +1058,7 @@ if stage_on F || stage_on FM; then
   if fmon F2 && need 40 "check 12 (F2 notes confirm gate)"; then
     if [ $FRUNAS -eq 0 ]; then nr "check 12 (F2): store readback blind (run-as probe failed; no verdict)"; elif fbind "tiwari://notes" notes; then
       nap 2; shot f_notes_page
-      if tapact "Add" && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
+      if tapfield "Add" && type_in "SAMPLE-fixture-not-real-F2" && nap 1 && tapact "Save"; then
         nap 3; scrolfind "SAMPLE-fixture-not-real-F2" 'tiwari://notes'; SF2=$?
         if [ $SF2 -eq 0 ]; then
           if tapact "SAMPLE-fixture-not-real-F2" && nap 2 && tapact "Delete"; then
@@ -1088,8 +1104,12 @@ if stage_on F || stage_on FM; then
           TA7=0; taexpose "Move to bookmarks" 'tiwari://read-later' || TA7=$?
           if [ $TA7 -eq 127 ]; then bad "check 12 (F7): harness error - taexpose not loaded (rc=127; NOT an app verdict)"
           elif [ $TA7 -gt 1 ]; then nr "check 12 (F7): read-later list could not be fully scanned (taexpose rc=$TA7; no verdict)"
-          elif [ $TA7 -eq 0 ] && { dump && cp out/ui.xml out/f7_premove_ui.xml; } && tapact "Move to bookmarks"; then nap 2
+          elif [ $TA7 -eq 0 ] && { dump && cp out/ui.xml out/f7_premove_ui.xml; } && ( TAPSHOT=f7_move; tapact "Move to bookmarks" ); then nap 2
             CLS7=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep 'msg_ok op=act page=read_later' | tail -1 | grep -o 'cls=[a-z0-9._]*' | tail -1 | sed 's/^cls=//')
+            GEO7=$(A logcat -d -s TIWARI_EVIDENCE:I 2>/dev/null | grep 'msg_ok op=act page=read_later' | tail -1 | grep -o 'geo=[0-9,]* ev=[0-9,]* vp=[0-9,]*' | tail -1)
+            GEOV=$(python3 tools/geohit.py out/steps.txt "$GEO7" 2>/dev/null) || GEOV=""
+            echo "INFO: check 12 (F7): dispatch-geometry ${GEOV:-unavailable (pre-geo build or evidence missing; cls/store evidence stands alone)}" >> $R
+            echo "stageF: F7 dispatch-geometry ${GEOV:-unavailable}" >> out/steps.txt
             fread shared_prefs/tiwari.xml > out/f_rl_prefs.xml; echo "stageF: F7 post-act readback1 at $(date +%s) bytes=$(wc -c < out/f_rl_prefs.xml) act_cls=[${CLS7:-none}] (pre-act dump preserved: out/f7_premove_ui.xml)" >> out/steps.txt
             nap 3; fread shared_prefs/tiwari.xml > out/f_rl_prefs2.xml; echo "stageF: F7 post-act readback2 at $(date +%s) bytes=$(wc -c < out/f_rl_prefs2.xml) (async-flush guard)" >> out/steps.txt
             RL=$(awk '/name="readlater"/,/<\/set>/' out/f_rl_prefs.xml | grep -c 'f=rlt-fixture')
