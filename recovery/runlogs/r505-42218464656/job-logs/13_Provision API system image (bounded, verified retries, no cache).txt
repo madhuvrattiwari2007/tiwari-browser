@@ -1,0 +1,43 @@
+﻿2026-11-06T12:33:57.7861965Z ##[group]Run API=36; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk
+2026-11-06T12:33:57.7863294Z [36;1mAPI=36; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk[0m
+2026-11-06T12:33:57.7864125Z [36;1mDIR="$SDK/system-images/android-${API}/default/x86_64"[0m
+2026-11-06T12:33:57.7864935Z [36;1mSDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$SDK}}; DIR="$SDK/system-images/android-${API}/default/x86_64"[0m
+2026-11-06T12:33:57.7865907Z [36;1m# run 5 failed here: plain `sdkmanager` was not on PATH in this step ("timeout: failed to execute process"). Resolve it explicitly and fail at once with a clear message.[0m
+2026-11-06T12:33:57.7867687Z [36;1mSM=$(command -v sdkmanager || ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$SM" ] || SM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name sdkmanager -type f 2>/dev/null | head -1)[0m
+2026-11-06T12:33:57.7869186Z [36;1mif [ -z "$SM" ] || [ ! -x "$SM" ]; then echo "sdkmanager NOT FOUND (SDK=$SDK, PATH has none): emulator and script NOT run" >> out/status.txt; ls "$SDK"/cmdline-tools >> out/status.txt 2>&1; exit 1; fi[0m
+2026-11-06T12:33:57.7870014Z [36;1mecho "sdkmanager=$SM" >> out/status.txt[0m
+2026-11-06T12:33:57.7870400Z [36;1myes | "$SM" --licenses > /dev/null 2>&1 || true[0m
+2026-11-06T12:33:57.7870762Z [36;1mfor n in 1 2 3; do[0m
+2026-11-06T12:33:57.7871119Z [36;1m  echo "image attempt $n $(date -u +%T)" >> out/status.txt[0m
+2026-11-06T12:33:57.7871506Z [36;1m  rm -rf "$DIR"[0m
+2026-11-06T12:33:57.7871916Z [36;1m  if timeout 300 "$SM" --install "$PKG" --channel=0 > out/sdk-image-$n.log 2>&1 \[0m
+2026-11-06T12:33:57.7872606Z [36;1m     && [ -n "$(find "$DIR" -name system.img -size +100M 2>/dev/null | head -1)" ] && [ -s "$DIR/source.properties" ] \[0m
+2026-11-06T12:33:57.7873268Z [36;1m     && "$SM" --list_installed 2>/dev/null | grep -q "$PKG"; then[0m
+2026-11-06T12:33:57.7873945Z [36;1m    echo "image verified on attempt $n (system.img over 100 MB, source.properties present)" >> out/status.txt; exit 0[0m
+2026-11-06T12:33:57.7874513Z [36;1m  fi[0m
+2026-11-06T12:33:57.7874989Z [36;1m  echo "image attempt $n FAILED: $(tail -c 300 out/sdk-image-$n.log | tr '\n' ' ')" >> out/status.txt; sleep 10[0m
+2026-11-06T12:33:57.7875520Z [36;1mdone[0m
+2026-11-06T12:33:57.7876003Z [36;1mecho "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1[0m
+2026-11-06T12:33:57.7911324Z shell: /usr/bin/bash -e {0}
+2026-11-06T12:33:57.7911617Z env:
+2026-11-06T12:33:57.7911830Z   EXT_ONLY: 1
+2026-11-06T12:33:57.7912066Z   EXPECT_WM: 480x800
+2026-11-06T12:33:57.7912311Z   EXPECT_WMD: 240
+2026-11-06T12:33:57.7912539Z   STAGES: F
+2026-11-06T12:33:57.7912753Z   REQUIRE_FOCUSED: 1
+2026-11-06T12:33:57.7912991Z   RELEASE_TIER: 1
+2026-11-06T12:33:57.7913238Z   RELEASE_ASSET_ID: 716308606
+2026-11-06T12:33:57.7913678Z   RELEASE_APK_SHA256: 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45
+2026-11-06T12:33:57.7914151Z   EMU_BUDGET: 570
+2026-11-06T12:33:57.7914505Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T12:33:57.7915060Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T12:33:57.7915528Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T12:33:57.7915971Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T12:33:57.7916517Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T12:33:57.7916931Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T12:33:57.7917421Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T12:33:57.7917947Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T12:33:57.7918305Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T12:33:57.7918823Z   APK: /home/runner/work/tiwari-browser/tiwari-browser/recovery/artifact/tiwari-vc53-release.apk
+2026-11-06T12:33:57.7919556Z ##[endgroup]
+2026-11-06T12:34:02.8952529Z yes: standard output: Broken pipe

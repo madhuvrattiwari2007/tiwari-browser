@@ -1,0 +1,30 @@
+﻿2026-11-06T12:32:48.3753498Z ##[group]Run if [ "${EXT_ONLY:-}" != "1" ] || [ "${REQUIRE_FOCUSED:-}" != "1" ]; then
+2026-11-06T12:32:48.3754233Z [36;1mif [ "${EXT_ONLY:-}" != "1" ] || [ "${REQUIRE_FOCUSED:-}" != "1" ]; then[0m
+2026-11-06T12:32:48.3755083Z [36;1m  echo "FOCUSED-MODE GUARD FAILED: EXT_ONLY='${EXT_ONLY:-<unset>}' REQUIRE_FOCUSED='${REQUIRE_FOCUSED:-<unset>}' in the job environment (yml env key missing or misspelled)."[0m
+2026-11-06T12:32:48.3756552Z [36;1m  echo "This workflow currently runs focused EXT evidence runs only; aborting BEFORE build/emulator spend so a misplaced key cannot silently consume a baseline run (run 39)."[0m
+2026-11-06T12:32:48.3757351Z [36;1m  exit 1[0m
+2026-11-06T12:32:48.3757556Z [36;1mfi[0m
+2026-11-06T12:32:48.3757773Z [36;1mif [ "${RELEASE_TIER:-}" = "1" ]; then[0m
+2026-11-06T12:32:48.3758194Z [36;1m  if [ "${STAGES:-}" != "F" ] || [ -n "${FMSUB:-}" ] || [ "${EMU_BUDGET:-}" != "570" ]; then[0m
+2026-11-06T12:32:48.3759330Z [36;1m    echo "RELEASE-TIER SCOPE GUARD FAILED: effective scope STAGES='${STAGES:-<unset>}' FMSUB='${FMSUB:-<unset>}' EMU_BUDGET='${EMU_BUDGET:-<unset>}'; the authorized release-tier scope is STAGES=F, FMSUB absent, EMU_BUDGET=570, EXT_ONLY=1. Aborting BEFORE any spend."[0m
+2026-11-06T12:32:48.3760377Z [36;1m    exit 1[0m
+2026-11-06T12:32:48.3760582Z [36;1m  fi[0m
+2026-11-06T12:32:48.3761476Z [36;1m  echo "GUARD OK: RELEASE TIER - pinned signed APK via Git LFS (object oid == pin; draft asset ${RELEASE_ASSET_ID:-<unset>} equivalent), sha256 ${RELEASE_APK_SHA256:-<unset>}; scope STAGES=F EXT_ONLY=1 FMSUB absent EMU_BUDGET=570; NO debug build this run"[0m
+2026-11-06T12:32:48.3762442Z [36;1mfi[0m
+2026-11-06T12:32:48.3762928Z [36;1mecho "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run"[0m
+2026-11-06T12:32:48.3763560Z [36;1mecho "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"[0m
+2026-11-06T12:32:48.3814892Z shell: /usr/bin/bash -e {0}
+2026-11-06T12:32:48.3815222Z env:
+2026-11-06T12:32:48.3815423Z   EXT_ONLY: 1
+2026-11-06T12:32:48.3815631Z   EXPECT_WM: 480x800
+2026-11-06T12:32:48.3815852Z   EXPECT_WMD: 240
+2026-11-06T12:32:48.3816057Z   STAGES: F
+2026-11-06T12:32:48.3816249Z   REQUIRE_FOCUSED: 1
+2026-11-06T12:32:48.3816608Z   RELEASE_TIER: 1
+2026-11-06T12:32:48.3816820Z   RELEASE_ASSET_ID: 716308606
+2026-11-06T12:32:48.3817249Z   RELEASE_APK_SHA256: 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45
+2026-11-06T12:32:48.3817684Z   EMU_BUDGET: 570
+2026-11-06T12:32:48.3817892Z ##[endgroup]
+2026-11-06T12:32:48.3909956Z GUARD OK: RELEASE TIER - pinned signed APK via Git LFS (object oid == pin; draft asset 716308606 equivalent), sha256 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45; scope STAGES=F EXT_ONLY=1 FMSUB absent EMU_BUDGET=570; NO debug build this run
+2026-11-06T12:32:48.3913448Z GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run
+2026-11-06T12:32:48.3914552Z GUARD SOURCE: sha=a0ef41126912f9d65660a8a9182a108852f71b97 ref=refs/heads/test-v338

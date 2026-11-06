@@ -1,0 +1,44 @@
+﻿2026-11-06T12:34:32.7264070Z ##[group]Run actions/upload-artifact@v4
+2026-11-06T12:34:32.7264424Z with:
+2026-11-06T12:34:32.7264664Z   name: secure-evidence-api36
+2026-11-06T12:34:32.7264949Z   path: out/
+2026-11-06T12:34:32.7265192Z   if-no-files-found: warn
+2026-11-06T12:34:32.7265459Z   compression-level: 6
+2026-11-06T12:34:32.7265710Z   overwrite: false
+2026-11-06T12:34:32.7265961Z   include-hidden-files: false
+2026-11-06T12:34:32.7266228Z env:
+2026-11-06T12:34:32.7266907Z   EXT_ONLY: 1
+2026-11-06T12:34:32.7267145Z   EXPECT_WM: 480x800
+2026-11-06T12:34:32.7267390Z   EXPECT_WMD: 240
+2026-11-06T12:34:32.7267618Z   STAGES: F
+2026-11-06T12:34:32.7267832Z   REQUIRE_FOCUSED: 1
+2026-11-06T12:34:32.7268060Z   RELEASE_TIER: 1
+2026-11-06T12:34:32.7268295Z   RELEASE_ASSET_ID: 716308606
+2026-11-06T12:34:32.7268733Z   RELEASE_APK_SHA256: 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45
+2026-11-06T12:34:32.7269205Z   EMU_BUDGET: 570
+2026-11-06T12:34:32.7269563Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T12:34:32.7270155Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T12:34:32.7270613Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T12:34:32.7270953Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T12:34:32.7271280Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T12:34:32.7271610Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T12:34:32.7272089Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T12:34:32.7272602Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T12:34:32.7272955Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T12:34:32.7273465Z   APK: /home/runner/work/tiwari-browser/tiwari-browser/recovery/artifact/tiwari-vc53-release.apk
+2026-11-06T12:34:32.7274001Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-11-06T12:34:32.7274318Z ##[endgroup]
+2026-11-06T12:34:32.9100151Z (node:2992) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-06T12:34:32.9167225Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-06T12:34:32.9347445Z With the provided path, there will be 2 files uploaded
+2026-11-06T12:34:32.9406952Z Artifact name is valid!
+2026-11-06T12:34:32.9446830Z Root directory input is valid!
+2026-11-06T12:34:33.3232350Z Beginning upload of artifact content to blob storage
+2026-11-06T12:34:33.3502911Z (node:2992) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-06T12:34:33.6334342Z Uploaded bytes 1940
+2026-11-06T12:34:33.7123399Z Finished uploading artifact content to blob storage!
+2026-11-06T12:34:33.7125081Z SHA256 digest of uploaded artifact zip is a93f6ccc16d1218a051a67ef8f59688ff0b1af93269b72618353fe5d7d08f0ba
+2026-11-06T12:34:33.7126884Z Finalizing artifact upload
+2026-11-06T12:34:34.2149200Z Artifact secure-evidence-api36.zip successfully finalized. Artifact ID 13501404663
+2026-11-06T12:34:34.2151466Z Artifact secure-evidence-api36 has been successfully uploaded! Final size is 1940 bytes. Artifact ID is 13501404663
+2026-11-06T12:34:34.2166766Z Artifact download URL: https://github.com/madhuvrattiwari2007/tiwari-browser/actions/runs/42218464656/artifacts/13501404663

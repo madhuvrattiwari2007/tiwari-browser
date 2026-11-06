@@ -1,0 +1,14 @@
+﻿2026-11-06T12:32:48.4522801Z ##[group]Run sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true
+2026-11-06T12:32:48.4524160Z [36;1msudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true[0m
+2026-11-06T12:32:48.4573215Z shell: /usr/bin/bash -e {0}
+2026-11-06T12:32:48.4573509Z env:
+2026-11-06T12:32:48.4573697Z   EXT_ONLY: 1
+2026-11-06T12:32:48.4573905Z   EXPECT_WM: 480x800
+2026-11-06T12:32:48.4574157Z   EXPECT_WMD: 240
+2026-11-06T12:32:48.4574436Z   STAGES: F
+2026-11-06T12:32:48.4574628Z   REQUIRE_FOCUSED: 1
+2026-11-06T12:32:48.4574841Z   RELEASE_TIER: 1
+2026-11-06T12:32:48.4575050Z   RELEASE_ASSET_ID: 716308606
+2026-11-06T12:32:48.4575451Z   RELEASE_APK_SHA256: 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45
+2026-11-06T12:32:48.4575899Z   EMU_BUDGET: 570
+2026-11-06T12:32:48.4576110Z ##[endgroup]

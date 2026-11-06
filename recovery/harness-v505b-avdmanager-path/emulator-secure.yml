@@ -1,0 +1,153 @@
+name: Secure-route runtime validation
+# Test-only. One job, Android API from input (default 36). Synthetic data, no Firebase, no sharing flow, no real accounts.
+# RELEASE_TIER=1: installs the pinned signed RELEASE APK (sha256-verified release asset, fail closed on mismatch);
+# no APK is built. Otherwise builds a DEBUG test APK with TIWARI_TEST_SECURE=1 (not the shipped build).
+on:
+  push:
+    branches: [test-v338]   # push-triggered; one bounded job per push. Every push needs fresh human approval and a fresh billing-gate read first (recovery/GATES-LEDGER.md).
+  workflow_dispatch:
+    inputs:
+      api:
+        description: 'Android API level (one job only)'
+        default: '36'
+jobs:
+  secure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25   # approved cap is 30; setup ~5 min + image provisioning <=3x300 s worst case + emulator step <=16 min + upload. Image retries share this job cap, so they cannot exceed it.
+    env:
+      # v427: FOCUSED evidence-run mode. Job-level so the guard step AND the emulator step see the SAME value.
+      # Run 39 lesson: a key under the runner action's with: is an action input, NOT an environment variable -
+      # unknown inputs are ignored, so EXT_ONLY never reached the script and the baseline replayed.
+      EXT_ONLY: '1'        # mode selector read by tools/emu-secure.sh (skips the 20-check baseline)
+      # CONTROL consumed by run 42208320470 (clean survival); LAUNCH_IDLE consumed by R-idle 42211517441 (wedge, zero fixture navigation); neither env present in this run
+      EXPECT_WM: '480x800'   # v505 framebuffer-override run (main review pending): resolution gate arm; harness aborts NOTRUN if effective geometry differs
+      EXPECT_WMD: '240'    # hdpi for the 480x800 override (320x533 dp viewport)
+      STAGES: 'F'          # focused F pass (F3 history/nonpersistence chain); FMSUB unset (FM samples not requested); per-run scope+evidence: recovery/runlogs/ (authorizations live in the evidence notes, never in this file)
+      REQUIRE_FOCUSED: '1' # tripwire: script aborts at entry if EXT_ONLY did not reach its shell
+      RELEASE_TIER: '1'    # release-tier run: install ONLY the pinned signed release APK below; debug build step skipped
+      RELEASE_ASSET_ID: '716308606'
+      RELEASE_APK_SHA256: '93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45'
+      # SWWR consumed by earlier debug-tier isolation runs; ABSENT here: this run exercises the pinned RELEASE bytes' default rendering (a pushed geckoview-config is a documented no-op on non-debuggable apps, and none is pushed)
+      EMU_BUDGET: '570'   # job-level so the guard step AND the emulator step see the SAME value (v427 lesson)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Focused-mode guard (fail fast before any build/emulator spend)
+        run: |
+          if [ "${EXT_ONLY:-}" != "1" ] || [ "${REQUIRE_FOCUSED:-}" != "1" ]; then
+            echo "FOCUSED-MODE GUARD FAILED: EXT_ONLY='${EXT_ONLY:-<unset>}' REQUIRE_FOCUSED='${REQUIRE_FOCUSED:-<unset>}' in the job environment (yml env key missing or misspelled)."
+            echo "This workflow currently runs focused EXT evidence runs only; aborting BEFORE build/emulator spend so a misplaced key cannot silently consume a baseline run (run 39)."
+            exit 1
+          fi
+          if [ "${RELEASE_TIER:-}" = "1" ]; then
+            if [ "${STAGES:-}" != "F" ] || [ -n "${FMSUB:-}" ] || [ "${EMU_BUDGET:-}" != "570" ]; then
+              echo "RELEASE-TIER SCOPE GUARD FAILED: effective scope STAGES='${STAGES:-<unset>}' FMSUB='${FMSUB:-<unset>}' EMU_BUDGET='${EMU_BUDGET:-<unset>}'; the authorized release-tier scope is STAGES=F, FMSUB absent, EMU_BUDGET=570, EXT_ONLY=1. Aborting BEFORE any spend."
+              exit 1
+            fi
+            echo "GUARD OK: RELEASE TIER - pinned signed APK via Git LFS (object oid == pin; draft asset ${RELEASE_ASSET_ID:-<unset>} equivalent), sha256 ${RELEASE_APK_SHA256:-<unset>}; scope STAGES=F EXT_ONLY=1 FMSUB absent EMU_BUDGET=570; NO debug build this run"
+          fi
+          echo "GUARD OK: MODE=FOCUSED EXT_ONLY=1; expected EXT stages: R W K A2(5b) C X L; 20-check baseline skipped by design this run"
+          echo "GUARD SOURCE: sha=${GITHUB_SHA} ref=${GITHUB_REF}"
+      - name: Validate STAGES selection (fail fast, free)
+        run: bash tools/check-stages.sh
+      - name: Status file (always-created evidence of how far the run got)
+        run: |
+          mkdir -p out; echo "run_started $(date -u +%FT%TZ) sha=${GITHUB_SHA}" > out/status.txt; echo "host: nproc=$(nproc) mem=$(free -m | awk '/Mem:/{print $2"MB total, "$7"MB avail"}')" >> out/status.txt
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL /usr/local/.ghcup || true
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.8.2' }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Restore OCR vendor files (hash-verified, recovery/fetch-ocr.sh)
+        run: bash recovery/fetch-ocr.sh
+      - name: Build x86_64 DEBUG test APK (secure pages ON, test build only)
+        if: env.RELEASE_TIER != '1'
+        env:
+          TIWARI_TEST_SECURE: '1'
+          EMU_HOST: 10.0.2.2
+        id: build
+        run: gradle -PgeckoAbi=x86_64 :browser:assembleDebug --stacktrace
+      - name: Fetch pinned signed release APK via Git LFS (release tier; single object; sha256-verified downloaded bytes, fail closed)
+        if: env.RELEASE_TIER == '1'
+        id: relapk
+        run: |
+          set -euo pipefail
+          LP=recovery/artifact/tiwari-vc53-release.apk
+          # single-object pull; every checkout in this job is default lfs:false so nothing else downloads LFS bytes
+          git lfs pull --include="$LP" --exclude=""
+          ACT=$(sha256sum "$LP" | cut -d' ' -f1)
+          if [ "$ACT" != "$RELEASE_APK_SHA256" ]; then
+            echo "RELEASE APK SHA256 MISMATCH: got $ACT want $RELEASE_APK_SHA256 - NOT installing, aborting BEFORE emulator spend"
+            echo "apk sha256 mismatch: got $ACT" >> out/status.txt
+            exit 1
+          fi
+          echo "APK=$PWD/$LP" >> "$GITHUB_ENV"
+          echo "release APK verified: sha256=$ACT bytes=$(stat -c%s "$LP") source=git-lfs object oid==pin (the device will install THESE exact downloaded bytes; APK kept out of out/ so run artifacts never carry it)" >> out/status.txt
+      - name: Provision API system image (bounded, verified retries, no cache)
+        id: image
+        run: |
+          API=${{ inputs.api || '36' }}; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk
+          DIR="$SDK/system-images/android-${API}/default/x86_64"
+          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$SDK}}; DIR="$SDK/system-images/android-${API}/default/x86_64"
+          # run 5 failed here: plain `sdkmanager` was not on PATH in this step ("timeout: failed to execute process"). Resolve it explicitly and fail at once with a clear message.
+          SM=$(command -v sdkmanager || ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$SM" ] || SM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name sdkmanager -type f 2>/dev/null | head -1)
+          if [ -z "$SM" ] || [ ! -x "$SM" ]; then echo "sdkmanager NOT FOUND (SDK=$SDK, PATH has none): emulator and script NOT run" >> out/status.txt; ls "$SDK"/cmdline-tools >> out/status.txt 2>&1; exit 1; fi
+          echo "sdkmanager=$SM" >> out/status.txt
+          yes | "$SM" --licenses > /dev/null 2>&1 || true
+          for n in 1 2 3; do
+            echo "image attempt $n $(date -u +%T)" >> out/status.txt
+            rm -rf "$DIR"
+            if timeout 300 "$SM" --install "$PKG" --channel=0 > out/sdk-image-$n.log 2>&1 \
+               && [ -n "$(find "$DIR" -name system.img -size +100M 2>/dev/null | head -1)" ] && [ -s "$DIR/source.properties" ] \
+               && "$SM" --list_installed 2>/dev/null | grep -q "$PKG"; then
+              echo "image verified on attempt $n (system.img over 100 MB, source.properties present)" >> out/status.txt; exit 0
+            fi
+            echo "image attempt $n FAILED: $(tail -c 300 out/sdk-image-$n.log | tr '\n' ' ')" >> out/status.txt; sleep 10
+          done
+          echo "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1
+      - name: Pre-create AVD with framebuffer override (480x800@hdpi; action reuse path, verified from action source)
+        run: |
+          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}
+          AVH=${ANDROID_AVD_HOME:-$HOME/.android/avd}
+          echo "ANDROID_AVD_HOME=$AVH" >> $GITHUB_ENV
+          # run 42218464656 lesson (same class as run 5's sdkmanager note below): avdmanager is NOT on PATH here - resolve explicitly, fail at once.
+          AVDM=$(command -v avdmanager || ls "$SDK"/cmdline-tools/*/bin/avdmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$AVDM" ] || AVDM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name avdmanager -type f 2>/dev/null | head -1)
+          if [ -z "$AVDM" ] || [ ! -x "$AVDM" ]; then echo "avdmanager NOT FOUND (SDK=$SDK): emulator and script NOT run" >> out/status.txt; exit 1; fi
+          echo "avdmanager=$AVDM" >> out/status.txt
+          echo no | "$AVDM" create avd --force -n test -k "system-images;android-${{ inputs.api || '36' }};default;x86_64" -d 'Nexus 4'
+          printf 'hw.lcd.width=480\nhw.lcd.height=800\nhw.lcd.density=240\n' >> "$AVH/test.avd/config.ini"
+          grep -E '^hw.lcd' "$AVH/test.avd/config.ini"
+      - uses: reactivecircus/android-emulator-runner@v2
+        id: emu
+        # SWWR and EMU_BUDGET are job-level env (same-value-for-guard rule, v427). SWWR: TEST ISOLATION only
+        # (Gecko software WebRender); functional PASSes are on this test config, NOT the shipped default.
+        timeout-minutes: 16   # image download + boot + script (<=10 min) + teardown. Run 2 hung ~17 min AFTER the script ended (cause unproven), so the step itself is bounded.
+        with:
+          emulator-boot-timeout: 300
+          api-level: ${{ inputs.api || '36' }}
+          arch: x86_64
+          target: default   # run 9: matches the provisioned default image; GMS not needed for these checks
+          cores: 2   # run 8: load avg 35 with 3 cores on a 2-core runner (docs). Hypothesis: oversubscription; unproven.
+          profile: 'Nexus 4'   # INERT on this run: force-avd-creation:false reuses the pre-created AVD (action source: creation skipped when the AVD dir exists); the 480x800@240 geometry comes from the pre-step config.ini override, verified at runtime by the harness resolution gate
+          force-avd-creation: 'false'   # reuse the pre-step AVD; the action APPENDS its cores/ram keys to config.ini (source-verified), our hw.lcd keys survive
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim   # run 12 backtrace: stall in legacy renderControl qemu-pipe (rcMakeCurrent_enc) + guest composer3-service.ranchu at 103% kernel. Action default pins DEPRECATED swiftshader_indirect (legacy ranchu path; docs list swiftshader_indirect deprecated since emulator 36.4.9, runner has 37.2.13). Current 'swiftshader' = documented software mode via the gfxstream path. Diagnostic: if wedge persists, implicates host software rasterizer starvation on 2 vCPUs generally, not the legacy pipe. Not a claim qemu-pipe is bypassed entirely.
+          ram-size: 4096M
+          disk-size: 4096M
+          disable-animations: true
+          script: timeout -k 10 600 bash tools/emu-secure.sh   # v424: outer bound for EMU_BUDGET=570 + margin; the 16-min step cap still bounds boot+script+teardown
+      - name: Final status (always)
+        if: always()
+        run: |
+          mkdir -p out
+          echo "outcomes: build=${{ steps.build.outcome }} relapk=${{ steps.relapk.outcome }} image=${{ steps.image.outcome }} emulator_and_script=${{ steps.emu.outcome }}" >> out/status.txt
+          [ -f out/result-secure.txt ] || echo "result-secure.txt absent: the script never ran, every check is NOTRUN" >> out/status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: secure-evidence-api${{ inputs.api || '36' }}
+          path: out/

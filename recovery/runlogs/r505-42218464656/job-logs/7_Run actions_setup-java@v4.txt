@@ -1,0 +1,40 @@
+﻿2026-11-06T12:33:08.8354334Z ##[group]Run actions/setup-java@v4
+2026-11-06T12:33:08.8354716Z with:
+2026-11-06T12:33:08.8354932Z   distribution: temurin
+2026-11-06T12:33:08.8355166Z   java-version: 21
+2026-11-06T12:33:08.8355373Z   java-package: jdk
+2026-11-06T12:33:08.8355602Z   check-latest: false
+2026-11-06T12:33:08.8355813Z   server-id: github
+2026-11-06T12:33:08.8356024Z   server-username: GITHUB_ACTOR
+2026-11-06T12:33:08.8356284Z   server-password: GITHUB_TOKEN
+2026-11-06T12:33:08.8356919Z   overwrite-settings: true
+2026-11-06T12:33:08.8357157Z   job-status: success
+2026-11-06T12:33:08.8359702Z   token: ***
+2026-11-06T12:33:08.8359903Z env:
+2026-11-06T12:33:08.8360086Z   EXT_ONLY: 1
+2026-11-06T12:33:08.8360278Z   EXPECT_WM: 480x800
+2026-11-06T12:33:08.8360484Z   EXPECT_WMD: 240
+2026-11-06T12:33:08.8360676Z   STAGES: F
+2026-11-06T12:33:08.8360855Z   REQUIRE_FOCUSED: 1
+2026-11-06T12:33:08.8361063Z   RELEASE_TIER: 1
+2026-11-06T12:33:08.8361267Z   RELEASE_ASSET_ID: 716308606
+2026-11-06T12:33:08.8361661Z   RELEASE_APK_SHA256: 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45
+2026-11-06T12:33:08.8362135Z   EMU_BUDGET: 570
+2026-11-06T12:33:08.8362332Z ##[endgroup]
+2026-11-06T12:33:09.0246946Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-11-06T12:33:09.0261239Z ##[group]Installed distributions
+2026-11-06T12:33:09.0307775Z (node:2499) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-06T12:33:09.0308912Z Resolved Java 21.0.13+9 from tool-cache
+2026-11-06T12:33:09.0310223Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-06T12:33:09.0311001Z Setting Java 21.0.13+9 as the default
+2026-11-06T12:33:09.0312065Z Creating toolchains.xml for JDK version 21 from temurin
+2026-11-06T12:33:09.0395458Z Writing to /home/runner/.m2/toolchains.xml
+2026-11-06T12:33:09.0396229Z 
+2026-11-06T12:33:09.0397031Z Java configuration:
+2026-11-06T12:33:09.0397857Z   Distribution: temurin
+2026-11-06T12:33:09.0398709Z   Version: 21.0.13+9
+2026-11-06T12:33:09.0399649Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T12:33:09.0400617Z 
+2026-11-06T12:33:09.0401542Z ##[endgroup]
+2026-11-06T12:33:09.0445580Z Creating settings.xml with server-id: github
+2026-11-06T12:33:09.0517894Z Writing to /home/runner/.m2/settings.xml

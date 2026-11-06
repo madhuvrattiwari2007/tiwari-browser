@@ -1,0 +1,34 @@
+﻿2026-11-06T12:33:25.6317650Z ##[group]Run set -euo pipefail
+2026-11-06T12:33:25.6318044Z [36;1mset -euo pipefail[0m
+2026-11-06T12:33:25.6318386Z [36;1mLP=recovery/artifact/tiwari-vc53-release.apk[0m
+2026-11-06T12:33:25.6319026Z [36;1m# single-object pull; every checkout in this job is default lfs:false so nothing else downloads LFS bytes[0m
+2026-11-06T12:33:25.6319628Z [36;1mgit lfs pull --include="$LP" --exclude=""[0m
+2026-11-06T12:33:25.6320009Z [36;1mACT=$(sha256sum "$LP" | cut -d' ' -f1)[0m
+2026-11-06T12:33:25.6320379Z [36;1mif [ "$ACT" != "$RELEASE_APK_SHA256" ]; then[0m
+2026-11-06T12:33:25.6321006Z [36;1m  echo "RELEASE APK SHA256 MISMATCH: got $ACT want $RELEASE_APK_SHA256 - NOT installing, aborting BEFORE emulator spend"[0m
+2026-11-06T12:33:25.6321674Z [36;1m  echo "apk sha256 mismatch: got $ACT" >> out/status.txt[0m
+2026-11-06T12:33:25.6322043Z [36;1m  exit 1[0m
+2026-11-06T12:33:25.6322276Z [36;1mfi[0m
+2026-11-06T12:33:25.6322522Z [36;1mecho "APK=$PWD/$LP" >> "$GITHUB_ENV"[0m
+2026-11-06T12:33:25.6323476Z [36;1mecho "release APK verified: sha256=$ACT bytes=$(stat -c%s "$LP") source=git-lfs object oid==pin (the device will install THESE exact downloaded bytes; APK kept out of out/ so run artifacts never carry it)" >> out/status.txt[0m
+2026-11-06T12:33:25.6358962Z shell: /usr/bin/bash -e {0}
+2026-11-06T12:33:25.6359252Z env:
+2026-11-06T12:33:25.6359468Z   EXT_ONLY: 1
+2026-11-06T12:33:25.6359700Z   EXPECT_WM: 480x800
+2026-11-06T12:33:25.6359943Z   EXPECT_WMD: 240
+2026-11-06T12:33:25.6360167Z   STAGES: F
+2026-11-06T12:33:25.6360378Z   REQUIRE_FOCUSED: 1
+2026-11-06T12:33:25.6360611Z   RELEASE_TIER: 1
+2026-11-06T12:33:25.6360844Z   RELEASE_ASSET_ID: 716308606
+2026-11-06T12:33:25.6361290Z   RELEASE_APK_SHA256: 93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45
+2026-11-06T12:33:25.6361762Z   EMU_BUDGET: 570
+2026-11-06T12:33:25.6362118Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T12:33:25.6362656Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T12:33:25.6363126Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T12:33:25.6363474Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T12:33:25.6363810Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T12:33:25.6364142Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T12:33:25.6364626Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T12:33:25.6365148Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T12:33:25.6365498Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T12:33:25.6365803Z ##[endgroup]
