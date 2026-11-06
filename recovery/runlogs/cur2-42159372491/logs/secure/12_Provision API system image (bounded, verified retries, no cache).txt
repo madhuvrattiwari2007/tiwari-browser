@@ -1,0 +1,37 @@
+﻿2026-11-06T03:58:13.3661961Z ##[group]Run API=36; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk
+2026-11-06T03:58:13.3663099Z [36;1mAPI=36; PKG="system-images;android-${API};default;x86_64"  # run 9: google_apis GMS churn kept the guest at load 8+; default image has no GMS; SDK=/usr/local/lib/android/sdk[0m
+2026-11-06T03:58:13.3663858Z [36;1mDIR="$SDK/system-images/android-${API}/default/x86_64"[0m
+2026-11-06T03:58:13.3664404Z [36;1mSDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$SDK}}; DIR="$SDK/system-images/android-${API}/default/x86_64"[0m
+2026-11-06T03:58:13.3665293Z [36;1m# run 5 failed here: plain `sdkmanager` was not on PATH in this step ("timeout: failed to execute process"). Resolve it explicitly and fail at once with a clear message.[0m
+2026-11-06T03:58:13.3666574Z [36;1mSM=$(command -v sdkmanager || ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$SM" ] || SM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name sdkmanager -type f 2>/dev/null | head -1)[0m
+2026-11-06T03:58:13.3667896Z [36;1mif [ -z "$SM" ] || [ ! -x "$SM" ]; then echo "sdkmanager NOT FOUND (SDK=$SDK, PATH has none): emulator and script NOT run" >> out/status.txt; ls "$SDK"/cmdline-tools >> out/status.txt 2>&1; exit 1; fi[0m
+2026-11-06T03:58:13.3668653Z [36;1mecho "sdkmanager=$SM" >> out/status.txt[0m
+2026-11-06T03:58:13.3669036Z [36;1myes | "$SM" --licenses > /dev/null 2>&1 || true[0m
+2026-11-06T03:58:13.3669376Z [36;1mfor n in 1 2 3; do[0m
+2026-11-06T03:58:13.3669736Z [36;1m  echo "image attempt $n $(date -u +%T)" >> out/status.txt[0m
+2026-11-06T03:58:13.3670117Z [36;1m  rm -rf "$DIR"[0m
+2026-11-06T03:58:13.3670513Z [36;1m  if timeout 300 "$SM" --install "$PKG" --channel=0 > out/sdk-image-$n.log 2>&1 \[0m
+2026-11-06T03:58:13.3671268Z [36;1m     && [ -n "$(find "$DIR" -name system.img -size +100M 2>/dev/null | head -1)" ] && [ -s "$DIR/source.properties" ] \[0m
+2026-11-06T03:58:13.3671870Z [36;1m     && "$SM" --list_installed 2>/dev/null | grep -q "$PKG"; then[0m
+2026-11-06T03:58:13.3672477Z [36;1m    echo "image verified on attempt $n (system.img over 100 MB, source.properties present)" >> out/status.txt; exit 0[0m
+2026-11-06T03:58:13.3673005Z [36;1m  fi[0m
+2026-11-06T03:58:13.3673458Z [36;1m  echo "image attempt $n FAILED: $(tail -c 300 out/sdk-image-$n.log | tr '\n' ' ')" >> out/status.txt; sleep 10[0m
+2026-11-06T03:58:13.3673956Z [36;1mdone[0m
+2026-11-06T03:58:13.3674421Z [36;1mecho "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1[0m
+2026-11-06T03:58:13.3716036Z shell: /usr/bin/bash -e {0}
+2026-11-06T03:58:13.3716365Z env:
+2026-11-06T03:58:13.3716601Z   EXT_ONLY: 1
+2026-11-06T03:58:13.3716841Z   STAGES: FM
+2026-11-06T03:58:13.3717080Z   FMSUB: F5,F6,F2,F7
+2026-11-06T03:58:13.3717334Z   REQUIRE_FOCUSED: 1
+2026-11-06T03:58:13.3717701Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T03:58:13.3718238Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T03:58:13.3718690Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T03:58:13.3719033Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T03:58:13.3719369Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T03:58:13.3719709Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T03:58:13.3720182Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T03:58:13.3720693Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T03:58:13.3721461Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T03:58:13.3721774Z ##[endgroup]
+2026-11-06T03:58:19.7172198Z yes: standard output: Broken pipe

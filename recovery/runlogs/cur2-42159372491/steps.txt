@@ -1,0 +1,90 @@
+STAGES filter active (FM); skipped stages emit no lines
+adb root: 1 ()
+adb install rc=0 after 8s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.85 at +61s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=1 at +63s pid=[2569]
+settle: load 5.43 at +70s
+vitals +92s state=device load=3.64 2.76 1.12 1/1837 3055 mem=MemAvailable:    1623772 kB
+shot s01_launch: bytes=96230 secs=0 at +92s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +111s state=device load=3.04 2.67 1.12 1/1838 3184 mem=MemAvailable:    2037956 kB
+shot s01b_after_onboarding: bytes=98338 secs=0 at +111s
+settle: load 3.04 at +111s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +111s pid=2569 root=1
+EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +123s
+stage F: begin +123s
+stageF: run-as probe ok; real prefs read bytes=[60802]
+stageF: baselines history=17B prefs=60816B at +124s
+stage FM: begin +124s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/privmark.html?f=off-4215937249110993) try 1: wm=768x1280 focus=  mCurrentFocus=Window{23dcf88 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=off-4215937249110993]
+tapsheet(More): row not visible, in-sheet scroll 1/3 at +163s
+tapsheet(More): tapped 452 1114 at +167s
+tapsheet(Save offline): tapped 452 842 at +174s
+stageF(F5): menu_offline_save evidence 0->1 marker_files=2
+stageF(F5): save outcome evidence=offline_save_stored
+navtyped(tiwari://offline) try 1: wm=768x1280 focus=  mCurrentFocus=Window{23dcf88 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://offline]
+shot f_offline_page: bytes=8377 secs=0 at +202s
+stageF(F5): marker_files=2 listed=1
+tapact(PRIVMARK-SAMPLE): tap-time dump nodes: [32,1054][736,1192] clickable=true centre=384,1123;[64,1086][569,1124] clickable=false centre=316,1105; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(PRIVMARK-SAMPLE): tapped 384,945 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793937841
+tapact(PRIVMARK-SAMPLE): op=act seen with off=0 after ~2s at 1793937843
+f5readview(Delete): reading-view establishment back_structural=1 doc_pre=[doc_reply bytes=763 page=offline] doc_post=[doc_reply bytes=1313 page=offline] (doc size corroboration only) marker_visible=1 established=1
+f5readview(Delete): probe 2 corroboration back_visible=0 marker_visible=0 (viewport rows, never identity)
+f5readview(Delete): row visible at probe 3 (dump f5_read_3.xml)
+tapact(Delete): tap-time dump nodes: [32,1164][736,1266] clickable=true centre=384,1215;[64,1197][154,1235] clickable=false centre=109,1216; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Delete): tapped 384,1037 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793937858
+tapact(Delete): op=act seen with off=0 after ~2s at 1793937860
+tapact(Delete this offline copy): tap-time dump nodes: [32,1266][736,1280] clickable=true centre=384,1273;[0,0][0,0] clickable=false centre=0,0; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Delete this offline copy): tapped 384,1095 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793937865
+tapact(Delete this offline copy): op=act seen with off=0 after ~2s at 1793937867
+navtyped(tiwari://link-cleaner) try 1: wm=768x1280 focus=  mCurrentFocus=Window{23dcf88 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://link-cleaner]
+tapfield(Web address): tapped field at 384 595 at +264s
+tapfield(Web address): post-tap EditText-focused=no (informational: Gecko may not surface web-input focus as an android EditText; entry confirmation is the intended-field value readback, not this signal)
+fieldread: marker present on the bound input node (text length 50; value never logged)
+tapact(Clean): tap-time dump nodes: [96,64][524,156] clickable=true centre=310,110;[0,356][768,1280] clickable=false centre=384,818;[32,404][736,479] clickable=false centre=384,441; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Clean): tapped 310,110 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793937894
+tapact(Clean): no op=act within ~12s for off=0
+tapact(Clean): tap-time dump nodes: [16,64][604,156] clickable=true centre=310,110;[0,356][768,1280] clickable=false centre=384,818;[32,404][736,479] clickable=false centre=384,441; webview=bounds="[0,356][768,1280]" urlbar=bounds="[16,64][604,156]"
+tapact(Clean): tapped 384,818 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793937908
+tapact(Clean): no op=act within ~12s for off=0
+tapact(Clean): tap-time dump nodes: [96,64][524,156] clickable=true centre=310,110;[0,356][768,1280] clickable=false centre=384,818;[32,404][736,479] clickable=false centre=384,441; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Clean): tapped 310,-68 variant=-178 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off -178 at 1793937923
+tapact(Clean): no op=act within ~12s for off=-178
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{23dcf88 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+shot f_notes_page: bytes=8377 secs=0 at +329s
+tapfield(Add): tapped field at 384 716 at +332s
+tapfield(Add): post-tap EditText-focused=no (informational: Gecko may not surface web-input focus as an android EditText; entry confirmation is the intended-field value readback, not this signal)
+fieldread: marker present on the bound input node (text length 26; value never logged)
+tapact(Save): tap-time dump nodes: [32,507][730,581] clickable=false centre=381,544;[64,1132][196,1219] clickable=true centre=130,1175; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Save): tapped 381,366 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793937963
+tapact(Save): no op=act within ~12s for off=0
+tapact(Save): tap-time dump nodes: [32,507][730,581] clickable=false centre=381,544;[64,1132][196,1219] clickable=true centre=130,1175; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Save): tapped 381,544 variant=txt (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793937978
+tapact(Save): no op=act within ~12s for off=0
+tapact(Save): tap-time dump nodes: [32,507][730,581] clickable=false centre=381,544;[64,1132][196,1219] clickable=true centre=130,1175; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+tapact(Save): tapped 381,188 variant=-178 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off -178 at 1793937992
+tapact(Save): no op=act within ~12s for off=-178
+navtyped(http://10.0.2.2:8000/flink.html) try 1: wm=768x1280 focus=  mCurrentFocus=Window{23dcf88 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/flink.html]
+tapsheet(Save link for later): tapped 384 1114 at +405s
+navtyped(tiwari://read-later) try 1: wm=768x1280 focus=  mCurrentFocus=Window{23dcf88 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://read-later]
+tapact(Move to bookmarks): tap-time dump nodes: [32,890][736,992] clickable=true centre=384,941;[64,923][346,961] clickable=false centre=205,942; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+shot tapshot_f7_move_0: bytes=8377 secs=0 at +447s
+tapact(Move to bookmarks): tapped 384,763 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793938069
+tapact(Move to bookmarks): op=act seen with off=0 after ~2s at 1793938071
+stageF: F7 dispatch-geometry same-space event-in-fired-row=yes (CSS viewport coords, no mapping); same-row-target=1; device-mapped tap-in-fired-row=no (rect dev=[32,890][736,992] tap=(384,763) event-point dev=(384,942) delta=179px; ASSUMES scale=2.000 from a11y webview width/vp width, origin at a11y webview bounds; transforms/offset/retargeting unverified); vp=384x503 scroll=0; neither same-space nor mapped result alone confirms reflow or an app defect
+stageF: F7 post-act readback1 at 1793938073 bytes=61076 act_cls=[act.rl.move] (pre-act dump preserved: out/f7_premove_ui.xml)
+stageF: F7 post-act readback2 at 1793938076 bytes=61076 (async-flush guard)
+stageF: F7 parsed readback1 [RL=0 BM=1 rl_key=present rl_total=0 bm_key=present bm_total=1] readback2 [RL=0 BM=1 rl_key=present rl_total=0 bm_key=present bm_total=1]
+stage FM: done in 331s (total +455s)
+stage F: done in 332s (total +455s)
+backend-log-lines(exit): 1 ; 
+forensic exit at +455s pid=2569 root=1
+vitals +459s state=device load=1.30 1.59 1.11 1/1780 4964 mem=MemAvailable:    2219516 kB
+stop_emu done

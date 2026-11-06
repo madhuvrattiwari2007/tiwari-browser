@@ -1,0 +1,38 @@
+﻿2026-11-06T04:08:04.2189856Z ##[group]Run actions/upload-artifact@v4
+2026-11-06T04:08:04.2192238Z with:
+2026-11-06T04:08:04.2192423Z   name: secure-evidence-api36
+2026-11-06T04:08:04.2192624Z   path: out/
+2026-11-06T04:08:04.2194576Z   if-no-files-found: warn
+2026-11-06T04:08:04.2198558Z   compression-level: 6
+2026-11-06T04:08:04.2198809Z   overwrite: false
+2026-11-06T04:08:04.2200854Z   include-hidden-files: false
+2026-11-06T04:08:04.2201187Z env:
+2026-11-06T04:08:04.2203883Z   EXT_ONLY: 1
+2026-11-06T04:08:04.2208008Z   STAGES: FM
+2026-11-06T04:08:04.2211066Z   FMSUB: F5,F6,F2,F7
+2026-11-06T04:08:04.2211251Z   REQUIRE_FOCUSED: 1
+2026-11-06T04:08:04.2211512Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T04:08:04.2213535Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T04:08:04.2213853Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T04:08:04.2214100Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T04:08:04.2214337Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T04:08:04.2214603Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T04:08:04.2214917Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T04:08:04.2215252Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T04:08:04.2215493Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T04:08:04.2215722Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-11-06T04:08:04.2215936Z ##[endgroup]
+2026-11-06T04:08:04.3787907Z (node:5702) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-06T04:08:04.3794753Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-06T04:08:04.4169663Z With the provided path, there will be 46 files uploaded
+2026-11-06T04:08:04.4174860Z Artifact name is valid!
+2026-11-06T04:08:04.4177357Z Root directory input is valid!
+2026-11-06T04:08:04.6828451Z Beginning upload of artifact content to blob storage
+2026-11-06T04:08:04.8242540Z (node:5702) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-06T04:08:05.1864499Z Uploaded bytes 614252
+2026-11-06T04:08:05.2328673Z Finished uploading artifact content to blob storage!
+2026-11-06T04:08:05.2329904Z SHA256 digest of uploaded artifact zip is c25c24acd65681de535d4bbfe775ac5154c0d38f1330d075151e4cf57d71de9b
+2026-11-06T04:08:05.2330885Z Finalizing artifact upload
+2026-11-06T04:08:05.7154179Z Artifact secure-evidence-api36.zip successfully finalized. Artifact ID 13477011196
+2026-11-06T04:08:05.7155725Z Artifact secure-evidence-api36 has been successfully uploaded! Final size is 614252 bytes. Artifact ID is 13477011196
+2026-11-06T04:08:05.7159095Z Artifact download URL: https://github.com/madhuvrattiwari2007/tiwari-browser/actions/runs/42159372491/artifacts/13477011196

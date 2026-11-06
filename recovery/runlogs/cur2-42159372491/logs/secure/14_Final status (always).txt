@@ -1,0 +1,21 @@
+﻿2026-11-06T04:08:04.1401519Z ##[group]Run mkdir -p out
+2026-11-06T04:08:04.1405170Z [36;1mmkdir -p out[0m
+2026-11-06T04:08:04.1407435Z [36;1mecho "outcomes: build=success image=success emulator_and_script=success" >> out/status.txt[0m
+2026-11-06T04:08:04.1409897Z [36;1m[ -f out/result-secure.txt ] || echo "result-secure.txt absent: the script never ran, every check is NOTRUN" >> out/status.txt[0m
+2026-11-06T04:08:04.1679931Z shell: /usr/bin/bash -e {0}
+2026-11-06T04:08:04.1681909Z env:
+2026-11-06T04:08:04.1683577Z   EXT_ONLY: 1
+2026-11-06T04:08:04.1684354Z   STAGES: FM
+2026-11-06T04:08:04.1686614Z   FMSUB: F5,F6,F2,F7
+2026-11-06T04:08:04.1689487Z   REQUIRE_FOCUSED: 1
+2026-11-06T04:08:04.1694175Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T04:08:04.1697554Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T04:08:04.1699383Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T04:08:04.1701622Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T04:08:04.1704824Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T04:08:04.1707628Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T04:08:04.1711356Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T04:08:04.1715459Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T04:08:04.1719161Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T04:08:04.1721267Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-11-06T04:08:04.1723289Z ##[endgroup]

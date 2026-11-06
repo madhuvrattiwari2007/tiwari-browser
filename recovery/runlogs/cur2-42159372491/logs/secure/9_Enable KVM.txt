@@ -1,0 +1,20 @@
+﻿2026-11-06T03:55:54.5644757Z ##[group]Run echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+2026-11-06T03:55:54.5645307Z [36;1mecho 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules[0m
+2026-11-06T03:55:54.5645705Z [36;1msudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm[0m
+2026-11-06T03:55:54.5681444Z shell: /usr/bin/bash -e {0}
+2026-11-06T03:55:54.5681701Z env:
+2026-11-06T03:55:54.5681905Z   EXT_ONLY: 1
+2026-11-06T03:55:54.5682113Z   STAGES: FM
+2026-11-06T03:55:54.5682322Z   FMSUB: F5,F6,F2,F7
+2026-11-06T03:55:54.5682545Z   REQUIRE_FOCUSED: 1
+2026-11-06T03:55:54.5682869Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T03:55:54.5683338Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-9/x64
+2026-11-06T03:55:54.5683745Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-06T03:55:54.5684056Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-06T03:55:54.5684387Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-06T03:55:54.5684690Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-06T03:55:54.5685119Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-06T03:55:54.5685573Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-06T03:55:54.5685893Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-06T03:55:54.5686174Z ##[endgroup]
+2026-11-06T03:55:54.6967572Z KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
