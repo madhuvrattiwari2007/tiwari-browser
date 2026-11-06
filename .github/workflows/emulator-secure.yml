@@ -112,9 +112,14 @@ jobs:
           echo "image provisioning FAILED after 3 attempts: emulator and script NOT run" >> out/status.txt; exit 1
       - name: Pre-create AVD with framebuffer override (480x800@hdpi; action reuse path, verified from action source)
         run: |
+          SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}
           AVH=${ANDROID_AVD_HOME:-$HOME/.android/avd}
           echo "ANDROID_AVD_HOME=$AVH" >> $GITHUB_ENV
-          echo no | avdmanager create avd --force -n test -k 'system-images;android-${{ inputs.api || '36' }};default;x86_64' -d 'Nexus 4'
+          # run 42218464656 lesson (same class as run 5's sdkmanager note below): avdmanager is NOT on PATH here - resolve explicitly, fail at once.
+          AVDM=$(command -v avdmanager || ls "$SDK"/cmdline-tools/*/bin/avdmanager 2>/dev/null | sort -V | tail -1 || true); [ -n "$AVDM" ] || AVDM=$(find "$SDK" /usr/local/lib/android /usr/lib/android-sdk -maxdepth 5 -name avdmanager -type f 2>/dev/null | head -1)
+          if [ -z "$AVDM" ] || [ ! -x "$AVDM" ]; then echo "avdmanager NOT FOUND (SDK=$SDK): emulator and script NOT run" >> out/status.txt; exit 1; fi
+          echo "avdmanager=$AVDM" >> out/status.txt
+          echo no | "$AVDM" create avd --force -n test -k "system-images;android-${{ inputs.api || '36' }};default;x86_64" -d 'Nexus 4'
           printf 'hw.lcd.width=480\nhw.lcd.height=800\nhw.lcd.density=240\n' >> "$AVH/test.avd/config.ini"
           grep -E '^hw.lcd' "$AVH/test.avd/config.ini"
       - uses: reactivecircus/android-emulator-runner@v2
