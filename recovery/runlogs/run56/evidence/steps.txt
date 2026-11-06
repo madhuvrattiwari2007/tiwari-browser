@@ -1,0 +1,56 @@
+STAGES filter active (FM); skipped stages emit no lines
+adb root: 1 (restarting adbd as root )
+adb install rc=0 after 24s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.10 at +98s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +102s pid=[2561]
+settle: load 5.56 at +109s
+vitals +132s state=device load=4.49 3.62 1.53 1/1814 3059 mem=MemAvailable:    1642616 kB
+shot s01_launch: bytes=96047 secs=1 at +133s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +151s state=device load=4.16 3.59 1.55 1/1811 3187 mem=MemAvailable:    1957588 kB
+shot s01b_after_onboarding: bytes=97788 secs=1 at +152s
+settle: load 4.16 at +152s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +152s pid=2561 root=1
+EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +164s
+stage F: begin +164s
+stageF: run-as probe ok; real prefs read bytes=[60802]
+stageF: baselines history=17B prefs=60816B at +165s
+stage FM: begin +165s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/privmark.html?f=off-421416451479497) try 1: wm=768x1280 focus=  mCurrentFocus=Window{cd71a83 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=off-421416451479497]
+tapsheet(More): row not visible, in-sheet scroll 1/3 at +205s
+tapsheet(More): tapped 452 1114 at +210s
+tapsheet(Save offline): tapped 452 842 at +217s
+stageF(F5): menu_offline_save evidence 0->1 marker_files=0
+navtyped(tiwari://offline) try 1: wm=768x1280 focus=  mCurrentFocus=Window{cd71a83 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://offline]
+shot f_offline_page: bytes=8377 secs=0 at +249s
+stageF(F5): marker_files=0 listed=0
+navtyped(tiwari://link-cleaner) try 1: wm=768x1280 focus=  mCurrentFocus=Window{cd71a83 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://link-cleaner]
+tapfield(Web address): tapped field at 361 386 at +268s
+tapfield(Web address): no focused EditText after the tap at +272s (focus unverified; route not exercised)
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{cd71a83 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+shot f_notes_page: bytes=8377 secs=1 at +288s
+tapfield(Add): tapped field at 92 472 at +290s
+tapfield(Add): no focused EditText after the tap at +294s (focus unverified; route not exercised)
+navtyped(http://10.0.2.2:8000/flink.html) try 1: wm=768x1280 focus=  mCurrentFocus=Window{cd71a83 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/flink.html]
+tapsheet(Save link for later): tapped 384 1114 at +318s
+navtyped(tiwari://read-later) try 1: wm=768x1280 focus=  mCurrentFocus=Window{cd71a83 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://read-later]
+tapact(Move to bookmarks): tap-time dump nodes: [32,890][736,992] clickable=true centre=384,941;[64,923][346,961] clickable=false centre=205,942; webview=bounds="[0,356][768,1280]" urlbar=bounds="[96,64][524,156]"
+shot tapshot_f7_move_0: bytes=8377 secs=0 at +362s
+tapact(Move to bookmarks): tapped 384,763 variant=0 (0=clickable-node centre, txt=inner text-node centre, -178=shifted) off 0 at 1793927963
+tapact(Move to bookmarks): op=act seen with off=0 after ~2s at 1793927965
+stageF: F7 dispatch-geometry same-space event-in-fired-row=yes (CSS viewport coords, no mapping); same-row-target=1; device-mapped tap-in-fired-row=no (rect dev=[32,890][736,992] tap=(384,763) event-point dev=(384,942) delta=179px; ASSUMES scale=2.000 from a11y webview width/vp width, origin at a11y webview bounds; transforms/offset/retargeting unverified); vp=384x503 scroll=0; neither same-space nor mapped result alone confirms reflow or an app defect
+stageF: F7 post-act readback1 at 1793927968 bytes=61055 act_cls=[act.rl.move] (pre-act dump preserved: out/f7_premove_ui.xml)
+stageF: F7 post-act readback2 at 1793927971 bytes=61055 (async-flush guard)
+stage FM: done in 205s (total +370s)
+stage F: done in 206s (total +370s)
+backend-log-lines(exit): 1 ; 
+forensic exit at +370s pid=2561 root=1
+vitals +374s state=device load=2.01 2.57 1.56 1/1766 4435 mem=MemAvailable:    2242632 kB
+stop_emu done
