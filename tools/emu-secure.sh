@@ -225,6 +225,13 @@ for i in $(seq 1 45); do chk; [ "$(A shell getprop sys.boot_completed 2>/dev/nul
 timeout 20 adb root > out/adb-root.txt 2>&1 && timeout 60 adb wait-for-device && ADB_ROOT=1 || ADB_ROOT=0
 echo "adb root: $ADB_ROOT ($(head -c 80 out/adb-root.txt | tr '\n' ' '))" >> out/steps.txt
 ready_gate preinstall || fatal "device not in an explicit ready state before install (ready_gate_preinstall: get-state/boot_completed/sdk/pm; see out/ready_gate_preinstall.txt and the poll log)"
+# GEOMETRY OVERRIDE (v506): the supported GUEST-authoritative override, post-boot pre-install (main's 18:44 route).
+# Local owning-source results (emulator 37.2.13): -dpi-device is parsed but IGNORED (qemu still got -lcd-density 320);
+# -skin 480x800 sets the host framebuffer + hw.lcd (480x800) but the guest boot prop kept the AVD geometry, so the
+# guest-visible size is only guaranteed by these wm calls. wm size/density are the documented runtime overrides; the
+# resolution gate immediately below re-reads and fails closed on any mismatch. INERT unless EXPECT_WM is set.
+if [ -n "${EXPECT_WM:-}" ]; then A shell wm size "$EXPECT_WM" >/dev/null 2>&1; [ -z "${EXPECT_WMD:-}" ] || A shell wm density "$EXPECT_WMD" >/dev/null 2>&1
+  echo "geometry override: applied wm size $EXPECT_WM${EXPECT_WMD:+ + density $EXPECT_WMD} (post-boot, pre-install; -dpi-device ignored by emulator 37.2.13 - local evidence)" >> out/steps.txt; fi
 # RESOLUTION GATE (v504): INERT unless EXPECT_WM is set. When the framebuffer override is requested, the EFFECTIVE
 # geometry must match before any install/launch spend; a mismatch means the override did not take effect - abort,
 # every check NOTRUN via fatal(), no app verdict. Evidence line always written when the gate is armed.
