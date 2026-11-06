@@ -267,19 +267,28 @@ if [ "${CONTROL:-}" = 1 ]; then
   # start and every iteration; any app process (indirect intent, OS broadcast activation, pre-existing) invalidates
   # the control - fail closed. The samples are the only added device reads; they are the decision itself.
   CTRL_CLEAN=1
-  ctrlpid(){ A shell pidof $PKG 2>/dev/null | tr -d '\r' | grep -q .; }
-  ctrlpid && { CTRL_CLEAN=0; echo "control integrity: app process PRESENT at control start (no launch was issued)" >> out/steps.txt; }
+  # v501: a pidof sample must never treat transport/timeout failure as "no process". Three-way classification:
+  # rc 0 = process present, rc 1 = verified absent, rc 2 = UNKNOWN (timeout/error/unexpected output) - UNKNOWN
+  # invalidates the control exactly like a dirty sample. Sampled absence still proves only the sampled moments.
+  ctrlpid(){ local out rc; out=$(A shell pidof $PKG 2>&1); rc=$?; out=$(printf '%s' "$out" | tr -d '\r')
+    if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then echo "control integrity: pidof TIMEOUT rc=$rc at +$((SECONDS-START))s - sample UNKNOWN" >> out/steps.txt; return 2; fi
+    case "$out" in *error*|*"device not found"|*"device offline"|*"closed"*) echo "control integrity: pidof transport error: $(printf '%s' "$out" | head -c 120) - sample UNKNOWN" >> out/steps.txt; return 2;; esac
+    case "$out" in ""|*[0-9]*) ;; *) echo "control integrity: pidof unexpected output: $(printf '%s' "$out" | head -c 120) - sample UNKNOWN" >> out/steps.txt; return 2;; esac
+    [ -n "$out" ] && return 0; return 1; }
+  if ctrlpid; then CTRL_CLEAN=0; echo "control integrity: app process PRESENT at control start (no launch was issued)" >> out/steps.txt; elif [ $? -eq 2 ]; then CTRL_CLEAN=2; echo "control integrity: start sample UNKNOWN - no-launch claim unverifiable" >> out/steps.txt; fi
   nap 20; vitals; shot c01_t0
   for i in $(seq 1 ${EMU_CTRL_ITERS:-22}); do chk; dump; vitals
-    ctrlpid && { CTRL_CLEAN=0; echo "control integrity: app process appeared at iter $i (no launch was issued)" >> out/steps.txt; }
+    if ctrlpid; then CTRL_CLEAN=0; echo "control integrity: app process appeared at iter $i (no launch was issued)" >> out/steps.txt; elif [ $? -eq 2 ]; then [ $CTRL_CLEAN -eq 1 ] && CTRL_CLEAN=2; fi
     [ $((i % 4)) -eq 0 ] && shot c02_iter$i
     [ $((i % 6)) -eq 0 ] && forensic ctrl$i
     echo "ctrl iter $i focus=$(A shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d '\r')" >> out/steps.txt
     nap 8; done
   echo "ctrl anr_in_logcat=$(grep -c 'ANR in' out/logcat_secure.txt 2>/dev/null) systemui_not_responding=$(grep -c "isn't responding" out/ui.xml 2>/dev/null)" >> out/steps.txt
   if [ $CTRL_CLEAN -eq 1 ]; then
-    echo "control integrity: no $PKG process at start or any of ${EMU_CTRL_ITERS:-22} iterations - no direct or indirect app activation during the control window" >> out/steps.txt
-    echo "CONTROL-INTEGRITY: no app process at any sampled point (start + all iterations); no-launch claim verified live" >> $R
+    echo "control integrity: no $PKG process at start or any of ${EMU_CTRL_ITERS:-22} iterations - no direct or indirect app activation at any SAMPLED moment (sampling is not continuous proof)" >> out/steps.txt
+    echo "CONTROL-INTEGRITY: no app process at any sampled point (start + all iterations); no-launch verified at sampled moments only" >> $R
+  elif [ $CTRL_CLEAN -eq 2 ]; then
+    echo "FAIL: CONTROL-INTEGRITY: pidof sampling UNKNOWN (transport/timeout/unexpected output) - no-launch claim UNVERIFIABLE this run; control invalid (neither an app pass nor an app fail; do not interpret this run either way)" >> $R
   else
     echo "FAIL: CONTROL-INTEGRITY: app process observed during the no-launch control - control INVALID (neither an app pass nor an app fail; do not interpret this run either way)" >> $R
   fi

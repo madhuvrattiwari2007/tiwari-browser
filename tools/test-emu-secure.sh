@@ -87,6 +87,8 @@ run lock_noprompt 0 400 "^NOTRUN: check 8 \\(lock prompt\\): no credential promp
 run lock_leak 1 400 "^FAIL: check 8 \\(lock prompt\\): credential prompt shown BUT private page content readable" -x "^PASS: check 8 \\(lock prompt\\)"
 CONTROL=1 EMU_CTRL_ITERS=5 run control 0 "^CONTROL: app-free" "^PASS: test APK installed" "^CONTROL-INTEGRITY: no app process at any sampled point" -x "^PASS: app launched" -x "^PASS: check" -x "^FAIL"
 CONTROL=1 EMU_CTRL_ITERS=5 run control_dirty 1 "^FAIL: CONTROL-INTEGRITY: app process observed" -x "^CONTROL-INTEGRITY: no app process" -x "^PASS: app launched" -x "^PASS: check"
+CONTROL=1 EMU_CTRL_ITERS=5 run control_unknown 1 "^FAIL: CONTROL-INTEGRITY: pidof sampling UNKNOWN" -x "^FAIL: CONTROL-INTEGRITY: app process observed" -x "no-launch verified" -x "^PASS: check"
+ATO=2 CONTROL=1 EMU_CTRL_ITERS=3 run control_slowpid 1 "^FAIL: CONTROL-INTEGRITY: pidof sampling UNKNOWN" "STEPS:pidof TIMEOUT" -x "no-launch verified" -x "^PASS: check"
 TIMING=1 run timing 0 "^TIMING: no-tap" "^PASS: app launched" "^PASS: build identity" -x "^PASS: check 2" -x "^FAIL"
 SWWR=1 TIMING=1 run timing_swwr 0 "^TIMING: no-tap" "^PASS: app launched" -x "^FAIL"
 SWWR=1 run swwr_happy 0 "^PASS: check 2: address bar element shows tiwari://notes" "^PASS: check 9b" -x "^FAIL"
