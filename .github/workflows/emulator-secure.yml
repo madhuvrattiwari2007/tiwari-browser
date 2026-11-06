@@ -19,7 +19,7 @@ jobs:
       # Run 39 lesson: a key under the runner action's with: is an action input, NOT an environment variable -
       # unknown inputs are ignored, so EXT_ONLY never reached the script and the baseline replayed.
       EXT_ONLY: '1'        # mode selector read by tools/emu-secure.sh (skips the 20-check baseline)
-      # CONTROL consumed by run 42208320470 (clean survival); LAUNCH_IDLE is the active diagnostic below
+      # CONTROL consumed by run 42208320470 (clean survival); LAUNCH_IDLE consumed by R-idle 42211517441 (wedge, zero fixture navigation); neither env present in this run
       EXPECT_WM: '480x800'   # v505 framebuffer-override run (main review pending): resolution gate arm; harness aborts NOTRUN if effective geometry differs
       EXPECT_WMD: '240'    # hdpi for the 480x800 override (320x533 dp viewport)
       STAGES: 'F'          # focused F pass (F3 history/nonpersistence chain); FMSUB unset (FM samples not requested); per-run scope+evidence: recovery/runlogs/ (authorizations live in the evidence notes, never in this file)
