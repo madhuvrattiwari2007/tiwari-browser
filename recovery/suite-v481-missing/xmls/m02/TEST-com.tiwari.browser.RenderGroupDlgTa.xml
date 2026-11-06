@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderGroupDlgTa" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:47:35.882Z" hostname="e2b.local" time="0.117">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderGroupDlgTa" time="0.116"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

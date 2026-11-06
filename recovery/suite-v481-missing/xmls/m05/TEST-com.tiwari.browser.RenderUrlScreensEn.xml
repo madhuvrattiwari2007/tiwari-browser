@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderUrlScreensEn" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:50:11.010Z" hostname="e2b.local" time="1.713">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderUrlScreensEn" time="1.713"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

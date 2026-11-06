@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderNewLblTa" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:48:15.112Z" hostname="e2b.local" time="0.131">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderNewLblTa" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

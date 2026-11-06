@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.FormPromptsWiringTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:45:23.318Z" hostname="e2b.local" time="5.993">
+  <properties/>
+  <testcase name="badColourStaysOpenGoodColourAnswers" classname="com.tiwari.browser.FormPromptsWiringTest" time="2.303"/>
+  <testcase name="updateResetsToEngineCheckedState" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.431"/>
+  <testcase name="cancelDismissesPrompt" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.276"/>
+  <testcase name="multipleChoiceCollectsOnlyEnabledCheckedIds" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.294"/>
+  <testcase name="oversizedDefaultTextRefusedVisiblyAndLongOnesKeptWhole" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.253"/>
+  <testcase name="outOfRangeTimeReopensPickerAndSendsNothing" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.758"/>
+  <testcase name="datePickerAnswersWithPageFormatAndCancelDismisses" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.548"/>
+  <testcase name="textPromptConfirmAndCancelAnswerOnce" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.187"/>
+  <testcase name="singleChoiceOnlyPreselectedRowIsChecked" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.264"/>
+  <testcase name="engineDismissClosesDialogWithoutAnswering" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.158"/>
+  <testcase name="timeAndDateTimeLocalSerialise" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.3"/>
+  <testcase name="singleChoiceTapConfirmsTheIdNotTheIndexAndDisabledDoesNothing" classname="com.tiwari.browser.FormPromptsWiringTest" time="0.215"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @2dcd168a)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

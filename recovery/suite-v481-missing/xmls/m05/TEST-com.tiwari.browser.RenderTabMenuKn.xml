@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderTabMenuKn" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:50:00.748Z" hostname="e2b.local" time="0.156">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderTabMenuKn" time="0.156"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

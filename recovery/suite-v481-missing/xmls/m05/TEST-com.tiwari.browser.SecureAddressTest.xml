@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SecureAddressTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:50:17.273Z" hostname="e2b.local" time="0.061">
+  <properties/>
+  <testcase name="mapsOurSecurePagesToTheirTiwariAddress" classname="com.tiwari.browser.SecureAddressTest" time="0.06"/>
+  <testcase name="refusesEverythingElse" classname="com.tiwari.browser.SecureAddressTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

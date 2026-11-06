@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.NightCssTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-06T02:46:09.990Z" hostname="e2b.local" time="0.011">
+  <properties/>
+  <testcase name="noDoubleReinvertOfNestedMedia" classname="com.tiwari.browser.NightCssTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
