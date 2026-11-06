@@ -1,4 +1,4 @@
-# Internal-address route map (release acceptance) - v491 / current source c41530c app bytes (2026-11-06)
+# Internal-address route map (release acceptance) - v491 / current source c41530c app bytes (2026-11-06, CUR6-updated 12:15 IST)
 Source of truth: InternalPages.kt (enum/table/listed), InternalDocs.kt:14-25 (SENSITIVE/PRIVATE_DATA/DONE/SECURE_OK),
 SecureBridge.kt:31 secureOpenOf, MainActivity:3551 openInternal, Cfg.kt:18-24.
 
@@ -14,10 +14,10 @@ SecureBridge.kt:31 secureOpenOf, MainActivity:3551 openInternal, Cfg.kt:18-24.
 |---|---|---|
 | tiwari://notes | NOTES | F2 PASS CUR5 + F8 black capture CUR5 (owner-inspected) |
 | tiwari://offline | OFFLINE | F5 PASS CUR5 + F8 black capture CUR5 (owner-inspected) |
-| tiwari://password-generator | PASSGEN | F4 PASS run53 STALE bytes; CUR6 in flight (F4 + capture) |
-| tiwari://tabs | TABS | capture run53 STALE; CUR6 in flight (capture) |
-| tiwari://history | HISTORY | F3 chain: never all-green; CUR6 in flight |
-| tiwari://bookmarks | BOOKMARKS | F1 PASS run53 STALE bytes; CUR6 in flight |
+| tiwari://password-generator | PASSGEN | F4 PASS CUR6 (current bytes) + F8 black capture CUR6 (owner-inspected) |
+| tiwari://tabs | TABS | F8 black capture CUR6 (owner-inspected, current bytes) |
+| tiwari://history | HISTORY | F3 chain: never all-green; last attempt run51 (STAGES=F); CUR6 did NOT execute F3 (FMSUB scope error - harness-fixed locally as v492, unpushed); F3 requal needs STAGES=F |
+| tiwari://bookmarks | BOOKMARKS | F1 PASS CUR6 (current bytes) |
 | tiwari://read-later | READ_LATER | F7 PASS x2 CUR1/CUR2 (app source byte-identical to current) |
 | tiwari://recently-closed | CLOSED | none on current bytes (P-stage run45 stale) |
 | tiwari://sessions | SESSIONS | none current (run45 stale) |
