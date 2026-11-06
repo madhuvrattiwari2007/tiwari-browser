@@ -24,3 +24,8 @@ APK: browser-debug.apk sha256=8a074c76dcde02d3aa3cbb769506f8798680c73127b183fe13
 - FMSUB=F5,F2 exact; F1/F4/F6/F7/F8 keep prior verdicts (NOT re-qualified this run). check 7 (a11y/autofill), 3b, crash-format, release-default flags NOTRUN as documented.
 - Host suite (340 classes/1243 tests) and shell harness counts remain SEPARATE.
 - Gate at push: gross $5.74 metered, $0.00 net billed, all 5 budgets $0.00/$0.00 Usage blocked. Cost = included allowance only; final billed cost posts later.
+
+## F8 owner pixel inspection (owner agent, 2026-11-06 11:33 IST) - VERDICT: PASS (FLAG_SECURE confirmed)
+Pixel-inspected 4 sensitive-page captures: f_notes_page.png + f_offline_page.png (CUR5, sha c41530c, current bytes) and f_passgen_page.png + f_tabs_page.png (run53, sha 8a1f872, stale app bytes).
+Method: direct visual inspection of the CUR5 notes capture (fully black except the system navigation bar: back/home/recents glyphs) + pixel statistics for all four: 768x1280, per-channel extrema (0,102), exactly 2454/983040 non-black(>8) pixels each (0.25%) - identical stats across all four, consistent with nav-bar-only nonblack content. No page text, controls, or WebView content visible in any capture.
+Caveat: passgen/tabs captures are on stale app bytes (8a1f872); re-capture all four on the final consolidated run.
