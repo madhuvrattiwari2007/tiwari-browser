@@ -1,0 +1,7 @@
+ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)
+ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)
+ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)
+ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)
+ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)
+ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)
+ui.py: no grounded web target for this action (label absent from the page content, or Gecko exposes no clickable node/ancestor; fail-closed)
