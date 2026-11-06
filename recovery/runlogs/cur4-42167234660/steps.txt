@@ -1,0 +1,69 @@
+STAGES filter active (FM); skipped stages emit no lines
+adb root: 1 ()
+adb install rc=0 after 31s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.52 at +95s
+SWWR: config pushed rc=0 to /data/local/tmp/com.tiwari.browser.one-geckoview-config.yaml; debuggable flag: DEBUGGABLE
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +98s pid=[2606]
+settle: load 5.68 at +108s
+ANR DIALOG #1 seen at +111s: text="System UI isn't responding"
+ANR DIALOG: tapped Wait
+vitals +135s state=device load=4.76 3.97 1.70 2/1837 3162 mem=MemAvailable:    2093920 kB
+shot s01_launch: bytes=96488 secs=0 at +135s
+onboarding: tapped Skip
+onboarding: tapped Not now
+onboarding dialogs dismissed: 2
+vitals +154s state=device load=3.67 3.77 1.68 1/1831 3279 mem=MemAvailable:    2212240 kB
+shot s01b_after_onboarding: bytes=98991 secs=1 at +155s
+settle: load 3.67 at +155s
+backend-log-lines(post_onboarding): 1 ; 
+forensic post_onboarding at +155s pid=2606 root=1
+EXT_ONLY: 20-check baseline skipped this run (the run-38 baseline evidence predates the TEST_BUILD-only markers; final consolidated qualification re-covers it on final bytes); onboarding/settle/server ran unconditionally; notes+big seeded at +168s
+stage F: begin +168s
+stageF: run-as probe ok; real prefs read bytes=[60802]
+stageF: baselines history=17B prefs=60816B at +168s
+stage FM: begin +168s
+navtyped: native url hidden, tapped start-page search input at 245,1107
+navtyped(http://10.0.2.2:8000/privmark.html?f=off-4216723466012978) try 1: wm=768x1280 focus=  mCurrentFocus=Window{c284f87 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[http://10.0.2.2:8000/privmark.html?f=off-4216723466012978]
+tapsheet(More): row not visible, in-sheet scroll 1/3 at +209s
+tapsheet(More): tapped 452 1114 at +214s
+tapsheet(Save offline): tapped 452 842 at +221s
+stageF(F5): menu_offline_save evidence 0->1 marker_files=2
+stageF(F5): save outcome evidence=offline_save_stored
+navtyped(tiwari://offline) try 1: wm=768x1280 focus=  mCurrentFocus=Window{c284f87 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://offline]
+shot f_offline_page: bytes=8377 secs=0 at +259s
+stageF(F5): marker_files=2 listed=1
+tapact(PRIVMARK-SAMPLE): grounded target 384,927 (ui.py act; dump tapact_PRIVMARKSAMPLE_act.xml)
+tapact(PRIVMARK-SAMPLE): tapped 384,927 at 1793942715
+tapact(PRIVMARK-SAMPLE): op=act seen after ~2s at 1793942717 [ack op=act page=offline cls=act.other geo=16,349,368,418 ev=192,375 vp=384,503,0 sr=1]
+f5readview(Delete): reading-view establishment back_structural=1 doc_pre=[doc_reply bytes=763 page=offline] doc_post=[doc_reply bytes=1313 page=offline] (doc size corroboration only) marker_visible=1 established=1
+f5readview(Delete): probe 2 corroboration back_visible=0 marker_visible=0 (viewport rows, never identity)
+f5readview(Delete): row visible at probe 3 (dump f5_read_3.xml)
+tapact(Delete): grounded target 384,1038 (ui.py act; dump tapact_Delete_act.xml)
+tapact(Delete): tapped 384,1038 at 1793942733
+tapact(Delete): op=act seen after ~2s at 1793942736 [ack op=act page=offline cls=act.other geo=16,404,368,455 ev=192,430 vp=384,503,484 sr=1]
+taexpose(=Delete this offline copy): list EXHAUSTED at swipe 3, control absent (top+bottom stable)
+navtyped(tiwari://notes) try 1: wm=768x1280 focus=  mCurrentFocus=Window{c284f87 u0 com.tiwari.browser.one/com.tiwari.browser.MainActivity} native_url_visible_after=1 addr=[tiwari://notes]
+shot f_notes_page: bytes=8377 secs=0 at +352s
+tapfield(Add): tapped field at 384 716 at +355s
+tapfield(Add): post-tap EditText-focused=no (informational: Gecko may not surface web-input focus as an android EditText; entry confirmation is the intended-field value readback, not this signal)
+fieldread: marker present on the bound input node (text length 26; value never logged)
+tapact(Save): grounded target 130,997 (ui.py act; dump tapact_Save_act.xml)
+tapact(Save): tapped 130,997 at 1793942802
+tapact(Save): op=act seen after ~2s at 1793942804 [ack op=act page=notes cls=act.note.new]
+tapact(SAMPLE-fixture-not-real-F2): grounded target 384,1098 (ui.py act; dump tapact_SAMPLEfixturenotrealF2_act.xml)
+tapact(SAMPLE-fixture-not-real-F2): tapped 384,1098 at 1793942819
+tapact(SAMPLE-fixture-not-real-F2): op=act seen after ~2s at 1793942821 [ack op=act page=notes cls=act.other geo=16,444,368,513 ev=192,460 vp=384,503,0 sr=1]
+stageF(F2): row ack identity [geo=16,444,368,513 ev=192,460 vp=384,503,0 sr=1]
+editorwait: editor identity confirmed at poll 3 (prefilled editor field with the marker + grounded Delete; dump f2_edit_3.xml)
+tapact(Delete): grounded target 384,917 (ui.py act; dump tapact_Delete_act.xml)
+tapact(Delete): tapped 384,917 at 1793942837
+tapact(Delete): op=act seen after ~2s at 1793942839 [ack op=act page=notes cls=act.other geo=16,344,368,395 ev=192,370 vp=384,503,551 sr=1]
+taexpose(=Delete this note): list EXHAUSTED at swipe 4, control absent (top+bottom stable)
+stage FM: done in 278s (total +446s)
+stage F: done in 278s (total +446s)
+backend-log-lines(exit): 1 ; 
+forensic exit at +446s pid=2606 root=1
+vitals +451s state=device load=2.38 2.73 1.77 1/1768 4761 mem=MemAvailable:    2231464 kB
+stop_emu done
