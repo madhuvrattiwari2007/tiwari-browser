@@ -1,0 +1,2093 @@
+[1] Manage audio focus  |  Android media  |  Android Developers — developer.android.com
+https://developer.android.com/media/optimize/audio-focus
+
+Manage audio focus | Android media | Android Developers
+
+ Manage audio focus
+
+Note: If you use ExoPlayer, consider letting ExoPlayer automatically manage audio focus by calling `setAudioAttributes` with `true` for the `handleAudioFocus` parameter. With this behavior enabled, your app shouldn't include any code for requesting or responding to audio focus changes.
+
+Two or more Android apps can play audio to the same output stream simultaneously, and the system mixes everything together. While this is technically impressive, it can be very aggravating to a user. To avoid every music app playing at the same time, Android introduces the idea of audio focus. Only one app can hold audio focus at a time.
+
+When your app needs to output audio, it should request audio focus. When it has focus, it can play sound. However, after you acquire audio focus you may not be able to keep it until you’re done playing. Another app can request focus, which preempts your hold on audio focus. If that happens, your app should pause playing or lower its volume to let users hear the new audio source more easily.
+
+Before Android 12 (API level 31), audio focus is not managed by the system. So, while app developers are encouraged to comply with the audio focus guidelines, if an app continues to play loudly even after losing audio focus on a device running Android 11 (API level 30) or lower, the system can't prevent it. However, this app behavior leads to a bad user experience and can often lead users to uninstall the misbehaving app.
+
+A well-designed audio app should manage audio focus according to these general guidelines:
+
+- Call `requestAudioFocus()` immediately before starting to play and verify that the call returns `AUDIOFOCUS_REQUEST_GRANTED`. Make the call to `requestAudioFocus()` in the `onPlay()` callback of your media session.
+- When another app gains audio focus, stop or pause playing, or duck (that is, reduce) the volume.
+- When playback stops (for example, when the app has nothing left to play), abandon audio focus. Your app doesn't have to abandon audio focus if the user pauses playback but might resume playback later.
+- Use `AudioAttributes` to describe the type of audio your app is playing. For example, for apps that play speech, specify `CONTENT_TYPE_SPEECH`.
+
+Audio focus is handled differently depending on the version of Android that is running:
+
+Android 12 (API level 31) or later
+: Audio focus is managed by the system. The system forces audio playback from an app to fade out when another app requests audio focus. The system also mutes audio playback when an incoming call is received.
+Android 8.0 (API level 26) through Android 11 (API level 30)
+: Audio focus is not managed by the system, but includes some changes that were introduced starting in Android 8.0 (API level 26).
+Android 7.1 (API level 25) and lower
+: Audio focus is not managed by the system, and apps manage audio focus using the `requestAudioFocus()` and `abandonAudioFocus()`.
+
+## Audio focus in Android 12 and higher
+
+Note: If an app targets Android 15 (API level 35) or higher, it cannot request audio focus unless it's the top app or running a foreground service. This requirement is similar to the existing requirements for audio playback. If an app requests audio focus when it does not meet these requirements, the method returns `AUDIOFOCUS_REQUEST_FAILED`.
+
+A media or game app that uses audio focus shouldn't play audio after it loses focus. In Android 12 (API level 31) and higher, the system enforces this behavior. When an app requests audio focus while another app has the focus and is playing, the system forces the playing app to fade out. The addition of the fade-out provides a smoother transition when going from one app to another.
+
+This fade out behavior happens when the following conditions are met:
+
+1. The first, currently playing app meets all of these criteria:
+
+- The app has either the `AudioAttributes.USAGE_MEDIA` or `AudioAttributes.USAGE_GAME` usage attribute.
+- The app successfully requested audio focus with `AudioManager.AUDIOFOCUS_GAIN`.
+- The app is not playing audio with content type `AudioAttributes.CONTENT_TYPE_SPEECH`.
+2. A second app requests audio focus with `AudioManager.AUDIOFOCUS_GAIN`.
+
+When these conditions are met, the audio system fades out the first app. At the end of the fade out, the system notifies the first app of focus loss. The app's players remain muted until the app requests audio focus again.
+
+### Existing audio focus behaviors
+
+You should also be aware of these other cases that involve a switch in audio focus.
+
+#### Automatic ducking
+
+Automatic ducking (temporarily reducing the audio level of one app so that another can be heard clearly) was introduced in Android 8.0 (API level 26).
+
+By having the system implement ducking, you don't have to implement ducking in your app.
+
+Automatic ducking also occurs when an audio notification grabs the focus from a playing app. The start of the notification playback is synchronized with the end of the ducking ramp.
+
+Automatic ducking happens when the following conditions are met:
+
+1. The first, currently-playing app meets all of these criteria:
+
+- The app successfully requested audio focus with any type of focus gain.
+- The app is not playing audio with content type `AudioAttributes.CONTENT_TYPE_SPEECH`.
+- The app did not set `AudioFocusRequest.Builder.setWillPauseWhenDucked(true)`.
+2. A second app requests audio focus with `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`.
+
+When these conditions are met, the audio system ducks all the active players of the first app while the second app has focus. When the second app abandons focus, it unducks them. The first app is not notified when it loses focus, so it doesn’t have to do anything.
+
+Note that automatic ducking is not performed when the user is listening to speech content, because the user might miss some of the program. For example, voice guidance for driving directions are not ducked.
+
+#### Mute current audio playback for incoming phone calls
+
+Some apps don't behave properly and continue playing audio during phone calls. This situation forces the user to find and mute or quit the offending app in order to hear their call. To prevent this, the system can mute audio from other apps while there is an incoming call. The system invokes this feature when an a incoming phone call is received and an app meets these conditions:
+
+- The app has either the `AudioAttributes.USAGE_MEDIA` or `AudioAttributes.USAGE_GAME` usage attribute.
+- The app successfully requested audio focus (any focus gain) and is playing audio.
+
+If an app continues playing during the call, its playback is muted until the call ends. However, if an app starts playing during the call, that player is not muted on the assumption that the user started playback intentionally.
+
+## Audio focus in Android 8.0 through Android 11
+
+Beginning with Android 8.0 (API level 26), when you call `requestAudioFocus()` you must supply an `AudioFocusRequest` parameter. The `AudioFocusRequest` contains information about the audio context and capabilities of your app. The system uses this information to manage the gain and loss of audio focus automatically. To release audio focus, call the method `abandonAudioFocusRequest()` which also takes an `AudioFocusRequest` as its argument. Use the same `AudioFocusRequest` instance both when you request and abandon focus.
+
+To create an `AudioFocusRequest`, use an `AudioFocusRequest.Builder`. Since a focus request must always specify the type of the request, the type is included in the constructor for the builder. Use the builder's methods to set the other fields of the request.
+
+The `FocusGain` field is required; all the other fields are optional.
+
+| Method | Notes |
+| --- | --- |
+| `setFocusGain()` | This field is required in every request. It takes the same values as the `durationHint` used in the pre-Android 8.0 call to `requestAudioFocus()`: `AUDIOFOCUS_GAIN`, `AUDIOFOCUS_GAIN_TRANSIENT`, `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, or `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE`. |
+| `setAudioAttributes()` | `AudioAttributes` describes the use case for your app. The system looks at them when an app gains and loses audio focus. Attributes supersede the notion of stream type. In Android 8.0 (API level 26) and later, stream types for any operation other than volume controls are deprecated. Use the same attributes in the focus request that you use in your audio player (as shown in the example following this table). Use an `AudioAttributes.Builder` to specify the attributes first, then use this method to assign the attributes to the request. If not specified, `AudioAttributes` defaults to `AudioAttributes.USAGE_MEDIA`. |
+| `setWillPauseWhenDucked()` | When another app requests focus with `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, the app that has focus does not usually receive an `onAudioFocusChange()` callback because the system can do the ducking by itself. When you need to pause playback rather than duck the volume, call `setWillPauseWhenDucked(true)` and create and set an `OnAudioFocusChangeListener`, as described in automatic ducking. |
+| `setAcceptsDelayedFocusGain()` | A request for audio focus can fail when the focus is locked by another app. This method enables delayed focus gain: the ability to asynchronously acquire focus when it becomes available. Note that delayed focus gain only works if you also specify an `AudioManager.OnAudioFocusChangeListener` in the audio request, since your app needs to receive the callback in order to know that focus was granted. |
+| `setOnAudioFocusChangeListener()` | An `OnAudioFocusChangeListener` is only required if you also specify `willPauseWhenDucked(true)` or `setAcceptsDelayedFocusGain(true)` in the request. There are two methods for setting the listener: one with and one without a handler argument. The handler is the thread on which the listener runs. If you do not specify a handler, the handler associated with the main `Looper` is used. |
+
+The following example shows how to use an `AudioFocusRequest.Builder` to build an `AudioFocusRequest` and request and abandon audio focus:
+
+```
+// initializing variables for audio focus and playback management
+audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).run {
+    setAudioAttributes(AudioAttributes.Builder().run {
+        setUsage(AudioAttributes.USAGE_GAME)
+        setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        build()
+    })
+    setAcceptsDelayedFocusGain(true)
+    setOnAudioFocusChangeListener(afChangeListener, handler)
+    build()
+}
+val focusLock = Any()
+
+var playbackDelayed = false
+var playbackNowAuthorized = false
+
+// requesting audio focus and processing the response
+val res = audioManager.requestAudioFocus(focusRequest)
+synchronized(focusLock) {
+    playbackNowAuthorized = when (res) {
+        AudioManager.AUDIOFOCUS_REQUEST_FAILED -> false
+        AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> {
+            playbackNow()
+            true
+        }
+        AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> {
+            playbackDelayed = true
+            false
+        }
+        else -> false
+    }
+}
+
+// implementing OnAudioFocusChangeListener to react to focus changes
+override fun onAudioFocusChange(focusChange: Int) {
+    when (focusChange) {
+        AudioManager.AUDIOFOCUS_GAIN ->
+            if (playbackDelayed || resumeOnFocusGain) {
+                synchronized(focusLock) {
+                    playbackDelayed = false
+                    resumeOnFocusGain = false
+                }
+                playbackNow()
+            }
+        AudioManager.AUDIOFOCUS_LOSS -> {
+            synchronized(focusLock) {
+                resumeOnFocusGain = false
+                playbackDelayed = false
+            }
+            pausePlayback()
+        }
+        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+            synchronized(focusLock) {
+                // only resume if playback is being interrupted
+                resumeOnFocusGain = isPlaying()
+                playbackDelayed = false
+            }
+            pausePlayback()
+        }
+        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+            // ... pausing or ducking depends on your app
+        }
+    }
+}
+```
+
+```
+// initializing variables for audio focus and playback management
+audioManager = (AudioManager) Context.getSystemService(Context.AUDIO_SERVICE);
+playbackAttributes = new AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_GAME)
+        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+        .build();
+focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+        .setAudioAttributes(playbackAttributes)
+        .setAcceptsDelayedFocusGain(true)
+        .setOnAudioFocusChangeListener(afChangeListener, handler)
+        .build();
+final Object focusLock = new Object();
+
+boolean playbackDelayed = false;
+boolean playbackNowAuthorized = false;
+
+// requesting audio focus and processing the response
+int res = audioManager.requestAudioFocus(focusRequest);
+synchronized(focusLock) {
+    if (res == AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
+        playbackNowAuthorized = false;
+    } else if (res == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+        playbackNowAuthorized = true;
+        playbackNow();
+    } else if (res == AudioManager.AUDIOFOCUS_REQUEST_DELAYED) {
+        playbackDelayed = true;
+        playbackNowAuthorized = false;
+    }
+}
+
+// implementing OnAudioFocusChangeListener to react to focus changes
+@Override
+public void onAudioFocusChange(int focusChange) {
+    switch (focusChange) {
+        case AudioManager.AUDIOFOCUS_GAIN:
+            if (playbackDelayed || resumeOnFocusGain) {
+                synchronized(focusLock) {
+                    playbackDelayed = false;
+                    resumeOnFocusGain = false;
+                }
+                playbackNow();
+            }
+            break;
+        case AudioManager.AUDIOFOCUS_LOSS:
+            synchronized(focusLock) {
+                resumeOnFocusGain = false;
+                playbackDelayed = false;
+            }
+            pausePlayback();
+            break;
+        case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
+            synchronized(focusLock) {
+                // only resume if playback is being interrupted
+                resumeOnFocusGain = isPlaying();
+                playbackDelayed = false;
+            }
+            pausePlayback();
+            break;
+        case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
+            // ... pausing or ducking depends on your app
+            break;
+        }
+    }
+}
+```
+
+### Automatic ducking
+
+In Android 8.0 (API level 26), when another app requests focus with `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` the system can duck and restore the volume without invoking the app's `onAudioFocusChange()` callback.
+
+While automatic ducking is acceptable behavior for music and video playback apps, it isn't useful when playing spoken content, such as in an audio book app. In this case, the app should pause instead.
+
+If you want your app to pause when asked to duck rather than decrease its volume, create an `OnAudioFocusChangeListener` with an `onAudioFocusChange()` callback method that implements the desired pause/resume behavior. Call `setOnAudioFocusChangeListener()` to register the listener, and call `setWillPauseWhenDucked(true)` to tell the system to use your callback rather than perform automatic ducking.
+
+### Delayed focus gain
+
+Sometimes the system cannot grant a request for audio focus because the focus is "locked" by another app, such as during a phone call. In this case, `requestAudioFocus()` returns `AUDIOFOCUS_REQUEST_FAILED`. When this happens, your app should not proceed with audio playback because it did not gain focus.
+
+The method, `setAcceptsDelayedFocusGain(true)`, that lets your app handle a request for focus asynchronously. With this flag set, a request made when the focus is locked returns `AUDIOFOCUS_REQUEST_DELAYED`. When the condition that locked the audio focus no longer exists, such as when a phone call ends, the system grants the pending focus request and calls `onAudioFocusChange()` to notify your app.
+
+In order to handle the delayed gain of focus, you must create an `OnAudioFocusChangeListener` with an `onAudioFocusChange()` callback method that implements the desired behavior and register the listener by calling `setOnAudioFocusChangeListener()`.
+
+## Audio focus in Android 7.1 and lower
+
+When you call `requestAudioFocus()` you must specify a duration hint, which may be honored by another app that is currently holding focus and playing:
+
+- Request permanent audio focus (`AUDIOFOCUS_GAIN`) when you plan to play audio for the foreseeable future (for example, when playing music) and you expect the previous holder of audio focus to stop playing.
+- Request transient focus (`AUDIOFOCUS_GAIN_TRANSIENT`) when you expect to play audio for only a short time and you expect the previous holder to pause playing.
+- Request transient focus with ducking (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`) to indicate that you expect to play audio for only a short time and that it's OK for the previous focus owner to keep playing if it "ducks" (lowers) its audio output. Both audio outputs are mixed into the audio stream. Ducking is particularly suitable for apps that use the audio stream intermittently, such as for audible driving directions.
+
+The `requestAudioFocus()` method also requires an `AudioManager.OnAudioFocusChangeListener`. This listener should be created in the same activity or service that owns your media session. It implements the callback `onAudioFocusChange()` that your app receives when some other app acquires or abandons audio focus.
+
+The following snippet requests permanent audio focus on the stream `STREAM_MUSIC` and registers an `OnAudioFocusChangeListener` to handle subsequent changes in audio focus. (The change listener is discussed in Responding to an audio focus change.)
+
+```
+audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+lateinit var afChangeListener AudioManager.OnAudioFocusChangeListener
+
+...
+// Request audio focus for playback
+val result: Int = audioManager.requestAudioFocus(
+        afChangeListener,
+        // Use the music stream.
+        AudioManager.STREAM_MUSIC,
+        // Request permanent focus.
+        AudioManager.AUDIOFOCUS_GAIN
+)
+
+if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+    // Start playback
+}
+```
+
+```
+AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+AudioManager.OnAudioFocusChangeListener afChangeListener;
+
+...
+// Request audio focus for playback
+int result = audioManager.requestAudioFocus(afChangeListener,
+                             // Use the music stream.
+                             AudioManager.STREAM_MUSIC,
+                             // Request permanent focus.
+                             AudioManager.AUDIOFOCUS_GAIN);
+
+if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+    // Start playback
+}
+```
+
+When you finish playback, call `abandonAudioFocus()`.
+
+```
+audioManager.abandonAudioFocus(afChangeListener)
+```
+
+```
+// Abandon audio focus when playback complete
+audioManager.abandonAudioFocus(afChangeListener);
+```
+
+This notifies the system that you no longer require focus and unregisters the associated `OnAudioFocusChangeListener`. If you requested transient focus, this will notify an app that paused or ducked that it may continue playing or restore its volume.
+
+## Responding to an audio focus change
+
+When an app acquires audio focus, it must be able to release it when another app requests audio focus for itself. When this happens, your app receives a call to the `onAudioFocusChange()` method in the `AudioFocusChangeListener` that you specified when the app called `requestAudioFocus()`.
+
+The `focusChange` parameter passed to `onAudioFocusChange()` indicates the kind of change that's happening. It corresponds to the duration hint used by the app that's acquiring focus. Your app should respond appropriately.
+
+Transient loss of focus
+: If the focus change is transient (`AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK` or `AUDIOFOCUS_LOSS_TRANSIENT`), your app should duck (if you are not relying on automatic ducking) or pause playing but otherwise maintain the same state.
+
+During a transient loss of audio focus, you should continue to monitor changes in audio focus and be prepared to resume normal playback when you regain the focus. When the blocking app abandons focus, you receive a callback (`AUDIOFOCUS_GAIN`). At this point, you can restore the volume to normal level or restart playback.
+Permanent loss of focus
+: If the audio focus loss is permanent (`AUDIOFOCUS_LOSS`), another app is playing audio. Your app should pause playback immediately, as it won't ever receive an `AUDIOFOCUS_GAIN` callback. To restart playback, the user must take an explicit action, like pressing the play transport control in a notification or app UI.
+
+The following code snippet demonstrates how to implement the `OnAudioFocusChangeListener` and its `onAudioFocusChange()` callback. Notice the use of a `Handler` to delay the stop callback on a permanent loss of audio focus.
+
+```
+private val handler = Handler()
+private val afChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+    when (focusChange) {
+        AudioManager.AUDIOFOCUS_LOSS -> {
+            // Permanent loss of audio focus
+            // Pause playback immediately
+            mediaController.transportControls.pause()
+            // Wait 30 seconds before stopping playback
+            handler.postDelayed(delayedStopRunnable, TimeUnit.SECONDS.toMillis(30))
+        }
+        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+            // Pause playback
+        }
+        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+            // Lower the volume, keep playing
+        }
+        AudioManager.AUDIOFOCUS_GAIN -> {
+            // Your app has been granted audio focus again
+            // Raise volume to normal, restart playback if necessary
+        }
+    }
+}
+```
+
+```
+private Handler handler = new Handler();
+AudioManager.OnAudioFocusChangeListener afChangeListener =
+  new AudioManager.OnAudioFocusChangeListener() {
+    public void onAudioFocusChange(int focusChange) {
+      if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
+        // Permanent loss of audio focus
+        // Pause playback immediately
+        mediaController.getTransportControls().pause();
+        // Wait 30 seconds before stopping playback
+        handler.postDelayed(delayedStopRunnable,
+          TimeUnit.SECONDS.toMillis(30));
+      }
+      else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+        // Pause playback
+      } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+        // Lower the volume, keep playing
+      } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
+        // Your app has been granted audio focus again
+        // Raise volume to normal, restart playback if necessary
+      }
+    }
+  };
+```
+
+The handler uses a `Runnable` that looks like this:
+
+```
+private var delayedStopRunnable = Runnable {
+    mediaController.transportControls.stop()
+}
+```
+
+```
+private Runnable delayedStopRunnable = new Runnable() {
+    @Override
+    public void run() {
+        getMediaController().getTransportControls().stop();
+    }
+};
+```
+
+To ensure the delayed stop does not kick in if the user restarts playback, call `mHandler.removeCallbacks(mDelayedStopRunnable)` in response to any state changes. For example, call `removeCallbacks()` in your Callback's `onPlay()`, `onSkipToNext()`, etc. You should also call this method in your service's `onDestroy()` callback when cleaning up the resources used by your service.
+
+Last updated 2026-10-28 UTC.
+
+[2] AudioManager  |  API reference  |  Android Developers — developer.android.com
+https://developer.android.com/reference/android/media/AudioManager#requestAudioFocus(android.media.AudioFocusRequest)
+
+AudioManager | API reference | Android Developers
+
+# AudioManager
+
+ `
+ public
+ 
+ 
+ 
+ class
+ AudioManager
+` `
+ 
+ extends Object
+ 
+ 
+ 
+` `
+ 
+ 
+ 
+` 
+
+| java.lang.Object | |
+| --- | --- |
+| ↳ | android.media.AudioManager |
+
+AudioManager provides access to volume and ringer mode control.
+
+## Summary
+
+| Nested classes | |
+| --- | --- |
+| `
+ 
+ 
+ 
+ 
+ class` | `AudioManager.AudioPlaybackCallback` Interface for receiving update notifications about the playback activity on the system. |
+| `
+ 
+ 
+ 
+ 
+ class` | `AudioManager.AudioRecordingCallback` Interface for receiving update notifications about the recording configuration. |
+| `
+ 
+ 
+ 
+ 
+ interface` | `AudioManager.OnAudioFocusChangeListener` Interface definition for a callback to be invoked when the audio focus of the system is updated. |
+| `
+ 
+ 
+ 
+ 
+ interface` | `AudioManager.OnCommunicationDeviceChangedListener` Listener registered by client to be notified upon communication audio device change. |
+| `
+ 
+ 
+ 
+ 
+ interface` | `AudioManager.OnModeChangedListener` Interface definition of a callback that is notified when the audio mode changes |
+| `
+ 
+ 
+ 
+ 
+ interface` | `AudioManager.OnPreferredMixerAttributesChangedListener` Interface to be notified of changes in the preferred mixer attributes. |
+
+| Constants | |
+| --- | --- |
+| `String` | `ACTION_AUDIO_BECOMING_NOISY` Broadcast intent, a hint for applications that audio is about to become 'noisy' due to a change in audio outputs. |
+| `String` | `ACTION_HDMI_AUDIO_PLUG` Broadcast Action: A sticky broadcast indicating an HDMI cable was plugged or unplugged. |
+| `String` | `ACTION_HEADSET_PLUG` Broadcast Action: Wired Headset plugged in or unplugged. |
+| `String` | `ACTION_MICROPHONE_MUTE_CHANGED` Broadcast Action: microphone muting state changed. |
+| `String` | `ACTION_SCO_AUDIO_STATE_CHANGED` This constant was deprecated in API level 15. Use `ACTION_SCO_AUDIO_STATE_UPDATED` instead |
+| `String` | `ACTION_SCO_AUDIO_STATE_UPDATED` This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. |
+| `String` | `ACTION_SPEAKERPHONE_STATE_CHANGED` This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. |
+| `int` | `ADJUST_LOWER` Decrease the ringer volume. |
+| `int` | `ADJUST_MUTE` Mute the volume. |
+| `int` | `ADJUST_RAISE` Increase the ringer volume. |
+| `int` | `ADJUST_SAME` Maintain the previous ringer volume. |
+| `int` | `ADJUST_TOGGLE_MUTE` Toggle the mute state. |
+| `int` | `ADJUST_UNMUTE` Unmute the volume. |
+| `int` | `AUDIOFOCUS_GAIN` Used to indicate a gain of audio focus, or a request of audio focus, of unknown duration. |
+| `int` | `AUDIOFOCUS_GAIN_TRANSIENT` Used to indicate a temporary gain or request of audio focus, anticipated to last a short amount of time. |
+| `int` | `AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE` Used to indicate a temporary request of audio focus, anticipated to last a short amount of time, during which no other applications, or system components, should play anything. |
+| `int` | `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` Used to indicate a temporary request of audio focus, anticipated to last a short amount of time, and where it is acceptable for other audio applications to keep playing after having lowered their output level (also referred to as "ducking"). |
+| `int` | `AUDIOFOCUS_LOSS` Used to indicate a loss of audio focus of unknown duration. |
+| `int` | `AUDIOFOCUS_LOSS_TRANSIENT` Used to indicate a transient loss of audio focus. |
+| `int` | `AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK` Used to indicate a transient loss of audio focus where the loser of the audio focus can lower its output volume if it wants to continue playing (also referred to as "ducking"), as the new focus owner doesn't require others to be silent. |
+| `int` | `AUDIOFOCUS_NONE` Used to indicate no audio focus has been gained or lost, or requested. |
+| `int` | `AUDIOFOCUS_REQUEST_DELAYED` A focus change request whose granting is delayed: the request was successful, but the requester will only be granted audio focus once the condition that prevented immediate granting has ended. |
+| `int` | `AUDIOFOCUS_REQUEST_FAILED` A failed focus change request. |
+| `int` | `AUDIOFOCUS_REQUEST_GRANTED` A successful focus change request. |
+| `int` | `AUDIO_SESSION_ID_GENERATE` A special audio session ID to indicate that the audio session ID isn't known and the framework should generate a new value. |
+| `int` | `DIRECT_PLAYBACK_BITSTREAM_SUPPORTED` Return value for `getDirectPlaybackSupport(AudioFormat,AudioAttributes)`: direct playback supported. |
+| `int` | `DIRECT_PLAYBACK_NOT_SUPPORTED` Return value for `getDirectPlaybackSupport(AudioFormat,AudioAttributes)`: direct playback not supported. |
+| `int` | `DIRECT_PLAYBACK_OFFLOAD_GAPLESS_SUPPORTED` Return value for `getDirectPlaybackSupport(AudioFormat,AudioAttributes)`: direct offload playback supported with gapless transitions. |
+| `int` | `DIRECT_PLAYBACK_OFFLOAD_SUPPORTED` Return value for `getDirectPlaybackSupport(AudioFormat,AudioAttributes)`: direct offload playback supported. |
+| `int` | `ENCODED_SURROUND_OUTPUT_ALWAYS` The surround sound formats are ALWAYS available, even if they are not detected by the hardware. |
+| `int` | `ENCODED_SURROUND_OUTPUT_AUTO` The surround sound formats are available for use if they are detected. |
+| `int` | `ENCODED_SURROUND_OUTPUT_MANUAL` Surround sound formats are available according to the choice of user, even if they are not detected by the hardware. |
+| `int` | `ENCODED_SURROUND_OUTPUT_NEVER` The surround sound formats are NEVER available, even if they are detected by the hardware. |
+| `int` | `ENCODED_SURROUND_OUTPUT_UNKNOWN` The mode for surround sound formats is unknown. |
+| `int` | `ERROR` A default error code. |
+| `int` | `ERROR_DEAD_OBJECT` An error code indicating that the object reporting it is no longer valid and needs to be recreated. |
+| `String` | `EXTRA_AUDIO_PLUG_STATE` Extra used in `ACTION_HDMI_AUDIO_PLUG` to communicate whether HDMI is plugged in or unplugged. |
+| `String` | `EXTRA_ENCODINGS` Extra used in `ACTION_HDMI_AUDIO_PLUG` to define the audio encodings supported by the connected HDMI device. |
+| `String` | `EXTRA_MAX_CHANNEL_COUNT` Extra used in `ACTION_HDMI_AUDIO_PLUG` to define the maximum number of channels supported by the HDMI device. |
+| `String` | `EXTRA_RINGER_MODE` The new ringer mode. |
+| `String` | `EXTRA_SCO_AUDIO_PREVIOUS_STATE` This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. |
+| `String` | `EXTRA_SCO_AUDIO_STATE` This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. |
+| `String` | `EXTRA_VIBRATE_SETTING` This constant was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode and listen to `RINGER_MODE_CHANGED_ACTION` instead. |
+| `String` | `EXTRA_VIBRATE_TYPE` This constant was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode and listen to `RINGER_MODE_CHANGED_ACTION` instead. |
+| `int` | `FLAG_ALLOW_RINGER_MODES` Whether to include ringer modes as possible options when changing volume. |
+| `int` | `FLAG_PLAY_SOUND` Whether to play a sound when changing the volume. |
+| `int` | `FLAG_REMOVE_SOUND_AND_VIBRATE` Removes any sounds/vibrate that may be in the queue, or are playing (related to changing volume). |
+| `int` | `FLAG_SHOW_UI` Show a toast containing the current volume. |
+| `int` | `FLAG_VIBRATE` Whether to vibrate if going into the vibrate ringer mode. |
+| `int` | `FX_BACK` Back sound |
+| `int` | `FX_FOCUS_NAVIGATION_DOWN` Focus has moved down |
+| `int` | `FX_FOCUS_NAVIGATION_LEFT` Focus has moved left |
+| `int` | `FX_FOCUS_NAVIGATION_RIGHT` Focus has moved right |
+| `int` | `FX_FOCUS_NAVIGATION_UP` Focus has moved up |
+| `int` | `FX_KEYPRESS_DELETE` IME delete keypress sound |
+| `int` | `FX_KEYPRESS_INVALID` Invalid keypress sound |
+| `int` | `FX_KEYPRESS_RETURN` IME return_keypress sound |
+| `int` | `FX_KEYPRESS_SPACEBAR` IME spacebar keypress sound |
+| `int` | `FX_KEYPRESS_STANDARD` IME standard keypress sound |
+| `int` | `FX_KEY_CLICK` Keyboard and direction pad click sound |
+| `int` | `GET_DEVICES_ALL` Specifies to the `AudioManager.getDevices(int)` method to include both source and sink devices. |
+| `int` | `GET_DEVICES_INPUTS` Specifies to the `AudioManager.getDevices(int)` method to include source (i.e. |
+| `int` | `GET_DEVICES_OUTPUTS` Specifies to the `AudioManager.getDevices(int)` method to include sink (i.e. |
+| `int` | `MODE_ASSISTANT_CONVERSATION` Use this mode whenever an assistant conversation mode is started. |
+| `int` | `MODE_CALL_REDIRECT` A telephony call is established and its audio is being redirected to another device. |
+| `int` | `MODE_CALL_SCREENING` Call screening in progress. |
+| `int` | `MODE_COMMUNICATION_REDIRECT` An audio/video chat or VoIP call is established and its audio is being redirected to another device. |
+| `int` | `MODE_CURRENT` Current audio mode. |
+| `int` | `MODE_INVALID` Invalid audio mode. |
+| `int` | `MODE_IN_CALL` In call audio mode. |
+| `int` | `MODE_IN_COMMUNICATION` In communication audio mode. |
+| `int` | `MODE_NORMAL` Normal audio mode: not ringing and no call established. |
+| `int` | `MODE_RINGTONE` Ringing audio mode. |
+| `int` | `NUM_STREAMS` This constant was deprecated in API level 15. Do not iterate on volume stream type values. |
+| `int` | `PLAYBACK_OFFLOAD_GAPLESS_SUPPORTED` Return value for `getPlaybackOffloadSupport(AudioFormat,AudioAttributes)`: offload playback supported with gapless transitions |
+| `int` | `PLAYBACK_OFFLOAD_NOT_SUPPORTED` Return value for `getPlaybackOffloadSupport(AudioFormat,AudioAttributes)`: offload playback not supported |
+| `int` | `PLAYBACK_OFFLOAD_SUPPORTED` Return value for `getPlaybackOffloadSupport(AudioFormat,AudioAttributes)`: offload playback supported |
+| `String` | `PROPERTY_OUTPUT_FRAMES_PER_BUFFER` Used as a key for `getProperty(String)` to request the native or optimal output buffer size for this device's low latency output stream, in decimal PCM frames. |
+| `String` | `PROPERTY_OUTPUT_SAMPLE_RATE` Used as a key for `getProperty(String)` to request the native or optimal output sample rate for this device's low latency output stream, in decimal Hz. |
+| `String` | `PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED` Used as a key for `getProperty(String)` to determine if the unprocessed audio source is available and supported with the expected frequency range and level response. |
+| `String` | `PROPERTY_SUPPORT_MIC_NEAR_ULTRASOUND` Used as a key for `getProperty(String)` to determine if the default microphone audio source supports near-ultrasound frequencies (range of 18 - 21 kHz). |
+| `String` | `PROPERTY_SUPPORT_SPEAKER_NEAR_ULTRASOUND` Used as a key for `getProperty(String)` to determine if the default speaker audio path supports near-ultrasound frequencies (range of 18 - 21 kHz). |
+| `String` | `RINGER_MODE_CHANGED_ACTION` Sticky broadcast intent action indicating that the ringer mode has changed. |
+| `int` | `RINGER_MODE_NORMAL` Ringer mode that may be audible and may vibrate. |
+| `int` | `RINGER_MODE_SILENT` Ringer mode that will be silent and will not vibrate. |
+| `int` | `RINGER_MODE_VIBRATE` Ringer mode that will be silent and will vibrate. |
+| `int` | `ROUTE_ALL` This constant was deprecated in API level 15. Do not set audio routing directly, use setSpeakerphoneOn(), setBluetoothScoOn() methods instead. |
+| `int` | `ROUTE_BLUETOOTH` This constant was deprecated in API level 15. use `ROUTE_BLUETOOTH_SCO` Do not set audio routing directly, use setSpeakerphoneOn(), setBluetoothScoOn() methods instead. |
+| `int` | `ROUTE_BLUETOOTH_A2DP` This constant was deprecated in API level 15. Do not set audio routing directly, use setSpeakerphoneOn(), setBluetoothScoOn() methods instead. |
+| `int` | `ROUTE_BLUETOOTH_SCO` This constant was deprecated in API level 15. Do not set audio routing directly, use setSpeakerphoneOn(), setBluetoothScoOn() methods instead. |
+| `int` | `ROUTE_EARPIECE` This constant was deprecated in API level 15. Do not set audio routing directly, use setSpeakerphoneOn(), setBluetoothScoOn() methods instead. |
+| `int` | `ROUTE_HEADSET` This constant was deprecated in API level 15. Do not set audio routing directly, use setSpeakerphoneOn(), setBluetoothScoOn() methods instead. |
+| `int` | `ROUTE_SPEAKER` This constant was deprecated in API level 15. Do not set audio routing directly, use setSpeakerphoneOn(), setBluetoothScoOn() methods instead. |
+| `int` | `SCO_AUDIO_STATE_CONNECTED` This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. |
+| `int` | `SCO_AUDIO_STATE_CONNECTING` This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. |
+| `int` | `SCO_AUDIO_STATE_DISCONNECTED` This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. |
+| `int` | `SCO_AUDIO_STATE_ERROR` This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. |
+| `int` | `STREAM_ACCESSIBILITY` Used to identify the volume of audio streams for accessibility prompts |
+| `int` | `STREAM_ALARM` Used to identify the volume of audio streams for alarms |
+| `int` | `STREAM_ASSISTANT` Used to identify the volume of audio streams for virtual assistant |
+| `int` | `STREAM_DTMF` Used to identify the volume of audio streams for DTMF Tones |
+| `int` | `STREAM_MUSIC` Used to identify the volume of audio streams for music playback |
+| `int` | `STREAM_NOTIFICATION` Used to identify the volume of audio streams for notifications |
+| `int` | `STREAM_RING` Used to identify the volume of audio streams for the phone ring |
+| `int` | `STREAM_SYSTEM` Used to identify the volume of audio streams for system sounds |
+| `int` | `STREAM_VOICE_CALL` Used to identify the volume of audio streams for phone calls |
+| `int` | `USE_DEFAULT_STREAM_TYPE` Suggests using the default stream type. |
+| `String` | `VIBRATE_SETTING_CHANGED_ACTION` This constant was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode and listen to `RINGER_MODE_CHANGED_ACTION` instead. |
+| `int` | `VIBRATE_SETTING_OFF` This constant was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode that can be queried via `getRingerMode()`. |
+| `int` | `VIBRATE_SETTING_ON` This constant was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode that can be queried via `getRingerMode()`. |
+| `int` | `VIBRATE_SETTING_ONLY_SILENT` This constant was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode that can be queried via `getRingerMode()`. |
+| `int` | `VIBRATE_TYPE_NOTIFICATION` This constant was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode that can be queried via `getRingerMode()`. |
+| `int` | `VIBRATE_TYPE_RINGER` This constant was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode that can be queried via `getRingerMode()`. |
+
+| Public methods | |
+| --- | --- |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ abandonAudioFocus(AudioManager.OnAudioFocusChangeListener l)
+ ` This method was deprecated in API level 26. use `abandonAudioFocusRequest(AudioFocusRequest)` |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ abandonAudioFocusRequest(AudioFocusRequest focusRequest)
+ ` Abandon audio focus. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ addOnCommunicationDeviceChangedListener(Executor executor, AudioManager.OnCommunicationDeviceChangedListener listener)
+ ` Adds a listener for being notified of changes to the communication audio device. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ addOnModeChangedListener(Executor executor, AudioManager.OnModeChangedListener listener)
+ ` Adds a listener to be notified of changes to the audio mode. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ addOnPreferredMixerAttributesChangedListener(Executor executor, AudioManager.OnPreferredMixerAttributesChangedListener listener)
+ ` Adds a listener for being notified of changes to the preferred mixer attributes. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ adjustStreamVolume(int streamType, int direction, int flags)
+ ` Adjusts the volume of a particular stream by one step in a direction. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ adjustSuggestedStreamVolume(int direction, int suggestedStreamType, int flags)
+ ` Adjusts the volume of the most relevant stream, or the given fallback stream. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ adjustVolume(int direction, int flags)
+ ` Adjusts the volume of the most relevant stream. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ adjustVolumeGroupVolume(int groupId, int direction, int flags)
+ ` Adjusts the volume of a particular group associated to given id by one step in a direction. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ canManageAssistantAudio()
+ ` Checks if the calling app can manage assistant audio. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ clearCommunicationDevice()
+ ` Cancels previous communication device selection made with `setCommunicationDevice(AudioDeviceInfo)`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ clearPreferredMixerAttributes(AudioAttributes attributes, AudioDeviceInfo device)
+ ` Clears the current preferred mixer attributes that were previously set via `setPreferredMixerAttributes(AudioAttributes,AudioDeviceInfo,AudioMixerAttributes)` Requires `Manifest.permission.MODIFY_AUDIO_SETTINGS` |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ dispatchMediaKeyEvent(KeyEvent keyEvent)
+ ` Sends a simulated key event for a media button. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ generateAudioSessionId()
+ ` Return a new audio session identifier not associated with any player or effect. |
+| `
+ 
+ 
+ 
+ 
+ 
+ List ` | `
+ getActivePlaybackConfigurations()
+ ` Returns the current active audio playback configurations of the device |
+| `
+ 
+ 
+ 
+ 
+ 
+ List ` | `
+ getActiveRecordingConfigurations()
+ ` Returns the current active audio recording configurations of the device. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getAllowedCapturePolicy()
+ ` Return the capture policy. |
+| `
+ 
+ 
+ 
+ 
+ 
+ List ` | `
+ getAudioDevicesForAttributes(AudioAttributes attributes)
+ ` Get the audio devices that would be used for the routing of the given audio attributes. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getAudioHwSyncForSession(int sessionId)
+ ` Retrieves the Hardware A/V synchronization ID corresponding to the given audio session ID. |
+| `
+ 
+ 
+ 
+ 
+ 
+ List ` | `
+ getAvailableCommunicationDevices()
+ ` Returns a list of audio devices that can be selected for communication use cases via `setCommunicationDevice(AudioDeviceInfo)`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ AudioDeviceInfo` | `
+ getCommunicationDevice()
+ ` Returns currently selected audio device for communication. |
+| `
+ 
+ 
+ 
+ 
+ 
+ AudioDeviceInfo[]` | `
+ getDevices(int flags)
+ ` Returns an array of `AudioDeviceInfo` objects corresponding to the audio devices currently connected to the system and meeting the criteria specified in the `flags` parameter. |
+| `
+ 
+ 
+ static
+ 
+ 
+ int` | `
+ getDirectPlaybackSupport(AudioFormat format, AudioAttributes attributes)
+ ` Returns a bitfield representing the different forms of direct playback currently available for a given audio format. |
+| `
+ 
+ 
+ 
+ 
+ 
+ List ` | `
+ getDirectProfilesForAttributes(AudioAttributes attributes)
+ ` Returns a list of direct `AudioProfile` that are supported for the specified `AudioAttributes`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ List ` | `
+ getDirectProfilesForAttributes(AudioAttributes attributes, int uid)
+ ` Returns a list of direct `AudioProfile` that are supported for the specified `AudioAttributes`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getEncodedSurroundMode()
+ ` Gets the surround sound mode. |
+| `
+ 
+ 
+ 
+ 
+ 
+ List ` | `
+ getMicrophones()
+ ` Returns a list of `MicrophoneInfo` that corresponds to the characteristics of all available microphones. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getMode()
+ ` Returns the current audio mode. |
+| `
+ 
+ 
+ 
+ 
+ 
+ String` | `
+ getParameters(String keys)
+ ` Gets a variable number of parameter values from audio hardware. |
+| `
+ 
+ 
+ static
+ 
+ 
+ int` | `
+ getPlaybackOffloadSupport(AudioFormat format, AudioAttributes attributes)
+ ` This method was deprecated in API level 33. Use `getDirectPlaybackSupport(AudioFormat,AudioAttributes)` instead |
+| `
+ 
+ 
+ 
+ 
+ 
+ AudioMixerAttributes` | `
+ getPreferredMixerAttributes(AudioAttributes attributes, AudioDeviceInfo device)
+ ` Returns current preferred mixer attributes that is set via `setPreferredMixerAttributes(AudioAttributes,AudioDeviceInfo,AudioMixerAttributes)` |
+| `
+ 
+ 
+ 
+ 
+ 
+ String` | `
+ getProperty(String key)
+ ` Returns the value of the property with the specified key. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getRingerMode()
+ ` Returns the current ringtone mode. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getRouting(int mode)
+ ` This method was deprecated in API level 15. Do not query audio routing directly, use isSpeakerphoneOn(), isBluetoothScoOn(), isBluetoothA2dpOn() and isWiredHeadsetOn() methods instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ Spatializer` | `
+ getSpatializer()
+ ` Return a handle to the optional platform's `Spatializer` |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getStreamMaxVolume(int streamType)
+ ` Returns the maximum volume index for a particular stream. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getStreamMinVolume(int streamType)
+ ` Returns the minimum volume index for a particular stream. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getStreamVolume(int streamType)
+ ` Returns the current volume index for a particular stream. |
+| `
+ 
+ 
+ 
+ 
+ 
+ float` | `
+ getStreamVolumeDb(int streamType, int index, int deviceType)
+ ` Returns the volume in dB (decibel) for the given stream type at the given volume index, on the given type of audio output device. |
+| `
+ 
+ 
+ 
+ 
+ 
+ Set ` | `
+ getSupportedDeviceTypes(int direction)
+ ` Returns a Set of unique Integers corresponding to audio device type identifiers that can potentially be connected to the system and meeting the criteria specified in the `direction` parameter. |
+| `
+ 
+ 
+ 
+ 
+ 
+ List ` | `
+ getSupportedMixerAttributes(AudioDeviceInfo device)
+ ` Returns the `AudioMixerAttributes` that can be used to set as preferred mixer attributes via `setPreferredMixerAttributes(AudioAttributes,AudioDeviceInfo,AudioMixerAttributes)`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getVibrateSetting(int vibrateType)
+ ` This method was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode that can be queried via `getRingerMode()`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ getVolumeGroupIdForAttributes(AudioAttributes attributes)
+ ` Returns the volume group id associated to the given `AudioAttributes`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isBluetoothA2dpOn()
+ ` This method was deprecated in API level 26. Use `AudioManager.getDevices(int)` instead to list available audio devices. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isBluetoothScoAvailableOffCall()
+ ` This method was deprecated in API level 37. This method is no longer necessary, the framework always supports SCO off call |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isBluetoothScoOn()
+ ` This method was deprecated in API level 34. Use `AudioManager.getCommunicationDevice()` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isCallScreeningModeSupported()
+ ` Indicates if the platform supports a special call screening and call monitoring mode. |
+| `
+ 
+ 
+ static
+ 
+ 
+ boolean` | `
+ isHapticPlaybackSupported()
+ ` Return if audio haptic coupled playback is supported or not. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isMicrophoneMute()
+ ` Checks whether the microphone mute is on or off. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isMusicActive()
+ ` Checks whether any music is active. |
+| `
+ 
+ 
+ static
+ 
+ 
+ boolean` | `
+ isOffloadedPlaybackSupported(AudioFormat format, AudioAttributes attributes)
+ ` Returns whether offloaded playback of an audio format is supported on the device. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isRampingRingerEnabled()
+ ` Returns the current user setting for ramping ringer on incoming phone call ringtone. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isSpeakerphoneOn()
+ ` This method was deprecated in API level 34. Use `AudioManager.getCommunicationDevice()` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isStreamMute(int streamType)
+ ` Returns the current mute state for a particular stream. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isSurroundFormatEnabled(int audioFormat)
+ ` Gets whether a certain surround format is enabled or not. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isVolumeFixed()
+ ` Indicates if the device implements a fixed volume policy. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isVolumeGroupMuted(int groupId)
+ ` Returns the current mute state for a particular volume group associated to the given id. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ isWiredHeadsetOn()
+ ` This method was deprecated in API level 15. Use `AudioManager.getDevices(int)` instead to list available audio devices. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ loadSoundEffects()
+ ` Load Sound effects. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ playSoundEffect(int effectType)
+ ` Plays a sound effect (Key clicks, lid open/close...) |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ playSoundEffect(int effectType, float volume)
+ ` Plays a sound effect (Key clicks, lid open/close...) |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ registerAudioDeviceCallback(AudioDeviceCallback callback, Handler handler)
+ ` Registers an `AudioDeviceCallback` object to receive notifications of changes to the set of connected audio devices. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ registerAudioPlaybackCallback(AudioManager.AudioPlaybackCallback cb, Handler handler)
+ ` Register a callback to be notified of audio playback changes through `AudioPlaybackCallback` |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ registerAudioRecordingCallback(AudioManager.AudioRecordingCallback cb, Handler handler)
+ ` Register a callback to be notified of audio recording changes through `AudioRecordingCallback` |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ registerMediaButtonEventReceiver(ComponentName eventReceiver)
+ ` This method was deprecated in API level 21. Use `MediaSession.setMediaButtonReceiver(PendingIntent)` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ registerMediaButtonEventReceiver(PendingIntent eventReceiver)
+ ` This method was deprecated in API level 21. Use `MediaSession.setMediaButtonReceiver(PendingIntent)` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ registerRemoteControlClient(RemoteControlClient rcClient)
+ ` This method was deprecated in API level 21. Use `MediaSession` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ registerRemoteController(RemoteController rctlr)
+ ` This method was deprecated in API level 21. Use `MediaSessionManager.addOnActiveSessionsChangedListener(android.media.session.MediaSessionManager.OnActiveSessionsChangedListener,ComponentName)` and `MediaController` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ removeOnCommunicationDeviceChangedListener(AudioManager.OnCommunicationDeviceChangedListener listener)
+ ` Removes a previously added listener of changes to the communication audio device. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ removeOnModeChangedListener(AudioManager.OnModeChangedListener listener)
+ ` Removes a previously added listener for changes to audio mode. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ removeOnPreferredMixerAttributesChangedListener(AudioManager.OnPreferredMixerAttributesChangedListener listener)
+ ` Removes a previously added listener of changes to the preferred mixer attributes. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ requestAudioFocus(AudioFocusRequest focusRequest)
+ ` Request audio focus. |
+| `
+ 
+ 
+ 
+ 
+ 
+ int` | `
+ requestAudioFocus(AudioManager.OnAudioFocusChangeListener l, int streamType, int durationHint)
+ ` This method was deprecated in API level 26. use `requestAudioFocus(AudioFocusRequest)` |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setAllowedCapturePolicy(int capturePolicy)
+ ` Specifies whether the audio played by this app may or may not be captured by other apps or the system. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setBluetoothA2dpOn(boolean on)
+ ` This method was deprecated in API level 15. Use `MediaRouter.selectRoute` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setBluetoothScoOn(boolean on)
+ ` This method was deprecated in API level 37. Use `ERROR(AudioManager.setCommunicationDevice()/#setCommunicationDevice() AudioManager.setCommunicationDevice())` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ setCommunicationDevice(AudioDeviceInfo device)
+ ` Selects the audio device that should be used for communication use cases, for instance voice or video calls. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ setEncodedSurroundMode(int mode)
+ ` Sets the surround sound mode. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setMicrophoneMute(boolean on)
+ ` Sets the microphone mute on or off. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setMode(int mode)
+ ` Sets the audio mode. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setParameters(String keyValuePairs)
+ ` Sets a variable number of parameter values to audio hardware. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ setPreferredMixerAttributes(AudioAttributes attributes, AudioDeviceInfo device, AudioMixerAttributes mixerAttributes)
+ ` Configures the mixer attributes for a particular `AudioAttributes` over a given `AudioDeviceInfo`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setRingerMode(int ringerMode)
+ ` Sets the ringer mode. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setRouting(int mode, int routes, int mask)
+ ` This method was deprecated in API level 15. Do not set audio routing directly, use setSpeakerphoneOn(), setBluetoothScoOn() methods instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setSpeakerphoneOn(boolean on)
+ ` This method was deprecated in API level 34. Use `AudioManager.setCommunicationDevice(AudioDeviceInfo)` or `AudioManager.clearCommunicationDevice()` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setStreamMute(int streamType, boolean state)
+ ` This method was deprecated in API level 23. Use `adjustStreamVolume(int, int, int)` with `ADJUST_MUTE` or `ADJUST_UNMUTE` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setStreamSolo(int streamType, boolean state)
+ ` This method was deprecated in API level 23. Do not use. If you need exclusive audio playback use `requestAudioFocus(AudioFocusRequest)`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setStreamVolume(int streamType, int index, int flags)
+ ` Sets the volume index for a particular stream. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ setSurroundFormatEnabled(int audioFormat, boolean enabled)
+ ` Sets and persists a certain surround format as enabled or not. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setVibrateSetting(int vibrateType, int vibrateSetting)
+ ` This method was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode that can be queried via `getRingerMode()`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ setWiredHeadsetOn(boolean on)
+ ` This method was deprecated in API level 15. Do not use. |
+| `
+ 
+ 
+ 
+ 
+ 
+ boolean` | `
+ shouldVibrate(int vibrateType)
+ ` This method was deprecated in API level 16. Applications should maintain their own vibrate policy based on current ringer mode that can be queried via `getRingerMode()`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ startBluetoothSco()
+ ` This method was deprecated in API level 34. Use `AudioManager.setCommunicationDevice(AudioDeviceInfo)` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ stopBluetoothSco()
+ ` This method was deprecated in API level 34. Use `AudioManager.clearCommunicationDevice()` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ unloadSoundEffects()
+ ` Unload Sound effects. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ unregisterAudioDeviceCallback(AudioDeviceCallback callback)
+ ` Unregisters an `AudioDeviceCallback` object which has been previously registered to receive notifications of changes to the set of connected audio devices. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ unregisterAudioPlaybackCallback(AudioManager.AudioPlaybackCallback cb)
+ ` Unregister an audio playback callback previously registered with `registerAudioPlaybackCallback(AudioPlaybackCallback,Handler)`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ unregisterAudioRecordingCallback(AudioManager.AudioRecordingCallback cb)
+ ` Unregister an audio recording callback previously registered with `registerAudioRecordingCallback(AudioRecordingCallback,Handler)`. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ unregisterMediaButtonEventReceiver(ComponentName eventReceiver)
+ ` This method was deprecated in API level 21. Use `MediaSession` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ unregisterMediaButtonEventReceiver(PendingIntent eventReceiver)
+ ` This method was deprecated in API level 21. Use `MediaSession` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ unregisterRemoteControlClient(RemoteControlClient rcClient)
+ ` This method was deprecated in API level 21. Use `MediaSession` instead. |
+| `
+ 
+ 
+ 
+ 
+ 
+ void` | `
+ unregisterRemoteController(RemoteController rctlr)
+ ` This method was deprecated in API level 21. Use `MediaSessionManager.removeOnActiveSessionsChangedListener(android.media.session.MediaSessionManager.OnActiveSessionsChangedListener)` instead. |
+
+| Inherited methods |
+| --- |
+| From class `
+ 
+ java.lang.Object
+ 
+ ` `
+ 
+ 
+ 
+ 
+ 
+ Object` `
+ clone()
+ ` Creates and returns a copy of this object. `
+ 
+ 
+ 
+ 
+ 
+ boolean` `
+ equals(Object obj)
+ ` Indicates whether some other object is "equal to" this one. `
+ 
+ 
+ 
+ 
+ 
+ void` `
+ finalize()
+ ` Called by the garbage collector on an object when garbage collection determines that there are no more references to the object. `
+ 
+ 
+ 
+ final
+ 
+ Class ` `
+ getClass()
+ ` Returns the runtime class of this `Object`. `
+ 
+ 
+ 
+ 
+ 
+ int` `
+ hashCode()
+ ` Returns a hash code value for the object. `
+ 
+ 
+ 
+ final
+ 
+ void` `
+ notify()
+ ` Wakes up a single thread that is waiting on this object's monitor. `
+ 
+ 
+ 
+ final
+ 
+ void` `
+ notifyAll()
+ ` Wakes up all threads that are waiting on this object's monitor. `
+ 
+ 
+ 
+ 
+ 
+ String` `
+ toString()
+ ` Returns a string representation of the object. `
+ 
+ 
+ 
+ final
+ 
+ void` `
+ wait(long timeoutMillis, int nanos)
+ ` Causes the current thread to wait until it is awakened, typically by being notified or interrupted, or until a certain amount of real time has elapsed. `
+ 
+ 
+ 
+ final
+ 
+ void` `
+ wait(long timeoutMillis)
+ ` Causes the current thread to wait until it is awakened, typically by being notified or interrupted, or until a certain amount of real time has elapsed. `
+ 
+ 
+ 
+ final
+ 
+ void` `
+ wait()
+ ` Causes the current thread to wait until it is awakened, typically by being notified or interrupted. |
+
+## Constants
+
+### ACTION_AUDIO_BECOMING_NOISY
+
+```
+public static final String ACTION_AUDIO_BECOMING_NOISY
+```
+
+Broadcast intent, a hint for applications that audio is about to become 'noisy' due to a change in audio outputs. For example, this intent may be sent when a wired headset is unplugged, or when an A2DP audio sink is disconnected, and the audio system is about to automatically switch audio route to the speaker. Applications that are controlling audio streams may consider pausing, reducing volume or some other action on receipt of this intent so as not to surprise the user with audio from the speaker.
+
+Constant Value: "android.media.AUDIO_BECOMING_NOISY" 
+
+### ACTION_HDMI_AUDIO_PLUG
+
+```
+public static final String ACTION_HDMI_AUDIO_PLUG
+```
+
+Broadcast Action: A sticky broadcast indicating an HDMI cable was plugged or unplugged. The intent will have the following extra values: `EXTRA_AUDIO_PLUG_STATE`, `EXTRA_MAX_CHANNEL_COUNT`, `EXTRA_ENCODINGS`. 
+
+It can only be received by explicitly registering for it with `Context.registerReceiver(BroadcastReceiver,IntentFilter)`.
+
+Constant Value: "android.media.action.HDMI_AUDIO_PLUG" 
+
+### ACTION_HEADSET_PLUG
+
+```
+public static final String ACTION_HEADSET_PLUG
+```
+
+Broadcast Action: Wired Headset plugged in or unplugged. You cannot receive this through components declared in manifests, only by explicitly registering for it with `Context.registerReceiver()`. 
+
+The intent will have the following extra values: 
+
+- state - 0 for unplugged, 1 for plugged. 
+- name - Headset type, human readable string 
+- microphone - 1 if headset has a microphone, 0 otherwise 
+
+Constant Value: "android.intent.action.HEADSET_PLUG" 
+
+### ACTION_MICROPHONE_MUTE_CHANGED
+
+```
+public static final String ACTION_MICROPHONE_MUTE_CHANGED
+```
+
+Broadcast Action: microphone muting state changed. You cannot receive this through components declared in manifests, only by explicitly registering for it with `Context.registerReceiver()`. 
+
+The intent has no extra values, use `isMicrophoneMute()` to check whether the microphone is muted.
+
+Constant Value: "android.media.action.MICROPHONE_MUTE_CHANGED" 
+
+### ACTION_SCO_AUDIO_STATE_CHANGED
+
+```
+public static final String ACTION_SCO_AUDIO_STATE_CHANGED
+```
+
+ This constant was deprecated in API level 15. Use `ACTION_SCO_AUDIO_STATE_UPDATED` instead 
+
+Sticky broadcast intent action indicating that the Bluetooth SCO audio connection state has changed. The intent contains on extra `EXTRA_SCO_AUDIO_STATE` indicating the new state which is either `SCO_AUDIO_STATE_DISCONNECTED` or `SCO_AUDIO_STATE_CONNECTED`
+
+Constant Value: "android.media.SCO_AUDIO_STATE_CHANGED" 
+
+### ACTION_SCO_AUDIO_STATE_UPDATED
+
+```
+public static final String ACTION_SCO_AUDIO_STATE_UPDATED
+```
+
+ This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. 
+
+Sticky broadcast intent action indicating that the Bluetooth SCO audio connection state has been updated. 
+
+This intent has two extras: 
+
+- `EXTRA_SCO_AUDIO_STATE` - The new SCO audio state. 
+- `EXTRA_SCO_AUDIO_PREVIOUS_STATE`- The previous SCO audio state. 
+
+ EXTRA_SCO_AUDIO_STATE or EXTRA_SCO_AUDIO_PREVIOUS_STATE can be any of: 
+
+- `SCO_AUDIO_STATE_DISCONNECTED`, 
+- `SCO_AUDIO_STATE_CONNECTING` or 
+- `SCO_AUDIO_STATE_CONNECTED`, 
+
+Constant Value: "android.media.ACTION_SCO_AUDIO_STATE_UPDATED" 
+
+### ACTION_SPEAKERPHONE_STATE_CHANGED
+
+```
+public static final String ACTION_SPEAKERPHONE_STATE_CHANGED
+```
+
+ This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. 
+
+Broadcast Action: speakerphone state changed. You cannot receive this through components declared in manifests, only by explicitly registering for it with `Context.registerReceiver()`. 
+
+The intent has no extra values, use `isSpeakerphoneOn()` to check whether the speakerphone functionality is enabled or not.
+
+Constant Value: "android.media.action.SPEAKERPHONE_STATE_CHANGED" 
+
+### ADJUST_LOWER
+
+```
+public static final int ADJUST_LOWER
+```
+
+Decrease the ringer volume.
+
+- `adjustVolume(int, int)`
+- `adjustStreamVolume(int, int, int)`
+
+Constant Value: -1 (0xffffffff) 
+
+### ADJUST_MUTE
+
+ Added in API level 23 
+
+```
+public static final int ADJUST_MUTE
+```
+
+Mute the volume. Has no effect if the stream is already muted.
+
+- `adjustVolume(int, int)`
+- `adjustStreamVolume(int, int, int)`
+
+Constant Value: -100 (0xffffff9c) 
+
+### ADJUST_RAISE
+
+```
+public static final int ADJUST_RAISE
+```
+
+Increase the ringer volume.
+
+- `adjustVolume(int, int)`
+- `adjustStreamVolume(int, int, int)`
+
+Constant Value: 1 (0x00000001) 
+
+### ADJUST_SAME
+
+```
+public static final int ADJUST_SAME
+```
+
+Maintain the previous ringer volume. This may be useful when needing to show the volume toast without actually modifying the volume.
+
+- `adjustVolume(int, int)`
+- `adjustStreamVolume(int, int, int)`
+
+Constant Value: 0 (0x00000000) 
+
+### ADJUST_TOGGLE_MUTE
+
+```
+public static final int ADJUST_TOGGLE_MUTE
+```
+
+Toggle the mute state. If muted the stream will be unmuted. If not muted the stream will be muted.
+
+- `adjustVolume(int, int)`
+- `adjustStreamVolume(int, int, int)`
+
+Constant Value: 101 (0x00000065) 
+
+### ADJUST_UNMUTE
+
+```
+public static final int ADJUST_UNMUTE
+```
+
+Unmute the volume. Has no effect if the stream is not muted.
+
+- `adjustVolume(int, int)`
+- `adjustStreamVolume(int, int, int)`
+
+Constant Value: 100 (0x00000064) 
+
+### AUDIOFOCUS_GAIN
+
+```
+public static final int AUDIOFOCUS_GAIN
+```
+
+Used to indicate a gain of audio focus, or a request of audio focus, of unknown duration.
+
+- `OnAudioFocusChangeListener.onAudioFocusChange(int)`
+- `requestAudioFocus(OnAudioFocusChangeListener,int,int)`
+
+Constant Value: 1 (0x00000001) 
+
+### AUDIOFOCUS_GAIN_TRANSIENT
+
+```
+public static final int AUDIOFOCUS_GAIN_TRANSIENT
+```
+
+Used to indicate a temporary gain or request of audio focus, anticipated to last a short amount of time. Examples of temporary changes are the playback of driving directions, or an event notification.
+
+- `OnAudioFocusChangeListener.onAudioFocusChange(int)`
+- `requestAudioFocus(OnAudioFocusChangeListener,int,int)`
+
+Constant Value: 2 (0x00000002) 
+
+### AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+
+```
+public static final int AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE
+```
+
+Used to indicate a temporary request of audio focus, anticipated to last a short amount of time, during which no other applications, or system components, should play anything. Examples of exclusive and transient audio focus requests are voice memo recording and speech recognition, during which the system shouldn't play any notifications, and media playback should have paused.
+
+- `requestAudioFocus(OnAudioFocusChangeListener,int,int)`
+
+Constant Value: 4 (0x00000004) 
+
+### AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+
+```
+public static final int AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+```
+
+Used to indicate a temporary request of audio focus, anticipated to last a short amount of time, and where it is acceptable for other audio applications to keep playing after having lowered their output level (also referred to as "ducking"). Examples of temporary changes are the playback of driving directions where playback of music in the background is acceptable.
+
+- `OnAudioFocusChangeListener.onAudioFocusChange(int)`
+- `requestAudioFocus(OnAudioFocusChangeListener,int,int)`
+
+Constant Value: 3 (0x00000003) 
+
+### AUDIOFOCUS_LOSS
+
+```
+public static final int AUDIOFOCUS_LOSS
+```
+
+Used to indicate a loss of audio focus of unknown duration.
+
+- `OnAudioFocusChangeListener.onAudioFocusChange(int)`
+
+Constant Value: -1 (0xffffffff) 
+
+### AUDIOFOCUS_LOSS_TRANSIENT
+
+```
+public static final int AUDIOFOCUS_LOSS_TRANSIENT
+```
+
+Used to indicate a transient loss of audio focus.
+
+- `OnAudioFocusChangeListener.onAudioFocusChange(int)`
+
+Constant Value: -2 (0xfffffffe) 
+
+### AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
+
+```
+public static final int AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
+```
+
+Used to indicate a transient loss of audio focus where the loser of the audio focus can lower its output volume if it wants to continue playing (also referred to as "ducking"), as the new focus owner doesn't require others to be silent.
+
+- `OnAudioFocusChangeListener.onAudioFocusChange(int)`
+
+Constant Value: -3 (0xfffffffd) 
+
+### AUDIOFOCUS_NONE
+
+```
+public static final int AUDIOFOCUS_NONE
+```
+
+Used to indicate no audio focus has been gained or lost, or requested.
+
+Constant Value: 0 (0x00000000) 
+
+### AUDIOFOCUS_REQUEST_DELAYED
+
+```
+public static final int AUDIOFOCUS_REQUEST_DELAYED
+```
+
+A focus change request whose granting is delayed: the request was successful, but the requester will only be granted audio focus once the condition that prevented immediate granting has ended. See `requestAudioFocus(AudioFocusRequest)` and `AudioFocusRequest.Builder.setAcceptsDelayedFocusGain(boolean)`
+
+Constant Value: 2 (0x00000002) 
+
+### AUDIOFOCUS_REQUEST_FAILED
+
+```
+public static final int AUDIOFOCUS_REQUEST_FAILED
+```
+
+A failed focus change request.
+
+Constant Value: 0 (0x00000000) 
+
+### AUDIOFOCUS_REQUEST_GRANTED
+
+```
+public static final int AUDIOFOCUS_REQUEST_GRANTED
+```
+
+A successful focus change request.
+
+Constant Value: 1 (0x00000001) 
+
+### AUDIO_SESSION_ID_GENERATE
+
+```
+public static final int AUDIO_SESSION_ID_GENERATE
+```
+
+A special audio session ID to indicate that the audio session ID isn't known and the framework should generate a new value. This can be used when building a new `AudioTrack` instance with `AudioTrack.AudioTrack(AudioAttributes,AudioFormat,int,int,int)`.
+
+Constant Value: 0 (0x00000000) 
+
+### DIRECT_PLAYBACK_BITSTREAM_SUPPORTED
+
+```
+public static final int DIRECT_PLAYBACK_BITSTREAM_SUPPORTED
+```
+
+Return value for `getDirectPlaybackSupport(AudioFormat,AudioAttributes)`: direct playback supported. This value covers direct playback that is bitstream pass-through such as compressed pass-through.
+
+Constant Value: 4 (0x00000004) 
+
+### DIRECT_PLAYBACK_NOT_SUPPORTED
+
+```
+public static final int DIRECT_PLAYBACK_NOT_SUPPORTED
+```
+
+Return value for `getDirectPlaybackSupport(AudioFormat,AudioAttributes)`: direct playback not supported.
+
+Constant Value: 0 (0x00000000) 
+
+### DIRECT_PLAYBACK_OFFLOAD_GAPLESS_SUPPORTED
+
+```
+public static final int DIRECT_PLAYBACK_OFFLOAD_GAPLESS_SUPPORTED
+```
+
+Return value for `getDirectPlaybackSupport(AudioFormat,AudioAttributes)`: direct offload playback supported with gapless transitions. Compressed offload is a variant of direct playback. It is the feature that allows audio processing tasks to be done on the Android device but not on the application processor, instead, it is handled by dedicated hardware such as audio DSPs. That will allow the application processor to be idle as much as possible, which is good for power saving. Compressed offload playback supports `AudioTrack.StreamEventCallback` for event notifications. Gapless transitions indicates the ability to play consecutive audio tracks without an audio silence in between.
+
+Constant Value: 3 (0x00000003) 
+
+### DIRECT_PLAYBACK_OFFLOAD_SUPPORTED
+
+```
+public static final int DIRECT_PLAYBACK_OFFLOAD_SUPPORTED
+```
+
+Return value for `getDirectPlaybackSupport(AudioFormat,AudioAttributes)`: direct offload playback supported. Compressed offload is a variant of direct playback. It is the feature that allows audio processing tasks to be done on the Android device but not on the application processor, instead, it is handled by dedicated hardware such as audio DSPs. That will allow the application processor to be idle as much as possible, which is good for power saving. Compressed offload playback supports `AudioTrack.StreamEventCallback` for event notifications.
+
+Constant Value: 1 (0x00000001) 
+
+### ENCODED_SURROUND_OUTPUT_ALWAYS
+
+```
+public static final int ENCODED_SURROUND_OUTPUT_ALWAYS
+```
+
+The surround sound formats are ALWAYS available, even if they are not detected by the hardware. Those formats will be reported as part of the HDMI output capability. Applications are then free to use either PCM or encoded output.
+
+Constant Value: 2 (0x00000002) 
+
+### ENCODED_SURROUND_OUTPUT_AUTO
+
+```
+public static final int ENCODED_SURROUND_OUTPUT_AUTO
+```
+
+The surround sound formats are available for use if they are detected. This is the default mode.
+
+Constant Value: 0 (0x00000000) 
+
+### ENCODED_SURROUND_OUTPUT_MANUAL
+
+```
+public static final int ENCODED_SURROUND_OUTPUT_MANUAL
+```
+
+Surround sound formats are available according to the choice of user, even if they are not detected by the hardware. Those formats will be reported as part of the HDMI output capability. Applications are then free to use either PCM or encoded output.
+
+Constant Value: 3 (0x00000003) 
+
+### ENCODED_SURROUND_OUTPUT_NEVER
+
+```
+public static final int ENCODED_SURROUND_OUTPUT_NEVER
+```
+
+The surround sound formats are NEVER available, even if they are detected by the hardware. Those formats will not be reported.
+
+Constant Value: 1 (0x00000001) 
+
+### ENCODED_SURROUND_OUTPUT_UNKNOWN
+
+```
+public static final int ENCODED_SURROUND_OUTPUT_UNKNOWN
+```
+
+The mode for surround sound formats is unknown.
+
+Constant Value: -1 (0xffffffff) 
+
+### ERROR
+
+```
+public static final int ERROR
+```
+
+A default error code.
+
+Constant Value: -1 (0xffffffff) 
+
+### ERROR_DEAD_OBJECT
+
+```
+public static final int ERROR_DEAD_OBJECT
+```
+
+An error code indicating that the object reporting it is no longer valid and needs to be recreated.
+
+Constant Value: -6 (0xfffffffa) 
+
+### EXTRA_AUDIO_PLUG_STATE
+
+```
+public static final String EXTRA_AUDIO_PLUG_STATE
+```
+
+Extra used in `ACTION_HDMI_AUDIO_PLUG` to communicate whether HDMI is plugged in or unplugged. An integer value of 1 indicates a plugged-in state, 0 is unplugged.
+
+Constant Value: "android.media.extra.AUDIO_PLUG_STATE" 
+
+### EXTRA_ENCODINGS
+
+```
+public static final String EXTRA_ENCODINGS
+```
+
+Extra used in `ACTION_HDMI_AUDIO_PLUG` to define the audio encodings supported by the connected HDMI device. The corresponding array of encoding values is only available when the device is plugged in (as expressed by `EXTRA_AUDIO_PLUG_STATE`). Encoding values are defined in `AudioFormat` (for instance see `AudioFormat.ENCODING_PCM_16BIT`). Use `android.content.Intent.getIntArrayExtra(String)` to retrieve the encoding values.
+
+Constant Value: "android.media.extra.ENCODINGS" 
+
+### EXTRA_MAX_CHANNEL_COUNT
+
+```
+public static final String EXTRA_MAX_CHANNEL_COUNT
+```
+
+Extra used in `ACTION_HDMI_AUDIO_PLUG` to define the maximum number of channels supported by the HDMI device. The corresponding integer value is only available when the device is plugged in (as expressed by `EXTRA_AUDIO_PLUG_STATE`).
+
+Constant Value: "android.media.extra.MAX_CHANNEL_COUNT" 
+
+### EXTRA_RINGER_MODE
+
+```
+public static final String EXTRA_RINGER_MODE
+```
+
+The new ringer mode.
+
+- `RINGER_MODE_CHANGED_ACTION`
+- `RINGER_MODE_NORMAL`
+- `RINGER_MODE_SILENT`
+- `RINGER_MODE_VIBRATE`
+
+Constant Value: "android.media.EXTRA_RINGER_MODE" 
+
+### EXTRA_SCO_AUDIO_PREVIOUS_STATE
+
+```
+public static final String EXTRA_SCO_AUDIO_PREVIOUS_STATE
+```
+
+ This constant was deprecated in API level 37. Use `addOnCommunicationDeviceChangedListener(Executor, OnCommunicationDeviceChangedListener)` instead. 
+
+Extra for intent `ACTION_SCO_AUDIO_STATE_UPDATED` containing the previous bluetooth SCO connection state.
+
+Constant Value: "android.media.extra.SCO_AUDIO_PREVIOUS_STATE" 
+
+### EXTRA_SCO_AUDIO_STATE
+
+```
+public static final String EXTRA_SCO_AUDIO_ST

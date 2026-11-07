@@ -1,0 +1,49 @@
+> Task :browser:preBuild UP-TO-DATE
+> Task :browser:preDebugBuild UP-TO-DATE
+> Task :browser:generateDebugBuildConfig UP-TO-DATE
+> Task :browser:generateDebugResValues UP-TO-DATE
+> Task :browser:generateDebugResources UP-TO-DATE
+> Task :browser:packageDebugResources UP-TO-DATE
+> Task :browser:processDebugNavigationResources UP-TO-DATE
+> Task :browser:parseDebugLocalResources UP-TO-DATE
+> Task :browser:generateDebugRFile UP-TO-DATE
+> Task :browser:compileDebugKotlin UP-TO-DATE
+> Task :browser:javaPreCompileDebug UP-TO-DATE
+> Task :browser:compileDebugJavaWithJavac UP-TO-DATE
+> Task :browser:checkDebugAarMetadata UP-TO-DATE
+> Task :browser:mapDebugSourceSetPaths UP-TO-DATE
+> Task :browser:compileDebugNavigationResources UP-TO-DATE
+> Task :browser:mergeDebugResources UP-TO-DATE
+> Task :browser:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :browser:extractDeepLinksDebug UP-TO-DATE
+> Task :browser:processDebugMainManifest UP-TO-DATE
+> Task :browser:processDebugManifest UP-TO-DATE
+> Task :browser:processDebugManifestForPackage UP-TO-DATE
+> Task :browser:processDebugResources UP-TO-DATE
+> Task :browser:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :browser:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :browser:preDebugUnitTestBuild UP-TO-DATE
+> Task :browser:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :browser:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :browser:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :browser:generateDebugAssets UP-TO-DATE
+> Task :browser:mergeDebugAssets UP-TO-DATE
+> Task :browser:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :browser:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :browser:processDebugUnitTestManifest UP-TO-DATE
+> Task :browser:generateDebugUnitTestConfig UP-TO-DATE
+> Task :browser:processDebugJavaRes UP-TO-DATE
+> Task :browser:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :browser:testDebugUnitTest
+
+[Incubating] Problems report is available at: file:///tmp/tb/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5s
+32 actionable tasks: 1 executed, 31 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html

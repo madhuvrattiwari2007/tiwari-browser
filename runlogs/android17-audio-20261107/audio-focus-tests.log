@@ -1,0 +1,69 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :browser:preBuild UP-TO-DATE
+> Task :browser:preDebugBuild UP-TO-DATE
+> Task :browser:generateDebugBuildConfig
+> Task :browser:generateDebugResValues UP-TO-DATE
+> Task :browser:generateDebugResources UP-TO-DATE
+> Task :browser:packageDebugResources UP-TO-DATE
+> Task :browser:processDebugNavigationResources UP-TO-DATE
+> Task :browser:parseDebugLocalResources UP-TO-DATE
+> Task :browser:generateDebugRFile UP-TO-DATE
+
+> Task :browser:compileDebugKotlin
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:639:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:864:66 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:864:95 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1117:25 Condition is always 'true'.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1457:30 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:2834:73 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:3462:62 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+
+> Task :browser:javaPreCompileDebug UP-TO-DATE
+> Task :browser:compileDebugJavaWithJavac
+> Task :browser:checkDebugAarMetadata UP-TO-DATE
+> Task :browser:mapDebugSourceSetPaths UP-TO-DATE
+> Task :browser:compileDebugNavigationResources UP-TO-DATE
+> Task :browser:mergeDebugResources UP-TO-DATE
+> Task :browser:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :browser:extractDeepLinksDebug UP-TO-DATE
+> Task :browser:processDebugMainManifest UP-TO-DATE
+> Task :browser:processDebugManifest UP-TO-DATE
+> Task :browser:processDebugManifestForPackage UP-TO-DATE
+> Task :browser:processDebugResources UP-TO-DATE
+> Task :browser:bundleDebugClassesToRuntimeJar
+> Task :browser:bundleDebugClassesToCompileJar
+> Task :browser:preDebugUnitTestBuild UP-TO-DATE
+
+> Task :browser:compileDebugUnitTestKotlin FAILED
+e: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/MediaAudioFocusTest.kt:53:27 Unresolved reference 'onAudioFocusChangeListener' on receiver of type 'AudioFocusRequest'.
+e: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/MediaAudioFocusTest.kt:58:11 Unresolved reference 'onAudioFocusChangeListener' on receiver of type 'AudioFocusRequest'.
+e: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/MediaAudioFocusTest.kt:60:11 Unresolved reference 'onAudioFocusChangeListener' on receiver of type 'AudioFocusRequest'.
+e: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/MediaAudioFocusTest.kt:62:11 Unresolved reference 'onAudioFocusChangeListener' on receiver of type 'AudioFocusRequest'.
+e: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/MediaAudioFocusTest.kt:69:13 Unresolved reference 'onAudioFocusChangeListener' on receiver of type 'AudioFocusRequest'.
+
+[Incubating] Problems report is available at: file:///tmp/tb/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':browser:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
+       Kotlin compiler error
+         Unresolved reference 'onAudioFocusChangeListener' on receiver of type 'AudioFocusRequest'.
+         Location: /tmp/tb/browser/src/test/java/com/tiwari/browser/MediaAudioFocusTest.kt:53
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 33s
+23 actionable tasks: 6 executed, 17 up-to-date

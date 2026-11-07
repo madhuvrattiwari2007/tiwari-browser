@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MediaFlowTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-07T04:12:12.167Z" hostname="e2b.local" time="0.062">
+  <properties/>
+  <testcase name="manifestDeclaresOnlyMediaPlaybackService" classname="com.tiwari.browser.MediaFlowTest" time="0.025"/>
+  <testcase name="settingDefaultsOff" classname="com.tiwari.browser.MediaFlowTest" time="0.001"/>
+  <testcase name="cleanCapsAndStripsControls" classname="com.tiwari.browser.MediaFlowTest" time="0.026"/>
+  <testcase name="urlLikeTitlesAreDropped" classname="com.tiwari.browser.MediaFlowTest" time="0.006"/>
+  <testcase name="disableStopsOnlyWhenRunning" classname="com.tiwari.browser.MediaFlowTest" time="0.001"/>
+  <testcase name="playPauseEnd" classname="com.tiwari.browser.MediaFlowTest" time="0.0"/>
+  <testcase name="otherTabsCannotTouchOwner" classname="com.tiwari.browser.MediaFlowTest" time="0.001"/>
+  <testcase name="offOrPrivateNeverShows" classname="com.tiwari.browser.MediaFlowTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

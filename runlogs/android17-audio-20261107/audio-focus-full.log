@@ -1,0 +1,37 @@
+> Task :browser:preBuild UP-TO-DATE
+> Task :browser:preDebugBuild UP-TO-DATE
+> Task :browser:generateDebugBuildConfig UP-TO-DATE
+> Task :browser:generateDebugResValues UP-TO-DATE
+> Task :browser:generateDebugResources UP-TO-DATE
+> Task :browser:packageDebugResources UP-TO-DATE
+> Task :browser:processDebugNavigationResources UP-TO-DATE
+> Task :browser:parseDebugLocalResources UP-TO-DATE
+> Task :browser:generateDebugRFile UP-TO-DATE
+> Task :browser:compileDebugKotlin
+> Task :browser:javaPreCompileDebug UP-TO-DATE
+> Task :browser:compileDebugJavaWithJavac UP-TO-DATE
+> Task :browser:checkDebugAarMetadata UP-TO-DATE
+> Task :browser:mapDebugSourceSetPaths UP-TO-DATE
+> Task :browser:compileDebugNavigationResources UP-TO-DATE
+> Task :browser:mergeDebugResources UP-TO-DATE
+> Task :browser:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :browser:extractDeepLinksDebug UP-TO-DATE
+> Task :browser:processDebugMainManifest UP-TO-DATE
+> Task :browser:processDebugManifest UP-TO-DATE
+> Task :browser:processDebugManifestForPackage UP-TO-DATE
+> Task :browser:processDebugResources UP-TO-DATE
+> Task :browser:bundleDebugClassesToRuntimeJar
+> Task :browser:bundleDebugClassesToCompileJar
+> Task :browser:preDebugUnitTestBuild UP-TO-DATE
+> Task :browser:compileDebugUnitTestKotlin
+> Task :browser:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :browser:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :browser:generateDebugAssets UP-TO-DATE
+> Task :browser:mergeDebugAssets UP-TO-DATE
+> Task :browser:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :browser:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :browser:processDebugUnitTestManifest UP-TO-DATE
+> Task :browser:generateDebugUnitTestConfig UP-TO-DATE
+> Task :browser:processDebugJavaRes UP-TO-DATE
+> Task :browser:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :browser:testDebugUnitTest
