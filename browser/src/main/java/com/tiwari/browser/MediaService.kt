@@ -69,23 +69,35 @@ class MediaService : Service() {
     private fun takeFocus() {
         if (focus != null) return
         val am = getSystemService(AudioManager::class.java)
-        val r = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_UNKNOWN).build())
-            .setOnAudioFocusChangeListener { c ->
+        lateinit var r: AudioFocusRequest
+        r = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_UNKNOWN).build())
+            .setOnAudioFocusChangeListener({ c ->
+                // A released/replaced request must not interrupt the current tab.
+                if (focus !== r) return@setOnAudioFocusChangeListener
+                if (c == AudioManager.AUDIOFOCUS_LOSS) focus = null
                 val g = when (c) {
                     AudioManager.AUDIOFOCUS_GAIN -> org.mozilla.geckoview.MediaSession.SYSTEM_AUDIO_FOCUS_GAIN
                     AudioManager.AUDIOFOCUS_LOSS -> org.mozilla.geckoview.MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS
                     else -> org.mozilla.geckoview.MediaSession.SYSTEM_AUDIO_FOCUS_TRANSIENT_LOSS
                 }
                 MediaCtl.ms?.notifySystemAudioFocusChange(g)
-            }.build()
-        focus = r
-        try { am.requestAudioFocus(r) } catch (e: Exception) { }
+            }, h).build()
+        // Failure is not ownership. No delayed gain is requested; a later user/media
+        // event may retry. Explicitly interrupt Gecko rather than continue without focus.
+        val result = try { am.requestAudioFocus(r) } catch (e: Exception) { AudioManager.AUDIOFOCUS_REQUEST_FAILED }
+        if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            focus = r
+            MediaCtl.ms?.notifySystemAudioFocusChange(org.mozilla.geckoview.MediaSession.SYSTEM_AUDIO_FOCUS_GAIN)
+        } else {
+            MediaCtl.ms?.notifySystemAudioFocusChange(org.mozilla.geckoview.MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS)
+        }
     }
 
     private fun release() {
         h.removeCallbacks(idle)
-        focus?.let { try { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) } catch (e: Exception) { } }
+        val old = focus
         focus = null
+        old?.let { try { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) } catch (e: Exception) { } }
         try { sess?.release() } catch (e: Exception) { }
         sess = null
     }
