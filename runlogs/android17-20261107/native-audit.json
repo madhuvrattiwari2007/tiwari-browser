@@ -1,0 +1,286 @@
+{
+  "sha256": "93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45",
+  "arm64": [
+    {
+      "file": "lib/arm64-v8a/libclearkey.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libcrashhelper.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libcrashtools.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libfreebl3.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libgkcodecs.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libjpeg.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libleptonica.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/liblgpllibs.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libmozavcodec.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libmozavutil.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libmozglue.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libnss3.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libplugin-container.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libpngx.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libsoftokn3.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libtesseract.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    },
+    {
+      "file": "lib/arm64-v8a/libxul.so",
+      "loads": [
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        },
+        {
+          "align": 16384,
+          "offset_vaddr_mod16k_match": true
+        }
+      ]
+    }
+  ]
+}

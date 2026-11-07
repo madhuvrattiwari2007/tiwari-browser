@@ -1,0 +1,159 @@
+Current URL: https://developer.samsung.com/remotetestlab/doc/about-remote-test-lab
+
+본문 바로가기
+Samsung Developer
+Develop
+Design
+Distribute
+Learn
+Connect
+Support
+Sign in
+Remote Test Lab
+Overview
+Docs
+Samsung Account
+Business Account
+Develop
+
+Mobile/Wearable
+
+Galaxy GameDev
+Galaxy Themes
+Galaxy Watch
+Health
+Samsung Browser
+Samsung IAP
+Samsung Wallet
+Remote Test Lab
+Galaxy Emulator Skin
+
+Visual Display
+
+Smart TV
+Smart Hospitality Display
+Smart Signage
+
+Digital Appliance
+
+Family Hub
+
+Platform
+
+Bixby
+Knox
+SmartThings
+Tizen.NET
+More Mobile Docs
+Design
+Distribute
+Learn
+Connect
+Support
+Sign in
+
+Recommendation
+
+Blog
+Code Lab
+Foldable and Large Screen Optimization
+Galaxy Emulator Skin
+Health
+One UI Beta
+Samsung Wallet
+
+My Test Lab
+
+Reservations
+Usage History
+
+Device List
+
+All Devices
+Galaxy A
+Galaxy S
+Galaxy Z
+Galaxy F · M · Note
+Galaxy Tab
+Galaxy Watch
+16KB Page Size
+TV
+
+Docs
+
+About Remote Test Lab
+FAQ
+
+Guides
+
+Get Started with Web Client
+Tests on Devices
+Device View
+
+Remote Test Lab for TV
+
+SDB Guide
+Remote Test Lab
+Docs
+
+About Remote Test Lab
+
+The Remote Test Lab is a solution that enables developers to control devices remotely. Using the Remote Test Lab service, you can test your application on a real device.
+
+The Remote Test Lab service enables developers to access Samsung mobile devices through the web and to install and test applications on the devices. This is not only the most effective and easiest way to test the compatibility of an application with Samsung mobile devices but also the best way to cut down on hardware costs for test devices. Interaction with the device is performed over the network in real time allowing you to comprehensively test your application before distributing it.
+
+User Privilege
+
+The Remote Test Lab service is available to all users of the Samsung Developers Forum [https://developer.samsung.com]. The following credit policy is applied.
+
+20 credits are provided to each Samsung Developer user every day.
+With 1 credit, users can use the Remote Test Lab service for 15 minutes.
+Minimum reservation: 30 minutes (2 credits)
+Maximum reservation: 10 hours a day (40 credits)
+Major Features
+Reservation of a particular device
+Installation and execution of applications on a real device
+Screen streaming and event injection in real-time
+Automated test - predefined tests on your application
+Restrictions
+Additional peripherals are not supported
+Since the Remote Test Lab service is a remote access solution, it may be affected by the distance from the server, the data rate and data traffic of the network connection and the local network policy (firewall).
+Sometimes, the connection with the device will be interrupted, which may seem like the connection with the device is disconnected.
+Note:
+
+Please remember to uninstall your application once you have finished testing, to ensure confidentiality and security.
+
+Samsung Developer
+Quick Link
+Android USB Driver
+Code Lab
+Galaxy Emulator Skin
+Foldables and Large Screens
+Remote Test Lab
+Dev Support
+Family Site
+Bixby
+Knox
+SmartThings
+Tizen
+Galaxy Store Seller Portal
+Samsung Research
+Samsung Open Source
+Samsung Dev Spain
+Legal
+Terms
+Privacy
+Open Source License
+Cookie
+System Status
+Site Map
+facebook
+instagram
+twitter
+youtube
+rss
+linkedin
+
+Copyright © 2026 SAMSUNG. All rights reserved.
+
+Now Loading...

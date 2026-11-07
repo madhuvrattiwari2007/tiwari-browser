@@ -1,0 +1,293 @@
+Current URL: https://developer.samsung.com/remotetestlab/devices
+
+본문 바로가기
+Samsung Developer
+Develop
+Design
+Distribute
+Learn
+Connect
+Support
+Sign in
+Remote Test Lab
+Overview
+Docs
+Samsung Account
+Business Account
+Develop
+
+Mobile/Wearable
+
+Galaxy GameDev
+Galaxy Themes
+Galaxy Watch
+Health
+Samsung Browser
+Samsung IAP
+Samsung Wallet
+Remote Test Lab
+Galaxy Emulator Skin
+
+Visual Display
+
+Smart TV
+Smart Hospitality Display
+Smart Signage
+
+Digital Appliance
+
+Family Hub
+
+Platform
+
+Bixby
+Knox
+SmartThings
+Tizen.NET
+More Mobile Docs
+Design
+Distribute
+Learn
+Connect
+Support
+Sign in
+
+Recommendation
+
+Blog
+Code Lab
+Foldable and Large Screen Optimization
+Galaxy Emulator Skin
+Health
+One UI Beta
+Samsung Wallet
+
+My Test Lab
+
+Reservations
+Usage History
+
+Device List
+
+All Devices
+Galaxy A
+Galaxy S
+Galaxy Z
+Galaxy F · M · Note
+Galaxy Tab
+Galaxy Watch
+16KB Page Size
+TV
+
+Docs
+
+About Remote Test Lab
+FAQ
+
+Guides
+
+Get Started with Web Client
+Tests on Devices
+Device View
+
+Remote Test Lab for TV
+
+SDB Guide
+Remote Test Lab
+Device List
+All Devices
+Search By
+All
+Location
+Display
+Model Name
+OS Version
+One UI
+Device Name
+Search
+Location
+	
+Display
+	
+Model Name
+	
+OS Version
+	
+One UI
+	
+Device Name
+	
+Availability
+
+
+Korea (Gumi)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.5
+	
+SM-S731N_KR1
+	
+Waiting 00:38
+
+
+Korea (Gumi)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.5
+	
+SM-S731N_KR2
+	
+Available
+
+
+Korea (Gumi)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.5
+	
+SM-S731N_KR3
+	
+Waiting 01:10
+
+
+Korea (Gumi)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.5
+	
+SM-S731N_KR4
+	
+Waiting 00:13
+
+
+Korea (Gumi)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.5
+	
+SM-S731N_KR5
+	
+Available
+
+
+Russia (Moscow)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.0
+	
+SM-S731B-RU1
+	
+Available
+
+
+Russia (Moscow)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.0
+	
+SM-S731B-RU2
+	
+Available
+
+
+Russia (Moscow)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.0
+	
+SM-S731B-RU4
+	
+Available
+
+
+Russia (Moscow)
+	
+2340 x 1080 (FHD+)
+	
+Galaxy S25 FE
+	
+Android 16
+	
+8.0
+	
+SM-S731B-RU5
+	
+Available
+Rows per page:
+15
+30
+45
+1-9 of 9
+|
+Samsung Developer
+Quick Link
+Android USB Driver
+Code Lab
+Galaxy Emulator Skin
+Foldables and Large Screens
+Remote Test Lab
+Dev Support
+Family Site
+Bixby
+Knox
+SmartThings
+Tizen
+Galaxy Store Seller Portal
+Samsung Research
+Samsung Open Source
+Samsung Dev Spain
+Legal
+Terms
+Privacy
+Open Source License
+Cookie
+System Status
+Site Map
+facebook
+instagram
+twitter
+youtube
+rss
+linkedin
+
+Copyright © 2026 SAMSUNG. All rights reserved.
