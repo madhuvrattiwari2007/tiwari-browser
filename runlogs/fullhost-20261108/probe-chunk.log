@@ -1,0 +1,71 @@
+Starting a Gradle Daemon, 1 stopped Daemon could not be reused, use --status for details
+> Task :browser:preBuild UP-TO-DATE
+> Task :browser:preDebugBuild UP-TO-DATE
+> Task :browser:generateDebugBuildConfig UP-TO-DATE
+> Task :browser:generateDebugResValues UP-TO-DATE
+> Task :browser:generateDebugResources UP-TO-DATE
+> Task :browser:packageDebugResources UP-TO-DATE
+> Task :browser:processDebugNavigationResources UP-TO-DATE
+> Task :browser:parseDebugLocalResources UP-TO-DATE
+> Task :browser:generateDebugRFile UP-TO-DATE
+> Task :browser:compileDebugKotlin UP-TO-DATE
+> Task :browser:javaPreCompileDebug UP-TO-DATE
+> Task :browser:compileDebugJavaWithJavac UP-TO-DATE
+> Task :browser:checkDebugAarMetadata UP-TO-DATE
+> Task :browser:mapDebugSourceSetPaths UP-TO-DATE
+> Task :browser:compileDebugNavigationResources UP-TO-DATE
+> Task :browser:mergeDebugResources UP-TO-DATE
+> Task :browser:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :browser:extractDeepLinksDebug UP-TO-DATE
+> Task :browser:processDebugMainManifest UP-TO-DATE
+> Task :browser:processDebugManifest UP-TO-DATE
+> Task :browser:processDebugManifestForPackage UP-TO-DATE
+> Task :browser:processDebugResources UP-TO-DATE
+> Task :browser:bundleDebugClassesToRuntimeJar
+> Task :browser:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :browser:preDebugUnitTestBuild UP-TO-DATE
+> Task :browser:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :browser:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :browser:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :browser:generateDebugAssets UP-TO-DATE
+> Task :browser:mergeDebugAssets
+> Task :browser:packageDebugUnitTestForUnitTest
+> Task :browser:mergeDebugUnitTestManifest
+> Task :browser:processDebugUnitTestManifest
+> Task :browser:generateDebugUnitTestConfig
+> Task :browser:processDebugJavaRes
+> Task :browser:processDebugUnitTestJavaRes
+> Task :browser:testDebugUnitTest
+
+Gradle Test Run :browser:testDebugUnitTest FAILED
+    org.gradle.process.ProcessExecutionException at DefaultWorkerProcess.java:202
+
+> Task :browser:testDebugUnitTest FAILED
+
+[Incubating] Problems report is available at: file:///tmp/tb/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':browser:testDebugUnitTest' (registered by plugin 'com.android.internal.application').
+> Test process encountered an unexpected problem.
+   > Unable to connect to the child process 'Gradle Test Executor 1'.
+     It is likely that the child process have crashed - please find the stack trace in the build log.
+     This exception might occur when the build machine is extremely loaded.
+     The connection attempt hit a timeout after 120.0 seconds (last known process state: STARTED, running: true).
+
+* Try:
+> Check common problems https://docs.gradle.org/9.8.2/userguide/java_testing.html#sec:java_testing_troubleshooting.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 19m 16s
+32 actionable tasks: 9 executed, 23 up-to-date

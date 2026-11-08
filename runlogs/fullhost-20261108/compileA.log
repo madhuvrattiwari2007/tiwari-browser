@@ -1,0 +1,108 @@
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :browser
+w: file:///tmp/tb/browser/build.gradle.kts:34:46: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///tmp/tb/browser/build.gradle.kts:34:72: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+Checking the license for package Android SDK Build-Tools 36 in /home/sandbox/bt/sdk/licenses
+License for package Android SDK Build-Tools 36 accepted.
+Preparing "Install Android SDK Build-Tools 36 v.36.0.0".
+"Install Android SDK Build-Tools 36 v.36.0.0" ready.
+Installing Android SDK Build-Tools 36 in /home/sandbox/bt/sdk/build-tools/36.0.0
+"Install Android SDK Build-Tools 36 v.36.0.0" complete.
+"Install Android SDK Build-Tools 36 v.36.0.0" finished.
+[=========                              ] 25%                                   
+> Task :browser:preBuild UP-TO-DATE
+> Task :browser:preDebugBuild UP-TO-DATE
+> Task :browser:generateDebugBuildConfig
+> Task :browser:generateDebugResValues
+> Task :browser:generateDebugResources
+> Task :browser:packageDebugResources
+> Task :browser:processDebugNavigationResources
+> Task :browser:parseDebugLocalResources
+> Task :browser:generateDebugRFile
+> Task :browser:compileDebugKotlin
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/AppAccess.kt:53:129 'field protectionLevel: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/AppAccess.kt:53:164 'static field PROTECTION_MASK_BASE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/BridgeGate.kt:30:33 Cast is redundant.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/FormPromptUi.kt:65:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<FormPrompts.Row>'.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:693:102 Cast is redundant.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:699:132 Cast is redundant.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:929:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:29:44 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:110:73 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:112:52 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:118:55 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:639:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:864:66 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:864:95 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1117:25 Condition is always 'true'.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1457:30 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:2834:73 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/MainActivity.kt:3462:62 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/SettingsActivity.kt:63:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/main/java/com/tiwari/browser/TranslateUi.kt:10:37 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :browser:javaPreCompileDebug
+> Task :browser:compileDebugJavaWithJavac
+> Task :browser:checkDebugAarMetadata
+> Task :browser:mapDebugSourceSetPaths
+> Task :browser:compileDebugNavigationResources
+> Task :browser:mergeDebugResources
+> Task :browser:createDebugCompatibleScreenManifests
+> Task :browser:extractDeepLinksDebug
+> Task :browser:processDebugMainManifest
+> Task :browser:processDebugManifest
+> Task :browser:processDebugManifestForPackage
+> Task :browser:processDebugResources
+> Task :browser:bundleDebugClassesToCompileJar
+> Task :browser:preDebugUnitTestBuild UP-TO-DATE
+> Task :browser:compileDebugUnitTestKotlin
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/FixtureDumpTest.kt:16:66 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/FormPromptsTest.kt:55:158 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Any?'.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/InternalPagesTest.kt:9:140 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/LocaleRuntimeTest.kt:45:149 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/MiscActionsTest.kt:103:93 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/MiscActionsTest.kt:131:86 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/MiscActionsTest.kt:138:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/PrintPageTest.kt:36:151 Unnecessary non-null assertion (!!) on a non-null receiver of type 'GeckoResult<Boolean>'.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/ReminderFlowTest.kt:26:21 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/ReminderFlowTest.kt:26:101 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:32:89 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:34:134 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:36:102 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:50:51 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:55:124 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:56:128 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RenderTabHeaderTest.kt:36:36 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RowActions2Test.kt:38:47 The corresponding parameter in the supertype 'TabsHost' is named 'pinned'. This may cause problems when calling this function with named arguments.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RowActions3Test.kt:64:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/RowActionsTest.kt:37:47 The corresponding parameter in the supertype 'TabsHost' is named 'pinned'. This may cause problems when calling this function with named arguments.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/SessRemActionsTest.kt:78:26 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/SessRemActionsTest.kt:80:64 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/SessRemActionsTest.kt:89:64 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+w: file:///tmp/tb/browser/src/test/java/com/tiwari/browser/TextLinkWiringTest.kt:33:29 'fun <T : Parcelable!> getParcelableExtra(p0: String!): T?' is deprecated. Deprecated in Java.
+
+> Task :browser:javaPreCompileDebugUnitTest
+> Task :browser:compileDebugUnitTestJavaWithJavac NO-SOURCE
+
+[Incubating] Problems report is available at: file:///tmp/tb/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 3s
+23 actionable tasks: 23 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
