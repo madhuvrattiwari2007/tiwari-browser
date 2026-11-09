@@ -1,0 +1,35 @@
+lifetime: total=570s work=510s cleanup_cap=45s reserve=60s
+adb root: 1 (restarting adbd as root )
+ready_gate(preinstall) poll 1 at +3s: state=[device] boot_completed=[1] sdk=[36] pm_first=[package:com.android.companiondevicemanag]
+ready_gate(preinstall): device READY at poll 1 (state+boot_completed+sdk+pm all freshly positive)
+geometry override: applied wm size 480x800 + density 240 (post-boot, pre-install; -dpi-device ignored by emulator 37.2.13 - local evidence)
+resolution gate: expect 480x800@240 actual 480x800@240
+adb install rc=0 after 10s (limit 200s); output: Performing Streamed Install Success 
+quieted google background apps
+settle: load 5.14 at +35s
+am start: Starting: Intent { cmp=com.tiwari.browser.one/com.tiwari.browser.MainActivity }
+launch: pidof loop ended i=2 at +39s pid=[2561]
+settle: load 5.05 at +43s
+vitals +66s state=device load=4.70 1.99 0.74 4/1826 3060 mem=MemAvailable:    2014132 kB
+shot s01_launch: exec-out failed (rc=124), retried via device file, bytes=0 (stderr in out/shot-err-s01_launch.txt)
+shot s01_launch: NO SCREENSHOT
+shot s01_launch: bytes=0 secs=51 at +117s
+onboarding: tapped Skip
+onboarding: tapped Skip
+dump rc=2 raw=124 secs=19 at +190s (raw 124/137 = timeout kill, anything else = the command's own exit; stderr preserved in out/dump-err.txt)
+capture_diag(dumpfail) at +190s: bounded probes (independent, fail-closed, partial preserved)
+capture_diag(dumpfail): logcat -d snapshot rc=124 bytes=0
+capture_diag(dumpfail): anr dir ls rc=124
+capture_diag(dumpfail): anr artifacts pulled=0 (device-reported names only, max 3)
+capture_diag(dumpfail): dumpsys window rc=124 bytes=0
+capture_diag(dumpfail): dumpsys activity activities rc=124 bytes=0
+capture_diag(dumpfail): dumpsys SurfaceFlinger rc=124 bytes=0
+backend-log-lines(wedge): 0 ; 
+forensic wedge at +280s pid= root=1
+dump rc=2 raw=124 secs=15 at +390s (raw 124/137 = timeout kill, anything else = the command's own exit; stderr preserved in out/dump-err.txt)
+capture_recovery: ONE probe at +390s - killing stale uiautomator dump clients only (app subject untouched)
+capture_recovery: probe dump STILL failing - capture channel dead
+cleanup: logcat rc=124
+cleanup: emu kill rc=0
+cleanup: adb kill-server rc=0
+lifetime: cleanup_rc=0 verdict_rc=1 total_elapsed=425s budget=570s
