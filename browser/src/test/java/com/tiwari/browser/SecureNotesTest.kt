@@ -57,6 +57,7 @@ class SecureNotesTest {
         var copied: String? = null; InternalDocs.copySecret = { copied = it }
         fun m(op: String, q: String? = null, v: String = "") = BridgeGate.Msg.Ok("doc", op, JSONObject().put("p", "passgen").apply { if (q != null) put("q", q).put("v", v) })
         fun pw(r: JSONObject): String { val b = r.getJSONObject("doc").getJSONArray("b"); return (0 until b.length()).map { b.getJSONObject(it) }.first { it.getString("k") == "p" }.getString("y") }
+        for (i in 0..3) SecureDocs.handle(c, m("act", "pg.opt.$i", "1")); SecureDocs.handle(c, m("act", "pg.opt.4", "0")); SecureDocs.handle(c, m("act", "pg.len", "8"))   // isolation: restore passgen defaults (globals may carry another class's choices)
         var r = SecureDocs.handle(c, m("ready")); val a = pw(r); assertEquals(16, a.length)
         assertEquals(a, pw(SecureDocs.handle(c, m("act", "look.tz", "x").let { m("ready") })))   // a redraw does not change the password
         r = SecureDocs.handle(c, m("act", "pg.gen")); assertNotEquals(a, pw(r))

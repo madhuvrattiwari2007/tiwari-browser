@@ -32,6 +32,7 @@ class FixtureDumpTest {
         act("offline", "off.back"); act("offline", "off.recover"); act("offline", "off.reset.ask"); out("offline_reset_$tag", scrub(ready("offline"))); act("offline", "off.back")
         out("pass_$tag", scrub(ready("passgen"))); out("pass_dark_$tag", dark(scrub(ready("passgen"))))
         for (i in 0..3) act("passgen", "pg.opt.$i", "0"); out("pass_error_$tag", scrub(ready("passgen")))
+        for (i in 0..3) act("passgen", "pg.opt.$i", "1")   // restore pools: pgOn is global and clearDraft does not reset it
         val all = listOf(
             InternalDocs.TabsHost.T(1, "Synthetic Alpha page", "https://a.example/x", "a.example", true, false, false, 0, "", ""),
             InternalDocs.TabsHost.T(2, "Beta with a very long synthetic title that must truncate", "https://b.example/", "b.example", false, true, false, 0xFF2266CC.toInt(), "Work", "g9"),

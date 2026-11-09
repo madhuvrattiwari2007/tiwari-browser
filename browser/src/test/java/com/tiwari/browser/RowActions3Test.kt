@@ -54,6 +54,7 @@ class RowActions3Test {
     }
 
     @Test fun passgenOptionChangesTheGeneratedCharset() {
+        for (i in 0..3) assertTrue(act(InternalPages.Page.PASSGEN, "pg.opt.$i", "1"))   // isolation: pools are global; another class may have left them off
         var p1: String? = null; InternalDocs.copySecret = { p1 = it }
         assertTrue(act(InternalPages.Page.PASSGEN, "pg.copy")); assertNotNull(p1)
         assertTrue(act(InternalPages.Page.PASSGEN, "pg.opt.1", "0"))   // uppercase off
@@ -65,6 +66,7 @@ class RowActions3Test {
     }
 
     @Test fun passgenLengthChoiceIsRespected() {
+        for (i in 0..3) assertTrue(act(InternalPages.Page.PASSGEN, "pg.opt.$i", "1"))   // isolation: pools are global; another class may have left them off
         assertTrue(act(InternalPages.Page.PASSGEN, "pg.len", "0"))     // first choice = MIN
         assertTrue(act(InternalPages.Page.PASSGEN, "pg.gen"))
         var p: String? = null; InternalDocs.copySecret = { p = it }
