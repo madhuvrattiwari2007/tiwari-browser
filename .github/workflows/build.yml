@@ -23,7 +23,7 @@ jobs:
       - name: Build arm64 debug test APK
         env:
           TIWARI_TEST_SECURE: '1'
-        run: gradle -PgeckoAbi=arm64-v8a :browser:assembleDebug --stacktrace
+        run: gradle -PgeckoAbi=arm64-v8a -PidSuffix=.diag :browser:assembleDebug --stacktrace   # .diag = isolated install NEXT TO his real app (own data, own label 'TIWARI diag', no overwrite/uninstall risk)
       - name: Upload debug test APK
         uses: actions/upload-artifact@v4
         with:
