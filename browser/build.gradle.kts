@@ -53,7 +53,8 @@ dependencies {
     testImplementation("org.json:json:20240303")
 }
 
-tasks.withType<Test> { maxHeapSize = "512m" }
+// TEST-ONLY knob (local validation 2026-11-08, not a shipping change): TIWARI_TEST_HEAP overrides the unit-test JVM heap for resource-bounded chunked runs; unset = original 512m.
+tasks.withType<Test> { maxHeapSize = System.getenv("TIWARI_TEST_HEAP") ?: "512m" }
 
 // Fail closed: a release build can never be made while the diagnostic flag-off switch is set in the environment.
 if (System.getenv("TIWARI_TEST_FLAGOFF") == "1" && gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) || it.contains("bundle", ignoreCase = true) }) {

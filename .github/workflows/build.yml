@@ -13,6 +13,8 @@ jobs:
       - name: Restore OCR vendor files
         run: recovery/fetch-ocr.sh
       - name: Full host unit suite (220 classes)
+        env:
+          TIWARI_TEST_HEAP: 3g   # CI runner has 7GB; suite-in-one-JVM exceeded the 512m default (OOM at test 503). Test-only heap, shipping default unchanged.
         run: gradle testDebugUnitTest --console=plain --stacktrace
       - name: Upload JUnit XML
         if: always()
