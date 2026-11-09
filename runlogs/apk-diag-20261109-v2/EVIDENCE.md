@@ -9,3 +9,5 @@
   FileProvider authority com.tiwari.browser.one.diag.files (distinct from release com.tiwari.browser.one.files)
 - Isolation: separate applicationId = installs beside the user's existing browser, own data dir, no uninstall/overwrite of his app.
 - Prior runs: #53 (42570064355) and #54 (42570555641) failed on transient vendor-host 504 in the OCR fetch (raw.githubusercontent.com); #55 with bounded retry succeeded. No code faults.
+- Delivery: Drive upload blocked mechanically (tools upload cap 26214400 bytes; cloud-browser staging same cap; file is 113602353). Delivered as DRAFT release asset (owner-only, private repo): release id 438805226 tag v1.9.40-test-diag, asset id 726479240, round-trip sha256 verified identical.
+  https://github.com/madhuvrattiwari2007/tiwari-browser/releases/download/untagged-242b6ee016b133704323/Tiwari-Browser-Beta-1.9.40-test-diag-vc53.apk
