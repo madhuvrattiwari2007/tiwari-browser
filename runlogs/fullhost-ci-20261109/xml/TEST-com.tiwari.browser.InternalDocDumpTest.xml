@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.InternalDocDumpTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:11:25.466Z" hostname="runnervmwuk1x" time="0.271">
+  <properties/>
+  <testcase name="dump" classname="com.tiwari.browser.InternalDocDumpTest" time="0.27"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MainBookmarksWiringTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:12:07.126Z" hostname="runnervmwuk1x" time="4.502">
+  <properties/>
+  <testcase name="foldersWorkInTheRealSheet" classname="com.tiwari.browser.MainBookmarksWiringTest" time="1.127"/>
+  <testcase name="tabMenuMuteWiredToRealTab" classname="com.tiwari.browser.MainBookmarksWiringTest" time="0.811"/>
+  <testcase name="rowRemoveAndMoveActOnOnePlacement" classname="com.tiwari.browser.MainBookmarksWiringTest" time="2.562"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

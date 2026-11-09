@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.DownloadLogTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:11:04.126Z" hostname="runnervmwuk1x" time="0.007">
+  <properties/>
+  <testcase name="capped" classname="com.tiwari.browser.DownloadLogTest" time="0.006"/>
+  <testcase name="roundTripAndOrder" classname="com.tiwari.browser.DownloadLogTest" time="0.001"/>
+  <testcase name="failedFileDeleteKeepsEntryAndIsNotSuccess" classname="com.tiwari.browser.DownloadLogTest" time="0.0"/>
+  <testcase name="badInputIsEmpty" classname="com.tiwari.browser.DownloadLogTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

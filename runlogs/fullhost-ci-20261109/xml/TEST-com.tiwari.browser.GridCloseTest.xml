@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.GridCloseTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:11:12.961Z" hostname="runnervmwuk1x" time="0.001">
+  <properties/>
+  <testcase name="privateSegmentShownOncePrivateExists" classname="com.tiwari.browser.GridCloseTest" time="0.0"/>
+  <testcase name="otherPrivateRemain_gridStays" classname="com.tiwari.browser.GridCloseTest" time="0.0"/>
+  <testcase name="otherNormalRemain_gridStays" classname="com.tiwari.browser.GridCloseTest" time="0.0"/>
+  <testcase name="lastPrivateClosed_gridMustDismiss" classname="com.tiwari.browser.GridCloseTest" time="0.0"/>
+  <testcase name="lastNormalClosed_gridMustDismiss" classname="com.tiwari.browser.GridCloseTest" time="0.0"/>
+  <testcase name="emptyKindAlwaysDismisses" classname="com.tiwari.browser.GridCloseTest" time="0.0"/>
+  <testcase name="privateSegmentHiddenWhenNoPrivateTabs" classname="com.tiwari.browser.GridCloseTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

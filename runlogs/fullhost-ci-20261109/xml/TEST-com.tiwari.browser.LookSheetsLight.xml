@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.LookSheetsLight" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:12:06.323Z" hostname="runnervmwuk1x" time="0.787">
+  <properties/>
+  <testcase name="shots" classname="com.tiwari.browser.LookSheetsLight" time="0.787"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

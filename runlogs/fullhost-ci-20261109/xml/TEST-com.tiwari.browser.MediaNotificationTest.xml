@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MediaNotificationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:12:36.877Z" hostname="runnervmwuk1x" time="4.086">
+  <properties/>
+  <testcase name="buttonIntentsAreImmutableExplicitInternal" classname="com.tiwari.browser.MediaNotificationTest" time="1.394"/>
+  <testcase name="pausedIsDismissibleAndEmptyTitleNeverShowsUrl" classname="com.tiwari.browser.MediaNotificationTest" time="0.456"/>
+  <testcase name="tiedToSessionTokenAndPrivateOnLockScreen" classname="com.tiwari.browser.MediaNotificationTest" time="0.866"/>
+  <testcase name="featuresFollowEngineBitmask" classname="com.tiwari.browser.MediaNotificationTest" time="0.911"/>
+  <testcase name="onlyOfferedButtons" classname="com.tiwari.browser.MediaNotificationTest" time="0.459"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

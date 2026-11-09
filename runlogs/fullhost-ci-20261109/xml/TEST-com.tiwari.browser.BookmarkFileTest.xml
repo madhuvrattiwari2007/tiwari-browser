@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BookmarkFileTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:10:57.053Z" hostname="runnervmwuk1x" time="0.041">
+  <properties/>
+  <testcase name="importSkipsAlreadySavedAndKeepsCap" classname="com.tiwari.browser.BookmarkFileTest" time="0.004"/>
+  <testcase name="readsChromeStyleFileWithFoldersAndAttributes" classname="com.tiwari.browser.BookmarkFileTest" time="0.001"/>
+  <testcase name="samePageOnlyOnceAndNoTitleUsesAddress" classname="com.tiwari.browser.BookmarkFileTest" time="0.001"/>
+  <testcase name="roundTripKeepsOrderTitlesAndSpecialCharacters" classname="com.tiwari.browser.BookmarkFileTest" time="0.001"/>
+  <testcase name="neverMoreThanMaxAndIgnoresGarbage" classname="com.tiwari.browser.BookmarkFileTest" time="0.03"/>
+  <testcase name="decodesEntitiesInUrlAndTitle" classname="com.tiwari.browser.BookmarkFileTest" time="0.001"/>
+  <testcase name="emptyListMakesValidFileWithNoLinks" classname="com.tiwari.browser.BookmarkFileTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

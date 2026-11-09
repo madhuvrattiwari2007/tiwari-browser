@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ErrorPageTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:11:04.138Z" hostname="runnervmwuk1x" time="0.157">
+  <properties/>
+  <testcase name="hostIsEscapedAndOnlyHost" classname="com.tiwari.browser.ErrorPageTest" time="0.037"/>
+  <testcase name="kinds" classname="com.tiwari.browser.ErrorPageTest" time="0.032"/>
+  <testcase name="noScriptNoLinkNoButtonNoContinue" classname="com.tiwari.browser.ErrorPageTest" time="0.026"/>
+  <testcase name="sbPageNamesTheReportedKindAndSaysNothingLoaded" classname="com.tiwari.browser.ErrorPageTest" time="0.036"/>
+  <testcase name="dataUriIsNotHttpAndRoundTrips" classname="com.tiwari.browser.ErrorPageTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

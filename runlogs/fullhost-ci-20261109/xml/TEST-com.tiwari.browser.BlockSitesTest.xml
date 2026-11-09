@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BlockSitesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:10:57.046Z" hostname="runnervmwuk1x" time="0.005">
+  <properties/>
+  <testcase name="isBlocked_neverLookalikes" classname="com.tiwari.browser.BlockSitesTest" time="0.001"/>
+  <testcase name="isBlocked_exactAndSubdomain" classname="com.tiwari.browser.BlockSitesTest" time="0.0"/>
+  <testcase name="add_capsAtMax" classname="com.tiwari.browser.BlockSitesTest" time="0.0"/>
+  <testcase name="remove_works" classname="com.tiwari.browser.BlockSitesTest" time="0.001"/>
+  <testcase name="hostOf_invalidIsNull" classname="com.tiwari.browser.BlockSitesTest" time="0.0"/>
+  <testcase name="hostOf_typedAndPasted" classname="com.tiwari.browser.BlockSitesTest" time="0.0"/>
+  <testcase name="encodeDecode_roundTrip" classname="com.tiwari.browser.BlockSitesTest" time="0.001"/>
+  <testcase name="add_normalisesAndDedupes" classname="com.tiwari.browser.BlockSitesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ArchiveMenuWiringTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:10:46.105Z" hostname="runnervmwuk1x" time="5.472">
+  <properties/>
+  <testcase name="unsafeAddressRefusedWithToastAndNoDialog" classname="com.tiwari.browser.ArchiveMenuWiringTest" time="3.656"/>
+  <testcase name="rowIsOfferedAndConfirmShowsExactCleanedAddress" classname="com.tiwari.browser.ArchiveMenuWiringTest" time="0.574"/>
+  <testcase name="confirmOpensOnlyTheArchiveTab" classname="com.tiwari.browser.ArchiveMenuWiringTest" time="0.817"/>
+  <testcase name="noRowOnNonWebPages" classname="com.tiwari.browser.ArchiveMenuWiringTest" time="0.423"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Exception in thread "Gecko" java.lang.ClassCastException: class org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader cannot be cast to class dalvik.system.BaseDexClassLoader (org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader is in unnamed module of loader 'app'; dalvik.system.BaseDexClassLoader is in unnamed module of loader org.robolectric.internal.AndroidSandbox$SdkSandboxClassLoader @5a18cd76)
+	at org.mozilla.gecko.mozglue.GeckoLoader.getLibraryPath(GeckoLoader.java:188)
+	at org.mozilla.gecko.mozglue.GeckoLoader.doLoadLibrary(GeckoLoader.java:365)
+	at org.mozilla.gecko.mozglue.GeckoLoader.loadMozGlue(GeckoLoader.java:385)
+	at org.mozilla.gecko.GeckoThread.run(GeckoThread.java:479)
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

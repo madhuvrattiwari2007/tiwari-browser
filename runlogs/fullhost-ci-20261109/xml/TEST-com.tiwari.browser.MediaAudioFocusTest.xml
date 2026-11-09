@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MediaAudioFocusTest" tests="12" skipped="0" failures="6" errors="0" timestamp="2026-11-09T04:12:11.640Z" hostname="runnervmwuk1x" time="24.804">
+  <properties/>
+  <testcase name="transientLossKeepsRequestForSystemGain[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="9.109">
+    <failure message="java.lang.OutOfMemoryError: Java heap space" type="java.lang.OutOfMemoryError">java.lang.OutOfMemoryError: Java heap space
+	at org.robolectric.res.android.FileMap.guessDataOffsets(FileMap.java:239)
+	at org.robolectric.res.android.ZipFileRO.OpenArchive(ZipFileRO.java:62)
+	at org.robolectric.res.android.ZipFileRO.open(ZipFileRO.java:93)
+	at org.robolectric.res.android.CppAssetManager$SharedZip.&lt;init&gt;(CppAssetManager.java:1508)
+	at org.robolectric.res.android.CppAssetManager$SharedZip.get(CppAssetManager.java:1529)
+	at org.robolectric.res.android.CppAssetManager$SharedZip.get(CppAssetManager.java:1515)
+	at org.robolectric.res.android.CppAssetManager$ZipSet.getZipResourceTable(CppAssetManager.java:1689)
+	at org.robolectric.res.android.CppAssetManager.appendPathToResTable_measured(CppAssetManager.java:629)
+	at org.robolectric.res.android.CppAssetManager.lambda$appendPathToResTable$0(CppAssetManager.java:582)
+	at org.robolectric.res.android.CppAssetManager$$Lambda$1634/0x00007966b9806d80.get(Unknown Source)
+	at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:51)
+	at org.robolectric.res.android.CppAssetManager.appendPathToResTable(CppAssetManager.java:580)
+	at org.robolectric.res.android.CppAssetManager.lambda$getResTable$1(CppAssetManager.java:722)
+	at org.robolectric.res.android.CppAssetManager$$Lambda$1633/0x00007966b9806b58.run(Unknown Source)
+	at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:82)
+	at org.robolectric.res.android.CppAssetManager.getResTable(CppAssetManager.java:713)
+	at org.robolectric.res.android.CppAssetManager.getResources(CppAssetManager.java:823)
+	at org.robolectric.res.android.CppAssetManager.getResources(CppAssetManager.java:819)
+	at org.robolectric.shadows.ShadowArscAssetManager.getStringBlockCount(ShadowArscAssetManager.java:1347)
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00007966b83ea000.invokeVirtual(LambdaForm$DMH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b9814000.invoke(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b82ce400.guardWithCatch(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b82cf000.reinvoke(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b82cf400.guard(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b82cf800.linkToCallSite(LambdaForm$MH)
+	at android.content.res.AssetManager.getStringBlockCount(AssetManager.java)
+	at android.content.res.AssetManager.makeStringBlocks(AssetManager.java:316)
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00007966b8269c00.invokeSpecial(LambdaForm$DMH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b8280c00.guardWithCatch(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b8282000.reinvoke(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b8282400.guard(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b8282800.linkToCallSite(LambdaForm$MH)
+</failure>
+  </testcase>
+  <testcase name="transientLossKeepsRequestForSystemGain" classname="com.tiwari.browser.MediaAudioFocusTest" time="1.774"/>
+  <testcase name="heldRequestIsNotRequestedTwice[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="3.612">
+    <failure message="java.lang.OutOfMemoryError: Java heap space" type="java.lang.OutOfMemoryError">java.lang.OutOfMemoryError: Java heap space
+	at org.robolectric.res.android.FileMap.guessDataOffsets(FileMap.java:239)
+	at org.robolectric.res.android.ZipFileRO.OpenArchive(ZipFileRO.java:62)
+	at org.robolectric.res.android.ZipFileRO.open(ZipFileRO.java:93)
+	at org.robolectric.res.android.CppAssetManager$SharedZip.&lt;init&gt;(CppAssetManager.java:1508)
+	at org.robolectric.res.android.CppAssetManager$SharedZip.get(CppAssetManager.java:1529)
+	at org.robolectric.res.android.CppAssetManager$SharedZip.get(CppAssetManager.java:1515)
+	at org.robolectric.res.android.CppAssetManager$ZipSet.getZipResourceTable(CppAssetManager.java:1689)
+	at org.robolectric.res.android.CppAssetManager.appendPathToResTable_measured(CppAssetManager.java:629)
+	at org.robolectric.res.android.CppAssetManager.lambda$appendPathToResTable$0(CppAssetManager.java:582)
+	at org.robolectric.res.android.CppAssetManager$$Lambda$1634/0x00007966b9806d80.get(Unknown Source)
+	at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:51)
+	at org.robolectric.res.android.CppAssetManager.appendPathToResTable(CppAssetManager.java:580)
+	at org.robolectric.res.android.CppAssetManager.lambda$getResTable$1(CppAssetManager.java:722)
+	at org.robolectric.res.android.CppAssetManager$$Lambda$1633/0x00007966b9806b58.run(Unknown Source)
+	at org.robolectric.util.PerfStatsCollector.measure(PerfStatsCollector.java:82)
+	at org.robolectric.res.android.CppAssetManager.getResTable(CppAssetManager.java:713)
+	at org.robolectric.res.android.CppAssetManager.getResources(CppAssetManager.java:823)
+	at org.robolectric.res.android.CppAssetManager.getResources(CppAssetManager.java:819)
+	at org.robolectric.shadows.ShadowArscAssetManager.getStringBlockCount(ShadowArscAssetManager.java:1347)
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00007966b83ea000.invokeVirtual(LambdaForm$DMH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b9814000.invoke(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b82ce400.guardWithCatch(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b82cf000.reinvoke(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b82cf400.guard(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b82cf800.linkToCallSite(LambdaForm$MH)
+	at android.content.res.AssetManager.getStringBlockCount(AssetManager.java)
+	at android.content.res.AssetManager.makeStringBlocks(AssetManager.java:316)
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00007966b8269c00.invokeSpecial(LambdaForm$DMH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b8280c00.guardWithCatch(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b8282000.reinvoke(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b8282400.guard(LambdaForm$MH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007966b8282800.linkToCallSite(LambdaForm$MH)
+</failure>
+  </testcase>
+  <testcase name="heldRequestIsNotRequestedTwice" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.905"/>
+  <testcase name="releasedRequestAbandonedOnceAndLateCallbackCannotClearNewRequest[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="1.476">
+    <failure message="java.lang.OutOfMemoryError: Java heap space" type="java.lang.OutOfMemoryError">java.lang.OutOfMemoryError: Java heap space
+</failure>
+  </testcase>
+  <testcase name="releasedRequestAbandonedOnceAndLateCallbackCannotClearNewRequest" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.897"/>
+  <testcase name="permanentLossClearsOwnershipAndAllowsReacquisition[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="1.459">
+    <failure message="java.lang.OutOfMemoryError: Java heap space" type="java.lang.OutOfMemoryError">java.lang.OutOfMemoryError: Java heap space
+</failure>
+  </testcase>
+  <testcase name="permanentLossClearsOwnershipAndAllowsReacquisition" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.436"/>
+  <testcase name="unexpectedDelayedResultNotTreatedAsGranted[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="2.267">
+    <failure message="java.lang.OutOfMemoryError: Java heap space" type="java.lang.OutOfMemoryError">java.lang.OutOfMemoryError: Java heap space
+</failure>
+  </testcase>
+  <testcase name="unexpectedDelayedResultNotTreatedAsGranted" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.92"/>
+  <testcase name="deniedRequestDoesNotBecomeHeldAndNextEventCanRetry[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="1.499">
+    <failure message="java.lang.OutOfMemoryError: Java heap space" type="java.lang.OutOfMemoryError">java.lang.OutOfMemoryError: Java heap space
+</failure>
+  </testcase>
+  <testcase name="deniedRequestDoesNotBecomeHeldAndNextEventCanRetry" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.45"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

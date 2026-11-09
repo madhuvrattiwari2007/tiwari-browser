@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.HistJumpTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:11:14.158Z" hostname="runnervmwuk1x" time="0.582">
+  <properties/>
+  <testcase name="longPressDialogListsEntriesAndMarksCurrent" classname="com.tiwari.browser.HistJumpTest" time="0.223"/>
+  <testcase name="delegateFeedsTheTabAndJumpIsGated" classname="com.tiwari.browser.HistJumpTest" time="0.172"/>
+  <testcase name="windowIsBoundedAndKeepsCurrent" classname="com.tiwari.browser.HistJumpTest" time="0.057"/>
+  <testcase name="targetsAndSameCheck" classname="com.tiwari.browser.HistJumpTest" time="0.044"/>
+  <testcase name="identityUsesFullAddressNotDisplayPrefix" classname="com.tiwari.browser.HistJumpTest" time="0.033"/>
+  <testcase name="labelsArePlainOneLineText" classname="com.tiwari.browser.HistJumpTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

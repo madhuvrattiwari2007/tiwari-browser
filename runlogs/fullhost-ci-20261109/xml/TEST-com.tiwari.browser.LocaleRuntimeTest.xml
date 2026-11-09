@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.LocaleRuntimeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:11:34.533Z" hostname="runnervmwuk1x" time="0.453">
+  <properties/>
+  <testcase name="everyStringHasHindiAndSamePlaceholders" classname="com.tiwari.browser.LocaleRuntimeTest" time="0.205"/>
+  <testcase name="appLangPageListsBothLanguages" classname="com.tiwari.browser.LocaleRuntimeTest" time="0.131"/>
+  <testcase name="settingsRendersHindi" classname="com.tiwari.browser.LocaleRuntimeTest" time="0.117"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

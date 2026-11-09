@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ExternalLinksTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:11:04.297Z" hostname="runnervmwuk1x" time="0.006">
+  <properties/>
+  <testcase name="upiLinkIsHandedOver" classname="com.tiwari.browser.ExternalLinksTest" time="0.005"/>
+  <testcase name="garbageIsRejected" classname="com.tiwari.browser.ExternalLinksTest" time="0.0"/>
+  <testcase name="pagesAndInternalSchemesAreNeverHandedOver" classname="com.tiwari.browser.ExternalLinksTest" time="0.0"/>
+  <testcase name="phoneMailSmsAndPaymentAppSchemesAreHandedOver" classname="com.tiwari.browser.ExternalLinksTest" time="0.0"/>
+  <testcase name="intentLinkBecomesSchemeLinkWithPackageAndFallback" classname="com.tiwari.browser.ExternalLinksTest" time="0.001"/>
+  <testcase name="intentWithoutPackageOrFallbackStillWorks" classname="com.tiwari.browser.ExternalLinksTest" time="0.0"/>
+  <testcase name="badPackageAndBadFallbackAreDropped" classname="com.tiwari.browser.ExternalLinksTest" time="0.0"/>
+  <testcase name="intentCannotTargetWebOrInternalSchemesOrAddComponents" classname="com.tiwari.browser.ExternalLinksTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
