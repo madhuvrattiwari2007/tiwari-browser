@@ -9,8 +9,9 @@ android {
         val idSuffix = project.findProperty("idSuffix") as String?
         if (idSuffix != null) applicationIdSuffix = idSuffix
         resValue("string", "shortcut_pkg", "com.tiwari.browser.one" + (idSuffix ?: ""))   // static app shortcuts must name the installed package
-        manifestPlaceholders["appLabel"] = if (idSuffix != null) "TIWARI diag" else "Tiwari Browser"
-        manifestPlaceholders["launcherLabel"] = if (idSuffix != null) "TIWARI diag" else "Tiwari"
+        // CI-BRANCH-ONLY (ci-unittest-v338): user instruction 2026-11-09 11:29 - the isolated test app must show the REAL name ("name Tiwari Browser hi de"). Mainline keeps the diag labels.
+        manifestPlaceholders["appLabel"] = "Tiwari Browser"
+        manifestPlaceholders["launcherLabel"] = "Tiwari"
         minSdk = 26; targetSdk = 36
         buildConfigField("String", "API_KEY", "\"${System.getenv("FIREBASE_API_KEY") ?: ""}\"")
         // Runtime-validation test builds only: TIWARI_TEST_SECURE=1 turns the secure pages on in a DEBUG build. Release builds ignore it (see Cfg).
@@ -19,7 +20,7 @@ android {
         buildConfigField("boolean", "TEST_FLAGOFF", "${System.getenv("TIWARI_TEST_FLAGOFF") == "1"}")
         buildConfigField("boolean", "UBLOCK", "${(System.getenv("UBLOCK") ?: "1") != "0"}")
         manifestPlaceholders["cleartext"] = if ((System.getenv("EMU_HOST") ?: "").isNotEmpty()) "true" else "false"
-        versionCode = 53; versionName = "Beta 1.9.40"
+        versionCode = 53; versionName = "Beta 1.9.40-test"   // CI-BRANCH-ONLY: App-info identification of the test build (mainline release keeps Beta 1.9.40)
         ndk { abiFilters += if (abi == "universal") listOf("arm64-v8a", "armeabi-v7a", "x86_64") else listOf(abi) }
     }
     // Signing: only when KS_FILE/KS_PASS_FILE are set in the build environment (never stored in the repo).
