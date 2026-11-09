@@ -22,9 +22,9 @@ jobs:
       # CONTROL consumed by run 42208320470 (clean survival); LAUNCH_IDLE consumed by R-idle 42211517441 (wedge, zero fixture navigation); neither env present in this run
       EXPECT_WM: '480x800'   # v506 geometry-override run: arms the post-boot pre-install wm override AND the resolution gate; harness aborts NOTRUN if effective geometry differs
       EXPECT_WMD: '240'    # hdpi for the 480x800 override (320x533 dp viewport)
-      STAGES: 'F'          # focused F pass (F3 history/nonpersistence chain); FMSUB unset (FM samples not requested); per-run scope+evidence: recovery/runlogs/ (authorizations live in the evidence notes, never in this file)
+      STAGES: 'R,W,K,5b,C,X,L'   # CI-BRANCH-ONLY (ci-unittest-v338): full focused EXT battery on the current source (recents 6/7, swipe-wipe 9c, kill/session 5, app-kill 5b, clipboard 8, crash/log 10, lock prompt 8). P and F stay opt-out.
       REQUIRE_FOCUSED: '1' # tripwire: script aborts at entry if EXT_ONLY did not reach its shell
-      RELEASE_TIER: '1'    # release-tier run: install ONLY the pinned signed release APK below; debug build step skipped
+      RELEASE_TIER: '0'    # CI-BRANCH-ONLY: DEBUG test build (TIWARI_TEST_SECURE=1) from the checked-out source, NOT the stale pinned vc53 release APK (vc53 predates b444655/d8fc690). Evidence labels the test build; release defaults asserted by host tests.
       RELEASE_ASSET_ID: '716308606'
       RELEASE_APK_SHA256: '93400feb405f5a1c9d35790f507d7db46120dab3bf9a0d833a0acd321f768d45'
       # SWWR consumed by earlier debug-tier isolation runs; ABSENT here: this run exercises the pinned RELEASE bytes' default rendering (a pushed geckoview-config is a documented no-op on non-debuggable apps, and none is pushed)
