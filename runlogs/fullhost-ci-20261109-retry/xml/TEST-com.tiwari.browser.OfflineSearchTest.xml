@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.OfflineSearchTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:28.237Z" hostname="runnervmwuk1x" time="1.013">
+  <properties/>
+  <testcase name="screenSearchShowsHitsAndEmptyQueryRestoresList" classname="com.tiwari.browser.OfflineSearchTest" time="0.085"/>
+  <testcase name="typedTextAndSearchKeyDriveTheResults" classname="com.tiwari.browser.OfflineSearchTest" time="0.368"/>
+  <testcase name="cancelStopsEarly" classname="com.tiwari.browser.OfflineSearchTest" time="0.014"/>
+  <testcase name="caseInsensitiveAnyWordOrderAllWordsNeeded" classname="com.tiwari.browser.OfflineSearchTest" time="0.015"/>
+  <testcase name="queryIsBounded" classname="com.tiwari.browser.OfflineSearchTest" time="0.016"/>
+  <testcase name="snippetShowsContextNotWholeText" classname="com.tiwari.browser.OfflineSearchTest" time="0.018"/>
+  <testcase name="bodyTitleAndUrlMatch" classname="com.tiwari.browser.OfflineSearchTest" time="0.02"/>
+  <testcase name="deletedItemDisappearsFromHitsAndAllDeletedShowsNoStale" classname="com.tiwari.browser.OfflineSearchTest" time="0.08"/>
+  <testcase name="unreadableFileIsSkippedNotFatal" classname="com.tiwari.browser.OfflineSearchTest" time="0.022"/>
+  <testcase name="shortOrBlankQueryReturnsNothing" classname="com.tiwari.browser.OfflineSearchTest" time="0.03"/>
+  <testcase name="closingTheScreenDropsARunningSearch" classname="com.tiwari.browser.OfflineSearchTest" time="0.345"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

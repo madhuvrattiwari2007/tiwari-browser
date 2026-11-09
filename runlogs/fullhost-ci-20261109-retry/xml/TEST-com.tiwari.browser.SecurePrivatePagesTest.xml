@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SecurePrivatePagesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:15.060Z" hostname="runnervmwuk1x" time="0.222">
+  <properties/>
+  <testcase name="secureServingIsOnAndTypedInputStaysGated" classname="com.tiwari.browser.SecurePrivatePagesTest" time="0.018"/>
+  <testcase name="everyServedPageNameFitsTheSecurePageAddressPattern" classname="com.tiwari.browser.SecurePrivatePagesTest" time="0.018"/>
+  <testcase name="secureRouteServesTheGatedPagesAndKeepsTextOutOfTheAddress" classname="com.tiwari.browser.SecurePrivatePagesTest" time="0.023"/>
+  <testcase name="aLongBookmarkListIsPagedOverThePortAndNextPreviousWork" classname="com.tiwari.browser.SecurePrivatePagesTest" time="0.144"/>
+  <testcase name="unknownPagesAndPrivateKeysAreRefused" classname="com.tiwari.browser.SecurePrivatePagesTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderDialogsMl" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:28:08.476Z" hostname="runnervmwuk1x" time="0.386">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderDialogsMl" time="0.386"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

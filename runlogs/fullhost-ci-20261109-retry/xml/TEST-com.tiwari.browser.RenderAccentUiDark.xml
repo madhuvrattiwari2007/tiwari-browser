@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderAccentUiDark" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:52.112Z" hostname="runnervmwuk1x" time="0.313">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderAccentUiDark" time="0.313"/>
+  <system-out><![CDATA[DONEDBG l=774 t=6 w=170 h=117 vis=0 txt=Done color=ff9c95ff barw=968
+DONEDBG l=774 t=6 w=170 h=117 vis=0 txt=Done color=ff4dd0c4 barw=968
+DONEDBG l=774 t=6 w=170 h=117 vis=0 txt=Done color=ffff80ab barw=968
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

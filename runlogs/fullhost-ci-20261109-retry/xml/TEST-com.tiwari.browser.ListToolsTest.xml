@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ListToolsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:26:46.867Z" hostname="runnervmwuk1x" time="0.003">
+  <properties/>
+  <testcase name="futureIsToday" classname="com.tiwari.browser.ListToolsTest" time="0.001"/>
+  <testcase name="todayYesterdayAndOlder" classname="com.tiwari.browser.ListToolsTest" time="0.0"/>
+  <testcase name="sameDayKeySameKey" classname="com.tiwari.browser.ListToolsTest" time="0.0"/>
+  <testcase name="downloadFilterAndDrop" classname="com.tiwari.browser.ListToolsTest" time="0.0"/>
+  <testcase name="bookmarkSortModes" classname="com.tiwari.browser.ListToolsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.TopHostsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:28.227Z" hostname="runnervmwuk1x" time="0.001">
+  <properties/>
+  <testcase name="countsIgnoresWwwAndMinVisits" classname="com.tiwari.browser.TopHostsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

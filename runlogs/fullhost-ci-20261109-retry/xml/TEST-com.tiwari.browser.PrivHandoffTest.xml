@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.PrivHandoffTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:37.085Z" hostname="runnervmwuk1x" time="0.568">
+  <properties/>
+  <testcase name="staleAfterConfirmIsRefused" classname="com.tiwari.browser.PrivHandoffTest" time="0.182"/>
+  <testcase name="privateTabAsksFirstCancelDoesNothingConfirmOpens" classname="com.tiwari.browser.PrivHandoffTest" time="0.179"/>
+  <testcase name="normalTabGoesStraightToChooser" classname="com.tiwari.browser.PrivHandoffTest" time="0.18"/>
+  <testcase name="noQueriesAddedToManifest" classname="com.tiwari.browser.PrivHandoffTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

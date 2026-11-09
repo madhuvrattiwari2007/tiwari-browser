@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.TabGridHi" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:23.677Z" hostname="runnervmwuk1x" time="0.417">
+  <properties/>
+  <testcase name="shots" classname="com.tiwari.browser.TabGridHi" time="0.417"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

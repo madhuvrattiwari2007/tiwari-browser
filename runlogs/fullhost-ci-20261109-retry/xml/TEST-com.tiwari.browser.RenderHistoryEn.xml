@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderHistoryEn" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:28:22.931Z" hostname="runnervmwuk1x" time="0.332">
+  <properties/>
+  <testcase name="shot" classname="com.tiwari.browser.RenderHistoryEn" time="0.332"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

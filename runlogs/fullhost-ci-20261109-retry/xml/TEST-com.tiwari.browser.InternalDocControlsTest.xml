@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.InternalDocControlsTest" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:26:32.739Z" hostname="runnervmwuk1x" time="9.232">
+  <properties/>
+  <testcase name="historyListSearchRemoveAndClear" classname="com.tiwari.browser.InternalDocControlsTest" time="0.331"/>
+  <testcase name="notesStayOnThePhoneScreenByDefault" classname="com.tiwari.browser.InternalDocControlsTest" time="0.026"/>
+  <testcase name="downloadsListFilterRemoveAndClear" classname="com.tiwari.browser.InternalDocControlsTest" time="0.271"/>
+  <testcase name="languagePagesStoreChoices" classname="com.tiwari.browser.InternalDocControlsTest" time="0.268"/>
+  <testcase name="historyExportWritesCsvThroughTheRealCallback" classname="com.tiwari.browser.InternalDocControlsTest" time="0.248"/>
+  <testcase name="flagsHaveSearchAndResetAll" classname="com.tiwari.browser.InternalDocControlsTest" time="0.199"/>
+  <testcase name="readLaterSortMoveAndRemove" classname="com.tiwari.browser.InternalDocControlsTest" time="0.278"/>
+  <testcase name="removeWithStaleKeyOfAnotherSiteNeverRemovesTheWrongOne" classname="com.tiwari.browser.InternalDocControlsTest" time="0.159"/>
+  <testcase name="blockedSitesAddDuplicateRemove" classname="com.tiwari.browser.InternalDocControlsTest" time="0.226"/>
+  <testcase name="controlsDoNothingFromAWebPageOrOtherPage" classname="com.tiwari.browser.InternalDocControlsTest" time="0.191"/>
+  <testcase name="privacyPageControlsStoreAndDeleteNeedsConfirm" classname="com.tiwari.browser.InternalDocControlsTest" time="0.375"/>
+  <testcase name="savedSessionsOpenAndDeleteAreTwoStep" classname="com.tiwari.browser.InternalDocControlsTest" time="0.208"/>
+  <testcase name="everyToggleFlipsStoresAndRedraws" classname="com.tiwari.browser.InternalDocControlsTest" time="0.787"/>
+  <testcase name="notesAddEditDeleteKeepLongTextWholeAndRefuseBlank" classname="com.tiwari.browser.InternalDocControlsTest" time="0.291"/>
+  <testcase name="accessibilityScaleReallyStored" classname="com.tiwari.browser.InternalDocControlsTest" time="0.216"/>
+  <testcase name="appearanceChoicesReallyStored" classname="com.tiwari.browser.InternalDocControlsTest" time="1.107"/>
+  <testcase name="browsingEngineToggleBangsAndModels" classname="com.tiwari.browser.InternalDocControlsTest" time="0.386"/>
+  <testcase name="everyChoiceSetsAndRedraws" classname="com.tiwari.browser.InternalDocControlsTest" time="0.499"/>
+  <testcase name="noteTextStaysOutOfPersistedTabsHistoryAndOtherStoresAndWebPagesCannotDriveIt" classname="com.tiwari.browser.InternalDocControlsTest" time="0.306"/>
+  <testcase name="homepageUrlStyleBackground" classname="com.tiwari.browser.InternalDocControlsTest" time="0.192"/>
+  <testcase name="solarAppearanceShowsOffWithoutFreshFixAndStatusWithOne" classname="com.tiwari.browser.InternalDocControlsTest" time="0.253"/>
+  <testcase name="storageAndAppAccessPagesShowTheSameRowsAsTheAndroidScreens" classname="com.tiwari.browser.InternalDocControlsTest" time="0.219"/>
+  <testcase name="sitePermissionsListResetAndRefresh" classname="com.tiwari.browser.InternalDocControlsTest" time="0.219"/>
+  <testcase name="recentlyClosedListReopenAndClear" classname="com.tiwari.browser.InternalDocControlsTest" time="0.265"/>
+  <testcase name="bookmarksSearchPinMoveRenameFolderAndRemove" classname="com.tiwari.browser.InternalDocControlsTest" time="0.241"/>
+  <testcase name="settingsHubLinksOpenInTabPages" classname="com.tiwari.browser.InternalDocControlsTest" time="1.016"/>
+  <testcase name="dinoOpensAsAnInTabGamePageWithAllLabelsAndNoAction" classname="com.tiwari.browser.InternalDocControlsTest" time="0.274"/>
+  <testcase name="downloadsAutoRefreshRunsOnlyWhileDownloadingAndPageIsCurrent" classname="com.tiwari.browser.InternalDocControlsTest" time="0.172"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

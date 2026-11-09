@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.CustomBangsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:26:17.622Z" hostname="runnervmwuk1x" time="0.847">
+  <properties/>
+  <testcase name="hostRejects" classname="com.tiwari.browser.CustomBangsTest" time="0.025"/>
+  <testcase name="resolveUsesCustomButBuiltInWins" classname="com.tiwari.browser.CustomBangsTest" time="0.035"/>
+  <testcase name="settingsUnreadableShowsCopyAndRefusesAdd" classname="com.tiwari.browser.CustomBangsTest" time="0.32"/>
+  <testcase name="checkErrors" classname="com.tiwari.browser.CustomBangsTest" time="0.051"/>
+  <testcase name="hostAccepts" classname="com.tiwari.browser.CustomBangsTest" time="0.03"/>
+  <testcase name="unreadableBlocksPutUntilClear" classname="com.tiwari.browser.CustomBangsTest" time="0.043"/>
+  <testcase name="settingsAddEditDelete" classname="com.tiwari.browser.CustomBangsTest" time="0.293"/>
+  <testcase name="roundTripAndDamage" classname="com.tiwari.browser.CustomBangsTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SecureBoundaryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:13.618Z" hostname="runnervmwuk1x" time="0.207">
+  <properties/>
+  <testcase name="rejectedInputDraftNeverEntersAnyDocHashAddress" classname="com.tiwari.browser.SecureBoundaryTest" time="0.029"/>
+  <testcase name="injectedParamsNeverReachASavedOrParsedAddress" classname="com.tiwari.browser.SecureBoundaryTest" time="0.022"/>
+  <testcase name="historyNeverRecordsInternalOrSecureAddresses" classname="com.tiwari.browser.SecureBoundaryTest" time="0.014"/>
+  <testcase name="savedTabListAndRestoredAddressCarryNoSecurePayload" classname="com.tiwari.browser.SecureBoundaryTest" time="0.119"/>
+  <testcase name="secureUrlsCarryOnlyFixedPageNames" classname="com.tiwari.browser.SecureBoundaryTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

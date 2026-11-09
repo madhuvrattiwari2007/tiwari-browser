@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.FixtureDumpTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:26:20.017Z" hostname="runnervmwuk1x" time="3.929">
+  <properties/>
+  <testcase name="dumpPagedHindi" classname="com.tiwari.browser.FixtureDumpTest" time="0.205"/>
+  <testcase name="dumpRealPagedEnglish" classname="com.tiwari.browser.FixtureDumpTest" time="0.073"/>
+  <testcase name="dumpHindi" classname="com.tiwari.browser.FixtureDumpTest" time="0.13"/>
+  <testcase name="dumpAllEnabledHindi" classname="com.tiwari.browser.FixtureDumpTest" time="1.742"/>
+  <testcase name="dumpPagedEnglish" classname="com.tiwari.browser.FixtureDumpTest" time="0.041"/>
+  <testcase name="dumpRealPagedHindi" classname="com.tiwari.browser.FixtureDumpTest" time="0.052"/>
+  <testcase name="dumpAllEnabledEnglish" classname="com.tiwari.browser.FixtureDumpTest" time="1.599"/>
+  <testcase name="dumpEnglish" classname="com.tiwari.browser.FixtureDumpTest" time="0.083"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

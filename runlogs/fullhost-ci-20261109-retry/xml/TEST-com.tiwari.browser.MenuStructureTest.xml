@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MenuStructureTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:11.854Z" hostname="runnervmwuk1x" time="2.203">
+  <properties/>
+  <testcase name="moreHoldsTheRestAndNothingIsLostNormal" classname="com.tiwari.browser.MenuStructureTest" time="0.42"/>
+  <testcase name="privateMenuShortAndNoNormalOnlyRows" classname="com.tiwari.browser.MenuStructureTest" time="0.296"/>
+  <testcase name="startPageMenuIsSmall" classname="com.tiwari.browser.MenuStructureTest" time="0.194"/>
+  <testcase name="moreSubmenuTapDismissesAndKeepsTabs" classname="com.tiwari.browser.MenuStructureTest" time="0.254"/>
+  <testcase name="firstMenuIsShortAndHasMore" classname="com.tiwari.browser.MenuStructureTest" time="0.255"/>
+  <testcase name="moreAndBackClickPath" classname="com.tiwari.browser.MenuStructureTest" time="0.412"/>
+  <testcase name="clearHistoryOnlyInMoreAndStillConfirms" classname="com.tiwari.browser.MenuStructureTest" time="0.371"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

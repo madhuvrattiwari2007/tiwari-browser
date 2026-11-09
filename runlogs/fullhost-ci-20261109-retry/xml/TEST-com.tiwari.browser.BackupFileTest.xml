@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BackupFileTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:26:05.077Z" hostname="runnervmwuk1x" time="4.253">
+  <properties/>
+  <testcase name="refusesWholeFileOnAnyBadPart" classname="com.tiwari.browser.BackupFileTest" time="0.081"/>
+  <testcase name="planOnlyAddsAndSkipsWhatIsHere" classname="com.tiwari.browser.BackupFileTest" time="0.057"/>
+  <testcase name="undoTakesBackOnlyWhatRestoreAddedAndKeepsLaterAdditions" classname="com.tiwari.browser.BackupFileTest" time="0.635"/>
+  <testcase name="overLimitRefusesEverything" classname="com.tiwari.browser.BackupFileTest" time="0.055"/>
+  <testcase name="restoreDialogNamesBlockedSitesAndShortcutsAndWarningMentionsFullAddresses" classname="com.tiwari.browser.BackupFileTest" time="0.499"/>
+  <testcase name="unreadableStoredNotesBlockRestore" classname="com.tiwari.browser.BackupFileTest" time="0.464"/>
+  <testcase name="saveWarnsBeforeAnyFileAndExportHoldsNoSettings" classname="com.tiwari.browser.BackupFileTest" time="0.392"/>
+  <testcase name="roundTrip" classname="com.tiwari.browser.BackupFileTest" time="0.034"/>
+  <testcase name="aFailedWritePutsEveryListBackExactly" classname="com.tiwari.browser.BackupFileTest" time="0.377"/>
+  <testcase name="damagedFileChangesNothing" classname="com.tiwari.browser.BackupFileTest" time="0.263"/>
+  <testcase name="restoreAddsKeepsExistingAndNeverTouchesOnConfirmCancel" classname="com.tiwari.browser.BackupFileTest" time="0.326"/>
+  <testcase name="oversizeIsReportedAsTooBigNotAsNotABackup" classname="com.tiwari.browser.BackupFileTest" time="0.258"/>
+  <testcase name="aCutOffRestoreIsPutBackAtNextStartAndOnlyTheLatestRestoreIsUndoable" classname="com.tiwari.browser.BackupFileTest" time="0.435"/>
+  <testcase name="aWaitingJournalBlocksTheScreenUntilSettledAndNewRestoresDoNotTouchIt" classname="com.tiwari.browser.BackupFileTest" time="0.374"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

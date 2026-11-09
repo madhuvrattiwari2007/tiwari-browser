@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderBlockedEn" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:28:00.032Z" hostname="runnervmwuk1x" time="0.516">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderBlockedEn" time="0.516"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

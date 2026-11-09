@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RealBuilderPagingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:39.502Z" hostname="runnervmwuk1x" time="2.209">
+  <properties/>
+  <testcase name="aTapOnAnEntryOnPageTwoActsOnThatEntryAndThePageStaysValid" classname="com.tiwari.browser.RealBuilderPagingTest" time="0.054"/>
+  <testcase name="downloadsWithManagerStatesKeepOpenShareRetryCopyAndDeleteWithTheirRow" classname="com.tiwari.browser.RealBuilderPagingTest" time="0.098"/>
+  <testcase name="bookmarksReadLaterAndRemindersKeepEachItemsControlsOnOnePage" classname="com.tiwari.browser.RealBuilderPagingTest" time="1.656"/>
+  <testcase name="sessionsAtTheCapReportTheirRealPageCountAndAnExpandedConfirmStaysWithItsSession" classname="com.tiwari.browser.RealBuilderPagingTest" time="0.039"/>
+  <testcase name="downloadsAtTheLogCapPageWithEachRowAndItsActionsTogether" classname="com.tiwari.browser.RealBuilderPagingTest" time="0.073"/>
+  <testcase name="offlineListCountsOnlySavedPagesAndShowsEachOnce" classname="com.tiwari.browser.RealBuilderPagingTest" time="0.268"/>
+  <testcase name="closedTabsCountEntriesOnlyAndShowEachOnce" classname="com.tiwari.browser.RealBuilderPagingTest" time="0.019"/>
+  <system-out><![CDATA[DOWNLOADS-STATES pages=16
+SESSIONS pages=1 at cap 20
+DOWNLOADS stored=200 pages=11
+OFFLINE head=Page 1 of 4 (items 1 to 37 of 120) saved=120
+CLOSED head=Reopen all (10)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

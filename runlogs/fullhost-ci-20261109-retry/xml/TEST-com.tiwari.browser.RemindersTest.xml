@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RemindersTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:46.678Z" hostname="runnervmwuk1x" time="0.487">
+  <properties/>
+  <testcase name="privateTabAndChangedPageSaveNothing" classname="com.tiwari.browser.RemindersTest" time="0.113"/>
+  <testcase name="pickingATimeSavesAndArmsOneAlarmAndNothingBeforeThat" classname="com.tiwari.browser.RemindersTest" time="0.136"/>
+  <testcase name="rules" classname="com.tiwari.browser.RemindersTest" time="0.021"/>
+  <testcase name="alarmShowsNotificationWithSiteNameOnlyAndKeepsTheReminder" classname="com.tiwari.browser.RemindersTest" time="0.104"/>
+  <testcase name="rearmSetsOnlyFutureOnes" classname="com.tiwari.browser.RemindersTest" time="0.11"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

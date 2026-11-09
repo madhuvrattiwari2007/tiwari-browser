@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SelSearchWiringTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:15.915Z" hostname="runnervmwuk1x" time="0.785">
+  <properties/>
+  <testcase name="passwordEditableCollapsedNotOffered" classname="com.tiwari.browser.SelSearchWiringTest" time="0.183"/>
+  <testcase name="builtinActionsStillListed" classname="com.tiwari.browser.SelSearchWiringTest" time="0.123"/>
+  <testcase name="noSelectionIsHarmless" classname="com.tiwari.browser.SelSearchWiringTest" time="0.096"/>
+  <testcase name="tooLongRefusedWholeNothingSearched" classname="com.tiwari.browser.SelSearchWiringTest" time="0.1"/>
+  <testcase name="searchGoesOnceWithPlainQuery" classname="com.tiwari.browser.SelSearchWiringTest" time="0.088"/>
+  <testcase name="labelNamesTheEngine" classname="com.tiwari.browser.SelSearchWiringTest" time="0.093"/>
+  <testcase name="pageChangedSinceBarOpenedNothingHappens" classname="com.tiwari.browser.SelSearchWiringTest" time="0.1"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

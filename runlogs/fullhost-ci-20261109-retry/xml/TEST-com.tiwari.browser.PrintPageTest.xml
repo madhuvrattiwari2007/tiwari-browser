@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.PrintPageTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:35.300Z" hostname="runnervmwuk1x" time="1.78">
+  <properties/>
+  <testcase name="secondPrintOnTheSameTabWhileOneWaitsIsRefusedAndNeverChainsOurOwnHandler" classname="com.tiwari.browser.PrintPageTest" time="0.217"/>
+  <testcase name="timeoutRestoresTheHandlerAndALateAnswerIsRefusedWithoutAToast" classname="com.tiwari.browser.PrintPageTest" time="0.126"/>
+  <testcase name="aPageThatChangedIsNotSentAndTheStreamIsClosed" classname="com.tiwari.browser.PrintPageTest" time="0.147"/>
+  <testcase name="pageChangedBeforeTheAnswerHandsNothingOver" classname="com.tiwari.browser.PrintPageTest" time="0.116"/>
+  <testcase name="closingTheTabEndsItsRequestAndALateAnswerOrTimeoutIsHarmless" classname="com.tiwari.browser.PrintPageTest" time="0.223"/>
+  <testcase name="rules" classname="com.tiwari.browser.PrintPageTest" time="0.038"/>
+  <testcase name="privateTabNeverStartsARequest" classname="com.tiwari.browser.PrintPageTest" time="0.164"/>
+  <testcase name="handoffFailureReportsFailedAndCompletesFalse" classname="com.tiwari.browser.PrintPageTest" time="0.162"/>
+  <testcase name="printsOnTwoTabsKeepEachTabsOwnHandlerAndSwitchingTabsDoesNotBreakEither" classname="com.tiwari.browser.PrintPageTest" time="0.197"/>
+  <testcase name="engineRefusingTheRequestRestoresTheHandlerAndSaysItFailed" classname="com.tiwari.browser.PrintPageTest" time="0.127"/>
+  <testcase name="confirmNamesWhereThePageGoesAndNothingStartsBeforeTap" classname="com.tiwari.browser.PrintPageTest" time="0.132"/>
+  <testcase name="answerForTheConfirmedPageIsHandedOffOnceWithHostOnlyNameAndRestoresTheViewsHandler" classname="com.tiwari.browser.PrintPageTest" time="0.129"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

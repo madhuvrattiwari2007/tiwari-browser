@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.TabGridLight" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:24.095Z" hostname="runnervmwuk1x" time="0.319">
+  <properties/>
+  <testcase name="shots" classname="com.tiwari.browser.TabGridLight" time="0.319"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

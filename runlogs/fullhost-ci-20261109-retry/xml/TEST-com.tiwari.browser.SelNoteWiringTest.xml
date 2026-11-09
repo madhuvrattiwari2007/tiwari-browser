@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SelNoteWiringTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:15.293Z" hostname="runnervmwuk1x" time="0.614">
+  <properties/>
+  <testcase name="unreadableStoredNotesAreKeptAsideNotLost" classname="com.tiwari.browser.SelNoteWiringTest" time="0.125"/>
+  <testcase name="pageChangedPasswordAndTooLongSaveNothing" classname="com.tiwari.browser.SelNoteWiringTest" time="0.102"/>
+  <testcase name="fullStorageRefusesVisiblyAndChangesNothing" classname="com.tiwari.browser.SelNoteWiringTest" time="0.1"/>
+  <testcase name="notOfferedAndNothingSavedInARealPrivateTab" classname="com.tiwari.browser.SelNoteWiringTest" time="0.095"/>
+  <testcase name="listedLabelledAndSavesQuoteWithPlainSource" classname="com.tiwari.browser.SelNoteWiringTest" time="0.095"/>
+  <testcase name="largestQuoteWithLongestSourceIsStoredWholeNeverCut" classname="com.tiwari.browser.SelNoteWiringTest" time="0.097"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

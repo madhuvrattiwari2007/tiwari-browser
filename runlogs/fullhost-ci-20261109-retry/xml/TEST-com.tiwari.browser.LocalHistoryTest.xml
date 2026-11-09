@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.LocalHistoryTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:26:46.880Z" hostname="runnervmwuk1x" time="0.869">
+  <properties/>
+  <testcase name="topSitesCacheTracksWrites" classname="com.tiwari.browser.LocalHistoryTest" time="0.006"/>
+  <testcase name="queuedWritesBeforeClearDoNotRefill" classname="com.tiwari.browser.LocalHistoryTest" time="0.003"/>
+  <testcase name="removeEntryDeletesOnlyThatEntry" classname="com.tiwari.browser.LocalHistoryTest" time="0.003"/>
+  <testcase name="clearByRangeUsesRealTimestamps" classname="com.tiwari.browser.LocalHistoryTest" time="0.003"/>
+  <testcase name="cappedAt500KeepingNewest" classname="com.tiwari.browser.LocalHistoryTest" time="0.799"/>
+  <testcase name="orderIsPreservedAndDuplicatesSkipped" classname="com.tiwari.browser.LocalHistoryTest" time="0.016"/>
+  <testcase name="hiddenSitesAreExcludedFromTopSites" classname="com.tiwari.browser.LocalHistoryTest" time="0.004"/>
+  <testcase name="hideSiteRejectsBlankAndOverlong" classname="com.tiwari.browser.LocalHistoryTest" time="0.0"/>
+  <testcase name="dropFailedRemovesOnlyTheNewestMatchingEntry" classname="com.tiwari.browser.LocalHistoryTest" time="0.002"/>
+  <testcase name="titleAppliesToLastEntry" classname="com.tiwari.browser.LocalHistoryTest" time="0.0"/>
+  <testcase name="filterMatchesTitleAndUrlCaseInsensitive" classname="com.tiwari.browser.LocalHistoryTest" time="0.001"/>
+  <testcase name="removeOlderThanKeepsNewerAndBoundary" classname="com.tiwari.browser.LocalHistoryTest" time="0.0"/>
+  <testcase name="nonWebUrlsAreIgnored" classname="com.tiwari.browser.LocalHistoryTest" time="0.001"/>
+  <testcase name="removeBetweenRemovesOnlyThatDay" classname="com.tiwari.browser.LocalHistoryTest" time="0.001"/>
+  <testcase name="removeHostRemovesOnlyThatSiteAndIgnoresWww" classname="com.tiwari.browser.LocalHistoryTest" time="0.003"/>
+  <testcase name="clearSinceRemovesOnlyRecent" classname="com.tiwari.browser.LocalHistoryTest" time="0.017"/>
+  <testcase name="customSiteOrderWinsOverVisitCounts" classname="com.tiwari.browser.LocalHistoryTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

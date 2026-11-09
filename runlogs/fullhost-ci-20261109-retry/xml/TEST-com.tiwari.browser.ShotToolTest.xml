@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ShotToolTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:17.785Z" hostname="runnervmwuk1x" time="0.004">
+  <properties/>
+  <testcase name="fileName_hasHostAndTimestamp" classname="com.tiwari.browser.ShotToolTest" time="0.001"/>
+  <testcase name="scale_longPageDownscales" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="fileName_distinctTimesDistinctNames" classname="com.tiwari.browser.ShotToolTest" time="0.001"/>
+  <testcase name="fileName_stripsWww" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="offer_normalWebTab" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="fileName_unknownHostFallsBack" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="scale_budgetBoundary" classname="com.tiwari.browser.ShotToolTest" time="0.001"/>
+  <testcase name="scale_smallPageUnchanged" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="fileName_hostWithIllegalCharsFallsBack" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="offer_privateTabNeverOffered" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="scale_extremePageRejected" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="scale_badInputRejected" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="offer_nonWebPagesNotOffered" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <testcase name="fileName_longHostCapped" classname="com.tiwari.browser.ShotToolTest" time="0.001"/>
+  <testcase name="hostOf_matchesLocalHistoryBehaviour" classname="com.tiwari.browser.ShotToolTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

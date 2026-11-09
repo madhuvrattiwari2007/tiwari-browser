@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.StartPageAddressTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:18.263Z" hostname="runnervmwuk1x" time="1.713">
+  <properties/>
+  <testcase name="formSubmitNotes" classname="com.tiwari.browser.StartPageAddressTest" time="0.098"/>
+  <testcase name="startPageChromeAddressOpens" classname="com.tiwari.browser.StartPageAddressTest" time="0.104"/>
+  <testcase name="everyListedAddressFromTheForm" classname="com.tiwari.browser.StartPageAddressTest" time="0.199"/>
+  <testcase name="formSubmitEmptyAndUnknownDoNothingHarmful" classname="com.tiwari.browser.StartPageAddressTest" time="0.092"/>
+  <testcase name="startPageUppercaseAndSlash" classname="com.tiwari.browser.StartPageAddressTest" time="0.095"/>
+  <testcase name="startPageOtherTabDoesNotOpenScreen" classname="com.tiwari.browser.StartPageAddressTest" time="0.095"/>
+  <testcase name="unknownTiwariFromFormAndBarShowsMessage" classname="com.tiwari.browser.StartPageAddressTest" time="0.095"/>
+  <testcase name="addressBarEnterOpensNotes" classname="com.tiwari.browser.StartPageAddressTest" time="0.091"/>
+  <testcase name="startPageAppAccessAndStorage" classname="com.tiwari.browser.StartPageAddressTest" time="0.134"/>
+  <testcase name="addressBarEnterOpensList" classname="com.tiwari.browser.StartPageAddressTest" time="0.096"/>
+  <testcase name="startPageNotesAddressOpensNotes" classname="com.tiwari.browser.StartPageAddressTest" time="0.097"/>
+  <testcase name="formSubmitList" classname="com.tiwari.browser.StartPageAddressTest" time="0.102"/>
+  <testcase name="formSubmitStorageAndAccess" classname="com.tiwari.browser.StartPageAddressTest" time="0.1"/>
+  <testcase name="addressBarEveryListedAddressResolvesAndOpensSomething" classname="com.tiwari.browser.StartPageAddressTest" time="0.019"/>
+  <testcase name="formSubmitPlusEncodedSpaces" classname="com.tiwari.browser.StartPageAddressTest" time="0.125"/>
+  <testcase name="startPageListAddressOpensList" classname="com.tiwari.browser.StartPageAddressTest" time="0.077"/>
+  <testcase name="unsupportedChromeAddressShowsMessage" classname="com.tiwari.browser.StartPageAddressTest" time="0.091"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

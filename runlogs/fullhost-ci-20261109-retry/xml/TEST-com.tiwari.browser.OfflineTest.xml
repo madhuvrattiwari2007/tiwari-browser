@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.OfflineTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:29.262Z" hostname="runnervmwuk1x" time="1.241">
+  <properties/>
+  <testcase name="deleteFailureIsReportedAndFileBecomesLeftover" classname="com.tiwari.browser.OfflineTest" time="0.015"/>
+  <testcase name="traversalAndBadEntriesMakeIndexUnreadable" classname="com.tiwari.browser.OfflineTest" time="0.015"/>
+  <testcase name="indexTmpIsListedAndReadable" classname="com.tiwari.browser.OfflineTest" time="0.017"/>
+  <testcase name="existingNeedsExplicitReplaceAndOldKeptOtherwise" classname="com.tiwari.browser.OfflineTest" time="0.024"/>
+  <testcase name="recoveredReadIsStrict" classname="com.tiwari.browser.OfflineTest" time="0.044"/>
+  <testcase name="registeredAsOneDestination" classname="com.tiwari.browser.OfflineTest" time="0.028"/>
+  <testcase name="recoveryListsFilesAndIndexAndDeletesNothing" classname="com.tiwari.browser.OfflineTest" time="0.019"/>
+  <testcase name="clearOnlyRemovesOwnFiles" classname="com.tiwari.browser.OfflineTest" time="0.015"/>
+  <testcase name="leftoversCountTowardBudgetAndAreListedNotDeleted" classname="com.tiwari.browser.OfflineTest" time="0.082"/>
+  <testcase name="oversizeTextFileIsNotRead" classname="com.tiwari.browser.OfflineTest" time="0.021"/>
+  <testcase name="readLaterIsASeparateStore" classname="com.tiwari.browser.OfflineTest" time="0.152"/>
+  <testcase name="staleOrPrivateExtractIsRefused" classname="com.tiwari.browser.OfflineTest" time="0.144"/>
+  <testcase name="capsRefuseWholeAndKeepData" classname="com.tiwari.browser.OfflineTest" time="0.552"/>
+  <testcase name="saveListReadDelete" classname="com.tiwari.browser.OfflineTest" time="0.015"/>
+  <testcase name="unreadableIndexBlocksWritesAndIsNeverOverwritten" classname="com.tiwari.browser.OfflineTest" time="0.02"/>
+  <testcase name="failedIndexWriteKeepsOldAndLeavesNoOrphan" classname="com.tiwari.browser.OfflineTest" time="0.033"/>
+  <testcase name="clearReportsFalseIfSomethingRemains" classname="com.tiwari.browser.OfflineTest" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

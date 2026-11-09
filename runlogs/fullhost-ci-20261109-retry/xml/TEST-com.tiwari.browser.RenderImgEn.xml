@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderImgEn" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:28:23.868Z" hostname="runnervmwuk1x" time="0.151">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderImgEn" time="0.151"/>
+  <system-out><![CDATA[BLK i0=0 n=2 y0=36 y1=476 h=512
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

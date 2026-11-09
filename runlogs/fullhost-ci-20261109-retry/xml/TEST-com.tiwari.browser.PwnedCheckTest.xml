@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.PwnedCheckTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:37.663Z" hostname="runnervmwuk1x" time="0.016">
+  <properties/>
+  <testcase name="emptyPasswordMakesNoRequest" classname="com.tiwari.browser.PwnedCheckTest" time="0.005"/>
+  <testcase name="prefixNeverContainsMoreThanFiveCharsOfHash" classname="com.tiwari.browser.PwnedCheckTest" time="0.003"/>
+  <testcase name="absentPaddingAndGarbageCountAsZero" classname="com.tiwari.browser.PwnedCheckTest" time="0.0"/>
+  <testcase name="unicodeHashesAsUtf8" classname="com.tiwari.browser.PwnedCheckTest" time="0.0"/>
+  <testcase name="hashSplitsIntoFiveAndRest" classname="com.tiwari.browser.PwnedCheckTest" time="0.002"/>
+  <testcase name="findsCountIgnoringCaseAndSpaces" classname="com.tiwari.browser.PwnedCheckTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

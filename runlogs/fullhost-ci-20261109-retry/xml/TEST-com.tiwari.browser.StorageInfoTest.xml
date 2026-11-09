@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.StorageInfoTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:29:20.812Z" hostname="runnervmwuk1x" time="0.921">
+  <properties/>
+  <testcase name="aFolderThatCannotBeListedMakesTheTotalPartial" classname="com.tiwari.browser.StorageInfoTest" time="0.026"/>
+  <testcase name="formatsSizes" classname="com.tiwari.browser.StorageInfoTest" time="0.023"/>
+  <testcase name="screenShowsTotalsAndCountsAndTouchesNothing" classname="com.tiwari.browser.StorageInfoTest" time="0.389"/>
+  <testcase name="stopsAtTheLimitAndSaysPartial" classname="com.tiwari.browser.StorageInfoTest" time="0.026"/>
+  <testcase name="addressResolvesAndIsListed" classname="com.tiwari.browser.StorageInfoTest" time="0.036"/>
+  <testcase name="sumsRegularFilesInNestedFoldersAndIgnoresLinksAndMissingFolders" classname="com.tiwari.browser.StorageInfoTest" time="0.038"/>
+  <testcase name="unreadableFolderIsSaidNotShownAsZero" classname="com.tiwari.browser.StorageInfoTest" time="0.383"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

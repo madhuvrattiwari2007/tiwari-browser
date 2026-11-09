@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.PermActionsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:27:32.713Z" hostname="runnervmwuk1x" time="0.055">
+  <properties/>
+  <testcase name="rowResetInvokesCallbackAndClearsCache" classname="com.tiwari.browser.PermActionsTest" time="0.024"/>
+  <testcase name="fromJsonBuildsTheFixture" classname="com.tiwari.browser.PermActionsTest" time="0.013"/>
+  <testcase name="privateModeAndAutoplayRowsAreFilteredOut" classname="com.tiwari.browser.PermActionsTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

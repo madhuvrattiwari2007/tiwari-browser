@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BlockListsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:26:10.343Z" hostname="runnervmwuk1x" time="0.141">
+  <properties/>
+  <testcase name="togglesStoreOnlyOnUserChoiceAndOffRestoresBase" classname="com.tiwari.browser.BlockListsTest" time="0.06"/>
+  <testcase name="baseIsTheStartingSetAndNothingElse" classname="com.tiwari.browser.BlockListsTest" time="0.037"/>
+  <testcase name="wantedAddsOnlyChosenExtras" classname="com.tiwari.browser.BlockListsTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

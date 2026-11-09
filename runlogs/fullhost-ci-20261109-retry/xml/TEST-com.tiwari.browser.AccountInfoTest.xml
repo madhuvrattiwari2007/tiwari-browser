@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.AccountInfoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:25:44.799Z" hostname="runnervmwuk1x" time="0.023">
+  <properties/>
+  <testcase name="emptyList" classname="com.tiwari.browser.AccountInfoTest" time="0.011"/>
+  <testcase name="oneAccountNoPhoto" classname="com.tiwari.browser.AccountInfoTest" time="0.003"/>
+  <testcase name="photoHostAllowlist" classname="com.tiwari.browser.AccountInfoTest" time="0.001"/>
+  <testcase name="unreadableCheckIsUnknownAndExpires" classname="com.tiwari.browser.AccountInfoTest" time="0.001"/>
+  <testcase name="minimalMessages" classname="com.tiwari.browser.AccountInfoTest" time="0.001"/>
+  <testcase name="oneAccountWithPhoto" classname="com.tiwari.browser.AccountInfoTest" time="0.001"/>
+  <testcase name="cookieDeleteAndSignOutPageEndTheLogin" classname="com.tiwari.browser.AccountInfoTest" time="0.003"/>
+  <testcase name="checkGapIsAlwaysOneMinute" classname="com.tiwari.browser.AccountInfoTest" time="0.001"/>
+  <testcase name="badShapes" classname="com.tiwari.browser.AccountInfoTest" time="0.001"/>
+  <testcase name="several" classname="com.tiwari.browser.AccountInfoTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

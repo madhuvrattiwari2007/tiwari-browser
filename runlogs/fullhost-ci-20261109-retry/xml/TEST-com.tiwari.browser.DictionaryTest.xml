@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.DictionaryTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:26:18.655Z" hostname="runnervmwuk1x" time="0.848">
+  <properties/>
+  <testcase name="onlyRealWordsAreOffered" classname="com.tiwari.browser.DictionaryTest" time="0.049"/>
+  <testcase name="notOfferedInAPrivateTab" classname="com.tiwari.browser.DictionaryTest" time="0.289"/>
+  <testcase name="parseKeepsEnglishPlainTextBounded" classname="com.tiwari.browser.DictionaryTest" time="0.087"/>
+  <testcase name="offeredOnlyWhenLiveNormalTabWordAndAsksBeforeAnyRequest" classname="com.tiwari.browser.DictionaryTest" time="0.323"/>
+  <testcase name="lookupOutcomesAndLowercaseRetryOnce" classname="com.tiwari.browser.DictionaryTest" time="0.025"/>
+  <testcase name="sheetTextHasSourceLicenseAndNoMarkup" classname="com.tiwari.browser.DictionaryTest" time="0.027"/>
+  <testcase name="urlsAreEncodedAndOnTheOneHost" classname="com.tiwari.browser.DictionaryTest" time="0.024"/>
+  <testcase name="boundedReadAndRealRequestRefusesOtherHosts" classname="com.tiwari.browser.DictionaryTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>
