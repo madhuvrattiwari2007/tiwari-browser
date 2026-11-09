@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.OcrWiringTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:48.686Z" hostname="runnervmwuk1x" time="6.38">
+  <properties/>
+  <testcase name="privateTabsAndChangedPagesDoNothing" classname="com.tiwari.browser.OcrWiringTest" time="0.275"/>
+  <testcase name="confirmComesFirstThenCaptureAndLocalEngineOnly" classname="com.tiwari.browser.OcrWiringTest" time="1.26"/>
+  <testcase name="failuresAndEmptyShowMessagesNotText" classname="com.tiwari.browser.OcrWiringTest" time="2.908"/>
+  <testcase name="ocrLimitEqualsNoteLimit" classname="com.tiwari.browser.OcrWiringTest" time="0.016"/>
+  <testcase name="damagedModelCopiesAreReplacedFromTheAppAndChecked" classname="com.tiwari.browser.OcrWiringTest" time="0.357"/>
+  <testcase name="leavingThePageBlocksCopyAndSaveAndLateResult" classname="com.tiwari.browser.OcrWiringTest" time="1.442"/>
+  <testcase name="savedTextGoesToNotesAndDialogClosesCopyIsExplicit" classname="com.tiwari.browser.OcrWiringTest" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

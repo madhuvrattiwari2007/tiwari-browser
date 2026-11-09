@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.LocaleSwitchTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:19.797Z" hostname="runnervmwuk1x" time="11.339">
+  <properties/>
+  <testcase name="bengaliViaPickerSwitchesAndRenders" classname="com.tiwari.browser.LocaleSwitchTest" time="4.456"/>
+  <testcase name="tamilViaPickerSwitchesAndRenders" classname="com.tiwari.browser.LocaleSwitchTest" time="0.364"/>
+  <testcase name="teluguViaPickerSwitchesAndRenders" classname="com.tiwari.browser.LocaleSwitchTest" time="0.425"/>
+  <testcase name="englishThenHindiViaPicker" classname="com.tiwari.browser.LocaleSwitchTest" time="0.722"/>
+  <testcase name="hindiThenSanskritViaPicker" classname="com.tiwari.browser.LocaleSwitchTest" time="0.731"/>
+  <testcase name="gujaratiViaPickerSwitchesAndRenders" classname="com.tiwari.browser.LocaleSwitchTest" time="0.91"/>
+  <testcase name="malayalamAndPunjabiViaPickerSwitchAndRender" classname="com.tiwari.browser.LocaleSwitchTest" time="1.867"/>
+  <testcase name="marathiViaPickerSwitchesAndRenders" classname="com.tiwari.browser.LocaleSwitchTest" time="0.837"/>
+  <testcase name="mainHandlesLocaleChangeItself" classname="com.tiwari.browser.LocaleSwitchTest" time="0.067"/>
+  <testcase name="pickerListsAllNineLanguages" classname="com.tiwari.browser.LocaleSwitchTest" time="0.109"/>
+  <testcase name="kannadaViaPickerSwitchesAndRenders" classname="com.tiwari.browser.LocaleSwitchTest" time="0.849"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

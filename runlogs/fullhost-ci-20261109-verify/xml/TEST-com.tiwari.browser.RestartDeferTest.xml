@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RestartDeferTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:32.531Z" hostname="runnervmwuk1x" time="0.001">
+  <properties/>
+  <testcase name="currentTabForeground_reopensNow" classname="com.tiwari.browser.RestartDeferTest" time="0.001"/>
+  <testcase name="backgroundTabForegroundApp_defers" classname="com.tiwari.browser.RestartDeferTest" time="0.0"/>
+  <testcase name="currentTabBackgroundApp_defers" classname="com.tiwari.browser.RestartDeferTest" time="0.0"/>
+  <testcase name="backgroundTabBackgroundApp_defers" classname="com.tiwari.browser.RestartDeferTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

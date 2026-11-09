@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderBmOrigMl" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:25.819Z" hostname="runnervmwuk1x" time="0.484">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderBmOrigMl" time="0.484"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

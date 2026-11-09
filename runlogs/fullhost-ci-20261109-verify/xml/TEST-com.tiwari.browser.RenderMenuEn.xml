@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderMenuEn" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:49.657Z" hostname="runnervmwuk1x" time="1.161">
+  <properties/>
+  <testcase name="go" classname="com.tiwari.browser.RenderMenuEn" time="1.161"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

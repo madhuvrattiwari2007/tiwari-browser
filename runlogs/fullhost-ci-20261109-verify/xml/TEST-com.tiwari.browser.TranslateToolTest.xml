@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.TranslateToolTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:46.630Z" hostname="runnervmwuk1x" time="0.001">
+  <properties/>
+  <testcase name="plan_directPair" classname="com.tiwari.browser.TranslateToolTest" time="0.001"/>
+  <testcase name="plan_pivotThroughEnglish" classname="com.tiwari.browser.TranslateToolTest" time="0.0"/>
+  <testcase name="normalize_fullAndBaseAndUnknown" classname="com.tiwari.browser.TranslateToolTest" time="0.0"/>
+  <testcase name="totalSize_sumsEngineValues" classname="com.tiwari.browser.TranslateToolTest" time="0.0"/>
+  <testcase name="canAct_gating" classname="com.tiwari.browser.TranslateToolTest" time="0.0"/>
+  <testcase name="plan_unsupportedSourceAndTargetAndSame" classname="com.tiwari.browser.TranslateToolTest" time="0.0"/>
+  <testcase name="formatSize_engineBytesOnly" classname="com.tiwari.browser.TranslateToolTest" time="0.0"/>
+  <testcase name="missingModels_onlyUndownloadedPairs" classname="com.tiwari.browser.TranslateToolTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

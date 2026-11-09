@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.AutoRefreshTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:38.918Z" hostname="runnervmwuk1x" time="0.009">
+  <properties/>
+  <testcase name="lateTickReloadsOnlyOnce" classname="com.tiwari.browser.AutoRefreshTest" time="0.007"/>
+  <testcase name="badInputRejected" classname="com.tiwari.browser.AutoRefreshTest" time="0.0"/>
+  <testcase name="replaceAndStop" classname="com.tiwari.browser.AutoRefreshTest" time="0.0"/>
+  <testcase name="notDueBeforeIntervalThenOnce" classname="com.tiwari.browser.AutoRefreshTest" time="0.0"/>
+  <testcase name="closedTabCancels" classname="com.tiwari.browser.AutoRefreshTest" time="0.0"/>
+  <testcase name="leavingTheSiteCancelsForGood" classname="com.tiwari.browser.AutoRefreshTest" time="0.0"/>
+  <testcase name="notWhenHiddenOrOtherTab" classname="com.tiwari.browser.AutoRefreshTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

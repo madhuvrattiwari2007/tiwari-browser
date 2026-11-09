@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RunnerGameTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:33.422Z" hostname="runnervmwuk1x" time="0.035">
+  <properties/>
+  <testcase name="readyUntilFirstJumpAndNothingMovesBefore" classname="com.tiwari.browser.RunnerGameTest" time="0.001"/>
+  <testcase name="standingStillHitsTheFirstBlockAndEndsTheGame" classname="com.tiwari.browser.RunnerGameTest" time="0.001"/>
+  <testcase name="pressingAgainAfterGameOverStartsAFreshGame" classname="com.tiwari.browser.RunnerGameTest" time="0.0"/>
+  <testcase name="noDoubleJumpInTheAir" classname="com.tiwari.browser.RunnerGameTest" time="0.0"/>
+  <testcase name="jumpGoesUpAndLandsBackOnTheGround" classname="com.tiwari.browser.RunnerGameTest" time="0.001"/>
+  <testcase name="speedGrowsButIsCapped" classname="com.tiwari.browser.RunnerGameTest" time="0.0"/>
+  <testcase name="aWellTimedPlayerCanKeepGoing" classname="com.tiwari.browser.RunnerGameTest" time="0.032"/>
+  <testcase name="aHugeStepIsCappedSoPauseNeverJumpsTheGameAhead" classname="com.tiwari.browser.RunnerGameTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

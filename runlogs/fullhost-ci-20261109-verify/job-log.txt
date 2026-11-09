@@ -1,0 +1,477 @@
+﻿2026-11-09T04:40:52.1860364Z Current runner version: '2.338.2'
+2026-11-09T04:40:52.1895942Z ##[group]Runner Image Provisioner
+2026-11-09T04:40:52.1897326Z Hosted Compute Agent
+2026-11-09T04:40:52.1898431Z Version: 20261028.624
+2026-11-09T04:40:52.1899558Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-09T04:40:52.1901060Z Build Date: 2026-10-28T21:51:42Z
+2026-11-09T04:40:52.1902425Z Worker ID: {1fa53fc4-9dea-4fe7-b861-e10a8ae9bed9}
+2026-11-09T04:40:52.1903571Z Region: southcentralus
+2026-11-09T04:40:52.1904532Z Cloud: Azure
+2026-11-09T04:40:52.1905473Z ##[endgroup]
+2026-11-09T04:40:52.1907649Z ##[group]Operating System
+2026-11-09T04:40:52.1908730Z Ubuntu
+2026-11-09T04:40:52.1909528Z 26.04.1
+2026-11-09T04:40:52.1910663Z LTS
+2026-11-09T04:40:52.1911658Z ##[endgroup]
+2026-11-09T04:40:52.1912613Z ##[group]Runner Image
+2026-11-09T04:40:52.1913747Z Image: ubuntu-26.04
+2026-11-09T04:40:52.1914710Z Version: 20261101.186.1
+2026-11-09T04:40:52.1916986Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261101.186/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-09T04:40:52.1919814Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261101.186
+2026-11-09T04:40:52.1922026Z ##[endgroup]
+2026-11-09T04:40:52.1924116Z ##[group]GITHUB_TOKEN Permissions
+2026-11-09T04:40:52.1927141Z Contents: read
+2026-11-09T04:40:52.1928181Z Metadata: read
+2026-11-09T04:40:52.1929171Z Packages: read
+2026-11-09T04:40:52.1930769Z ##[endgroup]
+2026-11-09T04:40:52.1933718Z Secret source: Actions
+2026-11-09T04:40:52.1935150Z Cache mode: write
+2026-11-09T04:40:52.1936575Z Prepare workflow directory
+2026-11-09T04:40:52.3554765Z Prepare all required actions
+2026-11-09T04:40:52.3681608Z Getting action download info
+2026-11-09T04:40:52.6923016Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-09T04:40:52.8652498Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-11-09T04:40:53.4531244Z Download action repository 'gradle/actions@v4' (SHA:ed408507eac070d1f99cc633dbcf757c94c7933a)
+2026-11-09T04:40:54.3057854Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-11-09T04:40:54.7437010Z Complete job name: test
+2026-11-09T04:40:54.9924920Z ##[group]Run actions/checkout@v4
+2026-11-09T04:40:54.9926302Z with:
+2026-11-09T04:40:54.9927259Z   repository: madhuvrattiwari2007/tiwari-browser
+2026-11-09T04:40:54.9935710Z   token: ***
+2026-11-09T04:40:54.9936570Z   ssh-strict: true
+2026-11-09T04:40:54.9937424Z   ssh-user: git
+2026-11-09T04:40:54.9938307Z   persist-credentials: true
+2026-11-09T04:40:54.9939264Z   clean: true
+2026-11-09T04:40:54.9940251Z   sparse-checkout-cone-mode: true
+2026-11-09T04:40:54.9941294Z   fetch-depth: 1
+2026-11-09T04:40:54.9942146Z   fetch-tags: false
+2026-11-09T04:40:54.9943033Z   show-progress: true
+2026-11-09T04:40:54.9943917Z   lfs: false
+2026-11-09T04:40:54.9944735Z   submodules: false
+2026-11-09T04:40:54.9945623Z   set-safe-directory: true
+2026-11-09T04:40:54.9946665Z   allow-unsafe-pr-checkout: false
+2026-11-09T04:40:54.9947960Z ##[endgroup]
+2026-11-09T04:40:55.3796206Z Syncing repository: madhuvrattiwari2007/tiwari-browser
+2026-11-09T04:40:55.3833485Z ##[group]Getting Git version info
+2026-11-09T04:40:55.3836232Z Working directory is '/home/runner/work/tiwari-browser/tiwari-browser'
+2026-11-09T04:40:55.4011881Z [command]/usr/bin/git version
+2026-11-09T04:40:55.4084967Z git version 2.56.0
+2026-11-09T04:40:55.4098257Z ##[endgroup]
+2026-11-09T04:40:55.4107069Z Temporarily overriding HOME='/home/runner/work/_temp/eba44ad5-2c00-4f26-b351-9b894243f10d' before making global git config changes
+2026-11-09T04:40:55.4109642Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-09T04:40:55.4113124Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-09T04:40:55.4117319Z Deleting the contents of '/home/runner/work/tiwari-browser/tiwari-browser'
+2026-11-09T04:40:55.4120906Z ##[group]Initializing the repository
+2026-11-09T04:40:55.4123245Z [command]/usr/bin/git init /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-09T04:40:55.4207972Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-09T04:40:55.4209415Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-09T04:40:55.4211978Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-09T04:40:55.4213319Z hint: call:
+2026-11-09T04:40:55.4214835Z hint:
+2026-11-09T04:40:55.4215681Z hint: 	git config --global init.defaultBranch <name>
+2026-11-09T04:40:55.4217103Z hint:
+2026-11-09T04:40:55.4218277Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-09T04:40:55.4219789Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-09T04:40:55.4246076Z hint:
+2026-11-09T04:40:55.4247339Z hint: 	git branch -m <name>
+2026-11-09T04:40:55.4248189Z hint:
+2026-11-09T04:40:55.4249489Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-09T04:40:55.4253074Z Initialized empty Git repository in /home/runner/work/tiwari-browser/tiwari-browser/.git/
+2026-11-09T04:40:55.4255083Z [command]/usr/bin/git remote add origin https://github.com/madhuvrattiwari2007/tiwari-browser
+2026-11-09T04:40:55.4333382Z ##[endgroup]
+2026-11-09T04:40:55.4334658Z ##[group]Disabling automatic garbage collection
+2026-11-09T04:40:55.4388535Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-09T04:40:55.4434688Z ##[endgroup]
+2026-11-09T04:40:55.4436149Z ##[group]Setting up auth
+2026-11-09T04:40:55.4461294Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-09T04:40:55.4472346Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-09T04:40:55.5075014Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-09T04:40:55.5109067Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-09T04:40:55.5490310Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-09T04:40:55.5494268Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-09T04:40:55.5757999Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-09T04:40:55.5800793Z ##[endgroup]
+2026-11-09T04:40:55.5801915Z ##[group]Fetching the repository
+2026-11-09T04:40:55.5812740Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9d0b9493a5dbb26317f254817eacf7f5904483de:refs/remotes/origin/ci-unittest-v338
+2026-11-09T04:40:57.2790809Z From https://github.com/madhuvrattiwari2007/tiwari-browser
+2026-11-09T04:40:57.2806860Z  * [new ref]         9d0b9493a5dbb26317f254817eacf7f5904483de -> origin/ci-unittest-v338
+2026-11-09T04:40:57.2809401Z ##[endgroup]
+2026-11-09T04:40:57.2812239Z ##[group]Determining the checkout info
+2026-11-09T04:40:57.2813184Z ##[endgroup]
+2026-11-09T04:40:57.2833204Z [command]/usr/bin/git sparse-checkout disable
+2026-11-09T04:40:57.2892689Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-09T04:40:57.2932558Z ##[group]Checking out the ref
+2026-11-09T04:40:57.2933921Z [command]/usr/bin/git checkout --progress --force -B ci-unittest-v338 refs/remotes/origin/ci-unittest-v338
+2026-11-09T04:40:57.6011704Z Switched to a new branch 'ci-unittest-v338'
+2026-11-09T04:40:57.6018962Z branch 'ci-unittest-v338' set up to track 'origin/ci-unittest-v338'.
+2026-11-09T04:40:57.6409567Z ##[endgroup]
+2026-11-09T04:40:57.6471442Z [command]/usr/bin/git log -1 --format=%H
+2026-11-09T04:40:57.6495842Z 9d0b9493a5dbb26317f254817eacf7f5904483de
+2026-11-09T04:40:57.8307211Z ##[group]Run actions/setup-java@v4
+2026-11-09T04:40:57.8307557Z with:
+2026-11-09T04:40:57.8307761Z   distribution: temurin
+2026-11-09T04:40:57.8307992Z   java-version: 17
+2026-11-09T04:40:57.8308196Z   java-package: jdk
+2026-11-09T04:40:57.8308407Z   check-latest: false
+2026-11-09T04:40:57.8308615Z   server-id: github
+2026-11-09T04:40:57.8308827Z   server-username: GITHUB_ACTOR
+2026-11-09T04:40:57.8309079Z   server-password: GITHUB_TOKEN
+2026-11-09T04:40:57.8309325Z   overwrite-settings: true
+2026-11-09T04:40:57.8309550Z   job-status: success
+2026-11-09T04:40:57.8312344Z   token: ***
+2026-11-09T04:40:57.8312576Z ##[endgroup]
+2026-11-09T04:40:58.0457551Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-11-09T04:40:58.0468156Z ##[group]Installed distributions
+2026-11-09T04:40:58.0508263Z Resolved Java 17.0.21+9 from tool-cache
+2026-11-09T04:40:58.0521730Z (node:2203) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-09T04:40:58.0524255Z Setting Java 17.0.21+9 as the default
+2026-11-09T04:40:58.0525092Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-09T04:40:58.0526516Z Creating toolchains.xml for JDK version 17 from temurin
+2026-11-09T04:40:58.0605879Z Writing to /home/runner/.m2/toolchains.xml
+2026-11-09T04:40:58.0606855Z 
+2026-11-09T04:40:58.0607248Z Java configuration:
+2026-11-09T04:40:58.0607924Z   Distribution: temurin
+2026-11-09T04:40:58.0608581Z   Version: 17.0.21+9
+2026-11-09T04:40:58.0609375Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:40:58.0610346Z 
+2026-11-09T04:40:58.0611186Z ##[endgroup]
+2026-11-09T04:40:58.0648218Z Creating settings.xml with server-id: github
+2026-11-09T04:40:58.0669508Z Writing to /home/runner/.m2/settings.xml
+2026-11-09T04:40:58.2489310Z ##[group]Run gradle/actions/setup-gradle@v4
+2026-11-09T04:40:58.2489663Z with:
+2026-11-09T04:40:58.2489871Z   gradle-version: 9.8.2
+2026-11-09T04:40:58.2490263Z   cache-disabled: false
+2026-11-09T04:40:58.2490502Z   cache-read-only: true
+2026-11-09T04:40:58.2490724Z   cache-write-only: false
+2026-11-09T04:40:58.2490967Z   cache-overwrite-existing: false
+2026-11-09T04:40:58.2491229Z   cache-cleanup: on-success
+2026-11-09T04:40:58.2491517Z   gradle-home-cache-includes: caches
+notifications
+
+2026-11-09T04:40:58.2491839Z   add-job-summary: always
+2026-11-09T04:40:58.2492089Z   add-job-summary-as-pr-comment: never
+2026-11-09T04:40:58.2492369Z   dependency-graph: disabled
+2026-11-09T04:40:58.2492667Z   dependency-graph-report-dir: dependency-graph-reports
+2026-11-09T04:40:58.2493027Z   dependency-graph-continue-on-failure: true
+2026-11-09T04:40:58.2493324Z   build-scan-publish: false
+2026-11-09T04:40:58.2493562Z   validate-wrappers: true
+2026-11-09T04:40:58.2493835Z   allow-snapshot-wrappers: false
+2026-11-09T04:40:58.2494104Z   gradle-home-cache-strict-match: false
+2026-11-09T04:40:58.2494387Z   workflow-job-context: null
+2026-11-09T04:40:58.2496692Z   github-token: ***
+2026-11-09T04:40:58.2496897Z env:
+2026-11-09T04:40:58.2497188Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:40:58.2497679Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:40:58.2498057Z ##[endgroup]
+2026-11-09T04:40:58.9930997Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-11-09T04:40:58.9932315Z ##[group]Restore Gradle state from cache
+2026-11-09T04:40:59.1747304Z Cache hit for restore-key: gradle-home-v1|Linux-X64|build[b967d5b45d6bdff08bcc7cd36bdadf52]-404c33f70e5263abf1d40adb83c82eab0a0035cc
+2026-11-09T04:40:59.7936599Z Received 2282225 of 2282225 (100.0%), 4.6 MBs/sec
+2026-11-09T04:40:59.7939155Z Cache Size: ~2 MB (2282225 B)
+2026-11-09T04:40:59.8024734Z [command]/usr/bin/tar -xf /home/runner/work/_temp/5156af33-9782-42c8-857f-833a2f457900/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-09T04:40:59.8866853Z Cache restored successfully
+2026-11-09T04:40:59.8875270Z Restored cache entry with key gradle-home-v1|Linux-X64|test[e170d49101dba5259719ef66645feab2]-9d0b9493a5dbb26317f254817eacf7f5904483de to /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 891ms
+2026-11-09T04:41:00.0487322Z Cache hit for: gradle-kotlin-dsl-v1-71dc4da8f1da9e4c7332d4f12604d448
+2026-11-09T04:41:00.0523547Z Cache hit for: gradle-transforms-v1-a88bbb4057b5f3121371d1052616721e
+2026-11-09T04:41:00.0553130Z Cache hit for: gradle-dependencies-v1-a0cdcee53f173644b5dca54b7c897baf
+2026-11-09T04:41:00.0630493Z Cache hit for: gradle-groovy-dsl-v1-5ecbebc78b0d8b98d69b13204fa39c28
+2026-11-09T04:41:00.0635286Z Cache hit for: gradle-instrumented-jars-v1-410635df939129e83028657ea15c3873
+2026-11-09T04:41:00.4612375Z Received 64631 of 64631 (100.0%), 0.3 MBs/sec
+2026-11-09T04:41:00.4614572Z Cache Size: ~0 MB (64631 B)
+2026-11-09T04:41:00.4672768Z [command]/usr/bin/tar -xf /home/runner/work/_temp/2d2a0318-8e56-4508-b883-1c3d5edf1899/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-09T04:41:00.4949660Z Cache restored successfully
+2026-11-09T04:41:00.4953354Z Restored cache entry with key gradle-instrumented-jars-v1-410635df939129e83028657ea15c3873 to /home/runner/.gradle/caches/jars-*/*/ in 607ms
+2026-11-09T04:41:00.4998135Z Received 132157 of 132157 (100.0%), 0.5 MBs/sec
+2026-11-09T04:41:00.4999164Z Cache Size: ~0 MB (132157 B)
+2026-11-09T04:41:00.5039363Z [command]/usr/bin/tar -xf /home/runner/work/_temp/8c8ccc19-93ef-4397-82c2-186b02595a30/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-09T04:41:00.5101942Z Received 143224 of 143224 (100.0%), 0.5 MBs/sec
+2026-11-09T04:41:00.5103791Z Cache Size: ~0 MB (143224 B)
+2026-11-09T04:41:00.5392399Z [command]/usr/bin/tar -xf /home/runner/work/_temp/98c8a0ac-e230-4de4-b1e2-78edf125389b/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-09T04:41:00.5945262Z Cache restored successfully
+2026-11-09T04:41:00.6311488Z Restored cache entry with key gradle-kotlin-dsl-v1-71dc4da8f1da9e4c7332d4f12604d448 to /home/runner/.gradle/caches/*/kotlin-dsl/accessors/*/,/home/runner/.gradle/caches/*/kotlin-dsl/scripts/*/ in 740ms
+2026-11-09T04:41:00.6555005Z Cache restored successfully
+2026-11-09T04:41:00.6563563Z Restored cache entry with key gradle-groovy-dsl-v1-5ecbebc78b0d8b98d69b13204fa39c28 to /home/runner/.gradle/caches/*/groovy-dsl/*/ in 767ms
+2026-11-09T04:41:01.1171523Z Received 88080384 of 294024035 (30.0%), 82.8 MBs/sec
+2026-11-09T04:41:01.2109246Z Received 50331648 of 329655153 (15.3%), 47.9 MBs/sec
+2026-11-09T04:41:02.1185168Z Received 268435456 of 294024035 (91.3%), 127.0 MBs/sec
+2026-11-09T04:41:02.2231225Z Received 205520896 of 329655153 (62.3%), 97.3 MBs/sec
+2026-11-09T04:41:02.3178950Z Received 294024035 of 294024035 (100.0%), 126.5 MBs/sec
+2026-11-09T04:41:02.3187817Z Cache Size: ~280 MB (294024035 B)
+2026-11-09T04:41:02.3255947Z [command]/usr/bin/tar -xf /home/runner/work/_temp/52301017-0c82-4284-ba8d-6a6caf83faf8/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-09T04:41:03.0233718Z Received 329655153 of 329655153 (100.0%), 111.8 MBs/sec
+2026-11-09T04:41:03.0245988Z Cache Size: ~314 MB (329655153 B)
+2026-11-09T04:41:03.0273099Z [command]/usr/bin/tar -xf /home/runner/work/_temp/e50d9100-df90-48ba-840a-de6a1e5260ab/cache.tzst -P -C /home/runner/work/tiwari-browser/tiwari-browser --use-compress-program unzstd
+2026-11-09T04:41:03.2551248Z Cache restored successfully
+2026-11-09T04:41:03.3656650Z Restored cache entry with key gradle-dependencies-v1-a0cdcee53f173644b5dca54b7c897baf to /home/runner/.gradle/caches/modules-*/files-*/*/*/*/* in 3477ms
+2026-11-09T04:41:08.8594738Z Cache restored successfully
+2026-11-09T04:41:08.8774897Z Restored cache entry with key gradle-transforms-v1-a88bbb4057b5f3121371d1052616721e to /home/runner/.gradle/caches/transforms-4/*/,/home/runner/.gradle/caches/*/transforms/*/ in 8987ms
+2026-11-09T04:41:08.8986693Z ##[endgroup]
+2026-11-09T04:41:08.9210346Z ##[group]All Gradle Wrapper jars are valid
+2026-11-09T04:41:08.9270517Z 
+2026-11-09T04:41:08.9293699Z ##[endgroup]
+2026-11-09T04:41:09.0453416Z ##[group]Provision Gradle 9.8.2
+2026-11-09T04:41:12.7638821Z Gradle version 9.8.2 is already available on PATH. Not installing.
+2026-11-09T04:41:12.7640563Z ##[endgroup]
+2026-11-09T04:41:12.7937309Z ##[group]Run recovery/fetch-ocr.sh
+2026-11-09T04:41:12.7937724Z [36;1mrecovery/fetch-ocr.sh[0m
+2026-11-09T04:41:12.7974773Z shell: /usr/bin/bash -e {0}
+2026-11-09T04:41:12.7975064Z env:
+2026-11-09T04:41:12.7975411Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:41:12.7975966Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:41:12.7976433Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-09T04:41:12.7976792Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-09T04:41:12.7977115Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-09T04:41:12.7977439Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-09T04:41:12.7977929Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-09T04:41:12.7978460Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-09T04:41:12.7978814Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-09T04:41:12.7979143Z ##[endgroup]
+2026-11-09T04:41:13.0454628Z /tmp/tmp.1LN0hhNK1q/t4a.aar: OK
+2026-11-09T04:41:14.4891253Z ./assets/tessdata/eng.traineddata: OK
+2026-11-09T04:41:14.4896349Z ./assets/tessdata/hin.traineddata: OK
+2026-11-09T04:41:14.4898675Z ./jni/arm64-v8a/libjpeg.so: OK
+2026-11-09T04:41:14.4921684Z ./jni/arm64-v8a/libleptonica.so: OK
+2026-11-09T04:41:14.4923765Z ./jni/arm64-v8a/libpngx.so: OK
+2026-11-09T04:41:14.4957293Z ./jni/arm64-v8a/libtesseract.so: OK
+2026-11-09T04:41:14.4959003Z ./jni/armeabi-v7a/libjpeg.so: OK
+2026-11-09T04:41:14.4976516Z ./jni/armeabi-v7a/libleptonica.so: OK
+2026-11-09T04:41:14.4977837Z ./jni/armeabi-v7a/libpngx.so: OK
+2026-11-09T04:41:14.5001613Z ./jni/armeabi-v7a/libtesseract.so: OK
+2026-11-09T04:41:14.5003911Z ./jni/x86_64/libjpeg.so: OK
+2026-11-09T04:41:14.5028798Z ./jni/x86_64/libleptonica.so: OK
+2026-11-09T04:41:14.5030577Z ./jni/x86_64/libpngx.so: OK
+2026-11-09T04:41:14.5065172Z ./jni/x86_64/libtesseract.so: OK
+2026-11-09T04:41:14.5065985Z ./tesseract4android-classes.jar: OK
+2026-11-09T04:41:14.5111747Z OCR vendor files restored and verified
+2026-11-09T04:41:14.5205287Z ##[group]Run gradle testDebugUnitTest --console=plain --stacktrace
+2026-11-09T04:41:14.5205875Z [36;1mgradle testDebugUnitTest --console=plain --stacktrace[0m
+2026-11-09T04:41:14.5240439Z shell: /usr/bin/bash -e {0}
+2026-11-09T04:41:14.5240730Z env:
+2026-11-09T04:41:14.5241073Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:41:14.5241634Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:41:14.5242121Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-09T04:41:14.5242463Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-09T04:41:14.5242794Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-09T04:41:14.5243134Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-09T04:41:14.5243608Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-09T04:41:14.5244124Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-09T04:41:14.5244516Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-09T04:41:14.5244850Z   TIWARI_TEST_HEAP: 3g
+2026-11-09T04:41:14.5245097Z ##[endgroup]
+2026-11-09T04:41:15.7941500Z Starting a Gradle Daemon (subsequent builds will be faster)
+2026-11-09T04:41:49.0930752Z 
+2026-11-09T04:41:49.0985407Z > Configure project :browser
+2026-11-09T04:41:49.1001575Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/build.gradle.kts:34:46: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+2026-11-09T04:41:49.1041564Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/build.gradle.kts:34:72: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+2026-11-09T04:41:54.6143705Z 
+2026-11-09T04:41:54.6160663Z > Task :browser:preBuild UP-TO-DATE
+2026-11-09T04:41:54.6200918Z > Task :browser:preDebugBuild UP-TO-DATE
+2026-11-09T04:41:54.7194569Z > Task :browser:generateDebugBuildConfig
+2026-11-09T04:41:54.7195563Z > Task :browser:generateDebugResValues
+2026-11-09T04:41:54.7988669Z > Task :browser:generateDebugResources
+2026-11-09T04:41:55.6914140Z > Task :browser:packageDebugResources
+2026-11-09T04:42:06.9907150Z > Task :browser:processDebugNavigationResources
+2026-11-09T04:42:08.7931257Z > Task :browser:javaPreCompileDebug
+2026-11-09T04:42:09.0907716Z > Task :browser:checkDebugAarMetadata
+2026-11-09T04:42:09.0911978Z > Task :browser:mapDebugSourceSetPaths
+2026-11-09T04:42:09.0912780Z > Task :browser:compileDebugNavigationResources
+2026-11-09T04:42:09.0913583Z > Task :browser:parseDebugLocalResources
+2026-11-09T04:42:12.1911249Z > Task :browser:generateDebugRFile
+2026-11-09T04:42:12.4921265Z > Task :browser:mergeDebugResources
+2026-11-09T04:42:14.7911664Z > Task :browser:createDebugCompatibleScreenManifests
+2026-11-09T04:42:14.7930687Z > Task :browser:extractDeepLinksDebug
+2026-11-09T04:42:15.6907855Z > Task :browser:processDebugMainManifest
+2026-11-09T04:42:15.8907793Z > Task :browser:processDebugManifest
+2026-11-09T04:42:15.9909973Z > Task :browser:processDebugManifestForPackage
+2026-11-09T04:42:17.1928188Z > Task :browser:processDebugResources
+2026-11-09T04:42:17.1950756Z > Task :browser:preDebugUnitTestBuild UP-TO-DATE
+2026-11-09T04:42:17.1961079Z > Task :browser:javaPreCompileDebugUnitTest
+2026-11-09T04:42:17.1995520Z > Task :browser:generateDebugAssets UP-TO-DATE
+2026-11-09T04:42:17.6111515Z > Task :browser:mergeDebugAssets
+2026-11-09T04:42:18.8907921Z > Task :browser:packageDebugUnitTestForUnitTest
+2026-11-09T04:42:22.0933129Z > Task :browser:mergeDebugUnitTestManifest
+2026-11-09T04:42:22.0990698Z > Task :browser:processDebugUnitTestManifest
+2026-11-09T04:42:22.1040722Z > Task :browser:generateDebugUnitTestConfig
+2026-11-09T04:42:22.1041636Z > Task :core:preBuild UP-TO-DATE
+2026-11-09T04:42:22.1080783Z > Task :core:preDebugBuild UP-TO-DATE
+2026-11-09T04:42:22.1120878Z > Task :core:generateDebugResources
+2026-11-09T04:42:22.1140672Z > Task :core:packageDebugResources
+2026-11-09T04:42:22.1180726Z > Task :core:processDebugNavigationResources
+2026-11-09T04:42:22.1923016Z > Task :core:parseDebugLocalResources
+2026-11-09T04:42:22.1940745Z > Task :core:generateDebugRFile
+2026-11-09T04:42:32.2913445Z > Task :core:compileDebugKotlin
+2026-11-09T04:42:32.2930965Z > Task :core:javaPreCompileDebug
+2026-11-09T04:42:32.2942379Z > Task :core:compileDebugJavaWithJavac NO-SOURCE
+2026-11-09T04:42:32.3931796Z > Task :core:bundleLibRuntimeToJarDebug
+2026-11-09T04:42:32.3940894Z > Task :core:bundleLibCompileToJarDebug
+2026-11-09T04:42:32.3960693Z > Task :core:preDebugUnitTestBuild UP-TO-DATE
+2026-11-09T04:42:32.3971716Z > Task :core:generateDebugUnitTestStubRFile
+2026-11-09T04:42:32.4917606Z > Task :core:compileDebugUnitTestKotlin NO-SOURCE
+2026-11-09T04:42:32.4949120Z > Task :core:javaPreCompileDebugUnitTest
+2026-11-09T04:42:32.4967453Z > Task :core:compileDebugUnitTestJavaWithJavac NO-SOURCE
+2026-11-09T04:42:32.4996598Z > Task :core:processDebugJavaRes
+2026-11-09T04:42:32.5933282Z > Task :core:processDebugUnitTestJavaRes NO-SOURCE
+2026-11-09T04:42:32.5970988Z > Task :core:testDebugUnitTest NO-SOURCE
+2026-11-09T04:42:32.6050789Z > Task :viewer:preBuild UP-TO-DATE
+2026-11-09T04:42:32.6070867Z > Task :viewer:preDebugBuild UP-TO-DATE
+2026-11-09T04:42:32.6110761Z > Task :viewer:generateDebugBuildConfig
+2026-11-09T04:42:32.6113815Z > Task :viewer:generateDebugResources
+2026-11-09T04:42:32.6130869Z > Task :viewer:packageDebugResources
+2026-11-09T04:42:32.9913662Z > Task :viewer:processDebugNavigationResources
+2026-11-09T04:42:33.0931286Z > Task :viewer:parseDebugLocalResources
+2026-11-09T04:42:33.0932522Z > Task :viewer:generateDebugRFile
+2026-11-09T04:42:39.7911667Z > Task :viewer:compileDebugKotlin
+2026-11-09T04:42:39.7951015Z > Task :viewer:javaPreCompileDebug
+2026-11-09T04:42:42.1908043Z > Task :browser:compileDebugKotlin
+2026-11-09T04:42:52.3931214Z > Task :viewer:compileDebugJavaWithJavac
+2026-11-09T04:42:52.3960880Z > Task :core:mapDebugSourceSetPaths
+2026-11-09T04:42:52.3980922Z > Task :core:compileDebugLibraryResources
+2026-11-09T04:42:52.4000773Z > Task :core:writeDebugAarMetadata
+2026-11-09T04:42:52.5931146Z > Task :viewer:checkDebugAarMetadata
+2026-11-09T04:42:52.5950890Z > Task :viewer:mapDebugSourceSetPaths
+2026-11-09T04:42:52.6949380Z > Task :viewer:compileDebugNavigationResources
+2026-11-09T04:42:54.5931326Z > Task :viewer:mergeDebugResources
+2026-11-09T04:42:54.5950986Z > Task :viewer:createDebugCompatibleScreenManifests
+2026-11-09T04:42:54.5970856Z > Task :core:extractDeepLinksDebug
+2026-11-09T04:42:54.6020898Z > Task :core:processDebugManifest
+2026-11-09T04:42:54.6021962Z > Task :viewer:extractDeepLinksDebug
+2026-11-09T04:42:54.7909116Z > Task :viewer:processDebugMainManifest
+2026-11-09T04:42:54.7942253Z > Task :viewer:processDebugManifest
+2026-11-09T04:42:54.8914009Z > Task :viewer:processDebugManifestForPackage
+2026-11-09T04:42:55.5911661Z > Task :viewer:processDebugResources
+2026-11-09T04:42:55.6939848Z > Task :viewer:bundleDebugClassesToRuntimeJar
+2026-11-09T04:42:55.6970952Z > Task :viewer:bundleDebugClassesToCompileJar
+2026-11-09T04:42:55.6972143Z > Task :viewer:preDebugUnitTestBuild UP-TO-DATE
+2026-11-09T04:42:55.6992443Z > Task :viewer:compileDebugUnitTestKotlin NO-SOURCE
+2026-11-09T04:42:55.7016324Z > Task :viewer:javaPreCompileDebugUnitTest
+2026-11-09T04:42:55.7021453Z > Task :viewer:compileDebugUnitTestJavaWithJavac NO-SOURCE
+2026-11-09T04:42:55.7934726Z > Task :viewer:processDebugJavaRes
+2026-11-09T04:42:55.7940900Z > Task :viewer:processDebugUnitTestJavaRes NO-SOURCE
+2026-11-09T04:42:55.7980896Z > Task :viewer:testDebugUnitTest NO-SOURCE
+2026-11-09T04:43:36.9932922Z 
+2026-11-09T04:43:36.9941143Z > Task :browser:compileDebugKotlin
+2026-11-09T04:43:37.0019782Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/AppAccess.kt:53:129 'field protectionLevel: Int' is deprecated. Deprecated in Java.
+2026-11-09T04:43:37.0031668Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/AppAccess.kt:53:164 'static field PROTECTION_MASK_BASE: Int' is deprecated. Deprecated in Java.
+2026-11-09T04:43:37.0046478Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/BridgeGate.kt:30:33 Cast is redundant.
+2026-11-09T04:43:37.0071798Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/FormPromptUi.kt:65:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'List<FormPrompts.Row>'.
+2026-11-09T04:43:37.0074377Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:693:102 Cast is redundant.
+2026-11-09T04:43:37.0091478Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:699:132 Cast is redundant.
+2026-11-09T04:43:37.0111639Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/InternalDocs.kt:929:13 'when' is exhaustive so 'else' is redundant here.
+2026-11-09T04:43:37.0132630Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:29:44 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-09T04:43:37.0148141Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:110:73 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-09T04:43:37.0162623Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:112:52 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-09T04:43:37.0182709Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/LocalHistory.kt:118:55 Return in function with expression body and without explicit return type. Use block body '{...}' or add an explicit return type. This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KTLC-288.
+2026-11-09T04:43:37.0202098Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:639:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-09T04:43:37.0221718Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:864:66 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+2026-11-09T04:43:37.0241702Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:864:95 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+2026-11-09T04:43:37.0261400Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1117:25 Condition is always 'true'.
+2026-11-09T04:43:37.0282053Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:1457:30 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+2026-11-09T04:43:37.0285405Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:2834:73 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+2026-11-09T04:43:37.0330921Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/MainActivity.kt:3462:62 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-09T04:43:37.0334434Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/SettingsActivity.kt:63:58 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+2026-11-09T04:43:37.0348534Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/main/java/com/tiwari/browser/TranslateUi.kt:10:37 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+2026-11-09T04:43:38.8907512Z 
+2026-11-09T04:43:38.8931304Z > Task :browser:compileDebugJavaWithJavac
+2026-11-09T04:43:38.9920375Z > Task :browser:bundleDebugClassesToCompileJar
+2026-11-09T04:43:38.9955596Z > Task :browser:bundleDebugClassesToRuntimeJar
+2026-11-09T04:43:43.0921318Z > Task :browser:processDebugJavaRes
+2026-11-09T04:44:08.9907773Z > Task :browser:compileDebugUnitTestKotlin
+2026-11-09T04:44:12.6928410Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/FixtureDumpTest.kt:16:66 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+2026-11-09T04:44:12.6931805Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/FormPromptsTest.kt:55:158 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Any?'.
+2026-11-09T04:44:12.6951697Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/InternalPagesTest.kt:9:140 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-09T04:44:12.6971722Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/LocaleRuntimeTest.kt:45:149 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.6977723Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/MiscActionsTest.kt:103:93 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-09T04:44:12.7011683Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/MiscActionsTest.kt:131:86 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-09T04:44:12.7031680Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/MiscActionsTest.kt:138:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-09T04:44:12.7071784Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/PrintPageTest.kt:36:151 Unnecessary non-null assertion (!!) on a non-null receiver of type 'GeckoResult<Boolean>'.
+2026-11-09T04:44:12.7074617Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/ReminderFlowTest.kt:26:21 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7077275Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/ReminderFlowTest.kt:26:101 'field triggerAtTime: Long' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7079930Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:32:89 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7103165Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:34:134 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7106246Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:36:102 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7108777Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:50:51 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7111534Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:55:124 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7114448Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RemindersTest.kt:56:128 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7117121Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RenderTabHeaderTest.kt:36:36 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7120055Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RowActions2Test.kt:38:47 The corresponding parameter in the supertype 'TabsHost' is named 'pinned'. This may cause problems when calling this function with named arguments.
+2026-11-09T04:44:12.7143355Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RowActions3Test.kt:65:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+2026-11-09T04:44:12.7146711Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/RowActionsTest.kt:37:47 The corresponding parameter in the supertype 'TabsHost' is named 'pinned'. This may cause problems when calling this function with named arguments.
+2026-11-09T04:44:12.7149975Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/SessRemActionsTest.kt:78:26 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7153101Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/SessRemActionsTest.kt:80:64 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7155947Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/SessRemActionsTest.kt:89:64 'val nextScheduledAlarm: ShadowAlarmManager.ScheduledAlarm?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:12.7158765Z w: file:///home/runner/work/tiwari-browser/tiwari-browser/browser/src/test/java/com/tiwari/browser/TextLinkWiringTest.kt:33:29 'fun <T : Parcelable!> getParcelableExtra(p0: String!): T?' is deprecated. Deprecated in Java.
+2026-11-09T04:44:13.2920550Z 
+2026-11-09T04:44:13.2951221Z > Task :browser:compileDebugUnitTestJavaWithJavac NO-SOURCE
+2026-11-09T04:44:13.3030703Z > Task :browser:processDebugUnitTestJavaRes
+2026-11-09T04:44:43.2908597Z > Task :browser:testDebugUnitTest
+2026-11-09T04:47:48.6921526Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1794199283254.json
+2026-11-09T04:47:48.6934708Z 
+2026-11-09T04:47:48.6961343Z [Incubating] Problems report is available at: file:///home/runner/work/tiwari-browser/tiwari-browser/build/reports/problems/problems-report.html
+2026-11-09T04:47:48.6980427Z 
+2026-11-09T04:47:48.7011095Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026-11-09T04:47:48.7030423Z 
+2026-11-09T04:47:48.7071187Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026-11-09T04:47:48.7110461Z 
+2026-11-09T04:47:48.7161835Z For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026-11-09T04:47:48.7162910Z 
+2026-11-09T04:47:48.7170607Z BUILD SUCCESSFUL in 6m 34s
+2026-11-09T04:47:48.7191012Z 72 actionable tasks: 72 executed
+2026-11-09T04:47:48.7911942Z Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+2026-11-09T04:47:49.2251902Z ##[group]Run actions/upload-artifact@v4
+2026-11-09T04:47:49.2252248Z with:
+2026-11-09T04:47:49.2252474Z   name: unit-test-xml
+2026-11-09T04:47:49.2252779Z   path: **/build/test-results/testDebugUnitTest/*.xml
+2026-11-09T04:47:49.2253128Z   if-no-files-found: warn
+2026-11-09T04:47:49.2253417Z   compression-level: 6
+2026-11-09T04:47:49.2253659Z   overwrite: false
+2026-11-09T04:47:49.2253897Z   include-hidden-files: false
+2026-11-09T04:47:49.2254153Z env:
+2026-11-09T04:47:49.2254472Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:47:49.2254993Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-9/x64
+2026-11-09T04:47:49.2255438Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-11-09T04:47:49.2255764Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-11-09T04:47:49.2256070Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-11-09T04:47:49.2256390Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-11-09T04:47:49.2256887Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-11-09T04:47:49.2257400Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-11-09T04:47:49.2257737Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-11-09T04:47:49.2258027Z ##[endgroup]
+2026-11-09T04:47:49.4137297Z (node:4078) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-09T04:47:49.4179777Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-09T04:47:50.2635685Z With the provided path, there will be 419 files uploaded
+2026-11-09T04:47:50.2637032Z Artifact name is valid!
+2026-11-09T04:47:50.2637702Z Root directory input is valid!
+2026-11-09T04:47:50.5645592Z Beginning upload of artifact content to blob storage
+2026-11-09T04:47:50.9578361Z (node:4078) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-09T04:47:51.1980754Z Uploaded bytes 243240
+2026-11-09T04:47:51.2378766Z Finished uploading artifact content to blob storage!
+2026-11-09T04:47:51.2380397Z SHA256 digest of uploaded artifact zip is 812cdd58fc6ff1ac2da8241b7331f3bf34d2e7efd76f6bd8eb975e2cbfc944ff
+2026-11-09T04:47:51.2381875Z Finalizing artifact upload
+2026-11-09T04:47:51.7098346Z Artifact unit-test-xml.zip successfully finalized. Artifact ID 13649629503
+2026-11-09T04:47:51.7099815Z Artifact unit-test-xml has been successfully uploaded! Final size is 243240 bytes. Artifact ID is 13649629503
+2026-11-09T04:47:51.7107358Z Artifact download URL: https://github.com/madhuvrattiwari2007/tiwari-browser/actions/runs/42563137238/artifacts/13649629503
+2026-11-09T04:47:51.7870750Z Post job cleanup.
+2026-11-09T04:47:52.1060837Z In post-action step
+2026-11-09T04:47:52.1080998Z Cache is read-only: will not save state for use in subsequent builds.
+2026-11-09T04:47:52.1100687Z Generating Job Summary
+2026-11-09T04:47:52.1180637Z Completed post-action step
+2026-11-09T04:47:52.2234506Z Post job cleanup.
+2026-11-09T04:47:52.3986019Z (node:4105) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-09T04:47:52.4004502Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-09T04:47:52.4878782Z Post job cleanup.
+2026-11-09T04:47:52.6274387Z [command]/usr/bin/git version
+2026-11-09T04:47:52.6411253Z git version 2.56.0
+2026-11-09T04:47:52.6599998Z Temporarily overriding HOME='/home/runner/work/_temp/4788ea8c-9110-4096-bced-297003f413f1' before making global git config changes
+2026-11-09T04:47:52.6620755Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-09T04:47:52.6622251Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tiwari-browser/tiwari-browser
+2026-11-09T04:47:52.6751230Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-09T04:47:52.6871972Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-09T04:47:52.7841177Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-09T04:47:52.7893466Z http.https://github.com/.extraheader
+2026-11-09T04:47:52.7947911Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-09T04:47:52.8140631Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-09T04:47:52.8896464Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-09T04:47:52.8951650Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-09T04:47:52.9561678Z Cleaning up orphan processes
+2026-11-09T04:47:53.0271486Z Terminate orphan process: pid (2431) (java)
+2026-11-09T04:47:53.0450942Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

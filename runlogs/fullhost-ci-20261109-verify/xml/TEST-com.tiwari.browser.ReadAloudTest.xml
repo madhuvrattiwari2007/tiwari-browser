@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ReadAloudTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:04.534Z" hostname="runnervmwuk1x" time="0.016">
+  <properties/>
+  <testcase name="cutsAtSentenceEndsAndKeepsOrder" classname="com.tiwari.browser.ReadAloudTest" time="0.001"/>
+  <testcase name="blankGivesNothing" classname="com.tiwari.browser.ReadAloudTest" time="0.0"/>
+  <testcase name="localeFromTag" classname="com.tiwari.browser.ReadAloudTest" time="0.0"/>
+  <testcase name="lineBreaksSplit" classname="com.tiwari.browser.ReadAloudTest" time="0.0"/>
+  <testcase name="hindiDandaIsASentenceEnd" classname="com.tiwari.browser.ReadAloudTest" time="0.0"/>
+  <testcase name="hugeSentenceHardCutNoPieceTooLong" classname="com.tiwari.browser.ReadAloudTest" time="0.001"/>
+  <testcase name="noPieceExceedsMaxOnRealisticText" classname="com.tiwari.browser.ReadAloudTest" time="0.013"/>
+  <testcase name="shortTextIsOnePiece" classname="com.tiwari.browser.ReadAloudTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

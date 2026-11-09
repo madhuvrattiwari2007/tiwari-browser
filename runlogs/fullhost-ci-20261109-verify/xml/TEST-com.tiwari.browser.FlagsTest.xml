@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.FlagsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:58.657Z" hostname="runnervmwuk1x" time="0.005">
+  <properties/>
+  <testcase name="resetCoversAll" classname="com.tiwari.browser.FlagsTest" time="0.001"/>
+  <testcase name="offStoresFalseOnStoresNothing" classname="com.tiwari.browser.FlagsTest" time="0.002"/>
+  <testcase name="storedFalseReads" classname="com.tiwari.browser.FlagsTest" time="0.0"/>
+  <testcase name="address" classname="com.tiwari.browser.FlagsTest" time="0.0"/>
+  <testcase name="defaultsOn" classname="com.tiwari.browser.FlagsTest" time="0.0"/>
+  <testcase name="unknownIdIsOffAndIgnored" classname="com.tiwari.browser.FlagsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

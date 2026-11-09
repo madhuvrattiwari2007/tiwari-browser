@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.AppAccessTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:22.168Z" hostname="runnervmwuk1x" time="10.967">
+  <properties/>
+  <testcase name="runtimePermissionsComeFirstThenByName" classname="com.tiwari.browser.AppAccessTest" time="7.584"/>
+  <testcase name="everyDeclaredPermissionIsShownAndTheListIsReadOnly" classname="com.tiwari.browser.AppAccessTest" time="2.554"/>
+  <testcase name="protectionLevelsAreInterpretedAsAndroidDefinesThem" classname="com.tiwari.browser.AppAccessTest" time="0.074"/>
+  <testcase name="grantedFlagMeansAllowedOnlyForRuntimePermissionsAndNeverForSystemOnes" classname="com.tiwari.browser.AppAccessTest" time="0.072"/>
+  <testcase name="androidSettingsButtonOpensThisAppsDetailsAndFailureIsSaid" classname="com.tiwari.browser.AppAccessTest" time="0.439"/>
+  <testcase name="statusesAreReadAgainWhenTheScreenResumes" classname="com.tiwari.browser.AppAccessTest" time="0.18"/>
+  <testcase name="addressOpensTheScreenAndIsListed" classname="com.tiwari.browser.AppAccessTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.QrTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:03.568Z" hostname="runnervmwuk1x" time="0.809">
+  <properties/>
+  <testcase name="emptyAndTooLongGiveNull" classname="com.tiwari.browser.QrTest" time="0.002"/>
+  <testcase name="unicodeAndQueryRoundtrip" classname="com.tiwari.browser.QrTest" time="0.022"/>
+  <testcase name="longUrlsAcrossAllVersionsRoundtrip" classname="com.tiwari.browser.QrTest" time="0.177"/>
+  <testcase name="everyLengthFrom1To260Roundtrips" classname="com.tiwari.browser.QrTest" time="0.605"/>
+  <testcase name="smallUrl" classname="com.tiwari.browser.QrTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

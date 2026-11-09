@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MuteCtlTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:48.222Z" hostname="runnervmwuk1x" time="0.002">
+  <properties/>
+  <testcase name="tabsAreIndependentAndForgetClears" classname="com.tiwari.browser.MuteCtlTest" time="0.001"/>
+  <testcase name="mutedNowWhenMediaActive_andUnmute" classname="com.tiwari.browser.MuteCtlTest" time="0.001"/>
+  <testcase name="engineFailureIsReportedAsPending" classname="com.tiwari.browser.MuteCtlTest" time="0.0"/>
+  <testcase name="pendingThenAppliedWhenMediaStarts" classname="com.tiwari.browser.MuteCtlTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

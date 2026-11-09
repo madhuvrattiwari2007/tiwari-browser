@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ReminderFlowTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:11.361Z" hostname="runnervmwuk1x" time="0.282">
+  <properties/>
+  <testcase name="privateTabOffersNothing" classname="com.tiwari.browser.ReminderFlowTest" time="0.097"/>
+  <testcase name="setFireAndOpen" classname="com.tiwari.browser.ReminderFlowTest" time="0.108"/>
+  <testcase name="rearmAfterRestartOnlyFuture" classname="com.tiwari.browser.ReminderFlowTest" time="0.074"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.PipTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:59.265Z" hostname="runnervmwuk1x" time="0.802">
+  <properties/>
+  <testcase name="switchingToAnotherTabWhilePipIsDeferredAndPauses" classname="com.tiwari.browser.PipTest" time="0.123"/>
+  <testcase name="playStateTracksPerSession" classname="com.tiwari.browser.PipTest" time="0.02"/>
+  <testcase name="xDismissPausesOnlyThatTabAndLeavesFullscreen" classname="com.tiwari.browser.PipTest" time="0.116"/>
+  <testcase name="manifestDeclaresPipAndNoRecreate" classname="com.tiwari.browser.PipTest" time="0.017"/>
+  <testcase name="wiringButtonRefusalAndRestore" classname="com.tiwari.browser.PipTest" time="0.134"/>
+  <testcase name="expandingBackDoesNotPause" classname="com.tiwari.browser.PipTest" time="0.151"/>
+  <testcase name="noButtonWithoutSystemFeature" classname="com.tiwari.browser.PipTest" time="0.091"/>
+  <testcase name="entryRecheckRefusesWhenTabChangedOrPrivate" classname="com.tiwari.browser.PipTest" time="0.13"/>
+  <testcase name="gateOrderAndEveryRefusal" classname="com.tiwari.browser.PipTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.PdfSaveTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:58.479Z" hostname="runnervmwuk1x" time="0.01">
+  <properties/>
+  <testcase name="expectedLengthParse" classname="com.tiwari.browser.PdfSaveTest" time="0.001"/>
+  <testcase name="failedCleanupIsReportedAsPartialLeft" classname="com.tiwari.browser.PdfSaveTest" time="0.004"/>
+  <testcase name="onlyBlobOrDataPdfIsTaken" classname="com.tiwari.browser.PdfSaveTest" time="0.001"/>
+  <testcase name="midStreamReadErrorIsFailureWithCleanup" classname="com.tiwari.browser.PdfSaveTest" time="0.001"/>
+  <testcase name="copyIsBoundedAndChecked" classname="com.tiwari.browser.PdfSaveTest" time="0.001"/>
+  <testcase name="lengthMismatchBadTypeOversizeCommitFailureAllDiscardAndClose" classname="com.tiwari.browser.PdfSaveTest" time="0.0"/>
+  <testcase name="namesAreSafe" classname="com.tiwari.browser.PdfSaveTest" time="0.001"/>
+  <testcase name="savedOnlyWhenWholeAndCommitted" classname="com.tiwari.browser.PdfSaveTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

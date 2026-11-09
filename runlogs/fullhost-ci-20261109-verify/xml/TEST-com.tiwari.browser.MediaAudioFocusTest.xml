@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MediaAudioFocusTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:37.802Z" hostname="runnervmwuk1x" time="2.185">
+  <properties/>
+  <testcase name="transientLossKeepsRequestForSystemGain[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="1.739"/>
+  <testcase name="transientLossKeepsRequestForSystemGain" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.07"/>
+  <testcase name="heldRequestIsNotRequestedTwice[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.071"/>
+  <testcase name="heldRequestIsNotRequestedTwice" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.021"/>
+  <testcase name="releasedRequestAbandonedOnceAndLateCallbackCannotClearNewRequest[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.048"/>
+  <testcase name="releasedRequestAbandonedOnceAndLateCallbackCannotClearNewRequest" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.019"/>
+  <testcase name="permanentLossClearsOwnershipAndAllowsReacquisition[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.048"/>
+  <testcase name="permanentLossClearsOwnershipAndAllowsReacquisition" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.03"/>
+  <testcase name="unexpectedDelayedResultNotTreatedAsGranted[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.054"/>
+  <testcase name="unexpectedDelayedResultNotTreatedAsGranted" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.019"/>
+  <testcase name="deniedRequestDoesNotBecomeHeldAndNextEventCanRetry[26]" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.04"/>
+  <testcase name="deniedRequestDoesNotBecomeHeldAndNextEventCanRetry" classname="com.tiwari.browser.MediaAudioFocusTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

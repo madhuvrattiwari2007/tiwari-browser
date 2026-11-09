@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.StartBgTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:37.612Z" hostname="runnervmwuk1x" time="0.229">
+  <properties/>
+  <testcase name="stringsExistInAllLanguages" classname="com.tiwari.browser.StartBgTest" time="0.203"/>
+  <testcase name="defaultsToNoneAndClamps" classname="com.tiwari.browser.StartBgTest" time="0.014"/>
+  <testcase name="pageHasLightAndDarkRulesForEachPreset" classname="com.tiwari.browser.StartBgTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

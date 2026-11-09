@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MiscActionsTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:42.241Z" hostname="runnervmwuk1x" time="0.49">
+  <properties/>
+  <testcase name="downloadsFolderAndRefreshBehave" classname="com.tiwari.browser.MiscActionsTest" time="0.029"/>
+  <testcase name="tabsSelectionDoneAndUnpin" classname="com.tiwari.browser.MiscActionsTest" time="0.022"/>
+  <testcase name="downloadsClearFailedDropsOnlyFailedEntries" classname="com.tiwari.browser.MiscActionsTest" time="0.021"/>
+  <testcase name="customBangsClearAsksFirstThenClears" classname="com.tiwari.browser.MiscActionsTest" time="0.027"/>
+  <testcase name="tabsRestoreToggleRoundTrips" classname="com.tiwari.browser.MiscActionsTest" time="0.032"/>
+  <testcase name="linkCleanerOpenHandsTheCleanedUrl" classname="com.tiwari.browser.MiscActionsTest" time="0.02"/>
+  <testcase name="solarPermissionButtonRequestsLocation" classname="com.tiwari.browser.MiscActionsTest" time="0.023"/>
+  <testcase name="offlineResetAsksFirstThenClearsTheUnreadableStore" classname="com.tiwari.browser.MiscActionsTest" time="0.035"/>
+  <testcase name="noteOriginalsCopyThroughTheCallback" classname="com.tiwari.browser.MiscActionsTest" time="0.021"/>
+  <testcase name="downloadSettingsToggleAndSystemList" classname="com.tiwari.browser.MiscActionsTest" time="0.015"/>
+  <testcase name="offlineOriginalOpensTheReadingUrl" classname="com.tiwari.browser.MiscActionsTest" time="0.017"/>
+  <testcase name="crashesClearEmptiesTheDiagLog" classname="com.tiwari.browser.MiscActionsTest" time="0.017"/>
+  <testcase name="downloadsSortCyclesThePref" classname="com.tiwari.browser.MiscActionsTest" time="0.023"/>
+  <testcase name="startSitesShowAllUnhidesEverything" classname="com.tiwari.browser.MiscActionsTest" time="0.018"/>
+  <testcase name="privacyBookmarkRepairAsksFirstThenRepairs" classname="com.tiwari.browser.MiscActionsTest" time="0.018"/>
+  <testcase name="appAccessRefreshReturns" classname="com.tiwari.browser.MiscActionsTest" time="0.022"/>
+  <testcase name="privacyBookmarkOriginalsCopyToTheClipboard" classname="com.tiwari.browser.MiscActionsTest" time="0.024"/>
+  <testcase name="permissionsReloadInvokesTheLoader" classname="com.tiwari.browser.MiscActionsTest" time="0.023"/>
+  <testcase name="bookmarkShareSendsTheBookmarkText" classname="com.tiwari.browser.MiscActionsTest" time="0.024"/>
+  <testcase name="bookmarkFolderUpNavigatesBack" classname="com.tiwari.browser.MiscActionsTest" time="0.021"/>
+  <testcase name="bookmarkSortCyclesThePref" classname="com.tiwari.browser.MiscActionsTest" time="0.018"/>
+  <testcase name="bookmarkUtilityButtonsHitTheirCallbacks" classname="com.tiwari.browser.MiscActionsTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

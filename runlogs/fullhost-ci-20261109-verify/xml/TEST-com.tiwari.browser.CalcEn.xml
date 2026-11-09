@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.CalcEn" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:47.489Z" hostname="runnervmwuk1x" time="3.926">
+  <properties/>
+  <testcase name="shots" classname="com.tiwari.browser.CalcEn" time="3.926"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

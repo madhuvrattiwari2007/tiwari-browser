@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderFlagsHiDark" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:35.537Z" hostname="runnervmwuk1x" time="0.248">
+  <properties/>
+  <testcase name="flags" classname="com.tiwari.browser.RenderFlagsHiDark" time="0.248"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

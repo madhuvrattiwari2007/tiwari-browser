@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ShortcutsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:37.564Z" hostname="runnervmwuk1x" time="0.003">
+  <properties/>
+  <testcase name="actionsMatchHandler" classname="com.tiwari.browser.ShortcutsTest" time="0.003"/>
+  <testcase name="twoShortcutsInternalOnly" classname="com.tiwari.browser.ShortcutsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

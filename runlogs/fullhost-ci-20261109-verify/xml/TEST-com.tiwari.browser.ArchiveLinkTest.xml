@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ArchiveLinkTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:33.142Z" hostname="runnervmwuk1x" time="0.078">
+  <properties/>
+  <testcase name="idnBecomesPunycode" classname="com.tiwari.browser.ArchiveLinkTest" time="0.07"/>
+  <testcase name="refusesCredentialsPortsIpv6AndIps" classname="com.tiwari.browser.ArchiveLinkTest" time="0.0"/>
+  <testcase name="refusesPathsThatLookLikeTokensRatherThanGuess" classname="com.tiwari.browser.ArchiveLinkTest" time="0.001"/>
+  <testcase name="refusesLocalAndInternalNames" classname="com.tiwari.browser.ArchiveLinkTest" time="0.0"/>
+  <testcase name="targetIsOnlyArchiveOrgPlusCleanedAddress" classname="com.tiwari.browser.ArchiveLinkTest" time="0.002"/>
+  <testcase name="dropsQueryAndFragmentKeepsHostAndPath" classname="com.tiwari.browser.ArchiveLinkTest" time="0.002"/>
+  <testcase name="refusesOtherSchemesAndGarbage" classname="com.tiwari.browser.ArchiveLinkTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

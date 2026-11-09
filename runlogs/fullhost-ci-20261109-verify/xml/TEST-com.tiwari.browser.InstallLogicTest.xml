@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.InstallLogicTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:06.467Z" hostname="runnervmwuk1x" time="0.005">
+  <properties/>
+  <testcase name="legacyInstallThatAlreadySentStopsUntilNewChoice" classname="com.tiwari.browser.InstallLogicTest" time="0.001"/>
+  <testcase name="freshInstallSendsNothingBeforeAnyChoice" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="optOutOfflineRetriesDeleteAtNextStartAndNeverCreates" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="switchedOffWhileSigningInStillGetsCleanedUp" classname="com.tiwari.browser.InstallLogicTest" time="0.001"/>
+  <testcase name="alreadyDeletedIdDoesNotLoopForever" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="dontAllowOnFreshInstallNeverTouchesNetwork" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="reEnableAfterPendingDeleteClearsFlag" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="allowSendsModelOnce" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="optOutDeletesAndNeverSendsAgain" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="dontAllowAfterLegacySendDeletesOldRecord" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="denyBeforeSendingNeverSendsWhileOff" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <testcase name="offlineFirstSendIsRetriedLater" classname="com.tiwari.browser.InstallLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

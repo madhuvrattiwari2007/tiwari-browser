@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.TabCardWiringTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:41.822Z" hostname="runnervmwuk1x" time="0.434">
+  <properties/>
+  <testcase name="tapOnCardClicks" classname="com.tiwari.browser.TabCardWiringTest" time="0.096"/>
+  <testcase name="longPressDispatches" classname="com.tiwari.browser.TabCardWiringTest" time="0.049"/>
+  <testcase name="selectModeHasTickNotCloseAndIsNotSwipeable" classname="com.tiwari.browser.TabCardWiringTest" time="0.054"/>
+  <testcase name="titleAndHostLabelShown" classname="com.tiwari.browser.TabCardWiringTest" time="0.039"/>
+  <testcase name="pinIconOnlyWhenPinned" classname="com.tiwari.browser.TabCardWiringTest" time="0.072"/>
+  <testcase name="farSwipeDismissesOnce" classname="com.tiwari.browser.TabCardWiringTest" time="0.09"/>
+  <testcase name="closeButtonCallsOnCloseOnly" classname="com.tiwari.browser.TabCardWiringTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

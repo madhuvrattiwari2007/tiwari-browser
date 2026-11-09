@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SwipeDismissTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:41.288Z" hostname="runnervmwuk1x" time="0.526">
+  <properties/>
+  <testcase name="farSwipeLeftDismissesOnce" classname="com.tiwari.browser.SwipeDismissTest" time="0.123"/>
+  <testcase name="verticalScrollIsNotASwipe" classname="com.tiwari.browser.SwipeDismissTest" time="0.044"/>
+  <testcase name="cancelledGestureDoesNotDismiss" classname="com.tiwari.browser.SwipeDismissTest" time="0.077"/>
+  <testcase name="shortSlowSwipeSnapsBackNoDismissNoClick" classname="com.tiwari.browser.SwipeDismissTest" time="0.078"/>
+  <testcase name="noLongPressAfterDrag" classname="com.tiwari.browser.SwipeDismissTest" time="0.051"/>
+  <testcase name="farSwipeRightDismissesOnce" classname="com.tiwari.browser.SwipeDismissTest" time="0.077"/>
+  <testcase name="thresholdLogic" classname="com.tiwari.browser.SwipeDismissTest" time="0.022"/>
+  <testcase name="tapStillClicks" classname="com.tiwari.browser.SwipeDismissTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

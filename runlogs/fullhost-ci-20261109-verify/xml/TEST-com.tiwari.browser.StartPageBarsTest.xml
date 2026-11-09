@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.StartPageBarsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:39.492Z" hostname="runnervmwuk1x" time="0.059">
+  <properties/>
+  <testcase name="noDefaultShortcutsInjectedIntoRecentBar" classname="com.tiwari.browser.StartPageBarsTest" time="0.017"/>
+  <testcase name="googleAppsBarHasTenEntriesWithExistingLogos" classname="com.tiwari.browser.StartPageBarsTest" time="0.012"/>
+  <testcase name="barLabelsHaveStringsInEveryShippedLanguage" classname="com.tiwari.browser.StartPageBarsTest" time="0.01"/>
+  <testcase name="editAndReorderSurviveInRecentBar" classname="com.tiwari.browser.StartPageBarsTest" time="0.01"/>
+  <testcase name="bothBarsPresentAndScrollable" classname="com.tiwari.browser.StartPageBarsTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

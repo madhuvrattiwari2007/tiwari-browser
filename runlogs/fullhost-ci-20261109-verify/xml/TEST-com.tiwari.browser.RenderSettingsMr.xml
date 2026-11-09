@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderSettingsMr" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:23.066Z" hostname="runnervmwuk1x" time="0.232">
+  <properties/>
+  <testcase name="aboutApp" classname="com.tiwari.browser.RenderSettingsMr" time="0.232"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

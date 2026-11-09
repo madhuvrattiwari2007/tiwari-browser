@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SpeedToolTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:37.590Z" hostname="runnervmwuk1x" time="0.006">
+  <properties/>
+  <testcase name="perTab_backToDefaultDropsEntry" classname="com.tiwari.browser.SpeedToolTest" time="0.0"/>
+  <testcase name="ack_matching" classname="com.tiwari.browser.SpeedToolTest" time="0.0"/>
+  <testcase name="validOrNull_onlySteps" classname="com.tiwari.browser.SpeedToolTest" time="0.0"/>
+  <testcase name="clamp_snapsToSteps" classname="com.tiwari.browser.SpeedToolTest" time="0.003"/>
+  <testcase name="webUrlIsStrict" classname="com.tiwari.browser.SpeedToolTest" time="0.0"/>
+  <testcase name="step_bounds" classname="com.tiwari.browser.SpeedToolTest" time="0.0"/>
+  <testcase name="label_format" classname="com.tiwari.browser.SpeedToolTest" time="0.0"/>
+  <testcase name="perTab_capped" classname="com.tiwari.browser.SpeedToolTest" time="0.0"/>
+  <testcase name="message_exactShapeOnly" classname="com.tiwari.browser.SpeedToolTest" time="0.003"/>
+  <testcase name="perTab_defaultAndIsolation" classname="com.tiwari.browser.SpeedToolTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.Run53MoveReproTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:33.396Z" hostname="runnervmwuk1x" time="0.025">
+  <properties/>
+  <testcase name="run53MoveMustLandTheEntryInBookmarks" classname="com.tiwari.browser.Run53MoveReproTest" time="0.014"/>
+  <testcase name="run53DeleteAloneProducesTheObservedEndState" classname="com.tiwari.browser.Run53MoveReproTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

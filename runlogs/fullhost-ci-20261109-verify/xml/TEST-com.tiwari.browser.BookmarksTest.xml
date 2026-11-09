@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BookmarksTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:46.884Z" hostname="runnervmwuk1x" time="0.086">
+  <properties/>
+  <testcase name="addNeverCutsEntries" classname="com.tiwari.browser.BookmarksTest" time="0.085"/>
+  <testcase name="addOrderAndDedupe" classname="com.tiwari.browser.BookmarksTest" time="0.0"/>
+  <testcase name="renameChangesOnlyTitleOfThatAddress" classname="com.tiwari.browser.BookmarksTest" time="0.0"/>
+  <testcase name="rejectsNonWebUrls" classname="com.tiwari.browser.BookmarksTest" time="0.0"/>
+  <testcase name="roundTrip" classname="com.tiwari.browser.BookmarksTest" time="0.0"/>
+  <testcase name="blankTitleUsesUrl" classname="com.tiwari.browser.BookmarksTest" time="0.0"/>
+  <testcase name="filterMatchesTitleOrUrl" classname="com.tiwari.browser.BookmarksTest" time="0.0"/>
+  <testcase name="removeAndGarbage" classname="com.tiwari.browser.BookmarksTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

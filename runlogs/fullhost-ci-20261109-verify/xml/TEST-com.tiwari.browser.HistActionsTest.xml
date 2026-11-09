@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.HistActionsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:05.507Z" hostname="runnervmwuk1x" time="0.281">
+  <properties/>
+  <testcase name="startSitesHideShowAndUnpin" classname="com.tiwari.browser.HistActionsTest" time="0.033"/>
+  <testcase name="historyRowOpenAndMoreMenuCallbacks" classname="com.tiwari.browser.HistActionsTest" time="0.071"/>
+  <testcase name="historyClearLastHourKeepsOlderEntries" classname="com.tiwari.browser.HistActionsTest" time="0.046"/>
+  <testcase name="historyRowRemoveTargetsExactlyThatEntry" classname="com.tiwari.browser.HistActionsTest" time="0.027"/>
+  <testcase name="historyDayCopyAndDeleteAsksFirst" classname="com.tiwari.browser.HistActionsTest" time="0.037"/>
+  <testcase name="historyPrivateGateShowsNoRows" classname="com.tiwari.browser.HistActionsTest" time="0.036"/>
+  <testcase name="historyHostDeleteAsksFirstAndKeepsOtherHosts" classname="com.tiwari.browser.HistActionsTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

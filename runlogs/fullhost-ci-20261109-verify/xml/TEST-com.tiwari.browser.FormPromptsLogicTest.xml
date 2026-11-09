@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.FormPromptsLogicTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:58.665Z" hostname="runnervmwuk1x" time="0.021">
+  <properties/>
+  <testcase name="rangeAndText" classname="com.tiwari.browser.FormPromptsLogicTest" time="0.003"/>
+  <testcase name="tooManyRowsGivesNoHalfList" classname="com.tiwari.browser.FormPromptsLogicTest" time="0.015"/>
+  <testcase name="parsing" classname="com.tiwari.browser.FormPromptsLogicTest" time="0.0"/>
+  <testcase name="groupsAreHeadersDisabledAndSeparatorsDropped" classname="com.tiwari.browser.FormPromptsLogicTest" time="0.0"/>
+  <testcase name="serialisation" classname="com.tiwari.browser.FormPromptsLogicTest" time="0.0"/>
+  <testcase name="colours" classname="com.tiwari.browser.FormPromptsLogicTest" time="0.001"/>
+  <testcase name="labelsAreCutAndControlCharsRemoved" classname="com.tiwari.browser.FormPromptsLogicTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

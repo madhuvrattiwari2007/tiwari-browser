@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BackupFileTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:40.105Z" hostname="runnervmwuk1x" time="4.127">
+  <properties/>
+  <testcase name="refusesWholeFileOnAnyBadPart" classname="com.tiwari.browser.BackupFileTest" time="0.155"/>
+  <testcase name="planOnlyAddsAndSkipsWhatIsHere" classname="com.tiwari.browser.BackupFileTest" time="0.05"/>
+  <testcase name="undoTakesBackOnlyWhatRestoreAddedAndKeepsLaterAdditions" classname="com.tiwari.browser.BackupFileTest" time="0.581"/>
+  <testcase name="overLimitRefusesEverything" classname="com.tiwari.browser.BackupFileTest" time="0.032"/>
+  <testcase name="restoreDialogNamesBlockedSitesAndShortcutsAndWarningMentionsFullAddresses" classname="com.tiwari.browser.BackupFileTest" time="0.34"/>
+  <testcase name="unreadableStoredNotesBlockRestore" classname="com.tiwari.browser.BackupFileTest" time="0.499"/>
+  <testcase name="saveWarnsBeforeAnyFileAndExportHoldsNoSettings" classname="com.tiwari.browser.BackupFileTest" time="0.359"/>
+  <testcase name="roundTrip" classname="com.tiwari.browser.BackupFileTest" time="0.042"/>
+  <testcase name="aFailedWritePutsEveryListBackExactly" classname="com.tiwari.browser.BackupFileTest" time="0.487"/>
+  <testcase name="damagedFileChangesNothing" classname="com.tiwari.browser.BackupFileTest" time="0.282"/>
+  <testcase name="restoreAddsKeepsExistingAndNeverTouchesOnConfirmCancel" classname="com.tiwari.browser.BackupFileTest" time="0.362"/>
+  <testcase name="oversizeIsReportedAsTooBigNotAsNotABackup" classname="com.tiwari.browser.BackupFileTest" time="0.181"/>
+  <testcase name="aCutOffRestoreIsPutBackAtNextStartAndOnlyTheLatestRestoreIsUndoable" classname="com.tiwari.browser.BackupFileTest" time="0.372"/>
+  <testcase name="aWaitingJournalBlocksTheScreenUntilSettledAndNewRestoresDoNotTouchIt" classname="com.tiwari.browser.BackupFileTest" time="0.375"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

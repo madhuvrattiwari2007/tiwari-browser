@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.RenderFlagsEn" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:35.127Z" hostname="runnervmwuk1x" time="0.409">
+  <properties/>
+  <testcase name="flags" classname="com.tiwari.browser.RenderFlagsEn" time="0.227"/>
+  <testcase name="sites" classname="com.tiwari.browser.RenderFlagsEn" time="0.182"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

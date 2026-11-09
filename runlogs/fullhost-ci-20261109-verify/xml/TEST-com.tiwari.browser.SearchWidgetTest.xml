@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.SearchWidgetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:33.671Z" hostname="runnervmwuk1x" time="0.08">
+  <properties/>
+  <testcase name="viewsBuildAndManifestNeedsNoPermission" classname="com.tiwari.browser.SearchWidgetTest" time="0.024"/>
+  <testcase name="renderLayout" classname="com.tiwari.browser.SearchWidgetTest" time="0.033"/>
+  <testcase name="intentIsExplicitAndInternal" classname="com.tiwari.browser.SearchWidgetTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

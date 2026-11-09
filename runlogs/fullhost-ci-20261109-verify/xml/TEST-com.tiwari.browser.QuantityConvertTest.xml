@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.QuantityConvertTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:04.380Z" hostname="runnervmwuk1x" time="0.152">
+  <properties/>
+  <testcase name="wiringOffersOnlyForQuantitiesAndShowsDialogOnTap" classname="com.tiwari.browser.QuantityConvertTest" time="0.1"/>
+  <testcase name="edgeCasesStayHonest" classname="com.tiwari.browser.QuantityConvertTest" time="0.018"/>
+  <testcase name="convertsKnownQuantities" classname="com.tiwari.browser.QuantityConvertTest" time="0.016"/>
+  <testcase name="neverGuessesAndHidesWhenUnsafe" classname="com.tiwari.browser.QuantityConvertTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

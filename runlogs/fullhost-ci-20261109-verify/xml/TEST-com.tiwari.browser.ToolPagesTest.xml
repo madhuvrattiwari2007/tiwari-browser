@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.ToolPagesTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:47:44.554Z" hostname="runnervmwuk1x" time="2.074">
+  <properties/>
+  <testcase name="offByDefaultNeverDeletes" classname="com.tiwari.browser.ToolPagesTest" time="0.077"/>
+  <testcase name="calculatorAndConverterWork" classname="com.tiwari.browser.ToolPagesTest" time="0.101"/>
+  <testcase name="privateDataListsAreNotBuiltInATabByDefault" classname="com.tiwari.browser.ToolPagesTest" time="0.501"/>
+  <testcase name="gatedInputPagesNeverPutDraftsOrResultsInTheHash" classname="com.tiwari.browser.ToolPagesTest" time="0.133"/>
+  <testcase name="countsFromSourceWithShippedDefaults" classname="com.tiwari.browser.ToolPagesTest" time="0.02"/>
+  <testcase name="clearOnStartKeepsPinsAndRunsOnlyOnFreshLaunch" classname="com.tiwari.browser.ToolPagesTest" time="0.209"/>
+  <testcase name="startSitesPinHideRestore" classname="com.tiwari.browser.ToolPagesTest" time="0.11"/>
+  <testcase name="pinnedSiteReachesTheStartPageAddress" classname="com.tiwari.browser.ToolPagesTest" time="0.081"/>
+  <testcase name="qrPageMakesCodeForLinksOnlyAndForgets" classname="com.tiwari.browser.ToolPagesTest" time="0.093"/>
+  <testcase name="downloadNameIsMadeSafe" classname="com.tiwari.browser.ToolPagesTest" time="0.013"/>
+  <testcase name="cutoffAndValidation" classname="com.tiwari.browser.ToolPagesTest" time="0.011"/>
+  <testcase name="choiceStoresAndRunDeletesOnlyOlder" classname="com.tiwari.browser.ToolPagesTest" time="0.099"/>
+  <testcase name="startCleanWorkIsSmallAtTheStorageLimits" classname="com.tiwari.browser.ToolPagesTest" time="0.089"/>
+  <testcase name="downloadRulesToggleStoreAndApplyToRequest" classname="com.tiwari.browser.ToolPagesTest" time="0.13"/>
+  <testcase name="clearOnStartSwitchesWork" classname="com.tiwari.browser.ToolPagesTest" time="0.097"/>
+  <testcase name="linkCleanerStripsShowsAndForgets" classname="com.tiwari.browser.ToolPagesTest" time="0.085"/>
+  <testcase name="manualDeleteNeedsAskThenOk" classname="com.tiwari.browser.ToolPagesTest" time="0.127"/>
+  <testcase name="remindersListSnoozeDeleteAndDeleteAll" classname="com.tiwari.browser.ToolPagesTest" time="0.078"/>
+  <testcase name="downloadNameUnicodeAndSpoofing" classname="com.tiwari.browser.ToolPagesTest" time="0.019"/>
+  <system-out><![CDATA[COUNTS listed=40 inTabIds=24 workingInTab=20
+startclean-ms-host=1 bytes=144391
+]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

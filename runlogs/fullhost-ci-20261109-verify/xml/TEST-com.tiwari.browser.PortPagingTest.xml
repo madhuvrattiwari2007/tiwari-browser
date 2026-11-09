@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.PortPagingTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:46:00.075Z" hostname="runnervmwuk1x" time="1.374">
+  <properties/>
+  <testcase name="aPageOfOnlyControlsHasNoInventedEntryRange" classname="com.tiwari.browser.PortPagingTest" time="0.02"/>
+  <testcase name="aTabCardWithGiantTextIsShortenedNotDroppedAndAGiantKeyBecomesAnExplicitNotice" classname="com.tiwari.browser.PortPagingTest" time="0.154"/>
+  <testcase name="aGroupBiggerThanThePageLimitIsSplitBlockByBlockAndNothingIsLost" classname="com.tiwari.browser.PortPagingTest" time="0.027"/>
+  <testcase name="oversizedTabCardsAreSplitAcrossBlocksNotReplacedByATooLargeNotice" classname="com.tiwari.browser.PortPagingTest" time="0.251"/>
+  <testcase name="qrAtTheLinkLimitFitsOneReply" classname="com.tiwari.browser.PortPagingTest" time="0.039"/>
+  <testcase name="smallDocIsUntouched" classname="com.tiwari.browser.PortPagingTest" time="0.016"/>
+  <testcase name="inboundLimitCountsUtf8BytesNotCharacters" classname="com.tiwari.browser.PortPagingTest" time="0.022"/>
+  <testcase name="longHindiListIsPagedUnderTheByteBudgetWithCountsAndNavigation" classname="com.tiwari.browser.PortPagingTest" time="0.432"/>
+  <testcase name="unmarkedBlocksWithTheSameNumberAreNotGuessedIntoOneItem" classname="com.tiwari.browser.PortPagingTest" time="0.018"/>
+  <testcase name="anItemsControlsStayTogetherOnOnePageAndCountsAreItemsNotBlocks" classname="com.tiwari.browser.PortPagingTest" time="0.044"/>
+  <testcase name="aLongTextBlockIsSplitAtWholeCharactersAndNeverCut" classname="com.tiwari.browser.PortPagingTest" time="0.323"/>
+  <testcase name="anUnsplittableBlockThatCannotFitBecomesAnExplicitNotice" classname="com.tiwari.browser.PortPagingTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

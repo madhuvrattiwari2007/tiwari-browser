@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.MediaGrantsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:45:39.995Z" hostname="runnervmwuk1x" time="0.003">
+  <properties/>
+  <testcase name="otherSchemeOrPortDenied" classname="com.tiwari.browser.MediaGrantsTest" time="0.001"/>
+  <testcase name="closedTabDenied" classname="com.tiwari.browser.MediaGrantsTest" time="0.0"/>
+  <testcase name="sameTabSameOriginNotAskedAgain" classname="com.tiwari.browser.MediaGrantsTest" time="0.0"/>
+  <testcase name="kindsAddUp" classname="com.tiwari.browser.MediaGrantsTest" time="0.0"/>
+  <testcase name="movingToAnotherSiteEndsItForGood" classname="com.tiwari.browser.MediaGrantsTest" time="0.0"/>
+  <testcase name="onlyAllowedKindsCovered" classname="com.tiwari.browser.MediaGrantsTest" time="0.0"/>
+  <testcase name="embeddedFrameDenied" classname="com.tiwari.browser.MediaGrantsTest" time="0.0"/>
+  <testcase name="otherTabDenied" classname="com.tiwari.browser.MediaGrantsTest" time="0.001"/>
+  <testcase name="nonWebCannotGrant" classname="com.tiwari.browser.MediaGrantsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

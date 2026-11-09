@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.tiwari.browser.BookmarkStoreTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-11-09T04:44:46.317Z" hostname="runnervmwuk1x" time="0.564">
+  <properties/>
+  <testcase name="longTitleIsNotCutOnDecode" classname="com.tiwari.browser.BookmarkStoreTest" time="0.049"/>
+  <testcase name="sameAddressRecordsAreNotMerged" classname="com.tiwari.browser.BookmarkStoreTest" time="0.029"/>
+  <testcase name="addDoesNotCutAtTheLimitAnymore" classname="com.tiwari.browser.BookmarkStoreTest" time="0.035"/>
+  <testcase name="unreadableDataBlocksEveryWriteUntilRepair" classname="com.tiwari.browser.BookmarkStoreTest" time="0.04"/>
+  <testcase name="importableWithoutCapSeesEverything" classname="com.tiwari.browser.BookmarkStoreTest" time="0.079"/>
+  <testcase name="copyIsNotRepeatedAndCleanMakesNone" classname="com.tiwari.browser.BookmarkStoreTest" time="0.058"/>
+  <testcase name="unreadableCounts" classname="com.tiwari.browser.BookmarkStoreTest" time="0.029"/>
+  <testcase name="extraFieldsRoundTripThroughEveryEdit" classname="com.tiwari.browser.BookmarkStoreTest" time="0.021"/>
+  <testcase name="failedCopyBlocksRepairAndWrite" classname="com.tiwari.browser.BookmarkStoreTest" time="0.049"/>
+  <testcase name="damagedTextIsNeverOverwrittenAndIsCopied" classname="com.tiwari.browser.BookmarkStoreTest" time="0.04"/>
+  <testcase name="fullListRefusesAddButAllowsEdit" classname="com.tiwari.browser.BookmarkStoreTest" time="0.075"/>
+  <testcase name="putReportsTrueOnlyWhenStored" classname="com.tiwari.browser.BookmarkStoreTest" time="0.057"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
